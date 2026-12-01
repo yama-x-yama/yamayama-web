@@ -4,442 +4,252 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の益子焼の器店「土と灰」のデモサイトです。実在の店舗ではありません。">
-<meta name="theme-color" content="#f7f6f3">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の器店「器 土と灰」のデモサイトです。実在の店舗ではありません。">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/05-shop.webp" fetchpriority="high">
 <title>器 土と灰</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&amp;family=Baskervville:ital@0;1&amp;family=Castoro+Titling&amp;display=swap">
 <style>
-/* 器の店。写真がないので、器そのものを断面の線で描く。
-   品物を番号で呼ぶ台帳の体裁にして、線画と寸法を主役にする。
-   色は土の灰と墨の二色。釉薬の青磁だけ一点使う。
-   動きは、器の輪郭線が引かれること。要素は浮かせない。 */
+/* 器 土と灰 — 見本：starnet（益子）（projects/inbound-web/design/utsuwa-DESIGN.md）
+   動きのない見本。白地に、すみれがかった灰色の文字、細い線、深い青緑のボタンだけ。
+   欧文の小見出しは斜体のセリフ、和文は字間を広くとった明朝。写真は大きく、静かに。
+   スクロールしても何も動かない。触れたときに色が変わるだけ。 */
 :root{
-  --clay:#f7f6f3;
-  --clay-2:#eceae5;
-  --sumi:#1f1e1c;
-  --sumi-2:#5c5953;
-  --sumi-3:#706b63;
-  --hair:#d8d5ce;
-  --seiji:#5c8a86;     /* 青磁。一点だけ */
-  --f-ser:"Cormorant Garamond",ui-serif,Georgia,serif;
-  --f-jp:"Zen Kaku Gothic New",system-ui,-apple-system,"Hiragino Sans",sans-serif;
-  --gl:max(20px,env(safe-area-inset-left,0px));
-  --gr:max(20px,env(safe-area-inset-right,0px));
+  --ink:#5a4650;--ink-2:#6f5e66;--line:#d9d3d6;--gray:#ececec;--teal:#003c3c;--bg:#fff;
+  --mc:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+  --it:"Baskervville","Noto Serif JP",serif;
+  --cap:"Castoro Titling","Baskervville",serif;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--clay);color:var(--sumi);font-family:var(--f-jp);
-  font-size:15px;line-height:1.9;-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/2 var(--mc);letter-spacing:.18em;-webkit-font-smoothing:antialiased}
+:lang(en) body,body:lang(en){letter-spacing:.04em}
+:lang(ko) body,body:lang(ko){font-family:var(--mc),"Apple SD Gothic Neo","Malgun Gothic",serif;word-break:keep-all;letter-spacing:.04em}
+:lang(zh-Hant) body,body:lang(zh-Hant){font-family:var(--mc),"PingFang TC","Microsoft JhengHei",serif}
+:lang(zh-Hans) body,body:lang(zh-Hans){font-family:var(--mc),"PingFang SC","Microsoft YaHei",serif}
 img{display:block;max-width:100%;height:auto}
-.c{max-width:50rem;margin:0 auto;padding-left:var(--gl);padding-right:var(--gr)}
+a{color:inherit}
+p,h1,h2,h3{margin:0;font-weight:400}
+[hidden]{display:none!important}
+button{font:inherit}
+:focus-visible{outline:1px solid var(--teal);outline-offset:4px}
+.w{width:min(1040px,100% - 48px);margin-inline:auto}
 
-.lang{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
-  background:var(--clay);border-bottom:1px solid var(--hair)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
-  z-index:21;background:var(--clay)}
-.lang .c{display:flex;justify-content:flex-end;gap:15px;padding-top:11px;padding-bottom:11px;
-  overflow-x:auto;scrollbar-width:none}
-.lang .c::-webkit-scrollbar{display:none}
-.lang button{flex:none;padding:2px 0;background:none;border:0;color:var(--sumi-3);
-  font:400 12.5px/1.6 var(--f-jp);cursor:pointer;white-space:nowrap;transition:color .2s}
-.lang button:hover{color:var(--sumi)}
-.lang button[aria-pressed="true"]{color:var(--seiji)}
+/* 上 */
+.head{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid transparent}
+.head-in{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:64px;padding:8px max(20px,env(safe-area-inset-right,0px)) 8px max(20px,env(safe-area-inset-left,0px))}
+.logo{display:flex;align-items:baseline;gap:12px;text-decoration:none}
+.logo b{font:400 22px/1 var(--mc);letter-spacing:.32em}
+.logo i{font:italic 400 14px/1 var(--it);letter-spacing:.12em}
+.nav{display:none;gap:30px;font:italic 400 17px/1 var(--it);letter-spacing:.14em}
+.nav a{text-decoration:none;padding-bottom:3px;border-bottom:1px solid transparent}
+.nav a:hover{border-bottom-color:var(--ink)}
+@media (min-width:900px){.nav{display:flex}}
+.lang{display:flex;gap:2px}
+.lang button{padding:5px 8px;border:1px solid transparent;border-radius:99px;background:none;color:var(--ink-2);cursor:pointer;font:400 12px/1.3 var(--mc);letter-spacing:.04em;white-space:nowrap}
+.lang button[aria-pressed="true"]{background:var(--teal);color:#fff}
+@media (max-width:480px){.logo i{display:none}.logo b{font-size:19px;letter-spacing:.2em}.lang button{padding:5px 6px;font-size:11.5px}}
 
-/* 扉。欧文のセリフと和文を縦に積む */
-.door{padding:clamp(34px,10vw,70px) 0 clamp(26px,6vw,40px)}
-.kiln{margin:0;font-family:var(--f-ser);font-size:clamp(13px,3.4vw,15px);font-weight:500;
-  letter-spacing:.3em;text-transform:uppercase;color:var(--sumi-3)}
-.title{margin:14px 0 0;font-size:clamp(32px,9vw,50px);font-weight:500;line-height:1.2;
-  letter-spacing:.06em;font-feature-settings:"palt"}
-.intro{margin:20px 0 0;max-width:30em;font-size:14.5px;line-height:2;color:var(--sumi-2)}
-.open-line{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--hair);font-size:14px;color:var(--sumi-2)}
-.open-line b{color:var(--sumi);font-weight:500}
+/* 写真 */
+.photo{margin:0}
+.photo img{width:100%;height:min(78svh,720px);object-fit:cover}
+.photo figcaption{padding:10px max(20px,env(safe-area-inset-left,0px));font:italic 400 13px/1.6 var(--it);letter-spacing:.06em;color:var(--ink-2)}
 
-/* 台帳。番号・線画・寸法・値。品物は順番ではないので数字は符号として扱う */
-.ledger{margin:0;padding:0;list-style:none;border-top:1px solid var(--hair)}
-.item{display:grid;grid-template-columns:clamp(5.6rem,24vw,8.4rem) minmax(0,1fr);gap:0 18px;
-  padding:clamp(22px,5vw,30px) 0;border-bottom:1px solid var(--hair)}
-.fig{grid-column:1;grid-row:1 / span 3}
-.fig img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#f2f1ee}
-.no{grid-column:2;margin:0;font-family:var(--f-ser);font-size:13px;font-weight:500;letter-spacing:.22em;
-  color:var(--sumi-3)}
-.it-n{grid-column:2;margin:3px 0 0;font-size:17px;font-weight:500;line-height:1.55}
-.it-b{grid-column:2;margin:6px 0 0;font-size:13.5px;line-height:1.95;color:var(--sumi-2)}
-.spec{grid-column:2;display:flex;flex-wrap:wrap;gap:3px 18px;margin:10px 0 0;padding:0;list-style:none;
-  font-size:12.5px;line-height:1.85;color:var(--sumi-3)}
-.spec b{font-weight:400;color:var(--sumi-2)}
-.price{grid-column:2;margin:9px 0 0;font-family:var(--f-ser);font-size:21px;font-weight:600;letter-spacing:.02em}
+/* はじめに */
+.intro{display:grid;gap:28px;padding:90px 0 100px}
+@media (min-width:900px){.intro{grid-template-columns:1fr 1.3fr;gap:80px;align-items:start}}
+.kiln{font:italic 400 18px/1.4 var(--it);letter-spacing:.16em}
+.intro h1{margin-top:18px;font:400 clamp(30px,4vw,40px)/1.4 var(--mc);letter-spacing:.24em}
+.intro p.t{font-size:16px;line-height:2.2}
+.open{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
+.open b{font-weight:500;margin-right:6px}
+.open[data-s="open"] b{color:var(--teal)}
 
-/* 段。この店では見出しを横に寝かせず、短い一行で置く */
-.part{margin-top:clamp(40px,10vw,66px)}
-.part > h2{margin:0 0 clamp(14px,3.4vw,20px);font-size:clamp(18px,4.4vw,22px);font-weight:500;
-  line-height:1.6;letter-spacing:.04em;font-feature-settings:"palt"}
-.part > p{margin:0;max-width:34em;font-size:14px;line-height:2;color:var(--sumi-2)}
+/* 見出し */
+.hd{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--ink);margin-bottom:34px}
+.hd h2{font:400 22px/1.5 var(--mc);letter-spacing:.24em}
+.hd i{font:italic 400 20px/1 var(--it);letter-spacing:.14em}
+.sec{padding:30px 0 110px}
+.lede{max-width:40em;font-size:14.5px;color:var(--ink-2)}
 
-/* 送ることと税。土産物で外国の方が必ず聞くところ */
-.ship{margin:clamp(18px,4vw,24px) 0 0;padding:clamp(18px,4.4vw,26px);background:var(--clay-2)}
-.ship h3{margin:0 0 10px;font-size:15px;font-weight:500;line-height:1.6}
-.ship p{margin:0;font-size:13.5px;line-height:1.95;color:var(--sumi-2)}
-.ship p + p{margin-top:9px}
-.ship b{font-weight:500;color:var(--sumi)}
+/* 並んでいるもの：台帳 */
+.items{margin:34px 0 0;padding:0;list-style:none;display:grid;gap:56px 48px}
+@media (min-width:760px){.items{grid-template-columns:1fr 1fr}}
+.item img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--gray)}
+.item .no{display:block;margin-top:16px;font:italic 400 16px/1 var(--it);letter-spacing:.14em}
+.item .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.item h3{font:400 21px/1.5 var(--mc);letter-spacing:.24em}
+.item .p{font:400 19px/1 var(--cap);letter-spacing:.06em;white-space:nowrap}
+.item p{margin-top:12px;font-size:14px;line-height:2}
+.spec{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px;color:var(--ink-2);letter-spacing:.08em}
+.spec span::before{content:"— ";color:var(--line)}
 
-.rows{display:grid;grid-template-columns:5.8rem minmax(0,1fr);margin:0;font-size:14px}
-.rows dt{padding:8px 0;border-top:1px solid var(--hair);color:var(--sumi-3);font-size:12.5px;line-height:1.9}
-.rows dd{margin:0;padding:8px 0;border-top:1px solid var(--hair);line-height:1.9}
-.rows dt:first-of-type,.rows dt:first-of-type + dd{border-top:0}
-@media (max-width:440px){
-  .rows{grid-template-columns:minmax(0,1fr)}
-  .rows dt{padding-bottom:0;border-top:1px solid var(--hair)}
-  .rows dd{padding-top:0;border-top:0}
-  .rows dt:first-of-type{border-top:0}
-}
-.tender{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:14px}
-.tender li{display:flex;align-items:baseline;gap:6px}
-.tender li[data-ok="0"]{color:var(--sumi-3)}
-.tender i{font-style:normal;font-family:var(--f-ser);font-weight:600}
+/* 持ち帰り */
+.ship{display:grid;gap:40px;margin-top:34px}
+@media (min-width:760px){.ship{grid-template-columns:1fr 1fr;gap:60px}}
+.ship h3{font:400 18px/1.6 var(--mc);letter-spacing:.2em;margin-bottom:12px}
+.ship p{font-size:14.5px;line-height:2.1}
+.ship p + p{margin-top:12px}
+.ship b{font-weight:500;color:var(--ink);background:linear-gradient(transparent 62%,#efe7ec 62%)}
 
-.to-map{display:inline-block;margin-top:20px;padding:11px 20px;border:1px solid var(--sumi);
-  color:var(--sumi);font-size:14px;text-decoration:none;transition:background-color .25s,color .25s}
-.to-map:hover{background:var(--sumi);color:var(--clay)}
+/* 使い方 */
+.care{display:grid;gap:36px;align-items:center}
+@media (min-width:760px){.care{grid-template-columns:1.2fr 1fr;gap:60px}}
+.care figure{margin:0}
+.care img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.care figcaption{margin-top:10px;font:italic 400 13px/1.6 var(--it);letter-spacing:.06em;color:var(--ink-2)}
+.care p{font-size:15px;line-height:2.2}
 
-.colophon{margin-top:clamp(40px,9vw,64px);padding:clamp(20px,5vw,26px) 0
-  calc(clamp(28px,7vw,44px) + env(safe-area-inset-bottom,0px));border-top:1px solid var(--hair)}
-.colophon b{display:block;font-family:var(--f-ser);font-size:12px;font-weight:600;letter-spacing:.22em;
-  text-transform:uppercase;color:var(--sumi-3)}
-.colophon p{margin:7px 0 0;font-size:12.5px;line-height:1.9;color:var(--sumi-3)}
+/* 場所と時間 */
+.visit{display:grid;gap:40px}
+@media (min-width:860px){.visit{grid-template-columns:1fr 1fr;gap:60px}}
+.rows{margin:0;display:grid;grid-template-columns:6.5em minmax(0,1fr)}
+.rows dt,.rows dd{margin:0;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.9}
+.rows dd{letter-spacing:.1em}
+.pay{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.pay li{padding:4px 14px;border:1px solid var(--ink);border-radius:99px;font-size:13px;letter-spacing:.1em}
+.pay li.no{border-style:dashed;color:#a99ca2;text-decoration:line-through}
+.map{width:100%;height:clamp(300px,36vw,440px);background:var(--gray)}
+.map iframe{display:block;width:100%;height:100%;border:0;filter:grayscale(.6)}
+.btn{display:inline-block;margin-top:26px;padding:10px 28px;border-radius:99px;background:var(--teal);color:#fff;text-decoration:none;font-size:13.5px;letter-spacing:.16em}
+.btn:hover{background:#0b5353}
 
-:focus-visible{outline:2px solid var(--seiji);outline-offset:3px}
+/* 欧文・ハングルでは字間を詰める */
+:lang(en) .logo b,:lang(ko) .logo b,:lang(en) .intro h1,:lang(ko) .intro h1,:lang(en) .hd h2,:lang(ko) .hd h2,:lang(en) .item h3,:lang(ko) .item h3,:lang(en) .ship h3,:lang(ko) .ship h3{letter-spacing:.05em}
+.logo b{white-space:nowrap}
+:lang(en) .rows,:lang(ko) .rows{grid-template-columns:8em minmax(0,1fr)}
 
-/* ── 動き：器の輪郭が引かれる。要素は動かさない ── */
-@media (prefers-reduced-motion:no-preference){
-  .fig img{animation:settle 1s cubic-bezier(.3,1,.4,1) both}
-  @supports (animation-timeline:view()){
-    .item .fig img{animation-timeline:view();animation-range:entry 0 entry 280px;
-      animation-duration:1ms;animation-delay:0s}
-  }
-  .title,.intro,.open-line{animation:rise .75s cubic-bezier(.22,1,.36,1) both}
-  .intro{animation-delay:.07s}.open-line{animation-delay:.14s}
-}
-@keyframes settle{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* フッター */
+.foot{background:var(--gray);padding:56px 0 calc(48px + env(safe-area-inset-bottom,0px))}
+.foot-in{display:grid;gap:22px}
+.foot .logo b{font-size:20px}
+.demo{font-size:12px;line-height:1.95;letter-spacing:.08em;color:var(--ink-2);max-width:48em}
+.demo b{display:inline-block;margin-right:10px;font:italic 400 13px/1 var(--it);letter-spacing:.12em;color:var(--ink)}
 </style>
 </head>
 <body>
+<header class="head">
+  <div class="head-in">
+    <a class="logo" href="#top"><b data-k="name">器 土と灰</b><i>tsuchi to hai</i></a>
+    <nav class="nav" aria-label="Sections"><a href="#items">items</a><a href="#ship">shipping</a><a href="#care">care</a><a href="#visit">access</a></nav>
+    <div class="lang" id="lb" role="group" aria-label="Language"></div>
+  </div>
+</header>
 
-<nav class="lang" aria-label="Language"><div class="c" id="lb"></div></nav>
+<main id="top">
+  <figure class="photo"><img src="img/05-shop.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"><figcaption data-k="cap_shop">店内のようす</figcaption></figure>
 
-<div class="c">
+  <section class="w intro">
+    <div>
+      <p class="kiln" data-k="kiln">Mashiko · Tochigi</p>
+      <h1 data-k="name">器 土と灰</h1>
+    </div>
+    <div>
+      <p class="t" data-k="intro">益子の登り窯で焼いた器を、作り手から預かって並べています。同じ名前の器でも、一つずつ色と厚みが違います。</p>
+      <p class="open" id="open" data-s="shut"><b id="st">閉まっています</b><span data-k="hours_s">／ 10:00–17:30 ／ 木曜休み</span></p>
+    </div>
+  </section>
 
-  <header class="door">
-    <p class="kiln" data-k="kiln"></p>
-    <h1 class="title" data-k="name"></h1>
-    <p class="intro" data-k="intro"></p>
-    <p class="open-line"><b id="st"></b> <span data-k="hours_s"></span></p>
-  </header>
+  <section class="w sec" id="items">
+    <div class="hd"><h2 data-k="h_items">並んでいるもの</h2><i>items</i></div>
+    <p class="lede" data-k="items_n">値段は税込です。在庫は日によって変わります。お取り置きは承っていません。</p>
+    <ul class="items">
+      <li class="item"><img src="img/01-meshi.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><span class="no">No. 01</span><div class="row"><h3 data-k="i1">飯碗</h3><span class="p">¥2,800</span></div><p data-k="i1_b">ご飯茶碗。灰釉で、口のところだけ薄く仕上げています。</p><div class="spec"><span data-k="i1_s1">径12cm</span><span data-k="i1_s2">高7cm</span><span data-k="i1_s3">電子レンジ可</span><span data-k="i1_s4">食洗機可</span></div></li>
+      <li class="item"><img src="img/02-yunomi.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><span class="no">No. 02</span><div class="row"><h3 data-k="i2">湯呑</h3><span class="p">¥1,900</span></div><p data-k="i2_b">お茶用。糠白釉。手に持ったとき熱くなりにくい厚みです。</p><div class="spec"><span data-k="i2_s1">径8cm</span><span data-k="i2_s2">高8cm</span><span data-k="i2_s3">電子レンジ可</span><span data-k="i2_s4">食洗機可</span></div></li>
+      <li class="item"><img src="img/03-sara.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><span class="no">No. 03</span><div class="row"><h3 data-k="i3">七寸皿</h3><span class="p">¥4,200</span></div><p data-k="i3_b">取り分けにも一人前にも。柿釉で、縁に流れがあります。</p><div class="spec"><span data-k="i3_s1">径21cm</span><span data-k="i3_s2">高3cm</span><span data-k="i3_s3">電子レンジ可</span><span data-k="i3_s4">食洗機不可</span></div></li>
+      <li class="item"><img src="img/04-kyusu.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><span class="no">No. 04</span><div class="row"><h3 data-k="i4">急須</h3><span class="p">¥9,800</span></div><p data-k="i4_b">二人分。茶こしは陶器の一体型で、取り外せません。</p><div class="spec"><span data-k="i4_s1">容量300ml</span><span data-k="i4_s2">高11cm</span><span data-k="i4_s3">直火不可</span><span data-k="i4_s4">食洗機不可</span></div></li>
+    </ul>
+  </section>
 
-  <main>
+  <section class="w sec" id="ship">
+    <div class="hd"><h2 data-k="h_ship">持ち帰りと、送ること</h2><i>shipping</i></div>
+    <p class="lede" data-k="ship_lede">割れものなので、持ち帰り方を先にご相談ください。店で梱包します。</p>
+    <div class="ship">
+      <div><h3 data-k="ship_t1">海外へ送る</h3><p data-kh="ship_b1">国際便でお送りできます。送料は国と重さで変わるので、その場でお見積りします。<b>急須は航空便で割れやすいため、船便をお勧めしています。</b></p><p data-k="ship_b2">お送りした荷物に関税がかかるかどうかは、お受け取りになる国の決まりによります。こちらでは判断できません。</p></div>
+      <div><h3 data-k="ship_t2">免税について</h3><p data-kh="ship_b3"><b>当店は免税店の登録をしていません。</b>消費税を含んだ価格でのお支払いになります。空港での払い戻しもできません。あらかじめご了承ください。</p></div>
+    </div>
+  </section>
 
-    <section class="part" style="margin-top:0">
-      <h2 data-k="h_items"></h2>
-      <p style="margin-bottom:clamp(20px,4.4vw,28px)" data-k="items_n"></p>
-      <ul class="ledger" id="ledger"></ul>
-    </section>
+  <section class="w sec" id="care">
+    <div class="hd"><h2 data-k="h_care">使い方</h2><i>care</i></div>
+    <div class="care">
+      <figure><img src="img/06-kiln.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption data-k="cap_kiln">器を焼く、益子の登り窯</figcaption></figure>
+      <p data-k="care_b">はじめにお使いになる前、米のとぎ汁で20分ほど煮ていただくと、汚れが染み込みにくくなります。土が水を吸うので、洗ったあとはよく乾かしてからしまってください。貫入（釉薬の細かいひび）は欠陥ではなく、使ううちに色が入ります。</p>
+    </div>
+  </section>
 
-    <section class="part">
-      <h2 data-k="h_ship"></h2>
-      <p data-k="ship_lede"></p>
-      <div class="ship">
-        <h3 data-k="ship_t1"></h3>
-        <p data-k="ship_b1"></p>
-        <p data-k="ship_b2"></p>
+  <section class="w sec" id="visit">
+    <div class="hd"><h2 data-k="h_visit">場所と時間</h2><i>access</i></div>
+    <div class="visit">
+      <div>
+        <dl class="rows">
+          <dt data-k="hours">営業時間</dt><dd data-k="hours_v">10:00〜17:30</dd>
+          <dt data-k="closed">定休日</dt><dd data-k="closed_v">木曜日、年末年始</dd>
+          <dt data-k="access">行き方</dt><dd data-k="access_v">JR宇都宮駅から関東バス「益子行」で約1時間、「益子参考館入口」下車、徒歩3分。</dd>
+          <dt data-k="park">駐車場</dt><dd data-k="park_v">5台、無料。</dd>
+          <dt data-k="addr">所在地</dt><dd data-k="addr_v">栃木県芳賀郡益子町（架空の住所です）</dd>
+        </dl>
+        <ul class="pay"><li data-k="cash">現金</li><li data-k="card">カード</li><li data-k="qr">QR決済</li><li class="no" data-k="ic">交通系IC</li></ul>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%9B%8A%E5%AD%90%E5%8F%82%E8%80%83%E9%A4%A8" target="_blank" rel="noopener"><span data-k="cta_map">地図を開く</span></a>
       </div>
-      <div class="ship" style="margin-top:12px">
-        <h3 data-k="ship_t2"></h3>
-        <p data-k="ship_b3"></p>
-      </div>
-    </section>
+      <div class="map"><iframe title="Map" src="https://www.google.com/maps?q=%E7%9B%8A%E5%AD%90%E5%8F%82%E8%80%83%E9%A4%A8&amp;z=15&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </div>
+  </section>
+</main>
 
-    <section class="part">
-      <h2 data-k="h_care"></h2>
-      <p data-k="care_b"></p>
-    </section>
-
-    <section class="part">
-      <h2 data-k="h_visit"></h2>
-      <dl class="rows" id="rows"></dl>
-      <ul class="tender" id="tender"></ul>
-      <a class="to-map" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9B%8A%E5%AD%90%E7%94%BA" target="_blank" rel="noopener" data-k="cta_map"></a>
-    </section>
-
-    <footer class="colophon">
-      <b data-k="demo"></b>
-      <p data-k="foot"></p>
-    </footer>
-
-  </main>
-</div>
+<footer class="foot">
+  <div class="w foot-in">
+    <a class="logo" href="#top"><b data-k="name">器 土と灰</b><i>tsuchi to hai</i></a>
+    <p class="demo"><b data-k="demo">Demonstration</b><span data-k="foot">これは営業用のデモサイトです。架空の店舗で、実在の器店とは関係ありません。価格・在庫・営業時間もすべて架空のものです。</span></p>
+  </div>
+</footer>
 
 <script>
-const LANGS=[["ja","日本語"],["en","English"],["zh-Hant","繁體"],["zh-Hans","简体"],["ko","한국어"]];
-/* 器の写真。台帳の1列目に正方形で置く */
-const SHAPES={
-  meshi:'<img src="img/01-meshi.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">',
-  yunomi:'<img src="img/02-yunomi.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">',
-  sara:'<img src="img/03-sara.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">',
-  kyusu:'<img src="img/04-kyusu.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">'
-};
-const ITEMS=[
-  {id:"i1",no:"No. 01",sh:"meshi", p:"2,800"},
-  {id:"i2",no:"No. 02",sh:"yunomi",p:"1,900"},
-  {id:"i3",no:"No. 03",sh:"sara",  p:"4,200"},
-  {id:"i4",no:"No. 04",sh:"kyusu", p:"9,800"}
-];
-const ROWS=["hours","closed","access","park","addr"];
-const PAY=[{id:"cash",ok:1},{id:"card",ok:1},{id:"qr",ok:1},{id:"ic",ok:0}];
-const OPEN_MIN=10*60, CLOSE_MIN=17*60+30, SHUT=[4]; /* 木曜休み */
-
-const T={
-ja:{kiln:"Mashiko · Tochigi",name:"器 土と灰",
- intro:"益子の登り窯で焼いた器を、作り手から預かって並べています。同じ名前の器でも、一つずつ色と厚みが違います。",
- s_open:"開いています",s_shut:"閉まっています",s_rest:"本日は定休日",
- hours_s:"／ 10:00–17:30 ／ 木曜休み",
- h_items:"並んでいるもの",
- items_n:"値段は税込です。在庫は日によって変わります。お取り置きは承っていません。",
- i1:"飯碗",i1_b:"ご飯茶碗。灰釉で、口のところだけ薄く仕上げています。",
- i1_s1:"径12cm",i1_s2:"高7cm",i1_s3:"電子レンジ可",i1_s4:"食洗機可",
- i2:"湯呑",i2_b:"お茶用。糠白釉。手に持ったとき熱くなりにくい厚みです。",
- i2_s1:"径8cm",i2_s2:"高8cm",i2_s3:"電子レンジ可",i2_s4:"食洗機可",
- i3:"七寸皿",i3_b:"取り分けにも一人前にも。柿釉で、縁に流れがあります。",
- i3_s1:"径21cm",i3_s2:"高3cm",i3_s3:"電子レンジ可",i3_s4:"食洗機不可",
- i4:"急須",i4_b:"二人分。茶こしは陶器の一体型で、取り外せません。",
- i4_s1:"容量300ml",i4_s2:"高11cm",i4_s3:"直火不可",i4_s4:"食洗機不可",
- h_ship:"持ち帰りと、送ること",
- ship_lede:"割れものなので、持ち帰り方を先にご相談ください。店で梱包します。",
- ship_t1:"海外へ送る",
- ship_b1:"国際便でお送りできます。送料は国と重さで変わるので、その場でお見積りします。<b>急須は航空便で割れやすいため、船便をお勧めしています。</b>",
- ship_b2:"お送りした荷物に関税がかかるかどうかは、お受け取りになる国の決まりによります。こちらでは判断できません。",
- ship_t2:"免税について",
- ship_b3:"<b>当店は免税店の登録をしていません。</b>消費税を含んだ価格でのお支払いになります。空港での払い戻しもできません。あらかじめご了承ください。",
- h_care:"使い方",
- care_b:"はじめにお使いになる前、米のとぎ汁で20分ほど煮ていただくと、汚れが染み込みにくくなります。土が水を吸うので、洗ったあとはよく乾かしてからしまってください。貫入（釉薬の細かいひび）は欠陥ではなく、使ううちに色が入ります。",
- h_visit:"場所と時間",
- hours:"営業時間",hours_v:"10:00〜17:30",
- closed:"定休日",closed_v:"木曜日、年末年始",
- access:"行き方",access_v:"JR宇都宮駅から関東バス「益子行」で約1時間、「益子参考館入口」下車、徒歩3分。",
- park:"駐車場",park_v:"5台、無料。",
- addr:"所在地",addr_v:"栃木県芳賀郡益子町（架空の住所です）",
- cash:"現金",card:"カード",qr:"QR決済",ic:"交通系IC",
- cta_map:"地図を開く",
- demo:"Demonstration",
- foot:"これは営業用のデモサイトです。架空の店舗で、実在の器店とは関係ありません。価格・在庫・営業時間もすべて架空のものです。"},
-
-en:{kiln:"Mashiko · Tochigi",name:"Tsuchi to Hai",
- intro:"Pots fired in the Mashiko climbing kilns, left with us by their makers. Even two pots of the same name differ in colour and thickness.",
- s_open:"Open",s_shut:"Closed",s_rest:"Closed today",
- hours_s:"/ 10:00–17:30 / closed Thursdays",
- h_items:"On the shelves",
- items_n:"Prices include tax. What is in stock changes day to day. We cannot hold items.",
- i1:"Rice bowl",i1_b:"Ash glaze, thinned at the rim so it sits lightly on the lip.",
- i1_s1:"⌀12cm",i1_s2:"H7cm",i1_s3:"Microwave safe",i1_s4:"Dishwasher safe",
- i2:"Tea cup",i2_b:"Nuka white glaze. Thick enough that it does not burn the hand.",
- i2_s1:"⌀8cm",i2_s2:"H8cm",i2_s3:"Microwave safe",i2_s4:"Dishwasher safe",
- i3:"Plate, 21cm",i3_b:"For sharing or for one. Kaki glaze, running at the rim.",
- i3_s1:"⌀21cm",i3_s2:"H3cm",i3_s3:"Microwave safe",i3_s4:"Not dishwasher safe",
- i4:"Teapot",i4_b:"For two. The strainer is part of the clay body and cannot be removed.",
- i4_s1:"300ml",i4_s2:"H11cm",i4_s3:"Not for direct heat",i4_s4:"Not dishwasher safe",
- h_ship:"Carrying it home, and shipping",
- ship_lede:"These break. Please talk to us about how you are getting them home; we pack them here.",
- ship_t1:"Shipping abroad",
- ship_b1:"We can send internationally. The cost depends on country and weight, so we quote it at the counter. <b>Teapots break easily in air freight, so we recommend sea freight for those.</b>",
- ship_b2:"Whether customs duty applies on arrival is decided by the rules of the country receiving it. We cannot judge that for you.",
- ship_t2:"About tax-free shopping",
- ship_b3:"<b>We are not a registered tax-free shop.</b> You pay the price with consumption tax included, and no refund is possible at the airport. Please take this into account.",
- h_care:"Using them",
- care_b:"Before the first use, simmer the pot for about twenty minutes in the cloudy water left from rinsing rice; it keeps stains from soaking in. The clay drinks water, so dry pieces thoroughly before putting them away. The fine crazing in the glaze is not a fault — it darkens as you use the piece.",
- h_visit:"Where and when",
- hours:"Hours",hours_v:"10:00–17:30",
- closed:"Closed",closed_v:"Thursdays and the New Year period",
- access:"Getting here",access_v:"About one hour by Kanto bus bound for Mashiko from JR Utsunomiya Station. Get off at Mashiko Sankokan Iriguchi, then 3 minutes on foot.",
- park:"Parking",park_v:"5 spaces, free of charge.",
- addr:"Address",addr_v:"Mashiko, Haga, Tochigi (this address is fictional)",
- cash:"Cash",card:"Card",qr:"QR payment",ic:"Transit IC",
- cta_map:"Open in Maps",
- demo:"Demonstration",
- foot:"This is a demonstration site. The shop is fictional and bears no relation to any real pottery shop. The prices, stock and hours are fictional too."},
-
-"zh-Hant":{kiln:"Mashiko · Tochigi",name:"器 土與灰",
- intro:"陳列的是益子登窯燒製的器皿，由作者寄放於此。即使名稱相同，每一件的顏色與厚度也不一樣。",
- s_open:"營業中",s_shut:"已打烊",s_rest:"本日公休",
- hours_s:"／ 10:00–17:30 ／ 週四公休",
- h_items:"店內陳列",
- items_n:"價格含稅。庫存每日不同，恕不提供預留。",
- i1:"飯碗",i1_b:"灰釉。碗口處修得較薄。",
- i1_s1:"直徑12cm",i1_s2:"高7cm",i1_s3:"可微波",i1_s4:"可洗碗機",
- i2:"茶杯",i2_b:"糠白釉。厚度適中，手持時不易燙。",
- i2_s1:"直徑8cm",i2_s2:"高8cm",i2_s3:"可微波",i2_s4:"可洗碗機",
- i3:"七寸盤",i3_b:"分食或單人份皆宜。柿釉，邊緣有流釉。",
- i3_s1:"直徑21cm",i3_s2:"高3cm",i3_s3:"可微波",i3_s4:"不可洗碗機",
- i4:"急須（茶壺）",i4_b:"兩人份。濾網與壺身一體成形，無法拆卸。",
- i4_s1:"容量300ml",i4_s2:"高11cm",i4_s3:"不可直火",i4_s4:"不可洗碗機",
- h_ship:"帶回與寄送",
- ship_lede:"器皿易碎，請先與我們討論帶回的方式，由店內負責包裝。",
- ship_t1:"寄送海外",
- ship_b1:"可寄送國際件。運費依國家與重量而定，將於現場報價。<b>急須以空運易破損，建議改用海運。</b>",
- ship_b2:"寄達後是否課徵關稅，取決於收件國家的規定，本店無法代為判斷。",
- ship_t2:"關於免稅",
- ship_b3:"<b>本店未登記為免稅店。</b>結帳金額含消費稅，且無法於機場退稅，敬請見諒。",
- h_care:"使用方式",
- care_b:"初次使用前，以洗米水煮約20分鐘，可減少污漬滲入。陶土會吸水，清洗後請充分晾乾再收納。釉面的細小裂紋（貫入）並非瑕疵，隨著使用會逐漸上色。",
- h_visit:"地點與時間",
- hours:"營業時間",hours_v:"10:00〜17:30",
- closed:"公休日",closed_v:"星期四、年末年初",
- access:"交通",access_v:"從JR宇都宮站搭關東巴士「往益子」約1小時，於「益子參考館入口」下車步行3分鐘。",
- park:"停車場",park_v:"5個車位，免費。",
- addr:"地址",addr_v:"栃木縣芳賀郡益子町（此為虛構地址）",
- cash:"現金",card:"信用卡",qr:"QR支付",ic:"交通IC卡",
- cta_map:"開啟地圖",
- demo:"Demonstration",
- foot:"這是示範網站。店家為虛構，與任何實際器皿店無關。價格、庫存與營業時間亦為虛構。"},
-
-"zh-Hans":{kiln:"Mashiko · Tochigi",name:"器 土与灰",
- intro:"陈列的是益子登窑烧制的器皿，由作者寄放于此。即使名称相同，每一件的颜色与厚度也不一样。",
- s_open:"营业中",s_shut:"已打烊",s_rest:"今日休息",
- hours_s:"／ 10:00–17:30 ／ 周四休息",
- h_items:"店内陈列",
- items_n:"价格含税。库存每日不同，恕不提供预留。",
- i1:"饭碗",i1_b:"灰釉。碗口处修得较薄。",
- i1_s1:"直径12cm",i1_s2:"高7cm",i1_s3:"可微波",i1_s4:"可洗碗机",
- i2:"茶杯",i2_b:"糠白釉。厚度适中，手持时不易烫。",
- i2_s1:"直径8cm",i2_s2:"高8cm",i2_s3:"可微波",i2_s4:"可洗碗机",
- i3:"七寸盘",i3_b:"分食或单人份皆宜。柿釉，边缘有流釉。",
- i3_s1:"直径21cm",i3_s2:"高3cm",i3_s3:"可微波",i3_s4:"不可洗碗机",
- i4:"急须（茶壶）",i4_b:"两人份。滤网与壶身一体成形，无法拆卸。",
- i4_s1:"容量300ml",i4_s2:"高11cm",i4_s3:"不可直火",i4_s4:"不可洗碗机",
- h_ship:"带回与寄送",
- ship_lede:"器皿易碎，请先与我们讨论带回的方式，由店内负责包装。",
- ship_t1:"寄送海外",
- ship_b1:"可寄送国际件。运费依国家与重量而定，将于现场报价。<b>急须以空运易破损，建议改用海运。</b>",
- ship_b2:"寄达后是否征收关税，取决于收件国家的规定，本店无法代为判断。",
- ship_t2:"关于免税",
- ship_b3:"<b>本店未登记为免税店。</b>结账金额含消费税，且无法于机场退税，敬请谅解。",
- h_care:"使用方式",
- care_b:"初次使用前，以洗米水煮约20分钟，可减少污渍渗入。陶土会吸水，清洗后请充分晾干再收纳。釉面的细小裂纹（贯入）并非瑕疵，随着使用会逐渐上色。",
- h_visit:"地点与时间",
- hours:"营业时间",hours_v:"10:00〜17:30",
- closed:"休息日",closed_v:"星期四、年末年初",
- access:"交通",access_v:"从JR宇都宫站搭关东巴士「往益子」约1小时，在「益子参考馆入口」下车步行3分钟。",
- park:"停车场",park_v:"5个车位，免费。",
- addr:"地址",addr_v:"栃木县芳贺郡益子町（此为虚构地址）",
- cash:"现金",card:"信用卡",qr:"QR支付",ic:"交通IC卡",
- cta_map:"打开地图",
- demo:"Demonstration",
- foot:"这是演示网站。店家为虚构，与任何实际器皿店无关。价格、库存与营业时间也均为虚构。"},
-
-ko:{kiln:"Mashiko · Tochigi",name:"器 흙과 재",
- intro:"마시코의 오름가마에서 구운 그릇을 만든 이에게 맡아 진열하고 있습니다. 같은 이름의 그릇이라도 하나하나 색과 두께가 다릅니다.",
- s_open:"열려 있습니다",s_shut:"닫혀 있습니다",s_rest:"오늘은 휴무",
- hours_s:"/ 10:00–17:30 / 목요일 휴무",
- h_items:"진열된 것",
- items_n:"가격은 세금 포함입니다. 재고는 날마다 달라지며, 따로 맡아 두지는 않습니다.",
- i1:"밥그릇",i1_b:"재유. 입이 닿는 부분만 얇게 마무리했습니다.",
- i1_s1:"지름 12cm",i1_s2:"높이 7cm",i1_s3:"전자레인지 가능",i1_s4:"식기세척기 가능",
- i2:"찻잔",i2_b:"누카백유. 손에 들었을 때 뜨겁지 않은 두께입니다.",
- i2_s1:"지름 8cm",i2_s2:"높이 8cm",i2_s3:"전자레인지 가능",i2_s4:"식기세척기 가능",
- i3:"21cm 접시",i3_b:"나눠 담기에도 일인분에도. 감유로, 가장자리에 흐름이 있습니다.",
- i3_s1:"지름 21cm",i3_s2:"높이 3cm",i3_s3:"전자레인지 가능",i3_s4:"식기세척기 불가",
- i4:"차주전자",i4_b:"두 사람분. 거름망이 흙과 한 몸이라 분리되지 않습니다.",
- i4_s1:"용량 300ml",i4_s2:"높이 11cm",i4_s3:"직화 불가",i4_s4:"식기세척기 불가",
- h_ship:"가져가기와 보내기",
- ship_lede:"깨지는 물건입니다. 어떻게 가져가실지 먼저 상의해 주세요. 포장은 가게에서 합니다.",
- ship_t1:"해외로 보내기",
- ship_b1:"국제 배송이 가능합니다. 요금은 나라와 무게에 따라 달라지므로 그 자리에서 알려 드립니다. <b>차주전자는 항공편에서 잘 깨지므로 선편을 권합니다.</b>",
- ship_b2:"도착한 짐에 관세가 붙는지는 받으시는 나라의 규정에 따릅니다. 저희가 판단할 수 없습니다.",
- ship_t2:"면세에 대하여",
- ship_b3:"<b>저희는 면세점으로 등록되어 있지 않습니다.</b> 소비세가 포함된 금액으로 결제하시게 되며, 공항에서의 환급도 불가능합니다. 미리 양해 부탁드립니다.",
- h_care:"쓰는 법",
- care_b:"처음 쓰시기 전에 쌀뜨물에 20분쯤 끓이면 얼룩이 잘 배지 않습니다. 흙이 물을 머금으므로 씻은 뒤에는 충분히 말려서 보관해 주세요. 유약의 잔금(관입)은 흠이 아니라, 쓰는 동안 색이 들어갑니다.",
- h_visit:"장소와 시간",
- hours:"영업시간",hours_v:"10:00〜17:30",
- closed:"휴무일",closed_v:"목요일, 연말연시",
- access:"오시는 길",access_v:"JR 우쓰노미야역에서 간토버스 「마시코행」으로 약 1시간, 「마시코산코칸 이리구치」 하차 후 도보 3분.",
- park:"주차장",park_v:"5대, 무료.",
- addr:"주소",addr_v:"도치기현 하가군 마시코마치 (가상의 주소입니다)",
- cash:"현금",card:"카드",qr:"QR 결제",ic:"교통 IC",
- cta_map:"지도 열기",
- demo:"Demonstration",
- foot:"영업용 데모 사이트입니다. 가상의 가게이며 실제 그릇 가게와는 관계가 없습니다. 가격, 재고, 영업시간도 모두 가상입니다."}
-};
-
-const el=(t,c,x)=>{const n=document.createElement(t); if(c)n.className=c; if(x!=null)n.textContent=x; return n;};
-/* <b> だけを許す簡単な差し込み。属性は一切通さない */
-function rich(node,s){
-  node.textContent="";
-  s.split(/(<b>.*?<\/b>)/g).forEach(part=>{
-    if(!part) return;
-    const m=part.match(/^<b>(.*)<\/b>$/);
-    if(m) node.appendChild(el("b",null,m[1]));
-    else node.appendChild(document.createTextNode(part));
-  });
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={"ja":{"kiln":"Mashiko · Tochigi","name":"器 土と灰","intro":"益子の登り窯で焼いた器を、作り手から預かって並べています。同じ名前の器でも、一つずつ色と厚みが違います。","s_open":"開いています","s_shut":"閉まっています","s_rest":"本日は定休日","hours_s":"／ 10:00–17:30 ／ 木曜休み","h_items":"並んでいるもの","items_n":"値段は税込です。在庫は日によって変わります。お取り置きは承っていません。","i1":"飯碗","i1_b":"ご飯茶碗。灰釉で、口のところだけ薄く仕上げています。","i1_s1":"径12cm","i1_s2":"高7cm","i1_s3":"電子レンジ可","i1_s4":"食洗機可","i2":"湯呑","i2_b":"お茶用。糠白釉。手に持ったとき熱くなりにくい厚みです。","i2_s1":"径8cm","i2_s2":"高8cm","i2_s3":"電子レンジ可","i2_s4":"食洗機可","i3":"七寸皿","i3_b":"取り分けにも一人前にも。柿釉で、縁に流れがあります。","i3_s1":"径21cm","i3_s2":"高3cm","i3_s3":"電子レンジ可","i3_s4":"食洗機不可","i4":"急須","i4_b":"二人分。茶こしは陶器の一体型で、取り外せません。","i4_s1":"容量300ml","i4_s2":"高11cm","i4_s3":"直火不可","i4_s4":"食洗機不可","h_ship":"持ち帰りと、送ること","ship_lede":"割れものなので、持ち帰り方を先にご相談ください。店で梱包します。","ship_t1":"海外へ送る","ship_b1":"国際便でお送りできます。送料は国と重さで変わるので、その場でお見積りします。<b>急須は航空便で割れやすいため、船便をお勧めしています。</b>","ship_b2":"お送りした荷物に関税がかかるかどうかは、お受け取りになる国の決まりによります。こちらでは判断できません。","ship_t2":"免税について","ship_b3":"<b>当店は免税店の登録をしていません。</b>消費税を含んだ価格でのお支払いになります。空港での払い戻しもできません。あらかじめご了承ください。","h_care":"使い方","care_b":"はじめにお使いになる前、米のとぎ汁で20分ほど煮ていただくと、汚れが染み込みにくくなります。土が水を吸うので、洗ったあとはよく乾かしてからしまってください。貫入（釉薬の細かいひび）は欠陥ではなく、使ううちに色が入ります。","h_visit":"場所と時間","hours":"営業時間","hours_v":"10:00〜17:30","closed":"定休日","closed_v":"木曜日、年末年始","access":"行き方","access_v":"JR宇都宮駅から関東バス「益子行」で約1時間、「益子参考館入口」下車、徒歩3分。","park":"駐車場","park_v":"5台、無料。","addr":"所在地","addr_v":"栃木県芳賀郡益子町（架空の住所です）","cash":"現金","card":"カード","qr":"QR決済","ic":"交通系IC","cta_map":"地図を開く","demo":"Demonstration","foot":"これは営業用のデモサイトです。架空の店舗で、実在の器店とは関係ありません。価格・在庫・営業時間もすべて架空のものです。","cap_shop":"店内のようす","cap_kiln":"器を焼く、益子の登り窯","s_wait":"10:00に開きます"},"en":{"kiln":"Mashiko · Tochigi","name":"Tsuchi to Hai","intro":"Pots fired in the Mashiko climbing kilns, left with us by their makers. Even two pots of the same name differ in colour and thickness.","s_open":"Open","s_shut":"Closed","s_rest":"Closed today","hours_s":"/ 10:00–17:30 / closed Thursdays","h_items":"On the shelves","items_n":"Prices include tax. What is in stock changes day to day. We cannot hold items.","i1":"Rice bowl","i1_b":"Ash glaze, thinned at the rim so it sits lightly on the lip.","i1_s1":"⌀12cm","i1_s2":"H7cm","i1_s3":"Microwave safe","i1_s4":"Dishwasher safe","i2":"Tea cup","i2_b":"Nuka white glaze. Thick enough that it does not burn the hand.","i2_s1":"⌀8cm","i2_s2":"H8cm","i2_s3":"Microwave safe","i2_s4":"Dishwasher safe","i3":"Plate, 21cm","i3_b":"For sharing or for one. Kaki glaze, running at the rim.","i3_s1":"⌀21cm","i3_s2":"H3cm","i3_s3":"Microwave safe","i3_s4":"Not dishwasher safe","i4":"Teapot","i4_b":"For two. The strainer is part of the clay body and cannot be removed.","i4_s1":"300ml","i4_s2":"H11cm","i4_s3":"Not for direct heat","i4_s4":"Not dishwasher safe","h_ship":"Carrying it home, and shipping","ship_lede":"These break. Please talk to us about how you are getting them home; we pack them here.","ship_t1":"Shipping abroad","ship_b1":"We can send internationally. The cost depends on country and weight, so we quote it at the counter. <b>Teapots break easily in air freight, so we recommend sea freight for those.</b>","ship_b2":"Whether customs duty applies on arrival is decided by the rules of the country receiving it. We cannot judge that for you.","ship_t2":"About tax-free shopping","ship_b3":"<b>We are not a registered tax-free shop.</b> You pay the price with consumption tax included, and no refund is possible at the airport. Please take this into account.","h_care":"Using them","care_b":"Before the first use, simmer the pot for about twenty minutes in the cloudy water left from rinsing rice; it keeps stains from soaking in. The clay drinks water, so dry pieces thoroughly before putting them away. The fine crazing in the glaze is not a fault — it darkens as you use the piece.","h_visit":"Where and when","hours":"Hours","hours_v":"10:00–17:30","closed":"Closed","closed_v":"Thursdays and the New Year period","access":"Getting here","access_v":"About one hour by Kanto bus bound for Mashiko from JR Utsunomiya Station. Get off at Mashiko Sankokan Iriguchi, then 3 minutes on foot.","park":"Parking","park_v":"5 spaces, free of charge.","addr":"Address","addr_v":"Mashiko, Haga, Tochigi (this address is fictional)","cash":"Cash","card":"Card","qr":"QR payment","ic":"Transit IC","cta_map":"Open in Maps","demo":"Demonstration","foot":"This is a demonstration site. The shop is fictional and bears no relation to any real pottery shop. The prices, stock and hours are fictional too.","cap_shop":"Inside the shop","cap_kiln":"A climbing kiln in Mashiko, where the pieces are fired","s_wait":"Opens at 10:00"},"zh-Hant":{"kiln":"Mashiko · Tochigi","name":"器 土與灰","intro":"陳列的是益子登窯燒製的器皿，由作者寄放於此。即使名稱相同，每一件的顏色與厚度也不一樣。","s_open":"營業中","s_shut":"已打烊","s_rest":"本日公休","hours_s":"／ 10:00–17:30 ／ 週四公休","h_items":"店內陳列","items_n":"價格含稅。庫存每日不同，恕不提供預留。","i1":"飯碗","i1_b":"灰釉。碗口處修得較薄。","i1_s1":"直徑12cm","i1_s2":"高7cm","i1_s3":"可微波","i1_s4":"可洗碗機","i2":"茶杯","i2_b":"糠白釉。厚度適中，手持時不易燙。","i2_s1":"直徑8cm","i2_s2":"高8cm","i2_s3":"可微波","i2_s4":"可洗碗機","i3":"七寸盤","i3_b":"分食或單人份皆宜。柿釉，邊緣有流釉。","i3_s1":"直徑21cm","i3_s2":"高3cm","i3_s3":"可微波","i3_s4":"不可洗碗機","i4":"急須（茶壺）","i4_b":"兩人份。濾網與壺身一體成形，無法拆卸。","i4_s1":"容量300ml","i4_s2":"高11cm","i4_s3":"不可直火","i4_s4":"不可洗碗機","h_ship":"帶回與寄送","ship_lede":"器皿易碎，請先與我們討論帶回的方式，由店內負責包裝。","ship_t1":"寄送海外","ship_b1":"可寄送國際件。運費依國家與重量而定，將於現場報價。<b>急須以空運易破損，建議改用海運。</b>","ship_b2":"寄達後是否課徵關稅，取決於收件國家的規定，本店無法代為判斷。","ship_t2":"關於免稅","ship_b3":"<b>本店未登記為免稅店。</b>結帳金額含消費稅，且無法於機場退稅，敬請見諒。","h_care":"使用方式","care_b":"初次使用前，以洗米水煮約20分鐘，可減少污漬滲入。陶土會吸水，清洗後請充分晾乾再收納。釉面的細小裂紋（貫入）並非瑕疵，隨著使用會逐漸上色。","h_visit":"地點與時間","hours":"營業時間","hours_v":"10:00〜17:30","closed":"公休日","closed_v":"星期四、年末年初","access":"交通","access_v":"從JR宇都宮站搭關東巴士「往益子」約1小時，於「益子參考館入口」下車步行3分鐘。","park":"停車場","park_v":"5個車位，免費。","addr":"地址","addr_v":"栃木縣芳賀郡益子町（此為虛構地址）","cash":"現金","card":"信用卡","qr":"QR支付","ic":"交通IC卡","cta_map":"開啟地圖","demo":"Demonstration","foot":"這是示範網站。店家為虛構，與任何實際器皿店無關。價格、庫存與營業時間亦為虛構。","cap_shop":"店內","cap_kiln":"燒製器物的益子登窯","s_wait":"10:00 開門"},"zh-Hans":{"kiln":"Mashiko · Tochigi","name":"器 土与灰","intro":"陈列的是益子登窑烧制的器皿，由作者寄放于此。即使名称相同，每一件的颜色与厚度也不一样。","s_open":"营业中","s_shut":"已打烊","s_rest":"今日休息","hours_s":"／ 10:00–17:30 ／ 周四休息","h_items":"店内陈列","items_n":"价格含税。库存每日不同，恕不提供预留。","i1":"饭碗","i1_b":"灰釉。碗口处修得较薄。","i1_s1":"直径12cm","i1_s2":"高7cm","i1_s3":"可微波","i1_s4":"可洗碗机","i2":"茶杯","i2_b":"糠白釉。厚度适中，手持时不易烫。","i2_s1":"直径8cm","i2_s2":"高8cm","i2_s3":"可微波","i2_s4":"可洗碗机","i3":"七寸盘","i3_b":"分食或单人份皆宜。柿釉，边缘有流釉。","i3_s1":"直径21cm","i3_s2":"高3cm","i3_s3":"可微波","i3_s4":"不可洗碗机","i4":"急须（茶壶）","i4_b":"两人份。滤网与壶身一体成形，无法拆卸。","i4_s1":"容量300ml","i4_s2":"高11cm","i4_s3":"不可直火","i4_s4":"不可洗碗机","h_ship":"带回与寄送","ship_lede":"器皿易碎，请先与我们讨论带回的方式，由店内负责包装。","ship_t1":"寄送海外","ship_b1":"可寄送国际件。运费依国家与重量而定，将于现场报价。<b>急须以空运易破损，建议改用海运。</b>","ship_b2":"寄达后是否征收关税，取决于收件国家的规定，本店无法代为判断。","ship_t2":"关于免税","ship_b3":"<b>本店未登记为免税店。</b>结账金额含消费税，且无法于机场退税，敬请谅解。","h_care":"使用方式","care_b":"初次使用前，以洗米水煮约20分钟，可减少污渍渗入。陶土会吸水，清洗后请充分晾干再收纳。釉面的细小裂纹（贯入）并非瑕疵，随着使用会逐渐上色。","h_visit":"地点与时间","hours":"营业时间","hours_v":"10:00〜17:30","closed":"休息日","closed_v":"星期四、年末年初","access":"交通","access_v":"从JR宇都宫站搭关东巴士「往益子」约1小时，在「益子参考馆入口」下车步行3分钟。","park":"停车场","park_v":"5个车位，免费。","addr":"地址","addr_v":"栃木县芳贺郡益子町（此为虚构地址）","cash":"现金","card":"信用卡","qr":"QR支付","ic":"交通IC卡","cta_map":"打开地图","demo":"Demonstration","foot":"这是演示网站。店家为虚构，与任何实际器皿店无关。价格、库存与营业时间也均为虚构。","cap_shop":"店内","cap_kiln":"烧制器物的益子登窑","s_wait":"10:00 开门"},"ko":{"kiln":"Mashiko · Tochigi","name":"器 흙과 재","intro":"마시코의 오름가마에서 구운 그릇을 만든 이에게 맡아 진열하고 있습니다. 같은 이름의 그릇이라도 하나하나 색과 두께가 다릅니다.","s_open":"열려 있습니다","s_shut":"닫혀 있습니다","s_rest":"오늘은 휴무","hours_s":"/ 10:00–17:30 / 목요일 휴무","h_items":"진열된 것","items_n":"가격은 세금 포함입니다. 재고는 날마다 달라지며, 따로 맡아 두지는 않습니다.","i1":"밥그릇","i1_b":"재유. 입이 닿는 부분만 얇게 마무리했습니다.","i1_s1":"지름 12cm","i1_s2":"높이 7cm","i1_s3":"전자레인지 가능","i1_s4":"식기세척기 가능","i2":"찻잔","i2_b":"누카백유. 손에 들었을 때 뜨겁지 않은 두께입니다.","i2_s1":"지름 8cm","i2_s2":"높이 8cm","i2_s3":"전자레인지 가능","i2_s4":"식기세척기 가능","i3":"21cm 접시","i3_b":"나눠 담기에도 일인분에도. 감유로, 가장자리에 흐름이 있습니다.","i3_s1":"지름 21cm","i3_s2":"높이 3cm","i3_s3":"전자레인지 가능","i3_s4":"식기세척기 불가","i4":"차주전자","i4_b":"두 사람분. 거름망이 흙과 한 몸이라 분리되지 않습니다.","i4_s1":"용량 300ml","i4_s2":"높이 11cm","i4_s3":"직화 불가","i4_s4":"식기세척기 불가","h_ship":"가져가기와 보내기","ship_lede":"깨지는 물건입니다. 어떻게 가져가실지 먼저 상의해 주세요. 포장은 가게에서 합니다.","ship_t1":"해외로 보내기","ship_b1":"국제 배송이 가능합니다. 요금은 나라와 무게에 따라 달라지므로 그 자리에서 알려 드립니다. <b>차주전자는 항공편에서 잘 깨지므로 선편을 권합니다.</b>","ship_b2":"도착한 짐에 관세가 붙는지는 받으시는 나라의 규정에 따릅니다. 저희가 판단할 수 없습니다.","ship_t2":"면세에 대하여","ship_b3":"<b>저희는 면세점으로 등록되어 있지 않습니다.</b> 소비세가 포함된 금액으로 결제하시게 되며, 공항에서의 환급도 불가능합니다. 미리 양해 부탁드립니다.","h_care":"쓰는 법","care_b":"처음 쓰시기 전에 쌀뜨물에 20분쯤 끓이면 얼룩이 잘 배지 않습니다. 흙이 물을 머금으므로 씻은 뒤에는 충분히 말려서 보관해 주세요. 유약의 잔금(관입)은 흠이 아니라, 쓰는 동안 색이 들어갑니다.","h_visit":"장소와 시간","hours":"영업시간","hours_v":"10:00〜17:30","closed":"휴무일","closed_v":"목요일, 연말연시","access":"오시는 길","access_v":"JR 우쓰노미야역에서 간토버스 「마시코행」으로 약 1시간, 「마시코산코칸 이리구치」 하차 후 도보 3분.","park":"주차장","park_v":"5대, 무료.","addr":"주소","addr_v":"도치기현 하가군 마시코마치 (가상의 주소입니다)","cash":"현금","card":"카드","qr":"QR 결제","ic":"교통 IC","cta_map":"지도 열기","demo":"Demonstration","foot":"영업용 데모 사이트입니다. 가상의 가게이며 실제 그릇 가게와는 관계가 없습니다. 가격, 재고, 영업시간도 모두 가상입니다.","cap_shop":"가게 안","cap_kiln":"그릇을 굽는 마시코의 오름가마","s_wait":"10:00에 엽니다"}};
+/* 東京時間で、木曜休み・10:00〜17:30 を判定 */
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,m:(+p.hour)*60+(+p.minute)};
 }
-
 function state(){
-  const d=new Date(), w=d.getDay();
-  if(SHUT.indexOf(w)>=0) return "rest";
-  const m=d.getHours()*60+d.getMinutes();
-  return (m>=OPEN_MIN && m<CLOSE_MIN) ? "open" : "shut";
+  const n=now();
+  if(n.wd==="Thu") return "rest";
+  if(n.m<600) return "wait";
+  return n.m<1050 ? "open" : "shut";
 }
-
-function build(t){
-  const lg=document.getElementById("ledger"); lg.textContent="";
-  for(const it of ITEMS){
-    const li=el("li","item");
-    const fig=el("div","fig"); fig.innerHTML=SHAPES[it.sh];
-    li.appendChild(fig);
-    li.appendChild(el("p","no",it.no));
-    li.appendChild(el("p","it-n",t[it.id]));
-    li.appendChild(el("p","it-b",t[it.id+"_b"]));
-    const sp=el("ul","spec");
-    for(let i=1;i<=4;i++){ const v=t[it.id+"_s"+i]; if(v) sp.appendChild(el("li",null,v)); }
-    li.appendChild(sp);
-    li.appendChild(el("p","price","¥"+it.p));
-    lg.appendChild(li);
-  }
-  const rw=document.getElementById("rows"); rw.textContent="";
-  for(const k of ROWS){ rw.appendChild(el("dt",null,t[k])); rw.appendChild(el("dd",null,t[k+"_v"])); }
-
-  const tn=document.getElementById("tender"); tn.textContent="";
-  for(const p of PAY){
-    const li=el("li"); li.dataset.ok=String(p.ok);
-    li.appendChild(el("i",null,p.ok?"○":"×"));
-    li.appendChild(el("span",null,t[p.id]));
-    tn.appendChild(li);
-  }
-}
-
 function apply(code){
-  const t=T[code];
-  for(const n of document.querySelectorAll("[data-k]")){
-    const v=t[n.dataset.k]; if(v==null) continue;
-    if(v.indexOf("<b>")>=0) rich(n,v); else n.textContent=v;
-  }
-  build(t);
-  const st=state();
-  document.getElementById("st").textContent = st==="open"?t.s_open:(st==="rest"?t.s_rest:t.s_shut);
+  const t=T[code]||T.ja;
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  document.querySelectorAll("[data-kh]").forEach(n=>{ const v=t[n.dataset.kh]; if(v!=null) n.innerHTML=v; });
+  const s=state(); document.getElementById("open").dataset.s=s;
+  document.getElementById("st").textContent=t[{open:"s_open",shut:"s_shut",rest:"s_rest",wait:"s_wait"}[s]];
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); }
   document.documentElement.lang=code;
-  for(const b of document.querySelectorAll("#lb button")) b.setAttribute("aria-pressed",String(b.dataset.lang===code));
-  document.title=t.name;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem("utsuwa-lang",code); }catch(e){}
 }
-
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem("utsuwa-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
 const lb=document.getElementById("lb");
-for(const [code,label] of LANGS){
-  const b=el("button",null,label); b.type="button"; b.dataset.lang=code;
-  b.addEventListener("click",()=>apply(code));
-  lb.appendChild(b);
-}
-apply("ja");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+apply(firstLang());
 </script>
 </body>
 </html>
