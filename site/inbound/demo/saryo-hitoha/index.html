@@ -5,386 +5,364 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の甘味処「茶寮 ひとは」のデモサイトです。実在の店舗ではありません。">
-<meta name="theme-color" content="#f3eee4">
+<meta name="theme-color" content="#fffaf2">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="img/01-garden.webp" fetchpriority="high">
 <title>茶寮 ひとは</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700;900&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;family=Cormorant+Garamond:ital,wght@0,500;1,500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500&amp;family=Noto+Sans+JP:wght@400;500&amp;family=Cormorant+Garamond:wght@500&amp;display=swap">
 <style>
-/* 茶寮 ひとは — 庭と光
-   和紙の地に、苔と抹茶の緑、小豆色を一点。開くと障子が左右に開き、庭に木漏れ日が揺れる。
-   スクロールすると写真が枠の中でゆっくり動き、品書きは横に流れる。
-   文字はHTMLに直接書いてあり、JSなしでも読める。動きはCSSのみ。「動きを減らす」設定では止める。 */
+/* 茶寮 ひとは — 見本：はちとワルツ（projects/inbound-web/design/hitoha-DESIGN.md）
+   生成りの地に茶寄りの黒、飾りは抹茶の緑。上の辺だけアーチの写真と、輪の連なる飾り。
+   最初の画面は固定で、中身がその上をすべる。PCは左にメニュー、右に縦書きの屋号、真ん中に416pxの列。
+   動きの主役は、横にゆっくり流れる甘味の写真。「動きを減らす」設定では止めて、指で送れるようにする。 */
 :root{
-  --washi:#f3eee4;--washi-2:#e9e2d4;--paper:#fbf8f1;--sumi:#23211d;--sumi-2:#5b564d;--sumi-3:#8d867a;
-  --koke:#3e4a2c;--matcha:#6f8233;--azuki:#8a3f36;--line:#d8cfbf;
-  --f-min:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
-  --f-got:"Zen Kaku Gothic New",system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;
-  --f-lat:"Cormorant Garamond","Times New Roman",serif;
-  --gl:max(18px,env(safe-area-inset-left,0px));--gr:max(18px,env(safe-area-inset-right,0px));
+  --paper:#fffaf2;--ink:#231815;--moss:#6b7536;--moss-d:#5a632c;--sub:#6d625a;--line:rgba(35,24,21,.16);
+  --serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;
+  --lat:"Cormorant Garamond","Noto Serif JP",serif;
+  --colw:416px;
+  --ring-h:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Cpath d='M0 34C14 34 30 28 30 16C30 6 22 2 18 2C14 2 6 6 6 16C6 28 22 34 36 34' fill='none' stroke='%236b7536' stroke-width='1.3'/%3E%3C/svg%3E");
+  --ring-v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M34 0C34 14 28 30 16 30C6 30 2 22 2 18C2 14 6 6 16 6C28 6 34 22 34 36' fill='none' stroke='%236b7536' stroke-width='1.3'/%3E%3C/svg%3E");
+  --ring-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Cpath d='M0 34C14 34 30 28 30 16C30 6 22 2 18 2C14 2 6 6 6 16C6 28 22 34 36 34' fill='none' stroke='%23fffaf2' stroke-width='1.3'/%3E%3C/svg%3E");
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:60px}
-body{margin:0;background:var(--washi);color:var(--sumi);font-family:var(--f-got);font-size:15.5px;line-height:1.9;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-:lang(ko) body,body:lang(ko){font-family:var(--f-got),"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
-:lang(zh-Hant) body,body:lang(zh-Hant){font-family:var(--f-got),"PingFang TC","Microsoft JhengHei",sans-serif}
-:lang(zh-Hans) body,body:lang(zh-Hans){font-family:var(--f-got),"PingFang SC","Microsoft YaHei",sans-serif}
-img{display:block;max-width:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 14px/1.75 var(--sans);letter-spacing:.08em;-webkit-font-smoothing:antialiased}
+:lang(en) body,body:lang(en){letter-spacing:.02em}
+:lang(ko) body,body:lang(ko){font-family:var(--sans),"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:.02em}
+:lang(zh-Hant) body,body:lang(zh-Hant){font-family:var(--sans),"PingFang TC","Microsoft JhengHei",sans-serif}
+:lang(zh-Hans) body,body:lang(zh-Hans){font-family:var(--sans),"PingFang SC","Microsoft YaHei",sans-serif}
+img{display:block;max-width:100%;height:auto}
 a{color:inherit}
+p,h1,h2,h3{margin:0}
 [hidden]{display:none!important}
-.c{max-width:64rem;margin:0 auto;padding-left:var(--gl);padding-right:var(--gr)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--moss);outline-offset:3px}
 
-/* 上の帯 */
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rgba(243,238,228,.9);border-bottom:1px solid var(--line);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:var(--washi)}
-.bar .c{display:flex;align-items:center;gap:12px;max-width:72rem;min-height:48px}
-.mark{display:flex;align-items:center;gap:9px;font:700 15px/1 var(--f-min);letter-spacing:.16em;text-decoration:none;white-space:nowrap}
-.mark i{width:10px;height:10px;border-radius:50%;background:var(--matcha)}
-.nav{display:none;gap:22px;margin-left:auto;font-size:13px}
-.nav a{text-decoration:none;color:var(--sumi-2)}
-.nav a:hover{color:var(--sumi)}
-.lang{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;margin-right:-6px}
-.lang::-webkit-scrollbar{display:none}
-.lang button{flex:none;padding:8px 7px;background:none;border:0;border-bottom:1px solid transparent;color:var(--sumi-3);
-  font:500 12px/1.4 var(--f-got);cursor:pointer;white-space:nowrap}
-.lang button:hover{color:var(--sumi)}
-.lang button[aria-pressed="true"]{color:var(--sumi);border-bottom-color:var(--matcha)}
-@media (min-width:1000px){.nav{display:flex}.lang{margin-left:28px}}
+/* 輪の飾り */
+.rings{height:40px;background:var(--ring-h) 0 50%/36px 40px repeat-x}
 
-/* 写真の枠 */
-.frame{position:relative;overflow:hidden;border-radius:2px;background:var(--washi-2)}
-.frame img{width:100%;height:118%;object-fit:cover}
-.cap{margin:10px 0 0;font-size:12.5px;line-height:1.7;color:var(--sumi-3)}
+/* 1. 最初の画面：固定。中身がその上をすべる */
+.hero{position:sticky;top:0;z-index:0;height:100svh;min-height:560px;display:flex;flex-direction:column;background:var(--paper)}
+.hero .rings{flex:none;margin-top:10px}
+.shoulder{flex:none;display:flex;justify-content:space-between;padding:4px 28px 0;font:500 11px/1 var(--sans);letter-spacing:.24em;color:var(--moss)}
+.arch{position:relative;flex:1;margin-top:8px;border-radius:50% 50% 0 0/min(130px,18vw) min(130px,18vw) 0 0;overflow:hidden;background:#3c3a2c}
+.arch img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.arch::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,10,0) 45%,rgba(20,18,10,.35))}
+.tags{position:absolute;z-index:2;left:clamp(16px,5vw,64px);top:clamp(110px,26%,220px);display:grid;gap:10px;justify-items:start;max-width:calc(100% - 140px)}
+.tags > span{padding:3px 10px;border:1px solid rgba(255,250,242,.85);color:#fffaf2;background:rgba(35,24,21,.18);font:500 12.5px/1.7 var(--serif);letter-spacing:.08em}
+.now i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b9b2a4;margin-right:8px;vertical-align:1px}
+.now[data-open="true"] i{background:#c9df7e}
+.nm{position:absolute;z-index:2;right:clamp(18px,6vw,90px);bottom:clamp(28px,8vh,80px);display:flex;gap:10px;align-items:flex-start;color:#fffaf2;writing-mode:vertical-rl}
+.nm b{font:500 clamp(54px,8vw,92px)/1.05 var(--serif);letter-spacing:.06em}
+.nm small{font:500 clamp(16px,1.8vw,21px)/1 var(--serif);letter-spacing:.4em;padding-top:8px}
+.top-lang{position:absolute;z-index:3;right:14px;top:52px}
+@media (max-width:999px){.shoulder{visibility:hidden}}
+@media (min-width:1000px){.top-lang{display:none}}
 
-/* 最初の画面 */
-.hero{position:relative;height:min(90svh,820px);min-height:520px;overflow:hidden;background:var(--koke)}
-.hero-img{position:absolute;inset:-6% 0 0;overflow:hidden}
-.hero-img img{width:100%;height:100%;object-fit:cover;object-position:56% 60%}
-.komorebi{position:absolute;inset:-20%;pointer-events:none;mix-blend-mode:soft-light;opacity:.75;background:
-  radial-gradient(18% 14% at 22% 30%,rgba(255,250,220,.9),transparent 70%),
-  radial-gradient(12% 10% at 64% 22%,rgba(255,250,220,.8),transparent 70%),
-  radial-gradient(22% 16% at 78% 58%,rgba(255,250,220,.7),transparent 70%),
-  radial-gradient(14% 12% at 36% 72%,rgba(255,250,220,.75),transparent 70%)}
-.hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:
-  radial-gradient(70% 55% at 100% 0%,rgba(18,20,12,.62),rgba(18,20,12,0) 70%),
-  linear-gradient(180deg,rgba(20,22,14,.1),rgba(20,22,14,0) 35%,rgba(20,22,14,0) 52%,rgba(20,22,14,.62))}
-.shoji{display:none;position:absolute;top:0;bottom:0;width:50.5%;z-index:6;background:
-  linear-gradient(90deg,transparent calc(100% - 3px),rgba(120,100,70,.35) 0) 0 0/25% 100%,
-  linear-gradient(0deg,transparent calc(100% - 3px),rgba(120,100,70,.35) 0) 0 0/100% 16.6%,#f6f1e6}
-.shoji.l{left:0;border-right:6px solid #b9a481}.shoji.r{right:0;border-left:6px solid #b9a481}
-.nm{position:absolute;z-index:5;top:clamp(28px,7vw,64px);right:var(--gr);margin:0;writing-mode:vertical-rl;color:#fbf8f1;
-  font-family:var(--f-min);font-weight:900;font-size:clamp(54px,15vw,112px);line-height:1.05;letter-spacing:.14em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
-.nm small{display:block;font-size:.3em;font-weight:500;letter-spacing:.5em;margin-left:.35em;opacity:.92}
-.nm b{display:inline-block;font-weight:inherit}
-.hero-in{position:absolute;inset:0;z-index:4;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
-  max-width:72rem;margin:0 auto;padding:0 var(--gr) 28px var(--gl);color:#fbf8f1}
-.hero-meta{display:grid;gap:4px;font-size:13px;letter-spacing:.05em;text-shadow:0 1px 12px rgba(0,0,0,.45);min-width:0}
-.hero-meta .lat{font:italic 500 18px/1.2 var(--f-lat);letter-spacing:.12em}
-.now{margin-top:8px;justify-self:start;display:inline-flex;align-items:center;gap:9px;padding:6px 13px 6px 11px;border:1px solid rgba(251,248,241,.5);
-  background:rgba(20,22,14,.3);font-size:13px;text-shadow:none}
-.now i{width:7px;height:7px;border-radius:50%;background:#c9c2b4;flex:none}
-.now[data-open="true"] i{background:#b5cc6a;box-shadow:0 0 0 3px rgba(181,204,106,.3)}
-.scroll{writing-mode:vertical-rl;font:500 11px/1 var(--f-lat);letter-spacing:.3em;display:flex;align-items:center;gap:10px;flex:none}
-.scroll i{display:block;width:1px;height:46px;background:rgba(251,248,241,.5);position:relative;overflow:hidden}
-.scroll i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:#fbf8f1}
+/* 2. PCの3列 */
+.wrap{position:relative;z-index:1;background:var(--paper)}
+.side-l,.side-r{display:none}
+@media (min-width:1000px){
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) var(--colw) minmax(0,1fr)}
+  .side-l,.side-r{display:flex;position:sticky;top:0;height:100vh;flex-direction:column;justify-content:center}
+  .side-l{padding-left:clamp(32px,6vw,90px);gap:30px}
+  .side-l ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+  .side-l a{text-decoration:none;display:flex;align-items:baseline;gap:12px}
+  .side-l a b{font:500 30px/1.2 var(--lat);letter-spacing:.3em;color:var(--moss)}
+  .side-l a span{font:500 11px/1 var(--sans);letter-spacing:.12em;color:var(--sub)}
+  .side-l a:hover b{color:var(--ink)}
+  .side-r{align-items:center}
+  .side-r .nm{position:static;color:var(--ink)}
+  .side-r .nm b{font-size:72px}
+  .side-r .nm small{font-size:18px}
+  .col{position:relative;padding:0 40px}
+  .col::before,.col::after{content:"";position:absolute;top:0;bottom:0;width:26px;background:var(--ring-v) 50% 0/26px 24px repeat-y;pointer-events:none}
+  .col::before{left:0}.col::after{right:0}
+}
+.col{min-width:0}
 
-/* 見出し */
-.sec{padding:clamp(80px,14vw,140px) 0 0}
-.eyebrow{margin:0;font:italic 500 15px/1 var(--f-lat);letter-spacing:.2em;color:var(--matcha)}
-h2{margin:12px 0 0;font:700 clamp(28px,7vw,44px)/1.35 var(--f-min);letter-spacing:.08em;text-wrap:balance}
-.lede{margin:18px 0 0;max-width:32em;color:var(--sumi-2)}
+/* 言語 */
+.lang{display:flex;flex-wrap:wrap;gap:2px}
+.lang button{padding:4px 7px;border:0;border-bottom:1px solid transparent;background:none;color:var(--sub);cursor:pointer;font:500 12px/1.4 var(--sans);letter-spacing:.04em}
+.lang button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.top-lang button{color:rgba(255,250,242,.8)}
+.top-lang button[aria-pressed="true"]{color:#fffaf2;border-bottom-color:#fffaf2}
+.top-lang{background:rgba(35,24,21,.28);border-radius:99px;padding:2px 6px}
+.side-l .now{font-size:12px;color:var(--sub);max-width:260px;line-height:1.7}
 
-/* はじめに */
-.intro{display:grid;gap:34px;align-items:center}
-.intro-t{margin:0;font:500 clamp(22px,5.8vw,30px)/2.1 var(--f-min);letter-spacing:.14em}
-.intro-t span{display:block}
-.intro-t:not(:lang(ja)),h2:not(:lang(ja)){letter-spacing:.02em}
-.intro-t:not(:lang(ja)){line-height:1.55}
-.intro .frame{aspect-ratio:4/5}
-@media (min-width:860px){.intro{grid-template-columns:1fr 1fr;gap:70px}.intro-t:lang(ja){writing-mode:vertical-rl;justify-self:center;height:22em}.intro-t:lang(ja) span{display:inline}}
+/* 3. 節 */
+.sec{padding:96px 24px}
+@media (min-width:1000px){.sec{padding:120px 0}}
+.lat{display:block;text-align:center;font:500 28px/1 var(--lat);letter-spacing:.32em;color:var(--moss);padding-left:.32em}
+.vt{display:flex;justify-content:center;gap:12px;margin:28px auto 0;writing-mode:vertical-rl;font:500 24px/1.6 var(--serif);letter-spacing:.04em;height:auto}
+.vt::before{content:"";width:22px;height:22px;background:var(--ring-v) 50%/22px 20px no-repeat;margin-left:6px;flex:none}
+:lang(en) .vt,:lang(ko) .vt{writing-mode:horizontal-tb;flex-direction:column;align-items:center;text-align:center;font-size:22px;line-height:1.5;gap:10px}
+:lang(en) .vt::before,:lang(ko) .vt::before{margin:0}
+.txt{margin:32px auto 0;max-width:30em;text-align:center}
+:lang(en) .txt,:lang(ko) .txt{text-align:left}
+.pill{display:flex;align-items:center;justify-content:space-between;gap:16px;width:fit-content;min-width:220px;margin:36px auto 0;padding:12px 18px 12px 24px;border:1px solid var(--moss);border-radius:99px;text-decoration:none;font:500 13px/1.4 var(--serif);color:var(--ink)}
+.pill::after{content:"";width:28px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 8'%3E%3Cpath d='M0 7H26L20 1' fill='none' stroke='%236b7536' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat}
+.pill:hover{background:rgba(107,117,54,.08)}
+.archimg{border-radius:50% 50% 0 0/90px 90px 0 0;overflow:hidden}
+.archimg img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.cap{margin-top:10px;font-size:12px;color:var(--sub);text-align:center}
 
-/* 品書き：横に流れるカード */
-.strip{margin-top:30px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gl);padding:4px var(--gr) 22px var(--gl);scrollbar-width:none}
-.strip::-webkit-scrollbar{display:none}
-@media (min-width:1100px){.strip{padding-left:calc((100vw - 64rem)/2 + var(--gl))}}
-.card{flex:0 0 min(72vw,300px);scroll-snap-align:start;background:var(--paper);border:1px solid var(--line);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
-.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px -24px rgba(35,33,29,.35)}
-.card .frame{aspect-ratio:4/3;border-radius:0}
-.card .frame img{height:100%}
-.card-b{padding:14px 16px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.card-b b{font:700 17px/1.4 var(--f-min);letter-spacing:.06em}
-.card-b span{font:500 17px/1 var(--f-lat);color:var(--azuki);white-space:nowrap}
-.card p{margin:0 16px 18px;font-size:13px;line-height:1.7;color:var(--sumi-3)}
-.hint{margin:0;padding:0 var(--gr) 0 var(--gl);font-size:12px;color:var(--sumi-3);letter-spacing:.08em}
-@media (min-width:1100px){.hint{padding-left:calc((100vw - 64rem)/2 + var(--gl))}}
-.list{margin-top:46px;display:grid;gap:40px}
-.list h3{margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid var(--sumi-3);font:700 19px/1.3 var(--f-min);letter-spacing:.12em;display:flex;justify-content:space-between;align-items:baseline}
-.list h3 span{font:italic 500 14px/1 var(--f-lat);letter-spacing:.14em;color:var(--sumi-3)}
+/* ABOUT：流れる写真（動きの主役） */
+.flow{margin:40px -24px 0;overflow-x:auto;scrollbar-width:none}
+.flow::-webkit-scrollbar{display:none}
+@media (min-width:1000px){.flow{margin:40px -40px 0}}
+.flow-t{display:flex;gap:12px;width:max-content;padding:0 12px}
+.flow img{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:75px 75px 0 0}
+@media (prefers-reduced-motion:no-preference){
+  .flow{overflow:hidden}
+  .flow-t{animation:flow 48s linear infinite}
+  @keyframes flow{to{transform:translateX(-50%)}}
+}
+
+/* MENU */
+.cards{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:40px -24px 0;padding:0 24px 6px;scroll-padding-inline:24px;scrollbar-width:thin}
+@media (min-width:1000px){.cards{margin:40px -40px 0;padding:0 40px 6px;scroll-padding-inline:40px}}
+.card{flex:0 0 72%;scroll-snap-align:start}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.card-b{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;font:500 16px/1.5 var(--serif)}
+.card-b .pr{font:500 15px/1.5 var(--serif);white-space:nowrap}
+.card p{margin-top:4px;font-size:12.5px;color:var(--sub);line-height:1.7}
+.hint{margin-top:10px;font-size:11.5px;color:var(--sub);text-align:right}
+.list{margin-top:56px;display:grid;gap:36px}
+.list h3{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--ink);font:500 18px/1.4 var(--serif)}
+.list h3 small{font:500 15px/1 var(--lat);letter-spacing:.24em;color:var(--moss)}
 .list ul{margin:0;padding:0;list-style:none}
-.list li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)}
-.list li span:last-child{font:500 16px/1.6 var(--f-lat);white-space:nowrap;font-variant-numeric:tabular-nums}
-.list li small{display:block;font-size:12px;color:var(--sumi-3)}
-.mnote{margin:26px 0 0;font-size:13px;color:var(--sumi-3)}
-@media (min-width:760px){.list{grid-template-columns:1fr 1fr;column-gap:56px}}
+.list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font:500 14.5px/1.6 var(--serif);letter-spacing:.04em}
+.list li > span:first-child{min-width:0}
+.list li small{display:block;font:400 11.5px/1.6 var(--sans);color:var(--sub)}
+.list li .pr{white-space:nowrap}
+.mnote{margin-top:18px;font-size:12px;color:var(--sub)}
 
 /* 今月の生菓子 */
-.month{display:grid;gap:30px;align-items:center}
-.month .frame{aspect-ratio:4/3}
-.steam{position:absolute;left:16%;top:-2%;width:30%;height:44%;z-index:2;pointer-events:none;opacity:0}
-.steam path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:2.2;stroke-linecap:round;filter:blur(1.4px)}
-@media (min-width:860px){.month{grid-template-columns:1.25fr 1fr;gap:60px}}
+.month{margin-top:80px;display:grid;gap:22px;text-align:center}
+.month .archimg{width:72%;margin:0 auto}
+.month h3{font:500 20px/1.7 var(--serif)}
+.month .k{font:500 13px/1 var(--lat);letter-spacing:.3em;color:var(--moss)}
 
-/* 店内 */
-.inside{margin-top:30px;display:grid;gap:22px}
-.inside .frame{aspect-ratio:3/2}
+/* 店内・場所 */
+.biglat{position:relative}
+.biglat .lat{position:absolute;left:0;right:0;top:56px;z-index:1;color:#fffaf2;font-size:34px;text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.biglat .archimg img{aspect-ratio:1/1}
 
 /* 混み具合 */
-.busy{margin-top:30px;display:grid;gap:14px}
-.busy-row{display:grid;grid-template-columns:minmax(6.5em,9em) minmax(0,1fr) auto;gap:14px;align-items:center;font-size:14px}
-.bar-v{height:10px;background:var(--washi-2);border-radius:5px;overflow:hidden}
-.bar-v i{display:block;height:100%;width:100%;border-radius:5px;background:var(--matcha);transform-origin:left;transform:scaleX(var(--v))}
-.bar-v.hi i{background:var(--azuki)}
-.busy-row > span:last-child{font-size:13px;text-align:right;color:var(--sumi-2);white-space:nowrap}
-.howto{margin:26px 0 0;padding:18px 20px;border-left:2px solid var(--matcha);background:var(--paper);font-size:14px;color:var(--sumi-2)}
+.busy{margin-top:40px;display:grid;gap:18px}
+.busy-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline}
+.busy-row > span:first-child{font:500 14.5px/1.5 var(--serif)}
+.busy-row > span:last-child{font-size:12.5px;color:var(--sub);white-space:nowrap}
+.bar-v{grid-column:1/-1;height:8px;border-radius:4px;background:rgba(107,117,54,.13);overflow:hidden}
+.bar-v i{display:block;height:100%;width:100%;border-radius:4px;background:var(--moss);transform-origin:left;transform:scaleX(var(--v))}
+.howto{margin-top:26px;padding:16px 18px;border:1px solid var(--moss);font-size:13px;line-height:1.85}
 
-/* 初めての方へ */
-.faq{margin:26px 0 0;border-top:1px solid var(--line)}
-.faq div{padding:18px 0;border-bottom:1px solid var(--line)}
-.faq dt{font-weight:700;line-height:1.6}
-.faq dt::before{content:"Q";font:italic 500 17px/1 var(--f-lat);color:var(--matcha);margin-right:10px}
-.faq dd{margin:6px 0 0;padding-left:22px;color:var(--sumi-2);font-size:14.5px}
-
-/* お店の場所 */
-.rows{margin:26px 0 0;display:grid;grid-template-columns:6em minmax(0,1fr);border-top:1px solid var(--line)}
-.rows dt,.rows dd{margin:0;padding:15px 0;border-bottom:1px solid var(--line)}
-.rows dt{font-size:13px;color:var(--sumi-3);padding-right:10px;padding-top:17px}
-.rows dd{min-width:0}
-.map{margin:28px 0 0;aspect-ratio:4/3;border:1px solid var(--line);background:var(--washi-2)}
-.map iframe{display:block;width:100%;height:100%;border:0;filter:sepia(.25) saturate(.8)}
-@media (min-width:760px){.map{aspect-ratio:16/7}}
-.acc{margin:28px 0 0}
-.acc h3{margin:0 0 6px;font:700 17px/1.4 var(--f-min);letter-spacing:.08em}
+/* 表 */
+.rows{margin:40px 0 0;display:grid;grid-template-columns:5.5em minmax(0,1fr);font:500 15px/1.7 var(--serif);letter-spacing:.04em}
+.rows dt,.rows dd{margin:0;padding:12px 0;border-bottom:1px solid var(--line)}
+.rows dt{color:var(--sub)}
+.map{margin-top:28px;aspect-ratio:1/1;overflow:hidden;background:#ece6d8}
+.map iframe{display:block;width:100%;height:100%;border:0}
+.acc{margin-top:28px}
+.acc h3{font:500 16px/1.4 var(--serif);margin-bottom:6px}
 .acc ul{margin:0;padding:0;list-style:none}
-.acc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px dashed var(--line)}
-.acc .w{font:500 16px/1.6 var(--f-lat);white-space:nowrap}
-.acc li.far{grid-template-columns:minmax(0,1fr)}
-.acc li.far .w{white-space:normal;font:14px/1.7 var(--f-got);color:var(--sumi-2)}
-.go{display:inline-flex;align-items:center;gap:10px;margin:24px 0 0;padding:13px 20px;border:1px solid var(--sumi);text-decoration:none;font-weight:500;font-size:14.5px;transition:background-color .25s,color .25s}
-.go:hover{background:var(--sumi);color:var(--washi)}
-.go::after{content:"→";font-family:var(--f-lat)}
+.acc li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.acc li.far{display:block}
+.acc li.far .w{display:block;color:var(--sub);white-space:normal}
+.acc .w{white-space:nowrap}
 .ext{margin-top:40px}
-.ext .frame{aspect-ratio:3/2}
+.ext .archimg img{aspect-ratio:3/2}
 
-.end{margin-top:110px;padding:30px 0 calc(110px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:12.5px;line-height:1.8;color:var(--sumi-3)}
-.end b{display:inline-block;margin-bottom:6px;padding:1px 8px;border:1px solid var(--sumi-3);font-weight:500;letter-spacing:.1em}
-.end p{margin:0;max-width:44em}
+/* 初めての方へ：上がアーチの緑の帯 */
+.band{margin:0;padding:110px 24px 90px;background:var(--moss);color:#fffaf2;border-radius:50% 50% 0 0/80px 80px 0 0}
+@media (min-width:1000px){.band{margin:0 -14px;padding:120px 30px 100px}}
+.band .lat{color:#fffaf2}
+.band .vt::before{background-image:var(--ring-w)}
+.faq{margin:36px 0 0}
+.faq div{padding:18px 0;border-bottom:1px solid rgba(255,250,242,.35)}
+.faq div:first-child{border-top:1px solid rgba(255,250,242,.35)}
+.faq dt{font:500 15px/1.6 var(--serif)}
+.faq dd{margin:6px 0 0;font-size:13px;line-height:1.85;opacity:.92}
 
-/* スマホの下の固定ボタン */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
-  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.dock a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;background:var(--paper);text-decoration:none;font-weight:700;font-size:14.5px}
-.dock a.main{background:var(--koke);color:#fbf8f1}
-.dock svg{width:17px;height:17px;flex:none}
-@media (min-width:1000px){.dock{display:none}.end{padding-bottom:40px}}
+/* フッター */
+.foot{padding:64px 24px calc(110px + env(safe-area-inset-bottom,0px))}
+@media (min-width:1000px){.foot{padding:72px 0 80px}}
+.foot-card{border:1px solid var(--moss);border-radius:50% 50% 0 0/80px 80px 0 0;padding:52px 22px 30px;text-align:center}
+.totop{display:inline-block;margin-bottom:22px;font:500 11px/1 var(--sans);letter-spacing:.24em;color:var(--moss);text-decoration:none}
+.foot-card .fn{font:500 26px/1 var(--serif);letter-spacing:.2em;padding-left:.2em}
+.foot-card .fl{margin-top:10px;font:500 13px/1 var(--lat);letter-spacing:.34em;color:var(--moss)}
+.demo{margin-top:26px;text-align:left;font-size:11.5px;line-height:1.85;color:var(--sub)}
+.demo b{display:inline-block;margin-bottom:6px;padding:0 8px;border:1px solid var(--sub);font-weight:500}
 
-/* 動き（「動きを減らす」設定では一切動かさない） */
-@media (prefers-reduced-motion:no-preference){
-  .shoji{display:block}
-  .shoji.l{animation:openL 1.25s .25s cubic-bezier(.7,0,.2,1) both}
-  .shoji.r{animation:openR 1.25s .25s cubic-bezier(.7,0,.2,1) both}
-  @keyframes openL{to{transform:translateX(-101%)}}
-  @keyframes openR{to{transform:translateX(101%)}}
-  .hero-img img{animation:breathe 2.4s .2s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes breathe{from{transform:scale(1.12)}to{transform:scale(1)}}
-  .komorebi{animation:sway 14s ease-in-out infinite alternate}
-  @keyframes sway{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(2.5%,1.5%) rotate(1deg)}100%{transform:translate(-2%,2.5%) rotate(-1deg)}}
-  .nm b{animation:ink 1s cubic-bezier(.2,.8,.2,1) both}
-  .nm small b{animation-delay:1.25s}.nm small b:nth-child(2){animation-delay:1.31s}
-  .nm > b:nth-of-type(1){animation-delay:1.4s}.nm > b:nth-of-type(2){animation-delay:1.5s}.nm > b:nth-of-type(3){animation-delay:1.6s}
-  @keyframes ink{from{opacity:0;filter:blur(10px);transform:translateY(14px)}to{opacity:1;filter:none;transform:none}}
-  .hero-meta,.scroll{animation:ink 1s 1.8s cubic-bezier(.2,.8,.2,1) both}
-  .scroll i::after{animation:drip 2.2s 2.4s ease-in-out infinite}
-  @keyframes drip{to{top:100%}}
-  .steam{opacity:.7}
-  .steam path{stroke-dasharray:60 140;animation:steam 4.5s linear infinite}
-  .steam path:nth-child(2){animation-delay:-1.5s}.steam path:nth-child(3){animation-delay:-3s}
-  @keyframes steam{from{stroke-dashoffset:200;transform:translateY(8px);opacity:0}30%{opacity:1}to{stroke-dashoffset:0;transform:translateY(-14px);opacity:0}}
-  @supports (animation-timeline:view()){
-    .frame img{animation:drift linear both;animation-timeline:view();animation-range:cover}
-    @keyframes drift{from{transform:translateY(-8%)}to{transform:translateY(0)}}
-    .hero-img{animation:lift linear both;animation-timeline:scroll();animation-range:0 100vh}
-    @keyframes lift{to{transform:translateY(12%)}}
-    .reveal,.list li,.faq div,.acc li,.rows dd{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
-    @keyframes rise{from{opacity:.15;transform:translateY(22px)}to{opacity:1;transform:none}}
-    .bar-v i{animation:fill linear both;animation-timeline:view();animation-range:entry 20% cover 45%}
-    @keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(var(--v))}}
-    .card{animation:slide linear both;animation-timeline:view(inline);animation-range:entry 0% entry 80%}
-    @keyframes slide{from{opacity:.3;transform:translateX(30px)}to{opacity:1;transform:none}}
-  }
-}
+/* スマホ下部 */
+.dock{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center}
+.dock .round{flex:none;width:58px;height:58px;border-radius:50%;background:var(--moss);color:#fffaf2;display:grid;place-items:center;text-decoration:none;font:500 12px/1.2 var(--serif);text-align:center}
+.dock .wide{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;height:50px;padding:0 18px 0 22px;border:1px solid var(--moss);border-radius:99px;background:var(--paper);text-decoration:none;font:500 13.5px/1.3 var(--serif)}
+.dock .wide::after{content:"";width:28px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 8'%3E%3Cpath d='M0 7H26L20 1' fill='none' stroke='%236b7536' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat}
+@media (min-width:1000px){.dock{display:none}}
 </style>
 </head>
 <body>
-<header class="bar">
-  <div class="c">
-    <a class="mark" href="#top"><i aria-hidden="true"></i>ひとは</a>
-    <nav class="nav" aria-label="Sections">
-      <a href="#menu" data-k="n1">品書き</a><a href="#inside" data-k="n2">店内</a><a href="#busy" data-k="n3">混み具合</a><a href="#access" data-k="n4">お店の場所</a>
-    </nav>
-    <div class="lang" id="lb" role="group" aria-label="Language"></div>
+<section class="hero" id="top">
+  <div class="rings" aria-hidden="true"></div>
+  <div class="shoulder" aria-hidden="true"><span>KAMAKURA</span><span>YUIGAHAMA</span></div>
+  <div class="arch">
+    <img src="img/01-garden.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async">
+    <div class="tags"><span data-k="hm1">鎌倉・由比ガ浜　江ノ電 和田塚駅から徒歩1分</span><span class="now" id="now" data-open="false"><i aria-hidden="true"></i><span id="now-t">10:00–17:00・水曜と第2木曜休み</span></span></div>
+    <h1 class="nm" aria-label="茶寮 ひとは"><small>茶寮</small><b>ひとは</b></h1>
   </div>
-</header>
-
-<main id="top">
-<section class="hero">
-  <div class="hero-img"><img src="img/01-garden.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"></div>
-  <div class="komorebi" aria-hidden="true"></div>
-  <div class="shoji l" aria-hidden="true"></div><div class="shoji r" aria-hidden="true"></div>
-  <h1 class="nm" aria-label="茶寮 ひとは"><small><b>茶</b><b>寮</b></small><b>ひ</b><b>と</b><b>は</b></h1>
-  <div class="hero-in">
-    <div class="hero-meta">
-      <span class="lat">Saryo Hitoha — Kamakura</span>
-      <span data-k="hm1">鎌倉・由比ガ浜　江ノ電 和田塚駅から徒歩1分</span>
-      <span class="now" id="now" data-open="false"><i aria-hidden="true"></i><span id="now-t">10:00–17:00・水曜と第2木曜休み</span></span>
-    </div>
-    <div class="scroll" aria-hidden="true">SCROLL<i></i></div>
-  </div>
+  <div class="lang top-lang" id="lb" role="group" aria-label="Language"></div>
 </section>
 
-<section class="sec">
-  <div class="c intro">
-    <p class="intro-t reveal"><span data-k="it1">庭を眺めながら、</span><span data-k="it2">抹茶と甘味を。</span></p>
-    <div class="reveal">
-      <div class="frame"><img src="img/02-matcha.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div>
-      <p class="lede" data-k="intro_b">座敷から苔の庭を眺めて、宇治の抹茶と季節の生菓子を。予約はいりません。作法も気にせず、お好きに召し上がってください。</p>
-    </div>
-  </div>
-</section>
+<div class="wrap">
+  <aside class="side-l">
+    <ul>
+      <li><a href="#about"><b>ABOUT</b></a></li>
+      <li><a href="#menu"><b>MENU</b><span data-k="n1">品書き</span></a></li>
+      <li><a href="#inside"><b>INSIDE</b><span data-k="n2">店内</span></a></li>
+      <li><a href="#busy"><b>VISIT</b><span data-k="n3">混み具合</span></a></li>
+      <li><a href="#access"><b>ACCESS</b><span data-k="n4">お店の場所</span></a></li>
+    </ul>
+    <p class="now" id="now2" data-open="false"><i aria-hidden="true"></i><span id="now2-t"></span></p>
+    <div class="lang" id="lb2" role="group" aria-label="Language"></div>
+  </aside>
 
-<section class="sec" id="menu">
-  <div class="c"><p class="eyebrow">Menu</p><h2 data-k="h_menu">品書き</h2></div>
-  <div class="strip">
-    <article class="card"><div class="frame"><img src="img/02-matcha.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div><div class="card-b"><b data-k="m1">抹茶と生菓子</b><span>¥1,200</span></div><p data-k="m1d">生菓子は毎月かわります</p></article>
-    <article class="card"><div class="frame"><img src="img/03-anmitsu.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div><div class="card-b"><b data-k="m2">クリームあんみつ</b><span>¥1,050</span></div><p data-k="m2d">寒天・白玉・粒あん・黒蜜</p></article>
-    <article class="card"><div class="frame"><img src="img/04-zenzai.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div><div class="card-b"><b data-k="m3">白玉ぜんざい</b><span>¥950</span></div><p data-k="m3d">温かいぜんざいに白玉を三つ</p></article>
-    <article class="card"><div class="frame"><img src="img/05-warabi.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div><div class="card-b"><b data-k="m4">わらび餅</b><span>¥900</span></div><p data-k="m4d">きな粉と黒蜜で</p></article>
-    <article class="card"><div class="frame"><img src="img/06-shiruko.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div><div class="card-b"><b data-k="m5">田舎しるこ</b><span>¥850</span></div><p data-k="m5d">粒を残して炊いた小豆と焼き餅</p></article>
-    <article class="card"><div class="frame"><img src="img/07-latte.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div><div class="card-b"><b data-k="m6">抹茶ラテ</b><span>¥750</span></div><p data-k="m6d">冷たいもの・温かいもの</p></article>
-  </div>
-  <p class="hint" data-k="hint">← 横にスクロールできます</p>
-  <div class="c">
-    <div class="list">
-      <div><h3><span data-k="c1" style="font:inherit;color:inherit;letter-spacing:inherit">甘味</span><span>Sweets</span></h3>
+  <main class="col">
+    <section class="sec" id="about">
+      <span class="lat">ABOUT</span>
+      <h2 class="vt"><span data-k="it1">庭を眺めながら、</span><span data-k="it2">抹茶と甘味を。</span></h2>
+      <div class="flow" aria-hidden="true"><div class="flow-t">
+        <img src="img/02-matcha.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/03-anmitsu.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/05-warabi.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/04-zenzai.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/06-shiruko.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/07-latte.webp" alt="" width="1448" height="1086" decoding="async">
+        <img src="img/02-matcha.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/03-anmitsu.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/05-warabi.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/04-zenzai.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/06-shiruko.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/07-latte.webp" alt="" width="1448" height="1086" decoding="async">
+      </div></div>
+      <p class="txt" data-k="intro_b">座敷から苔の庭を眺めて、宇治の抹茶と季節の生菓子を。予約はいりません。作法も気にせず、お好きに召し上がってください。</p>
+      <a class="pill" href="#busy"><span data-k="h_busy">混み具合の目安</span></a>
+    </section>
+
+    <section class="sec" id="menu" style="padding-top:0">
+      <span class="lat">MENU</span>
+      <h2 class="vt"><span data-k="h_menu">品書き</span></h2>
+      <div class="cards">
+        <article class="card"><img src="img/02-matcha.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m1">抹茶と生菓子</b><span class="pr">¥1,200</span></div><p data-k="m1d">生菓子は毎月かわります</p></article>
+        <article class="card"><img src="img/03-anmitsu.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m2">クリームあんみつ</b><span class="pr">¥1,050</span></div><p data-k="m2d">寒天・白玉・粒あん・黒蜜</p></article>
+        <article class="card"><img src="img/04-zenzai.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m3">白玉ぜんざい</b><span class="pr">¥950</span></div><p data-k="m3d">温かいぜんざいに白玉を三つ</p></article>
+        <article class="card"><img src="img/05-warabi.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m4">わらび餅</b><span class="pr">¥900</span></div><p data-k="m4d">きな粉と黒蜜で</p></article>
+        <article class="card"><img src="img/06-shiruko.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m5">田舎しるこ</b><span class="pr">¥850</span></div><p data-k="m5d">粒を残して炊いた小豆と焼き餅</p></article>
+        <article class="card"><img src="img/07-latte.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m6">抹茶ラテ</b><span class="pr">¥750</span></div><p data-k="m6d">冷たいもの・温かいもの</p></article>
+      </div>
+      <p class="hint" data-k="hint">← 横にスクロールできます</p>
+      <div class="list">
+        <div><h3><span data-k="c1">甘味</span><small>SWEETS</small></h3>
+          <ul>
+            <li><span data-k="s1">抹茶と生菓子</span><span class="pr">¥1,200</span></li>
+            <li><span data-k="s2">クリームあんみつ</span><span class="pr">¥1,050</span></li>
+            <li><span data-k="s3">あんみつ</span><span class="pr">¥900</span></li>
+            <li><span data-k="s4">白玉ぜんざい</span><span class="pr">¥950</span></li>
+            <li><span data-k="s5">田舎しるこ</span><span class="pr">¥850</span></li>
+            <li><span data-k="s6">わらび餅</span><span class="pr">¥900</span></li>
+            <li><span data-k="s7">豆かん</span><span class="pr">¥800</span></li>
+            <li><span><span data-k="s8">宇治金時</span><small data-k="s8n">6月〜9月のみ</small></span><span class="pr">¥1,000</span></li>
+          </ul></div>
+        <div><h3><span data-k="c2">飲み物</span><small>DRINKS</small></h3>
+          <ul>
+            <li><span><span data-k="d1">抹茶</span><small data-k="d1n">干菓子つき</small></span><span class="pr">¥900</span></li>
+            <li><span><span data-k="d2">煎茶</span><small data-k="d2n">干菓子つき</small></span><span class="pr">¥700</span></li>
+            <li><span data-k="d3">ほうじ茶</span><span class="pr">¥600</span></li>
+            <li><span><span data-k="d4">抹茶ラテ</span><small data-k="d4n">冷・温</small></span><span class="pr">¥750</span></li>
+            <li><span><span data-k="d5">甘酒</span><small data-k="d5n">11月〜3月のみ</small></span><span class="pr">¥650</span></li>
+          </ul></div>
+      </div>
+      <p class="mnote" data-k="mnote">抹茶は宇治、あんは北海道の小豆を使っています。値段はすべて税込です。</p>
+
+      <div class="month">
+        <p class="k">THIS MONTH</p>
+        <div class="archimg"><img src="img/02-matcha.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async" style="object-position:40% 50%"></div>
+        <h3><span data-k="mo1">十一月の生菓子</span><br><span data-k="mo2">「紅葉」</span></h3>
+        <p class="txt" style="margin-top:0" data-k="mo_b">白あんを紅色に染めて、葉のかたちに。抹茶とあわせて ¥1,200。</p>
+      </div>
+    </section>
+
+    <section class="sec" id="inside" style="padding-top:0">
+      <div class="biglat"><span class="lat">INSIDE</span><div class="archimg"><img src="img/08-zashiki.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div></div>
+      <h2 class="vt"><span data-k="h_in">店内</span></h2>
+      <p class="txt" data-k="in_b">庭に面した座敷が8席、椅子席が14席。椅子席は靴のままで大丈夫です。ご滞在は90分までです。</p>
+      <p class="cap" data-k="cap_in">座敷は靴を脱いでお上がりください。</p>
+    </section>
+
+    <section class="sec" id="busy" style="padding-top:0">
+      <span class="lat">VISIT</span>
+      <h2 class="vt"><span data-k="h_busy">混み具合の目安</span></h2>
+      <div class="busy">
+        <div class="busy-row"><span data-k="b1">平日 午前</span><span data-k="v1">待ちなし</span><div class="bar-v"><i style="--v:.08"></i></div></div>
+        <div class="busy-row"><span data-k="b2">平日 12–15時</span><span data-k="v2">10–20分</span><div class="bar-v"><i style="--v:.35"></i></div></div>
+        <div class="busy-row"><span data-k="b3">土日祝 11–15時</span><span data-k="v3">30–60分</span><div class="bar-v"><i style="--v:.9"></i></div></div>
+        <div class="busy-row"><span data-k="b4">土日祝 15時半〜</span><span data-k="v4">10–20分</span><div class="bar-v"><i style="--v:.35"></i></div></div>
+      </div>
+      <p class="howto" data-k="howto">予約は承っていません。混んでいるときは、店先の紙にお名前と人数を書いてお待ちください。お呼びしたときにいらっしゃらない場合は、次の方を先にご案内します。</p>
+    </section>
+
+    <section class="sec" id="access" style="padding-top:0">
+      <div class="biglat"><span class="lat">ACCESS</span><div class="archimg"><img src="img/09-exterior.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div></div>
+      <h2 class="vt"><span data-k="h_acc">お店の場所</span></h2>
+      <p class="cap" data-k="cap_ext">江ノ電の線路沿い、紺ののれんが目印です。</p>
+      <dl class="rows">
+        <dt data-k="r1">営業</dt><dd data-k="r1v">10:00–17:00（ラストオーダー 16:30）</dd>
+        <dt data-k="r2">休み</dt><dd data-k="r2v">水曜・第2木曜</dd>
+        <dt data-k="r3">席</dt><dd data-k="r3v">座敷8席・椅子席14席</dd>
+        <dt data-k="r4">電話</dt><dd data-k="r4v">+81 467-XX-XXXX（架空の番号です）</dd>
+        <dt data-k="r5">住所</dt><dd data-k="r5v">神奈川県鎌倉市由比ガ浜（架空の住所です）</dd>
+      </dl>
+      <div class="map"><iframe title="Map" src="https://www.google.com/maps?q=%E5%92%8C%E7%94%B0%E5%A1%9A%E9%A7%85&amp;z=16&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="acc">
+        <h3 data-k="acc_h">駅から</h3>
         <ul>
-          <li><span data-k="s1">抹茶と生菓子</span><span>¥1,200</span></li>
-          <li><span data-k="s2">クリームあんみつ</span><span>¥1,050</span></li>
-          <li><span data-k="s3">あんみつ</span><span>¥900</span></li>
-          <li><span data-k="s4">白玉ぜんざい</span><span>¥950</span></li>
-          <li><span data-k="s5">田舎しるこ</span><span>¥850</span></li>
-          <li><span data-k="s6">わらび餅</span><span>¥900</span></li>
-          <li><span data-k="s7">豆かん</span><span>¥800</span></li>
-          <li><span><span data-k="s8">宇治金時</span><small data-k="s8n">6月〜9月のみ</small></span><span>¥1,000</span></li>
-        </ul></div>
-      <div><h3><span data-k="c2" style="font:inherit;color:inherit;letter-spacing:inherit">飲み物</span><span>Drinks</span></h3>
-        <ul>
-          <li><span><span data-k="d1">抹茶</span><small data-k="d1n">干菓子つき</small></span><span>¥900</span></li>
-          <li><span><span data-k="d2">煎茶</span><small data-k="d2n">干菓子つき</small></span><span>¥700</span></li>
-          <li><span data-k="d3">ほうじ茶</span><span>¥600</span></li>
-          <li><span><span data-k="d4">抹茶ラテ</span><small data-k="d4n">冷・温</small></span><span>¥750</span></li>
-          <li><span><span data-k="d5">甘酒</span><small data-k="d5n">11月〜3月のみ</small></span><span>¥650</span></li>
-        </ul></div>
-    </div>
-    <p class="mnote" data-k="mnote">抹茶は宇治、あんは北海道の小豆を使っています。値段はすべて税込です。</p>
-  </div>
-</section>
+          <li><span data-k="st1">江ノ電 和田塚駅</span><span class="w" data-walk="1">徒歩1分</span></li>
+          <li><span data-k="st2">江ノ電 由比ヶ浜駅</span><span class="w" data-walk="5">徒歩5分</span></li>
+          <li><span data-k="st3">JR 鎌倉駅（西口）</span><span class="w" data-walk="10">徒歩10分</span></li>
+          <li class="far"><span data-k="st4">東京駅から</span><span class="w" data-k="a4v">JR横須賀線で鎌倉駅まで乗り換えなし、約1時間</span></li>
+        </ul>
+      </div>
+      <a class="pill" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%92%8C%E7%94%B0%E5%A1%9A%E9%A7%85" target="_blank" rel="noopener"><span data-k="cta_map">Googleマップで開く</span></a>
+    </section>
 
-<section class="sec">
-  <div class="c month">
-    <div class="frame reveal"><img src="img/02-matcha.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async">
-      <svg class="steam" viewBox="0 0 100 160" aria-hidden="true"><path d="M30 150 C 10 120, 50 100, 30 70 S 40 20, 30 5"/><path d="M52 150 C 32 118, 72 98, 52 66 S 62 18, 52 3"/><path d="M74 150 C 54 122, 94 102, 74 72 S 84 22, 74 8"/></svg>
-    </div>
-    <div class="reveal"><p class="eyebrow">This month</p><h2><span data-k="mo1">十一月の生菓子</span><br><span data-k="mo2">「紅葉」</span></h2>
-      <p class="lede" data-k="mo_b">白あんを紅色に染めて、葉のかたちに。抹茶とあわせて ¥1,200。</p></div>
-  </div>
-</section>
+    <section class="band" id="faq">
+      <span class="lat">FAQ</span>
+      <h2 class="vt"><span data-k="h_faq">初めての方へ</span></h2>
+      <dl class="faq">
+        <div><dt data-k="q1">予約はできますか</dt><dd data-k="a1">予約は承っていません。混み具合の目安を見て、空いている時間にお越しください。</dd></div>
+        <div><dt data-k="q2">茶道の作法は必要ですか</dt><dd data-k="a2">いりません。先にお菓子を召し上がって、そのあと抹茶をどうぞ。茶碗を回す必要もありません。</dd></div>
+        <div><dt data-k="q3">ベジタリアンでも食べられますか</dt><dd data-k="a3">あんみつ・わらび餅・しるこ・豆かんは植物性の材料だけで作っています。寒天を使い、ゼラチンは使っていません。</dd></div>
+        <div><dt data-k="q4">支払い方法は</dt><dd data-k="a4">現金・クレジットカード・PayPay・Alipay・WeChat Pay がお使いいただけます。</dd></div>
+        <div><dt data-k="q5">写真を撮ってもいいですか</dt><dd data-k="a5">お庭とお料理はどうぞ。ほかのお客さまが写らないようにお願いします。</dd></div>
+        <div><dt data-k="q6">子ども連れでも大丈夫ですか</dt><dd data-k="a6">はい。ベビーカーは店先にお置きください。</dd></div>
+      </dl>
+    </section>
 
-<section class="sec" id="inside">
-  <div class="c"><p class="eyebrow">Inside</p><h2 data-k="h_in">店内</h2>
-    <p class="lede" data-k="in_b">庭に面した座敷が8席、椅子席が14席。椅子席は靴のままで大丈夫です。ご滞在は90分までです。</p>
-    <div class="inside reveal">
-      <div class="frame"><img src="img/08-zashiki.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>
-    </div>
-    <p class="cap" data-k="cap_in">座敷は靴を脱いでお上がりください。</p>
-  </div>
-</section>
-
-<section class="sec" id="busy">
-  <div class="c"><p class="eyebrow">When to visit</p><h2 data-k="h_busy">混み具合の目安</h2>
-    <div class="busy">
-      <div class="busy-row"><span data-k="b1">平日 午前</span><div class="bar-v"><i style="--v:.08"></i></div><span data-k="v1">待ちなし</span></div>
-      <div class="busy-row"><span data-k="b2">平日 12–15時</span><div class="bar-v"><i style="--v:.35"></i></div><span data-k="v2">10–20分</span></div>
-      <div class="busy-row"><span data-k="b3">土日祝 11–15時</span><div class="bar-v hi"><i style="--v:.9"></i></div><span data-k="v3">30–60分</span></div>
-      <div class="busy-row"><span data-k="b4">土日祝 15時半〜</span><div class="bar-v"><i style="--v:.35"></i></div><span data-k="v4">10–20分</span></div>
-    </div>
-    <p class="howto" data-k="howto">予約は承っていません。混んでいるときは、店先の紙にお名前と人数を書いてお待ちください。お呼びしたときにいらっしゃらない場合は、次の方を先にご案内します。</p>
-  </div>
-</section>
-
-<section class="sec" id="faq">
-  <div class="c"><p class="eyebrow">FAQ</p><h2 data-k="h_faq">初めての方へ</h2>
-    <dl class="faq">
-      <div><dt data-k="q1">予約はできますか</dt><dd data-k="a1">予約は承っていません。混み具合の目安を見て、空いている時間にお越しください。</dd></div>
-      <div><dt data-k="q2">茶道の作法は必要ですか</dt><dd data-k="a2">いりません。先にお菓子を召し上がって、そのあと抹茶をどうぞ。茶碗を回す必要もありません。</dd></div>
-      <div><dt data-k="q3">ベジタリアンでも食べられますか</dt><dd data-k="a3">あんみつ・わらび餅・しるこ・豆かんは植物性の材料だけで作っています。寒天を使い、ゼラチンは使っていません。</dd></div>
-      <div><dt data-k="q4">支払い方法は</dt><dd data-k="a4">現金・クレジットカード・PayPay・Alipay・WeChat Pay がお使いいただけます。</dd></div>
-      <div><dt data-k="q5">写真を撮ってもいいですか</dt><dd data-k="a5">お庭とお料理はどうぞ。ほかのお客さまが写らないようにお願いします。</dd></div>
-      <div><dt data-k="q6">子ども連れでも大丈夫ですか</dt><dd data-k="a6">はい。ベビーカーは店先にお置きください。</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="sec" id="access">
-  <div class="c"><p class="eyebrow">Access</p><h2 data-k="h_acc">お店の場所</h2>
-    <dl class="rows">
-      <dt data-k="r1">営業</dt><dd data-k="r1v">10:00–17:00（ラストオーダー 16:30）</dd>
-      <dt data-k="r2">休み</dt><dd data-k="r2v">水曜・第2木曜</dd>
-      <dt data-k="r3">席</dt><dd data-k="r3v">座敷8席・椅子席14席</dd>
-      <dt data-k="r4">電話</dt><dd data-k="r4v">+81 467-XX-XXXX（架空の番号です）</dd>
-      <dt data-k="r5">住所</dt><dd data-k="r5v">神奈川県鎌倉市由比ガ浜（架空の住所です）</dd>
-    </dl>
-    <div class="map"><iframe title="Map" src="https://www.google.com/maps?q=%E5%92%8C%E7%94%B0%E5%A1%9A%E9%A7%85&amp;z=16&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-    <div class="acc">
-      <h3 data-k="acc_h">駅から</h3>
-      <ul>
-        <li><span data-k="a1">江ノ電 和田塚駅</span><span class="w" data-walk="1">徒歩1分</span></li>
-        <li><span data-k="a2">江ノ電 由比ヶ浜駅</span><span class="w" data-walk="5">徒歩5分</span></li>
-        <li><span data-k="a3">JR 鎌倉駅（西口）</span><span class="w" data-walk="10">徒歩10分</span></li>
-        <li class="far"><span data-k="a4">東京駅から</span><span class="w" data-k="a4v">JR横須賀線で鎌倉駅まで乗り換えなし、約1時間</span></li>
-      </ul>
-    </div>
-    <a class="go" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%92%8C%E7%94%B0%E5%A1%9A%E9%A7%85" target="_blank" rel="noopener" data-k="cta_map">Googleマップで開く</a>
-    <div class="ext reveal"><div class="frame"><img src="img/09-exterior.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>
-      <p class="cap" data-k="cap_ext">江ノ電の線路沿い、紺ののれんが目印です。</p></div>
-    <footer class="end">
-      <b data-k="demo">見本</b>
-      <p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「茶寮 ひとは」は架空の店で、実在の店とは関係ありません。値段・営業時間・電話番号・住所もすべて架空です。</p>
+    <footer class="foot">
+      <div class="foot-card">
+        <a class="totop" href="#top">PAGE TOP</a>
+        <p class="fn">茶寮 ひとは</p>
+        <p class="fl">SARYO HITOHA</p>
+        <div class="demo"><b data-k="demo">見本</b><p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「茶寮 ひとは」は架空の店で、実在の店とは関係ありません。値段・営業時間・電話番号・住所もすべて架空です。</p></div>
+      </div>
     </footer>
-  </div>
-</section>
-</main>
+  </main>
+
+  <aside class="side-r" aria-hidden="true"><p class="nm"><small>茶寮</small><b>ひとは</b></p></aside>
+</div>
 
 <nav class="dock" aria-label="Shortcuts">
-  <a class="main" href="#access"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-k="dock1">地図</span></a>
-  <a href="#busy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-k="dock2">混み具合</span></a>
+  <a class="round" href="#access" data-k="dock1">地図</a>
+  <a class="wide" href="#busy"><span data-k="dock2">混み具合</span></a>
 </nav>
 
 <script>
-/* 日本語はHTMLに書いてある。ここには他の4言語だけを置く。 */
-const LANGS=[["ja","日本語"],["en","English"],["zh-Hant","繁體"],["zh-Hans","简体"],["ko","한국어"]];
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
 const T={
 en:{n1:"Menu",n2:"Inside",n3:"When to visit",n4:"Access",hm1:"Yuigahama, Kamakura · 1 min walk from Wadazuka Sta. (Enoden)",
  it1:"Matcha and Japanese sweets,",it2:"looking out on the garden.",
@@ -406,7 +384,7 @@ en:{n1:"Menu",n2:"Inside",n3:"When to visit",n4:"Access",hm1:"Yuigahama, Kamakur
  q6:"Are children welcome?",a6:"Yes. Please leave strollers at the entrance.",
  h_acc:"Access",r1:"Open",r1v:"10:00–17:00 (last order 16:30)",r2:"Closed",r2v:"Wednesdays and the 2nd Thursday of the month",r3:"Seats",r3v:"8 on tatami, 14 at tables",
  r4:"Phone",r4v:"+81 467-XX-XXXX (fictional number)",r5:"Address",r5v:"Yuigahama, Kamakura, Kanagawa (fictional address)",
- acc_h:"From the station",a1:"Enoden Wadazuka Sta.",a2:"Enoden Yuigahama Sta.",a3:"JR Kamakura Sta. (West exit)",a4:"From Tokyo Station",a4v:"About 1 hour to Kamakura on the JR Yokosuka Line, no transfer",
+ acc_h:"From the station",st1:"Enoden Wadazuka Sta.",st2:"Enoden Yuigahama Sta.",st3:"JR Kamakura Sta. (West exit)",st4:"From Tokyo Station",a4v:"About 1 hour to Kamakura on the JR Yokosuka Line, no transfer",
  cta_map:"Open in Google Maps",cap_ext:"Along the Enoden tracks. Look for the indigo noren curtain.",dock1:"Map",dock2:"When to visit",
  demo:"Demo",foot:"This is a sample multilingual page made by yama × yama. “Saryo Hitoha” is fictional and not connected to any real shop. Prices, hours, phone number and address are all invented.",
  walk:"{n} min walk",s_open:"It's {t} in Kamakura. We're open.",s_before:"It's {t} in Kamakura. We open at 10:00.",s_after:"It's {t} in Kamakura. We're closed for today.",s_closed:"It's {t} in Kamakura. We're closed today."},
@@ -431,7 +409,7 @@ en:{n1:"Menu",n2:"Inside",n3:"When to visit",n4:"Access",hm1:"Yuigahama, Kamakur
  q6:"可以帶小孩嗎？",a6:"可以。嬰兒車請放在店門口。",
  h_acc:"交通",r1:"營業",r1v:"10:00–17:00（最後點餐 16:30）",r2:"公休",r2v:"週三・每月第2個週四",r3:"座位",r3v:"和室8席・桌椅席14席",
  r4:"電話",r4v:"+81 467-XX-XXXX（虛構號碼）",r5:"地址",r5v:"神奈川縣鎌倉市由比濱（虛構地址）",
- acc_h:"從車站",a1:"江之電 和田塚站",a2:"江之電 由比濱站",a3:"JR 鎌倉站（西口）",a4:"從東京站",a4v:"搭JR橫須賀線直達鎌倉站，約1小時",
+ acc_h:"從車站",st1:"江之電 和田塚站",st2:"江之電 由比濱站",st3:"JR 鎌倉站（西口）",st4:"從東京站",a4v:"搭JR橫須賀線直達鎌倉站，約1小時",
  cta_map:"在 Google 地圖開啟",cap_ext:"位於江之電鐵軌旁，以深藍色門簾為標記。",dock1:"地圖",dock2:"擁擠程度",
  demo:"範例",foot:"這是 yama × yama. 製作的多語言網頁範例。「茶寮 ひとは」為虛構店家，與任何實際店鋪無關。價格、營業時間、電話與地址皆為虛構。",
  walk:"步行{n}分鐘",s_open:"鎌倉現在 {t}，營業中。",s_before:"鎌倉現在 {t}，10:00 開始營業。",s_after:"鎌倉現在 {t}，今天已打烊。",s_closed:"鎌倉現在 {t}，今天公休。"},
@@ -456,7 +434,7 @@ en:{n1:"Menu",n2:"Inside",n3:"When to visit",n4:"Access",hm1:"Yuigahama, Kamakur
  q6:"可以带小孩吗？",a6:"可以。婴儿车请放在店门口。",
  h_acc:"交通",r1:"营业",r1v:"10:00–17:00（最后点单 16:30）",r2:"休息",r2v:"周三・每月第2个周四",r3:"座位",r3v:"和室8席・桌椅席14席",
  r4:"电话",r4v:"+81 467-XX-XXXX（虚构号码）",r5:"地址",r5v:"神奈川县镰仓市由比滨（虚构地址）",
- acc_h:"从车站",a1:"江之电 和田冢站",a2:"江之电 由比滨站",a3:"JR 镰仓站（西口）",a4:"从东京站",a4v:"乘JR横须贺线直达镰仓站，约1小时",
+ acc_h:"从车站",st1:"江之电 和田冢站",st2:"江之电 由比滨站",st3:"JR 镰仓站（西口）",st4:"从东京站",a4v:"乘JR横须贺线直达镰仓站，约1小时",
  cta_map:"在 Google 地图打开",cap_ext:"位于江之电铁轨旁，以深蓝色门帘为标志。",dock1:"地图",dock2:"拥挤程度",
  demo:"示例",foot:"这是 yama × yama. 制作的多语言网页示例。「茶寮 ひとは」为虚构店铺，与任何真实店铺无关。价格、营业时间、电话和地址均为虚构。",
  walk:"步行{n}分钟",s_open:"镰仓现在 {t}，营业中。",s_before:"镰仓现在 {t}，10:00 开始营业。",s_after:"镰仓现在 {t}，今天已打烊。",s_closed:"镰仓现在 {t}，今天休息。"},
@@ -481,7 +459,7 @@ ko:{n1:"메뉴",n2:"가게 안",n3:"혼잡도",n4:"오시는 길",hm1:"가마쿠
  q6:"아이와 함께 가도 되나요?",a6:"네. 유모차는 가게 앞에 두어 주세요.",
  h_acc:"오시는 길",r1:"영업",r1v:"10:00–17:00 (마지막 주문 16:30)",r2:"휴무",r2v:"수요일·매월 둘째 목요일",r3:"좌석",r3v:"다다미 8석·테이블 14석",
  r4:"전화",r4v:"+81 467-XX-XXXX (가상의 번호)",r5:"주소",r5v:"가나가와현 가마쿠라시 유이가하마 (가상의 주소)",
- acc_h:"역에서",a1:"에노덴 와다즈카역",a2:"에노덴 유이가하마역",a3:"JR 가마쿠라역 (서쪽 출구)",a4:"도쿄역에서",a4v:"JR 요코스카선으로 환승 없이 가마쿠라역까지 약 1시간",
+ acc_h:"역에서",st1:"에노덴 와다즈카역",st2:"에노덴 유이가하마역",st3:"JR 가마쿠라역 (서쪽 출구)",st4:"도쿄역에서",a4v:"JR 요코스카선으로 환승 없이 가마쿠라역까지 약 1시간",
  cta_map:"Google 지도에서 열기",cap_ext:"에노덴 선로 옆, 남색 노렌이 표시입니다.",dock1:"지도",dock2:"혼잡도",
  demo:"견본",foot:"이 페이지는 yama × yama.가 만든 다국어 페이지 견본입니다. '사료 히토하'는 가상의 가게로, 실제 가게와는 관계없습니다. 가격·영업시간·전화번호·주소도 모두 가상입니다.",
  walk:"도보 {n}분",s_open:"지금 가마쿠라는 {t}. 영업 중입니다.",s_before:"지금 가마쿠라는 {t}. 10:00에 엽니다.",s_after:"지금 가마쿠라는 {t}. 오늘 영업은 끝났습니다.",s_closed:"지금 가마쿠라는 {t}. 오늘은 쉽니다."}
@@ -507,10 +485,10 @@ function apply(code){
   document.querySelectorAll("[data-walk]").forEach(n=>{ n.textContent=t.walk.replace("{n}",n.dataset.walk); });
   const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
   const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); }
-  const s=status(t), box=document.getElementById("now");
-  box.dataset.open=String(s.open); document.getElementById("now-t").textContent=s.text;
+  const s=status(t);
+  for(const id of ["now","now2"]){ document.getElementById(id).dataset.open=String(s.open); document.getElementById(id+"-t").textContent=s.text; }
   document.documentElement.lang=code;
-  document.querySelectorAll("#lb button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
   try{ localStorage.setItem("hitoha-lang",code); }catch(e){}
 }
 function firstLang(){
@@ -526,10 +504,9 @@ function firstLang(){
   }
   return "en";
 }
-const lb=document.getElementById("lb");
-for(const [code,label] of LANGS){
-  const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label;
-  b.addEventListener("click",()=>apply(code)); lb.appendChild(b);
+for(const id of ["lb","lb2"]){
+  const lb=document.getElementById(id);
+  for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
 }
 apply(firstLang());
 </script>
