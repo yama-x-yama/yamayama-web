@@ -4,500 +4,269 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の焙煎所「みずなら」のデモサイトです。実在の店舗ではありません。">
-<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の焙煎所「焙煎所 みずなら」のデモサイトです。実在の店舗ではありません。">
+<meta name="theme-color" content="#557a5e">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/04-counter.webp" fetchpriority="high">
 <title>焙煎所 みずなら</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Caveat:wght@500;700&amp;display=swap">
 <style>
-/* 焙煎の表を組むつもりで作る。罫線は引かず、左の軸をそろえた余白だけで段を切る。
-   色は紙と墨の二色。焙煎度の目盛りだけ一段濃い色を使う。
-   動きは要素を浮かせず、軸線が引かれることと、文字の濃度が上がることだけ。 */
+/* 焙煎所 みずなら — 見本：THREE TIMES COFFEE（projects/inbound-web/design/mizunara-DESIGN.md）
+   動きは中くらい。スクロールすると、ページ全体の地の色が豆の焙煎のように
+   生豆の緑 → シナモン → 栗色 → エスプレッソと深くなっていく（見本は節ごとに青→緑→橙）。
+   写真は手で切ったような、ゆがんだ角丸の枠。見出しは手書きの欧文と和文。文字はすべて白。
+   「動きを減らす」設定では、色はすぐ切り替え、枠のゆらぎと浮かび上がりは止める。 */
 :root{
-  --paper:#fbfaf7;
-  --ink:#141414;
-  --ink-2:#55524c;
-  --ink-3:#8c877f;
-  --hair:#ddd9d2;
-  --roast:#6b4a2f;       /* 焙煎度の目盛りにだけ使う */
-  --f-grot:"Archivo",ui-sans-serif,system-ui,sans-serif;
-  --f-jp:"Zen Kaku Gothic New",system-ui,-apple-system,"Hiragino Sans",sans-serif;
-  --gl:max(20px,env(safe-area-inset-left,0px));
-  --gr:max(20px,env(safe-area-inset-right,0px));
+  --bg:#557a5e;--ink:#fff;--soft:rgba(255,255,255,.82);--line:rgba(255,255,255,.35);--card:rgba(255,255,255,.1);
+  --sans:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;
+  --hand:"Caveat","Noto Sans JP",cursive;
+  --wob:38px 54px 44px 60px / 52px 38px 60px 44px;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-jp);
-  font-size:15px;line-height:1.9;-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.9 var(--sans);letter-spacing:.06em;-webkit-font-smoothing:antialiased}
+:lang(en) body,body:lang(en){letter-spacing:.01em}
+:lang(ko) body,body:lang(ko){font-family:var(--sans),"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:.01em}
+:lang(zh-Hant) body,body:lang(zh-Hant){font-family:var(--sans),"PingFang TC","Microsoft JhengHei",sans-serif}
+:lang(zh-Hans) body,body:lang(zh-Hans){font-family:var(--sans),"PingFang SC","Microsoft YaHei",sans-serif}
 img{display:block;max-width:100%;height:auto}
-.c{max-width:54rem;margin:0 auto;padding-left:var(--gl);padding-right:var(--gr)}
+a{color:inherit}
+p,h1,h2,h3{margin:0}
+[hidden]{display:none!important}
+button{font:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.w{width:min(1040px,100% - 40px);margin-inline:auto}
+.wob{border-radius:var(--wob);overflow:hidden}
+.wob img{width:100%;height:100%;object-fit:cover}
 
-/* 言語：左の軸にそろえた、ただの行 */
-.lg{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
-  z-index:21;background:var(--paper)}
-.lg .c{display:flex;gap:16px;padding-top:12px;padding-bottom:12px;overflow-x:auto;scrollbar-width:none}
-.lg .c::-webkit-scrollbar{display:none}
-.lg button{flex:none;padding:3px 0;background:none;border:0;border-bottom:1.5px solid transparent;
-  color:var(--ink-3);font:500 12px/1.6 var(--f-grot);letter-spacing:.04em;cursor:pointer;white-space:nowrap;
-  transition:color .2s}
-.lg button:hover{color:var(--ink)}
-.lg button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+/* 最初の画面 */
+.hero{position:relative;padding:20px 20px 0}
+@media (min-width:900px){.hero{padding:28px 28px 0}}
+.hero .pic{height:calc(100svh - 56px);min-height:520px}
+.badge{position:absolute;z-index:3;left:44px;top:44px;width:118px;height:118px;border-radius:50%;background:#fff;color:var(--bg);display:grid;place-items:center;text-align:center;transition:color 1s}
+.badge b{display:block;font:700 34px/1 var(--hand);letter-spacing:0}
+.badge small{display:block;margin-top:2px;font:700 10px/1.3 var(--sans);letter-spacing:.14em}
+.vt{position:absolute;z-index:3;right:clamp(40px,7vw,110px);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font:700 clamp(22px,2.4vw,30px)/1.8 var(--sans);letter-spacing:.24em;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+:lang(en) .vt,:lang(ko) .vt{writing-mode:horizontal-tb;transform:none;top:auto;bottom:56px;right:auto;left:44px;font:700 clamp(40px,5vw,60px)/1 var(--hand);letter-spacing:0}
+.lang{position:absolute;z-index:4;right:44px;top:44px;display:flex;gap:2px;padding:4px;border-radius:99px;background:rgba(0,0,0,.28)}
+.lang button{padding:5px 9px;border:0;border-radius:99px;background:none;color:rgba(255,255,255,.8);cursor:pointer;font:700 12px/1.3 var(--sans);letter-spacing:.04em;white-space:nowrap}
+.lang button[aria-pressed="true"]{background:#fff;color:#222}
+@media (max-width:640px){.badge{left:32px;top:32px;width:92px;height:92px}.badge b{font-size:27px}.lang{right:30px;top:auto;bottom:30px}.lang button{padding:5px 7px;font-size:11.5px}.vt{right:36px}}
 
-/* 見出し：左の軸に突き当てる。中央寄せはしない */
-.head{padding-top:clamp(28px,8vw,56px)}
-.loc{margin:0;font:500 11.5px/1.6 var(--f-grot);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.nm{margin:10px 0 0;font-size:clamp(30px,8.4vw,46px);font-weight:500;line-height:1.22;letter-spacing:-.015em;
-  font-feature-settings:"palt"}
-.nm em{display:block;font-family:var(--f-grot);font-style:normal;font-weight:500;
-  font-size:.42em;letter-spacing:.02em;color:var(--ink-2);margin-top:.5em}
-.tag{margin:18px 0 0;max-width:30em;font-size:14.5px;line-height:1.95;color:var(--ink-2)}
+/* はじめに */
+.intro{display:grid;gap:30px;padding:80px 0 60px;text-align:center;justify-items:center}
+.intro .loc{font-size:13px;letter-spacing:.24em;opacity:.85}
+.intro .tag{max-width:30em;font-size:17px;line-height:2.2;font-weight:500}
+.now{display:inline-flex;align-items:center;gap:12px;padding:10px 20px;border:1.5px solid #fff;border-radius:99px;font-size:13.5px}
+.now i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.4)}
+.now[data-s="open"] i{background:#d8f5a2}
 
-/* 軸線。スクロールで引かれる */
-.axis{height:1px;background:var(--hair);margin:clamp(26px,6vw,40px) 0 0;transform-origin:left center}
+/* 見出し */
+.hd{text-align:center;margin-bottom:46px}
+.hd .en{display:block;font:700 clamp(46px,6vw,72px)/1 var(--hand);letter-spacing:.02em}
+.hd h2{margin-top:10px;font:700 15px/1.6 var(--sans);letter-spacing:.24em}
+.sec{padding:110px 0 70px}
+.lede{max-width:36em;margin:0 auto 40px;text-align:center;color:var(--soft);font-size:14.5px}
 
-/* 営業の状態：記号を使わず、文の形で置く */
-.now{margin:clamp(22px,5vw,30px) 0 0;font-size:14.5px;line-height:1.9}
-.now b{font-weight:500}
-.now span{color:var(--ink-2)}
+/* 豆 */
+.beans{display:grid;gap:18px}
+@media (min-width:760px){.beans{grid-template-columns:1fr 1fr}}
+.bean{background:var(--card);border:1.5px solid var(--line);border-radius:var(--wob);padding:28px 28px 24px}
+.bean h3{font:700 18px/1.5 var(--sans);letter-spacing:.06em}
+.bean p{margin-top:8px;color:var(--soft);font-size:14px}
+.bean .bot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:20px;flex-wrap:wrap}
+.gauge{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--soft)}
+.gauge span{display:flex;gap:5px}
+.gauge i{width:16px;height:22px;border-radius:50%;border:1.5px solid #fff;position:relative}
+.gauge i::after{content:"";position:absolute;left:50%;top:15%;bottom:15%;width:1.5px;margin-left:-.75px;background:#fff;border-radius:2px;transform:rotate(8deg)}
+.gauge i.on{background:#fff}
+.gauge i.on::after{background:var(--bg)}
+.price{text-align:right}
+.price b{font:700 30px/1 var(--hand);letter-spacing:.02em}
+.price small{display:block;font-size:11.5px;color:var(--soft)}
+.beanpic{margin:0 0 34px;height:clamp(220px,32vw,380px)}
 
-/* 段。見出しの扱いは段ごとに変える */
-.blk{margin-top:clamp(40px,10vw,72px)}
-.k-side{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:0 20px;align-items:start}
-/* 狭い画面では軸のラベルを出さない。見出しの上に小さな英語が並ぶ形にしたくない */
-@media (max-width:560px){.k-side{grid-template-columns:minmax(0,1fr)} .k{display:none}}
-.k{margin:0;font:500 11.5px/1.9 var(--f-grot);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
-.big{margin:0 0 clamp(14px,3vw,20px);font-size:clamp(19px,4.6vw,24px);font-weight:500;line-height:1.6;
-  letter-spacing:-.01em;font-feature-settings:"palt"}
-.note{margin:0;max-width:34em;font-size:14px;line-height:1.95;color:var(--ink-2)}
-/* 焙煎機の一枚。軸の右、本文と同じ列に置く。紙の上に貼った図版のように扱う */
-.fig{margin:clamp(34px,8vw,52px) 0 0}
-.fig img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--hair)}
-.fig figcaption{margin-top:9px;font:500 11px/1.7 var(--f-grot);letter-spacing:.12em;
-  text-transform:uppercase;color:var(--ink-3)}
+/* 飲みもの */
+.drinks{margin:0;padding:0;list-style:none;max-width:720px;margin-inline:auto}
+.drinks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:16px 4px;border-bottom:1.5px dashed var(--line)}
+.drinks b{font-weight:700;font-size:16px}
+.drinks .p{font:700 26px/1 var(--hand)}
+.drinks small{grid-column:1/-1;color:var(--soft);font-size:13px}
+.drinks small:empty{display:none}
+.mnote{max-width:720px;margin:22px auto 0;color:var(--soft);font-size:13.5px}
+
+/* 店内のこと */
+.stay{display:grid;gap:70px}
+.st{display:grid;gap:26px;align-items:center}
+@media (min-width:860px){.st{grid-template-columns:1fr 1fr;gap:56px}.st:nth-child(even) .wob{order:2}}
+.st .wob{aspect-ratio:4/3}
+.st .n{display:block;font:700 54px/1 var(--hand)}
+.st b{display:block;margin-top:10px;font-size:18px;line-height:1.6;letter-spacing:.06em}
+.st p{margin-top:12px;color:var(--soft);font-size:14.5px}
+
+/* 行き方 */
+.visit{display:grid;gap:40px}
+@media (min-width:860px){.visit{grid-template-columns:1fr 1fr;gap:56px;align-items:start}}
+.rows{margin:0;display:grid;grid-template-columns:6.5em minmax(0,1fr)}
+.rows dt,.rows dd{margin:0;padding:13px 0;border-bottom:1.5px dashed var(--line);font-size:14.5px}
+.rows dt{font-weight:700}
+.pay{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.pay li{padding:4px 14px;border:1.5px solid #fff;border-radius:99px;font-size:13px}
+.map{height:clamp(300px,36vw,420px)}
+.map iframe{display:block;width:100%;height:100%;border:0}
+.btn{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:12px 26px;border-radius:99px;background:#fff;color:#2e1d14;text-decoration:none;font-weight:700;font-size:14px}
+.btn::after{content:"→"}
+
+/* フッター */
+.foot{padding:80px 0 calc(50px + env(safe-area-inset-bottom,0px));text-align:center}
+.foot .card{display:inline-block;padding:30px 34px;border-radius:var(--wob);background:rgba(255,255,255,.08);border:1.5px solid var(--line);max-width:640px;text-align:left}
+.foot .fn{font:700 40px/1 var(--hand)}
+.demo{margin-top:16px;font-size:12px;line-height:1.95;color:var(--soft)}
+.demo b{display:inline-block;margin-right:8px;padding:0 8px;border:1px solid var(--soft);font-weight:500}
+
+/* 動き */
+body{transition:background-color 1.1s ease}
+.badge{transition:color 1.1s ease}
+@media (prefers-reduced-motion:reduce){body,.badge{transition:none}}
+.rv{opacity:0;transition:opacity .8s ease}
+.rv.in{opacity:1}
 @media (prefers-reduced-motion:no-preference){
-  @supports (animation-timeline:view()){
-    .fig img{animation:ink both;animation-timeline:view();animation-range:entry 10% cover 30%}
-  }
+  .rv{transform:translateY(28px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{transform:none}
+  .wob{animation:wob 9s ease-in-out infinite alternate}
+  @keyframes wob{0%{border-radius:38px 54px 44px 60px / 52px 38px 60px 44px}50%{border-radius:56px 40px 58px 42px / 40px 58px 42px 56px}100%{border-radius:44px 60px 38px 54px / 60px 44px 52px 38px}}
+  .gauge i.on{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-play-state:paused}
+  .bean.in .gauge i.on{animation-play-state:running}
+  .gauge i.on:nth-child(2){animation-delay:.12s}.gauge i.on:nth-child(3){animation-delay:.24s}.gauge i.on:nth-child(4){animation-delay:.36s}
+  @keyframes pop{from{transform:scale(.3)}to{transform:none}}
+  .hero .pic img{animation:slow 14s ease-out both}
+  @keyframes slow{from{transform:scale(1.1)}to{transform:none}}
 }
-
-/* 豆：焙煎度を目盛りで見せる。表組みの罫線は引かない */
-.beans{margin:0;padding:0;list-style:none}
-.beans li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;
-  padding:clamp(15px,3.4vw,19px) 0;border-bottom:1px solid var(--hair)}
-.beans li:first-child{padding-top:0}
-.bn{grid-column:1;font-size:16px;font-weight:500;line-height:1.5}
-.bo{grid-column:1;font-size:13px;line-height:1.8;color:var(--ink-2)}
-.bp{grid-column:2;grid-row:1;font:500 15px/1.5 var(--f-grot);letter-spacing:.01em;white-space:nowrap}
-.bq{grid-column:2;grid-row:2;font-size:11.5px;line-height:1.8;color:var(--ink-3);text-align:right;white-space:nowrap}
-.scale{grid-column:1 / -1;display:flex;align-items:center;gap:7px;margin-top:8px}
-.scale i{width:15px;height:3px;background:var(--hair);transition:background-color .45s ease}
-.scale i.on{background:var(--roast)}
-.scale span{font:500 10.5px/1 var(--f-grot);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
-  margin-left:3px}
-
-/* 飲みもの：2列に詰める */
-.drinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:0 28px;margin:0;padding:0;
-  list-style:none}
-.drinks li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
-  padding:10px 0;border-bottom:1px solid var(--hair);font-size:14.5px}
-.drinks b{font-weight:400}
-.drinks span{font:500 14px/1 var(--f-grot);color:var(--ink-2);white-space:nowrap}
-.drinks small{display:block;font-size:12px;line-height:1.7;color:var(--ink-3)}
-
-/* 滞在のきまり：番号なしの短い行。手順ではないので番号を振らない */
-.stay{margin:0;padding:0;list-style:none}
-.stay li{padding:clamp(13px,3vw,17px) 0;border-bottom:1px solid var(--hair)}
-.stay b{display:block;font-size:15px;font-weight:500;line-height:1.6}
-.stay p{margin:2px 0 0;font-size:13.5px;line-height:1.9;color:var(--ink-2)}
-
-/* 事実の並び */
-.facts{display:grid;grid-template-columns:5.5rem minmax(0,1fr);margin:0;font-size:14px}
-.facts dt{padding:8px 0;color:var(--ink-3);font-size:12.5px;line-height:1.9}
-.facts dd{margin:0;padding:8px 0;line-height:1.9}
-@media (max-width:440px){
-  .facts{grid-template-columns:minmax(0,1fr)}
-  .facts dt{padding-bottom:0}
-  .facts dd{padding-top:0}
-}
-.pays{display:flex;flex-wrap:wrap;gap:6px 20px;margin:10px 0 0;padding:0;list-style:none;font-size:14px}
-.pays li{display:flex;align-items:baseline;gap:6px}
-.pays li[data-ok="0"]{color:var(--ink-3)}
-.pays em{font-family:var(--f-grot);font-style:normal;font-weight:500}
-
-.map{display:inline-block;margin-top:18px;padding-bottom:2px;border-bottom:1.5px solid var(--ink);
-  color:var(--ink);font-size:14.5px;text-decoration:none}
-.map:hover{color:var(--ink-2);border-bottom-color:var(--ink-2)}
-
-.end{margin-top:clamp(44px,10vw,72px);padding:clamp(20px,5vw,26px) 0
-  calc(clamp(30px,7vw,46px) + env(safe-area-inset-bottom,0px));border-top:1px solid var(--hair)}
-.end b{display:block;font:500 11px/1.9 var(--f-grot);letter-spacing:.14em;text-transform:uppercase;
-  color:var(--ink-3)}
-.end p{margin:6px 0 0;font-size:12.5px;line-height:1.9;color:var(--ink-3)}
-
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-
-/* ── 動き：浮かせない。軸線が引かれ、文字の濃度が上がるだけ ── */
-@media (prefers-reduced-motion:no-preference){
-  .axis{animation:draw .9s cubic-bezier(.22,1,.36,1) both}
-  .nm,.tag,.now{animation:ink .8s ease both}
-  .tag{animation-delay:.1s}.now{animation-delay:.18s}
-  @supports (animation-timeline:view()){
-    .blk{animation:ink .01s linear both;animation-timeline:view();animation-range:entry 0 entry 180px}
-    .beans li,.stay li{animation:ink .01s linear both;animation-timeline:view();
-      animation-range:entry 20px entry 190px}
-  }
-}
-@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes ink{from{opacity:.18}to{opacity:1}}
 </style>
 </head>
 <body>
+<section class="hero" id="top" data-bg="#557a5e">
+  <div class="pic wob"><img src="img/04-counter.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"></div>
+  <a class="badge" href="#top" aria-label="焙煎所 みずなら"><span><b>mizunara</b><small>COFFEE ROASTERY</small></span></a>
+  <h1 class="vt" data-k="name">焙煎所 みずなら</h1>
+  <div class="lang" id="lb" role="group" aria-label="Language"></div>
+</section>
 
-<nav class="lg" aria-label="Language"><div class="c" id="lb"></div></nav>
+<section class="w intro" data-bg="#557a5e">
+  <p class="loc rv" data-k="loc">栃木県 那須塩原市 黒磯</p>
+  <p class="tag rv" data-k="tag">黒磯の川沿いで、週に三度焙煎しています。豆の販売が主で、店内の席は8つだけです。</p>
+  <p class="now rv" id="now" data-s="shut"><i aria-hidden="true"></i><span id="now-t">いまは閉まっています。</span><span data-k="hours_s">9:00–18:00 ／ 月・火 休み</span></p>
+</section>
 
-<div class="c">
+<section class="w sec" id="beans" data-bg="#9a5f32">
+  <div class="hd rv"><span class="en">Beans</span><h2 data-k="h_beans">豆</h2></div>
+  <p class="lede rv" data-k="beans_n">200gの袋でお売りします。その場で挽くこともできます。焙煎した日を袋に書いています。</p>
+  <div class="beanpic wob rv"><img src="img/02-beans.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>
+  <div class="beans">
+    <article class="bean rv"><h3 data-k="b1">エチオピア イルガチェフェ</h3><p data-k="b1_o">洗い。レモンと紅茶のような香り。</p><div class="bot"><div class="gauge"><span data-k="roast">焙煎</span><span><i class="on"></i><i class="on"></i><i></i><i></i></span></div><div class="price"><b>¥1,400</b><small data-k="g_unit">200gあたり</small></div></div></article>
+    <article class="bean rv"><h3 data-k="b2">グアテマラ アンティグア</h3><p data-k="b2_o">洗い。チョコレートのような甘み。</p><div class="bot"><div class="gauge"><span data-k="roast">焙煎</span><span><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div><div class="price"><b>¥1,250</b><small data-k="g_unit">200gあたり</small></div></div></article>
+    <article class="bean rv"><h3 data-k="b3">ケニア ニエリ</h3><p data-k="b3_o">洗い。黒すぐりのような酸味。</p><div class="bot"><div class="gauge"><span data-k="roast">焙煎</span><span><i class="on"></i><i></i><i></i><i></i></span></div><div class="price"><b>¥1,600</b><small data-k="g_unit">200gあたり</small></div></div></article>
+    <article class="bean rv"><h3 data-k="b4">ブラジル セラード</h3><p data-k="b4_o">自然乾燥。ナッツのような香ばしさ。</p><div class="bot"><div class="gauge"><span data-k="roast">焙煎</span><span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div><div class="price"><b>¥1,100</b><small data-k="g_unit">200gあたり</small></div></div></article>
+  </div>
+  <p class="mnote rv" style="text-align:center"><span data-k="roast">焙煎</span>：<span data-k="r_light">浅い</span> ●○○○ → ●●●● <span data-k="r_dark">深い</span></p>
+</section>
 
-  <header class="head">
-    <p class="loc" data-k="loc"></p>
-    <h1 class="nm"><span data-k="name"></span><em data-k="name_r"></em></h1>
-    <p class="tag" data-k="tag"></p>
-    <div class="axis" aria-hidden="true"></div>
-    <p class="now"><b id="now-t"></b> <span data-k="hours_s"></span></p>
-  </header>
+<section class="w sec" id="drinks" data-bg="#7a4a2b">
+  <div class="hd rv"><span class="en">Drinks</span><h2 data-k="h_drinks">飲みもの</h2></div>
+  <ul class="drinks rv">
+    <li><b data-k="d1">ドリップコーヒー</b><span class="p" data-k="d1_p">¥550</span><small data-k="d1_s">豆はその日の3種から選べます</small></li>
+    <li><b data-k="d2">エスプレッソ</b><span class="p" data-k="d2_p">¥450</span><small data-k="d2_s"></small></li>
+    <li><b data-k="d3">ラテ</b><span class="p" data-k="d3_p">¥600</span><small data-k="d3_s"></small></li>
+    <li><b data-k="d4">水出しコーヒー</b><span class="p" data-k="d4_p">¥600</span><small data-k="d4_s">夏のみ</small></li>
+    <li><b data-k="d5">ほうじ茶</b><span class="p" data-k="d5_p">¥450</span><small data-k="d5_s">カフェインは少なめです</small></li>
+    <li><b data-k="d6">カフェインレスコーヒー</b><span class="p" data-k="d6_p">¥600</span><small data-k="d6_s">水で抜いた豆を使っています</small></li>
+  </ul>
+  <p class="mnote rv" data-k="milk_n">ミルクは牛乳のほか、オーツミルクと豆乳に替えられます。替えても値段は変わりません。食べものは置いていません。持ち込みはご遠慮ください。</p>
+</section>
 
-  <main>
+<section class="w sec" id="stay" data-bg="#5c3820">
+  <div class="hd rv"><span class="en">In the shop</span><h2 data-k="h_stay">店内のこと</h2></div>
+  <div class="stay">
+    <div class="st rv"><div class="wob"><img src="img/03-pourover.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div><div><span class="n">1.</span><b data-k="s1">先に注文して、先にお支払いです</b><p data-k="s1_n">カウンターで注文し、その場でお支払いください。席でのご注文は受けていません。</p></div></div>
+    <div class="st rv"><div class="wob"><img src="img/05-outside.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div><div><span class="n">2.</span><b data-k="s2">席は8つ。相席はお願いしていません</b><p data-k="s2_n">満席のときは、豆だけお買い求めいただくこともできます。予約は受けていません。</p></div></div>
+    <div class="st rv"><div class="wob"><img src="img/01-roaster.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async" style="object-position:50% 40%"></div><div><span class="n">3.</span><b data-k="s3">Wi-Fiと電源はありません</b><p data-k="s3_n">置いていないので、ご了承ください。混む時間は、1時間ほどでお譲りいただけると助かります。</p></div></div>
+    <div class="st rv"><div class="wob"><img src="img/02-beans.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" style="object-position:30% 60%"></div><div><span class="n">4.</span><b data-k="s4">写真は、ほかのお客さまが写らない範囲でどうぞ</b><p data-k="s4_n">焙煎機や豆の棚は撮っていただいて構いません。</p></div></div>
+  </div>
+</section>
 
-  <figure class="fig">
-    <div class="k-side">
-      <p class="k">Roaster</p>
-      <div>
-        <img src="img/01-roaster.webp" alt="" width="1448" height="1086" fetchpriority="high" decoding="async">
-        <figcaption>5kg drum &mdash; Tochigi</figcaption>
-      </div>
+<section class="w sec" id="visit" data-bg="#2e1d14">
+  <div class="hd rv"><span class="en">Access</span><h2 data-k="h_visit">行き方</h2></div>
+  <div class="wob rv" style="height:clamp(240px,34vw,420px);margin-bottom:40px"><img src="img/05-outside.webp" style="object-position:50% 70%" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>
+  <div class="visit">
+    <div class="rv">
+      <dl class="rows">
+        <dt data-k="hours">営業時間</dt><dd data-k="hours_v">9:00〜18:00</dd>
+        <dt data-k="closed">定休日</dt><dd data-k="closed_v">月曜日・火曜日</dd>
+        <dt data-k="seats">席数</dt><dd data-k="seats_v">8席（カウンター4・テーブル4）</dd>
+        <dt data-k="access">行き方</dt><dd data-k="access_v">JR黒磯駅から徒歩9分。駐車場は店の裏に3台。</dd>
+        <dt data-k="addr">所在地</dt><dd data-k="addr_v">栃木県那須塩原市（架空の住所です）</dd>
+      </dl>
+      <ul class="pay"><li data-k="cash">現金</li><li data-k="card">カード</li><li data-k="qr">QR決済</li><li data-k="ic">交通系IC</li></ul>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=%E9%BB%92%E7%A3%AF%E9%A7%85" target="_blank" rel="noopener"><span data-k="cta_map">地図を開く</span></a>
     </div>
-  </figure>
+    <div class="map wob rv"><iframe title="Map" src="https://www.google.com/maps?q=%E9%BB%92%E7%A3%AF%E9%A7%85&amp;z=15&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  </div>
+</section>
 
-
-    <section class="blk">
-      <div class="k-side">
-        <p class="k">Beans</p>
-        <div>
-          <h2 class="big" data-k="h_beans"></h2>
-          <p class="note" style="margin-bottom:clamp(18px,4vw,26px)" data-k="beans_n"></p>
-          <ul class="beans" id="beans"></ul>
-          <figure class="fig" style="margin-top:clamp(24px,5vw,34px)">
-            <img src="img/02-beans.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
-            <figcaption>200g &mdash; ground on request</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="blk">
-      <div class="k-side">
-        <p class="k">Drinks</p>
-        <div>
-          <h2 class="big" data-k="h_drinks"></h2>
-          <figure class="fig" style="margin-top:clamp(20px,4vw,28px)">
-            <img src="img/03-pourover.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
-          </figure>
-          <ul class="drinks" id="drinks"></ul>
-          <p class="note" style="margin-top:clamp(16px,3.4vw,22px)" data-k="milk_n"></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="blk">
-      <div class="k-side">
-        <p class="k">In the shop</p>
-        <div>
-          <h2 class="big" data-k="h_stay"></h2>
-          <ul class="stay" id="stay"></ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="blk">
-      <div class="k-side">
-        <p class="k">Visit</p>
-        <div>
-          <dl class="facts" id="facts"></dl>
-          <ul class="pays" id="pays"></ul>
-          <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%A0%83%E6%9C%A8%E7%9C%8C%E9%82%A3%E9%A0%88%E5%A1%A9%E5%8E%9F%E5%B8%82%E9%BB%92%E7%A3%AF" target="_blank" rel="noopener" data-k="cta_map"></a>
-        </div>
-      </div>
-    </section>
-
-    <footer class="end">
-      <b data-k="demo"></b>
-      <p data-k="foot"></p>
-    </footer>
-
-  </main>
-</div>
+<footer class="w foot" data-bg="#2e1d14">
+  <div class="card"><p class="fn">mizunara</p><p class="demo"><b data-k="demo">Demonstration</b><span data-k="foot">これは営業用のデモサイトです。架空の店舗で、実在の焙煎所とは関係ありません。価格・営業時間もすべて架空のものです。</span></p></div>
+</footer>
 
 <script>
-const LANGS=[["ja","日本語"],["en","English"],["zh-Hant","繁體中文"],["zh-Hans","简体中文"],["ko","한국어"]];
-const BEANS=[{id:"b1",p:"1,400",g:"200",r:2},{id:"b2",p:"1,250",g:"200",r:3},{id:"b3",p:"1,600",g:"200",r:1},{id:"b4",p:"1,100",g:"200",r:4}];
-const DRINKS=["d1","d2","d3","d4","d5","d6"];
-const STAY=["s1","s2","s3","s4"];
-const FACTS=["hours","closed","seats","access","addr"];
-const PAYS=[{id:"cash",ok:1},{id:"card",ok:1},{id:"qr",ok:1},{id:"ic",ok:1}];
-const OPEN_MIN=9*60, CLOSE_MIN=18*60, SHUT=[1,2]; /* 月火定休 */
-
-const T={
-ja:{loc:"栃木県 那須塩原市 黒磯",name:"焙煎所 みずなら",name_r:"Mizunara Coffee Roastery",
- tag:"黒磯の川沿いで、週に三度焙煎しています。豆の販売が主で、店内の席は8つだけです。",
- s_open:"あいています。",s_shut:"いまは閉まっています。",s_rest:"本日は定休日です。",
- hours_s:"9:00–18:00 ／ 月・火 休み",
- h_beans:"豆",beans_n:"200gの袋でお売りします。その場で挽くこともできます。焙煎した日を袋に書いています。",
- b1:"エチオピア イルガチェフェ",b1_o:"洗い。レモンと紅茶のような香り。",
- b2:"グアテマラ アンティグア",b2_o:"洗い。チョコレートのような甘み。",
- b3:"ケニア ニエリ",b3_o:"洗い。黒すぐりのような酸味。",
- b4:"ブラジル セラード",b4_o:"自然乾燥。ナッツのような香ばしさ。",
- g_unit:"200gあたり",
- roast:"焙煎",
- h_drinks:"飲みもの",
- d1:"ドリップコーヒー",d1_p:"¥550",d1_s:"豆はその日の3種から選べます",
- d2:"エスプレッソ",d2_p:"¥450",d2_s:"",
- d3:"ラテ",d3_p:"¥600",d3_s:"",
- d4:"水出しコーヒー",d4_p:"¥600",d4_s:"夏のみ",
- d5:"ほうじ茶",d5_p:"¥450",d5_s:"カフェインは少なめです",
- d6:"カフェインレスコーヒー",d6_p:"¥600",d6_s:"水で抜いた豆を使っています",
- milk_n:"ミルクは牛乳のほか、オーツミルクと豆乳に替えられます。替えても値段は変わりません。食べものは置いていません。持ち込みはご遠慮ください。",
- h_stay:"店内のこと",
- s1:"先に注文して、先にお支払いです",s1_n:"カウンターで注文し、その場でお支払いください。席でのご注文は受けていません。",
- s2:"席は8つ。相席はお願いしていません",s2_n:"満席のときは、豆だけお買い求めいただくこともできます。予約は受けていません。",
- s3:"Wi-Fiと電源はありません",s3_n:"置いていないので、ご了承ください。混む時間は、1時間ほどでお譲りいただけると助かります。",
- s4:"写真は、ほかのお客さまが写らない範囲でどうぞ",s4_n:"焙煎機や豆の棚は撮っていただいて構いません。",
- h_visit:"行き方",
- hours:"営業時間",hours_v:"9:00〜18:00",
- closed:"定休日",closed_v:"月曜日・火曜日",
- seats:"席数",seats_v:"8席（カウンター4・テーブル4）",
- access:"行き方",access_v:"JR黒磯駅から徒歩9分。駐車場は店の裏に3台。",
- addr:"所在地",addr_v:"栃木県那須塩原市（架空の住所です）",
- cash:"現金",card:"カード",qr:"QR決済",ic:"交通系IC",
- cta_map:"地図を開く",
- demo:"Demonstration",
- foot:"これは営業用のデモサイトです。架空の店舗で、実在の焙煎所とは関係ありません。価格・営業時間もすべて架空のものです。"},
-
-en:{loc:"Kuroiso, Nasushiobara, Tochigi",name:"Mizunara Coffee Roastery",name_r:"焙煎所 みずなら",
- tag:"We roast three times a week by the river in Kuroiso. Mostly we sell beans; there are only eight seats.",
- s_open:"Open now.",s_shut:"Closed at the moment.",s_rest:"Closed today.",
- hours_s:"9:00–18:00 / closed Mon & Tue",
- h_beans:"Beans",beans_n:"Sold in 200g bags. We can grind them for you. The roast date is written on the bag.",
- b1:"Ethiopia Yirgacheffe",b1_o:"Washed. Lemon and black tea.",
- b2:"Guatemala Antigua",b2_o:"Washed. Chocolate sweetness.",
- b3:"Kenya Nyeri",b3_o:"Washed. Blackcurrant acidity.",
- b4:"Brazil Cerrado",b4_o:"Natural. Nutty and round.",
- g_unit:"per 200g",
- roast:"Roast",
- h_drinks:"Drinks",
- d1:"Filter coffee",d1_p:"¥550",d1_s:"Choose from the three beans of the day",
- d2:"Espresso",d2_p:"¥450",d2_s:"",
- d3:"Latte",d3_p:"¥600",d3_s:"",
- d4:"Cold brew",d4_p:"¥600",d4_s:"Summer only",
- d5:"Hojicha",d5_p:"¥450",d5_s:"Low in caffeine",
- d6:"Decaf coffee",d6_p:"¥600",d6_s:"Water-process beans",
- milk_n:"Milk can be changed to oat or soy at no extra charge. We do not serve food, and please do not bring your own.",
- h_stay:"In the shop",
- s1:"Order and pay at the counter first",s1_n:"Order at the counter and pay there. We do not take orders at the table.",
- s2:"Eight seats. We do not seat strangers together",s2_n:"If every seat is taken, you are welcome to buy beans only. We do not take reservations.",
- s3:"No Wi-Fi and no power sockets",s3_n:"We simply do not have them. At busy times, about an hour at a table is a kindness to the next person.",
- s4:"Photos are fine if other customers are not in the frame",s4_n:"The roaster and the bean shelves are welcome subjects.",
- h_visit:"Getting here",
- hours:"Hours",hours_v:"9:00–18:00",
- closed:"Closed",closed_v:"Monday and Tuesday",
- seats:"Seats",seats_v:"8 (4 counter, 4 table)",
- access:"Getting here",access_v:"9 minutes on foot from JR Kuroiso Station. Three parking spaces behind the shop.",
- addr:"Address",addr_v:"Nasushiobara, Tochigi (this address is fictional)",
- cash:"Cash",card:"Card",qr:"QR payment",ic:"Transit IC",
- cta_map:"Open in Maps",
- demo:"Demonstration",
- foot:"This is a demonstration site. The shop is fictional and bears no relation to any real roastery. The prices and hours are fictional too."},
-
-"zh-Hant":{loc:"栃木縣 那須鹽原市 黑磯",name:"焙煎所 水楢",name_r:"Mizunara Coffee Roastery",
- tag:"在黑磯的河邊，每週烘豆三次。以賣豆為主，店內只有八個座位。",
- s_open:"營業中。",s_shut:"目前已打烊。",s_rest:"本日公休。",
- hours_s:"9:00–18:00 ／ 週一、週二公休",
- h_beans:"咖啡豆",beans_n:"以200公克袋裝販售，可代為研磨。袋上會寫烘焙日期。",
- b1:"衣索比亞 耶加雪菲",b1_o:"水洗。檸檬與紅茶般的香氣。",
- b2:"瓜地馬拉 安提瓜",b2_o:"水洗。巧克力般的甜感。",
- b3:"肯亞 涅里",b3_o:"水洗。黑醋栗般的酸質。",
- b4:"巴西 喜拉朵",b4_o:"日曬。堅果般的香氣。",
- g_unit:"每200公克",
- roast:"烘焙度",
- h_drinks:"飲品",
- d1:"手沖咖啡",d1_p:"¥550",d1_s:"可從當日三款豆中選擇",
- d2:"濃縮咖啡",d2_p:"¥450",d2_s:"",
- d3:"拿鐵",d3_p:"¥600",d3_s:"",
- d4:"冷萃咖啡",d4_p:"¥600",d4_s:"僅夏季供應",
- d5:"焙茶",d5_p:"¥450",d5_s:"咖啡因較少",
- d6:"低咖啡因咖啡",d6_p:"¥600",d6_s:"使用水處理法的豆子",
- milk_n:"牛奶可免費更換為燕麥奶或豆漿。本店不供餐，也請勿攜帶外食。",
- h_stay:"店內須知",
- s1:"先點餐、先付款",s1_n:"請在櫃檯點餐並當場付款。座位上不提供點餐服務。",
- s2:"共八個座位，不安排併桌",s2_n:"客滿時也歡迎只購買咖啡豆。本店不接受預約。",
- s3:"沒有Wi-Fi與插座",s3_n:"店內並未設置，敬請見諒。尖峰時段若能在一小時左右讓座，將十分感謝。",
- s4:"拍照請避免拍到其他客人",s4_n:"烘豆機與豆架歡迎拍攝。",
- h_visit:"交通方式",
- hours:"營業時間",hours_v:"9:00〜18:00",
- closed:"公休日",closed_v:"星期一、星期二",
- seats:"座位",seats_v:"8席（吧台4、桌位4）",
- access:"交通",access_v:"JR黑磯站步行9分鐘。店後方有3個停車位。",
- addr:"地址",addr_v:"栃木縣那須鹽原市（此為虛構地址）",
- cash:"現金",card:"信用卡",qr:"QR支付",ic:"交通IC卡",
- cta_map:"開啟地圖",
- demo:"Demonstration",
- foot:"這是示範網站。店家為虛構，與任何實際烘豆店無關。價格與營業時間亦為虛構。"},
-
-"zh-Hans":{loc:"栃木县 那须盐原市 黑矶",name:"焙煎所 水楢",name_r:"Mizunara Coffee Roastery",
- tag:"在黑矶的河边，每周烘豆三次。以卖豆为主，店内只有八个座位。",
- s_open:"营业中。",s_shut:"目前已打烊。",s_rest:"今日休息。",
- hours_s:"9:00–18:00 ／ 周一、周二休息",
- h_beans:"咖啡豆",beans_n:"以200克袋装销售，可代为研磨。袋上会写烘焙日期。",
- b1:"埃塞俄比亚 耶加雪菲",b1_o:"水洗。柠檬与红茶般的香气。",
- b2:"危地马拉 安提瓜",b2_o:"水洗。巧克力般的甜感。",
- b3:"肯尼亚 涅里",b3_o:"水洗。黑加仑般的酸质。",
- b4:"巴西 喜拉多",b4_o:"日晒。坚果般的香气。",
- g_unit:"每200克",
- roast:"烘焙度",
- h_drinks:"饮品",
- d1:"手冲咖啡",d1_p:"¥550",d1_s:"可从当日三款豆中选择",
- d2:"浓缩咖啡",d2_p:"¥450",d2_s:"",
- d3:"拿铁",d3_p:"¥600",d3_s:"",
- d4:"冷萃咖啡",d4_p:"¥600",d4_s:"仅夏季供应",
- d5:"焙茶",d5_p:"¥450",d5_s:"咖啡因较少",
- d6:"低因咖啡",d6_p:"¥600",d6_s:"使用水处理法的豆子",
- milk_n:"牛奶可免费更换为燕麦奶或豆浆。本店不供餐，也请勿携带外食。",
- h_stay:"店内须知",
- s1:"先点单、先付款",s1_n:"请在柜台点单并当场付款。座位上不提供点单服务。",
- s2:"共八个座位，不安排拼桌",s2_n:"满座时也欢迎只购买咖啡豆。本店不接受预约。",
- s3:"没有Wi-Fi与插座",s3_n:"店内并未设置，敬请谅解。高峰时段若能在一小时左右让座，将十分感谢。",
- s4:"拍照请避免拍到其他客人",s4_n:"烘豆机与豆架欢迎拍摄。",
- h_visit:"交通方式",
- hours:"营业时间",hours_v:"9:00〜18:00",
- closed:"休息日",closed_v:"星期一、星期二",
- seats:"座位",seats_v:"8席（吧台4、桌位4）",
- access:"交通",access_v:"JR黑矶站步行9分钟。店后方有3个停车位。",
- addr:"地址",addr_v:"栃木县那须盐原市（此为虚构地址）",
- cash:"现金",card:"信用卡",qr:"QR支付",ic:"交通IC卡",
- cta_map:"打开地图",
- demo:"Demonstration",
- foot:"这是演示网站。店家为虚构，与任何实际烘豆店无关。价格与营业时间也均为虚构。"},
-
-ko:{loc:"도치기현 나스시오바라시 구로이소",name:"바이센조 미즈나라",name_r:"Mizunara Coffee Roastery",
- tag:"구로이소 강가에서 일주일에 세 번 로스팅합니다. 원두 판매가 중심이고, 좌석은 여덟 개뿐입니다.",
- s_open:"영업 중입니다.",s_shut:"지금은 닫혀 있습니다.",s_rest:"오늘은 휴무입니다.",
- hours_s:"9:00–18:00 / 월·화 휴무",
- h_beans:"원두",beans_n:"200g 봉지로 판매합니다. 즉석에서 갈아 드릴 수 있습니다. 봉지에 로스팅한 날짜를 적어 둡니다.",
- b1:"에티오피아 예가체프",b1_o:"워시드. 레몬과 홍차 같은 향.",
- b2:"과테말라 안티구아",b2_o:"워시드. 초콜릿 같은 단맛.",
- b3:"케냐 니에리",b3_o:"워시드. 블랙커런트 같은 산미.",
- b4:"브라질 세라도",b4_o:"내추럴. 견과류 같은 고소함.",
- g_unit:"200g당",
- roast:"로스팅",
- h_drinks:"음료",
- d1:"드립 커피",d1_p:"¥550",d1_s:"그날의 원두 세 가지 중에서 고르실 수 있습니다",
- d2:"에스프레소",d2_p:"¥450",d2_s:"",
- d3:"라떼",d3_p:"¥600",d3_s:"",
- d4:"콜드브루",d4_p:"¥600",d4_s:"여름에만",
- d5:"호지차",d5_p:"¥450",d5_s:"카페인이 적습니다",
- d6:"디카페인 커피",d6_p:"¥600",d6_s:"물로 처리한 원두를 씁니다",
- milk_n:"우유는 귀리 음료나 두유로 바꾸실 수 있으며, 추가 요금은 없습니다. 음식은 팔지 않으며, 외부 음식 반입은 삼가 주세요.",
- h_stay:"가게 안에서",
- s1:"먼저 주문하고 먼저 결제합니다",s1_n:"카운터에서 주문하고 그 자리에서 결제해 주세요. 자리에서는 주문을 받지 않습니다.",
- s2:"좌석은 여덟 개. 합석은 권하지 않습니다",s2_n:"자리가 다 찼을 때는 원두만 사 가셔도 됩니다. 예약은 받지 않습니다.",
- s3:"와이파이와 콘센트가 없습니다",s3_n:"갖추고 있지 않으니 양해 부탁드립니다. 붐비는 시간에는 한 시간 정도로 자리를 비워 주시면 감사하겠습니다.",
- s4:"사진은 다른 손님이 나오지 않는 범위에서",s4_n:"로스터기와 원두 선반은 찍으셔도 괜찮습니다.",
- h_visit:"오시는 길",
- hours:"영업시간",hours_v:"9:00〜18:00",
- closed:"휴무일",closed_v:"월요일·화요일",
- seats:"좌석",seats_v:"8석 (카운터 4, 테이블 4)",
- access:"오시는 길",access_v:"JR 구로이소역에서 도보 9분. 가게 뒤에 주차 3대.",
- addr:"주소",addr_v:"도치기현 나스시오바라시 (가상의 주소입니다)",
- cash:"현금",card:"카드",qr:"QR 결제",ic:"교통 IC",
- cta_map:"지도 열기",
- demo:"Demonstration",
- foot:"영업용 데모 사이트입니다. 가상의 가게이며 실제 로스터리와는 관계가 없습니다. 가격과 영업시간도 모두 가상입니다."}
-};
-
-const el=(t,c,x)=>{const n=document.createElement(t); if(c)n.className=c; if(x!=null)n.textContent=x; return n;};
-
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={"ja":{"loc":"栃木県 那須塩原市 黒磯","name":"焙煎所 みずなら","name_r":"Mizunara Coffee Roastery","tag":"黒磯の川沿いで、週に三度焙煎しています。豆の販売が主で、店内の席は8つだけです。","s_open":"あいています。","s_shut":"いまは閉まっています。","s_rest":"本日は定休日です。","hours_s":"9:00–18:00 ／ 月・火 休み","h_beans":"豆","beans_n":"200gの袋でお売りします。その場で挽くこともできます。焙煎した日を袋に書いています。","b1":"エチオピア イルガチェフェ","b1_o":"洗い。レモンと紅茶のような香り。","b2":"グアテマラ アンティグア","b2_o":"洗い。チョコレートのような甘み。","b3":"ケニア ニエリ","b3_o":"洗い。黒すぐりのような酸味。","b4":"ブラジル セラード","b4_o":"自然乾燥。ナッツのような香ばしさ。","g_unit":"200gあたり","roast":"焙煎","h_drinks":"飲みもの","d1":"ドリップコーヒー","d1_p":"¥550","d1_s":"豆はその日の3種から選べます","d2":"エスプレッソ","d2_p":"¥450","d2_s":"","d3":"ラテ","d3_p":"¥600","d3_s":"","d4":"水出しコーヒー","d4_p":"¥600","d4_s":"夏のみ","d5":"ほうじ茶","d5_p":"¥450","d5_s":"カフェインは少なめです","d6":"カフェインレスコーヒー","d6_p":"¥600","d6_s":"水で抜いた豆を使っています","milk_n":"ミルクは牛乳のほか、オーツミルクと豆乳に替えられます。替えても値段は変わりません。食べものは置いていません。持ち込みはご遠慮ください。","h_stay":"店内のこと","s1":"先に注文して、先にお支払いです","s1_n":"カウンターで注文し、その場でお支払いください。席でのご注文は受けていません。","s2":"席は8つ。相席はお願いしていません","s2_n":"満席のときは、豆だけお買い求めいただくこともできます。予約は受けていません。","s3":"Wi-Fiと電源はありません","s3_n":"置いていないので、ご了承ください。混む時間は、1時間ほどでお譲りいただけると助かります。","s4":"写真は、ほかのお客さまが写らない範囲でどうぞ","s4_n":"焙煎機や豆の棚は撮っていただいて構いません。","h_visit":"行き方","hours":"営業時間","hours_v":"9:00〜18:00","closed":"定休日","closed_v":"月曜日・火曜日","seats":"席数","seats_v":"8席（カウンター4・テーブル4）","access":"行き方","access_v":"JR黒磯駅から徒歩9分。駐車場は店の裏に3台。","addr":"所在地","addr_v":"栃木県那須塩原市（架空の住所です）","cash":"現金","card":"カード","qr":"QR決済","ic":"交通系IC","cta_map":"地図を開く","demo":"Demonstration","foot":"これは営業用のデモサイトです。架空の店舗で、実在の焙煎所とは関係ありません。価格・営業時間もすべて架空のものです。","s_wait":"9:00に開きます。","r_light":"浅い","r_dark":"深い"},"en":{"loc":"Kuroiso, Nasushiobara, Tochigi","name":"Mizunara Coffee Roastery","name_r":"焙煎所 みずなら","tag":"We roast three times a week by the river in Kuroiso. Mostly we sell beans; there are only eight seats.","s_open":"Open now.","s_shut":"Closed at the moment.","s_rest":"Closed today.","hours_s":"9:00–18:00 / closed Mon & Tue","h_beans":"Beans","beans_n":"Sold in 200g bags. We can grind them for you. The roast date is written on the bag.","b1":"Ethiopia Yirgacheffe","b1_o":"Washed. Lemon and black tea.","b2":"Guatemala Antigua","b2_o":"Washed. Chocolate sweetness.","b3":"Kenya Nyeri","b3_o":"Washed. Blackcurrant acidity.","b4":"Brazil Cerrado","b4_o":"Natural. Nutty and round.","g_unit":"per 200g","roast":"Roast","h_drinks":"Drinks","d1":"Filter coffee","d1_p":"¥550","d1_s":"Choose from the three beans of the day","d2":"Espresso","d2_p":"¥450","d2_s":"","d3":"Latte","d3_p":"¥600","d3_s":"","d4":"Cold brew","d4_p":"¥600","d4_s":"Summer only","d5":"Hojicha","d5_p":"¥450","d5_s":"Low in caffeine","d6":"Decaf coffee","d6_p":"¥600","d6_s":"Water-process beans","milk_n":"Milk can be changed to oat or soy at no extra charge. We do not serve food, and please do not bring your own.","h_stay":"In the shop","s1":"Order and pay at the counter first","s1_n":"Order at the counter and pay there. We do not take orders at the table.","s2":"Eight seats. We do not seat strangers together","s2_n":"If every seat is taken, you are welcome to buy beans only. We do not take reservations.","s3":"No Wi-Fi and no power sockets","s3_n":"We simply do not have them. At busy times, about an hour at a table is a kindness to the next person.","s4":"Photos are fine if other customers are not in the frame","s4_n":"The roaster and the bean shelves are welcome subjects.","h_visit":"Getting here","hours":"Hours","hours_v":"9:00–18:00","closed":"Closed","closed_v":"Monday and Tuesday","seats":"Seats","seats_v":"8 (4 counter, 4 table)","access":"Getting here","access_v":"9 minutes on foot from JR Kuroiso Station. Three parking spaces behind the shop.","addr":"Address","addr_v":"Nasushiobara, Tochigi (this address is fictional)","cash":"Cash","card":"Card","qr":"QR payment","ic":"Transit IC","cta_map":"Open in Maps","demo":"Demonstration","foot":"This is a demonstration site. The shop is fictional and bears no relation to any real roastery. The prices and hours are fictional too.","s_wait":"Opens at 9:00.","r_light":"Light","r_dark":"Dark"},"zh-Hant":{"loc":"栃木縣 那須鹽原市 黑磯","name":"焙煎所 水楢","name_r":"Mizunara Coffee Roastery","tag":"在黑磯的河邊，每週烘豆三次。以賣豆為主，店內只有八個座位。","s_open":"營業中。","s_shut":"目前已打烊。","s_rest":"本日公休。","hours_s":"9:00–18:00 ／ 週一、週二公休","h_beans":"咖啡豆","beans_n":"以200公克袋裝販售，可代為研磨。袋上會寫烘焙日期。","b1":"衣索比亞 耶加雪菲","b1_o":"水洗。檸檬與紅茶般的香氣。","b2":"瓜地馬拉 安提瓜","b2_o":"水洗。巧克力般的甜感。","b3":"肯亞 涅里","b3_o":"水洗。黑醋栗般的酸質。","b4":"巴西 喜拉朵","b4_o":"日曬。堅果般的香氣。","g_unit":"每200公克","roast":"烘焙度","h_drinks":"飲品","d1":"手沖咖啡","d1_p":"¥550","d1_s":"可從當日三款豆中選擇","d2":"濃縮咖啡","d2_p":"¥450","d2_s":"","d3":"拿鐵","d3_p":"¥600","d3_s":"","d4":"冷萃咖啡","d4_p":"¥600","d4_s":"僅夏季供應","d5":"焙茶","d5_p":"¥450","d5_s":"咖啡因較少","d6":"低咖啡因咖啡","d6_p":"¥600","d6_s":"使用水處理法的豆子","milk_n":"牛奶可免費更換為燕麥奶或豆漿。本店不供餐，也請勿攜帶外食。","h_stay":"店內須知","s1":"先點餐、先付款","s1_n":"請在櫃檯點餐並當場付款。座位上不提供點餐服務。","s2":"共八個座位，不安排併桌","s2_n":"客滿時也歡迎只購買咖啡豆。本店不接受預約。","s3":"沒有Wi-Fi與插座","s3_n":"店內並未設置，敬請見諒。尖峰時段若能在一小時左右讓座，將十分感謝。","s4":"拍照請避免拍到其他客人","s4_n":"烘豆機與豆架歡迎拍攝。","h_visit":"交通方式","hours":"營業時間","hours_v":"9:00〜18:00","closed":"公休日","closed_v":"星期一、星期二","seats":"座位","seats_v":"8席（吧台4、桌位4）","access":"交通","access_v":"JR黑磯站步行9分鐘。店後方有3個停車位。","addr":"地址","addr_v":"栃木縣那須鹽原市（此為虛構地址）","cash":"現金","card":"信用卡","qr":"QR支付","ic":"交通IC卡","cta_map":"開啟地圖","demo":"Demonstration","foot":"這是示範網站。店家為虛構，與任何實際烘豆店無關。價格與營業時間亦為虛構。","s_wait":"9:00 開門。","r_light":"淺","r_dark":"深"},"zh-Hans":{"loc":"栃木县 那须盐原市 黑矶","name":"焙煎所 水楢","name_r":"Mizunara Coffee Roastery","tag":"在黑矶的河边，每周烘豆三次。以卖豆为主，店内只有八个座位。","s_open":"营业中。","s_shut":"目前已打烊。","s_rest":"今日休息。","hours_s":"9:00–18:00 ／ 周一、周二休息","h_beans":"咖啡豆","beans_n":"以200克袋装销售，可代为研磨。袋上会写烘焙日期。","b1":"埃塞俄比亚 耶加雪菲","b1_o":"水洗。柠檬与红茶般的香气。","b2":"危地马拉 安提瓜","b2_o":"水洗。巧克力般的甜感。","b3":"肯尼亚 涅里","b3_o":"水洗。黑加仑般的酸质。","b4":"巴西 喜拉多","b4_o":"日晒。坚果般的香气。","g_unit":"每200克","roast":"烘焙度","h_drinks":"饮品","d1":"手冲咖啡","d1_p":"¥550","d1_s":"可从当日三款豆中选择","d2":"浓缩咖啡","d2_p":"¥450","d2_s":"","d3":"拿铁","d3_p":"¥600","d3_s":"","d4":"冷萃咖啡","d4_p":"¥600","d4_s":"仅夏季供应","d5":"焙茶","d5_p":"¥450","d5_s":"咖啡因较少","d6":"低因咖啡","d6_p":"¥600","d6_s":"使用水处理法的豆子","milk_n":"牛奶可免费更换为燕麦奶或豆浆。本店不供餐，也请勿携带外食。","h_stay":"店内须知","s1":"先点单、先付款","s1_n":"请在柜台点单并当场付款。座位上不提供点单服务。","s2":"共八个座位，不安排拼桌","s2_n":"满座时也欢迎只购买咖啡豆。本店不接受预约。","s3":"没有Wi-Fi与插座","s3_n":"店内并未设置，敬请谅解。高峰时段若能在一小时左右让座，将十分感谢。","s4":"拍照请避免拍到其他客人","s4_n":"烘豆机与豆架欢迎拍摄。","h_visit":"交通方式","hours":"营业时间","hours_v":"9:00〜18:00","closed":"休息日","closed_v":"星期一、星期二","seats":"座位","seats_v":"8席（吧台4、桌位4）","access":"交通","access_v":"JR黑矶站步行9分钟。店后方有3个停车位。","addr":"地址","addr_v":"栃木县那须盐原市（此为虚构地址）","cash":"现金","card":"信用卡","qr":"QR支付","ic":"交通IC卡","cta_map":"打开地图","demo":"Demonstration","foot":"这是演示网站。店家为虚构，与任何实际烘豆店无关。价格与营业时间也均为虚构。","s_wait":"9:00 开门。","r_light":"浅","r_dark":"深"},"ko":{"loc":"도치기현 나스시오바라시 구로이소","name":"바이센조 미즈나라","name_r":"Mizunara Coffee Roastery","tag":"구로이소 강가에서 일주일에 세 번 로스팅합니다. 원두 판매가 중심이고, 좌석은 여덟 개뿐입니다.","s_open":"영업 중입니다.","s_shut":"지금은 닫혀 있습니다.","s_rest":"오늘은 휴무입니다.","hours_s":"9:00–18:00 / 월·화 휴무","h_beans":"원두","beans_n":"200g 봉지로 판매합니다. 즉석에서 갈아 드릴 수 있습니다. 봉지에 로스팅한 날짜를 적어 둡니다.","b1":"에티오피아 예가체프","b1_o":"워시드. 레몬과 홍차 같은 향.","b2":"과테말라 안티구아","b2_o":"워시드. 초콜릿 같은 단맛.","b3":"케냐 니에리","b3_o":"워시드. 블랙커런트 같은 산미.","b4":"브라질 세라도","b4_o":"내추럴. 견과류 같은 고소함.","g_unit":"200g당","roast":"로스팅","h_drinks":"음료","d1":"드립 커피","d1_p":"¥550","d1_s":"그날의 원두 세 가지 중에서 고르실 수 있습니다","d2":"에스프레소","d2_p":"¥450","d2_s":"","d3":"라떼","d3_p":"¥600","d3_s":"","d4":"콜드브루","d4_p":"¥600","d4_s":"여름에만","d5":"호지차","d5_p":"¥450","d5_s":"카페인이 적습니다","d6":"디카페인 커피","d6_p":"¥600","d6_s":"물로 처리한 원두를 씁니다","milk_n":"우유는 귀리 음료나 두유로 바꾸실 수 있으며, 추가 요금은 없습니다. 음식은 팔지 않으며, 외부 음식 반입은 삼가 주세요.","h_stay":"가게 안에서","s1":"먼저 주문하고 먼저 결제합니다","s1_n":"카운터에서 주문하고 그 자리에서 결제해 주세요. 자리에서는 주문을 받지 않습니다.","s2":"좌석은 여덟 개. 합석은 권하지 않습니다","s2_n":"자리가 다 찼을 때는 원두만 사 가셔도 됩니다. 예약은 받지 않습니다.","s3":"와이파이와 콘센트가 없습니다","s3_n":"갖추고 있지 않으니 양해 부탁드립니다. 붐비는 시간에는 한 시간 정도로 자리를 비워 주시면 감사하겠습니다.","s4":"사진은 다른 손님이 나오지 않는 범위에서","s4_n":"로스터기와 원두 선반은 찍으셔도 괜찮습니다.","h_visit":"오시는 길","hours":"영업시간","hours_v":"9:00〜18:00","closed":"휴무일","closed_v":"월요일·화요일","seats":"좌석","seats_v":"8석 (카운터 4, 테이블 4)","access":"오시는 길","access_v":"JR 구로이소역에서 도보 9분. 가게 뒤에 주차 3대.","addr":"주소","addr_v":"도치기현 나스시오바라시 (가상의 주소입니다)","cash":"현금","card":"카드","qr":"QR 결제","ic":"교통 IC","cta_map":"지도 열기","demo":"Demonstration","foot":"영업용 데모 사이트입니다. 가상의 가게이며 실제 로스터리와는 관계가 없습니다. 가격과 영업시간도 모두 가상입니다.","s_wait":"9:00에 엽니다.","r_light":"약배전","r_dark":"강배전"}};
+/* 東京時間で、月・火休み・9:00〜18:00 を判定 */
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,m:(+p.hour)*60+(+p.minute)};
+}
 function state(){
-  const d=new Date(), w=d.getDay();
-  if(SHUT.indexOf(w)>=0) return "rest";
-  const m=d.getHours()*60+d.getMinutes();
-  return (m>=OPEN_MIN && m<CLOSE_MIN) ? "open" : "shut";
+  const n=now();
+  if(n.wd==="Mon"||n.wd==="Tue") return "rest";
+  if(n.m<540) return "wait";
+  return n.m<1080 ? "open" : "shut";
 }
-
-function build(t){
-  const bl=document.getElementById("beans"); bl.textContent="";
-  for(const b of BEANS){
-    const li=el("li");
-    li.appendChild(el("span","bn",t[b.id]));
-    li.appendChild(el("span","bp","¥"+b.p));
-    li.appendChild(el("span","bo",t[b.id+"_o"]));
-    li.appendChild(el("span","bq",t.g_unit));
-    const sc=el("div","scale");
-    for(let i=1;i<=5;i++){ const bar=el("i"); if(i<=b.r) bar.className="on"; sc.appendChild(bar); }
-    sc.appendChild(el("span",null,t.roast));
-    li.appendChild(sc);
-    bl.appendChild(li);
-  }
-
-  const dl=document.getElementById("drinks"); dl.textContent="";
-  for(const d of DRINKS){
-    const li=el("li");
-    const left=el("div");
-    left.appendChild(el("b",null,t[d]));
-    if(t[d+"_s"]) left.appendChild(el("small",null,t[d+"_s"]));
-    li.appendChild(left);
-    li.appendChild(el("span",null,t[d+"_p"]));
-    dl.appendChild(li);
-  }
-
-  const sl=document.getElementById("stay"); sl.textContent="";
-  for(const s of STAY){
-    const li=el("li");
-    li.appendChild(el("b",null,t[s]));
-    li.appendChild(el("p",null,t[s+"_n"]));
-    sl.appendChild(li);
-  }
-
-  const fl=document.getElementById("facts"); fl.textContent="";
-  for(const f of FACTS){ fl.appendChild(el("dt",null,t[f])); fl.appendChild(el("dd",null,t[f+"_v"])); }
-
-  const pl=document.getElementById("pays"); pl.textContent="";
-  for(const p of PAYS){
-    const li=el("li"); li.dataset.ok=String(p.ok);
-    li.appendChild(el("em",null,p.ok?"○":"×"));
-    li.appendChild(el("span",null,t[p.id]));
-    pl.appendChild(li);
-  }
-}
-
 function apply(code){
-  const t=T[code];
-  for(const n of document.querySelectorAll("[data-k]")){ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; }
-  build(t);
-  const st=state();
-  document.getElementById("now-t").textContent = st==="open"?t.s_open:(st==="rest"?t.s_rest:t.s_shut);
+  const t=T[code]||T.ja;
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  const s=state(); document.getElementById("now").dataset.s=s;
+  document.getElementById("now-t").textContent=t[{open:"s_open",shut:"s_shut",rest:"s_rest",wait:"s_wait"}[s]];
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); }
   document.documentElement.lang=code;
-  for(const b of document.querySelectorAll("#lb button")) b.setAttribute("aria-pressed",String(b.dataset.lang===code));
-  document.title=t.name;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem("mizunara-lang",code); }catch(e){}
 }
-
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem("mizunara-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
 const lb=document.getElementById("lb");
-for(const [code,label] of LANGS){
-  const b=el("button",null,label); b.type="button"; b.dataset.lang=code;
-  b.addEventListener("click",()=>apply(code));
-  lb.appendChild(b);
-}
-apply("ja");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+apply(firstLang());
+/* 画面の真ん中にある節の色を、ページ全体の地の色にする（焙煎が進むように深くなる） */
+const secs=[...document.querySelectorAll("[data-bg]")];
+const bo=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const c=e.target.dataset.bg; document.body.style.backgroundColor=c; document.querySelector(".badge").style.color=c; document.querySelector('meta[name="theme-color"]').content=c; } }),{rootMargin:"-45% 0px -45% 0px"});
+secs.forEach(s=>bo.observe(s));
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -10% 0px"});
+document.querySelectorAll(".rv").forEach(n=>io.observe(n));
 </script>
 </body>
 </html>
