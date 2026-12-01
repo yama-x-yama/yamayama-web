@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の温泉旅館「旅館 霧灯」のデモサイトです。実在の宿ではありません。">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/01-hero.webp" fetchpriority="high">
+<title>旅館 霧灯</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&amp;family=EB+Garamond:wght@400;500&amp;display=swap">
+<style>
+/* 旅館 霧灯 — 見本：黒川温泉 帆山亭（projects/inbound-web/design/kiritomo-DESIGN.md）
+   白地に墨の霧。文字は温かい灰緑ひと色、明朝ひとつ、字間を大きく。差し色なし。
+   写真は左右に余白を残して大きく、写真の上に白い縦書きの札。
+   動きの主役は最初の画面の縦書きの言葉（霧から1文字ずつ浮かぶ）。他は「ぼかし→くっきり」だけ。 */
+:root{
+  --ground:#fbfaf7;--ink:#58574c;--ink-2:#8e8c80;--line:#d6d3ca;--draw:#c9c6bc;--white:#fff;
+  --f:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-lat:"EB Garamond","Times New Roman",serif;
+  --gl:max(20px,env(safe-area-inset-left,0px));--gr:max(20px,env(safe-area-inset-right,0px));
+  --edge:clamp(14px,3.2vw,32px);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:20px;overflow-x:clip}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f);font-size:15px;line-height:2.4;letter-spacing:.2em;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+@media (min-width:860px){body{font-size:16px;line-height:2.6;letter-spacing:.3em}}
+:lang(ko) body,body:lang(ko){font-family:var(--f),"Apple SD Gothic Neo","Malgun Gothic",serif;word-break:keep-all;letter-spacing:.04em}
+:lang(en) body,body:lang(en){letter-spacing:.03em;line-height:2}
+:lang(zh-Hant) body,body:lang(zh-Hant){font-family:var(--f),"PingFang TC","Microsoft JhengHei",serif;letter-spacing:.12em}
+:lang(zh-Hans) body,body:lang(zh-Hans){font-family:var(--f),"PingFang SC","Microsoft YaHei",serif;letter-spacing:.12em}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+p{margin:0}
+[hidden]{display:none!important}
+
+/* 墨の霧（背景） */
+.fog{position:relative;isolation:isolate;overflow:clip}
+.fog::before{content:"";position:absolute;inset:-10% -10%;z-index:-1;pointer-events:none;
+  background:url(img/09-fog.webp) center/min(1400px,140%) repeat;opacity:.85;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent)}
+
+/* 固定の要素：屋号（左上）と言語（右上）。写真の上でも白地でも読めるように差の合成 */
+.fixed-mark{position:fixed;z-index:50;top:calc(20px + env(safe-area-inset-top,0px));left:var(--gl);writing-mode:vertical-rl;display:flex;gap:8px;
+  color:#fff;text-decoration:none;font:600 clamp(20px,4.4vw,28px)/1 var(--f);letter-spacing:.32em;transition:color .5s;text-shadow:0 1px 14px rgba(0,0,0,.25)}
+.fixed-mark small{display:block;font:400 10px/1 var(--f-lat);letter-spacing:.45em;padding-top:.3em}
+.past .fixed-mark{opacity:0;pointer-events:none}
+.fixed-mark{transition:opacity .5s,color .5s}
+.lang{position:fixed;z-index:50;top:calc(12px + env(safe-area-inset-top,0px));right:var(--gr);display:flex;gap:2px;color:#fff;transition:color .5s,background-color .5s}
+.past .lang{color:var(--ink);background:rgba(251,250,247,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lang button{padding:8px 6px;background:none;border:0;border-bottom:1px solid transparent;color:inherit;opacity:.7;cursor:pointer;
+  font:400 12px/1.4 var(--f);letter-spacing:.06em;white-space:nowrap}
+.lang button[aria-pressed="true"]{opacity:1;border-bottom-color:currentColor}
+.lang button:focus-visible,.btn:focus-visible,.dock a:focus-visible{outline:2px solid #7a7869;outline-offset:3px}
+
+/* [1] 最初の画面 */
+.hero{position:relative;height:100svh;min-height:560px;max-height:1000px;overflow:hidden;background:#1d2530}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:58% 50%}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,14,20,.35),rgba(10,14,20,0) 30%,rgba(10,14,20,0) 60%,rgba(10,14,20,.5))}
+.hero .mist{position:absolute;inset:-10%;pointer-events:none;background:url(img/09-fog.webp) center/120% repeat;mix-blend-mode:screen;opacity:.16}
+.catch{position:absolute;z-index:2;right:calc(var(--gr) + 6px);bottom:clamp(90px,16vh,150px);margin:0;writing-mode:vertical-rl;color:#fff;
+  font:400 clamp(20px,5.4vw,26px)/2 var(--f);letter-spacing:.42em;text-shadow:0 1px 18px rgba(0,0,0,.35)}
+.catch span{display:block}
+.catch b{display:inline-block;font-weight:inherit}
+.hero-foot{position:absolute;z-index:2;left:var(--gl);right:var(--gr);bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;
+  color:#fff;font-size:12.5px;letter-spacing:.2em;line-height:1.6}
+.hero-foot i{flex:0 0 56px;height:1px;background:rgba(255,255,255,.7)}
+:lang(en) .catch,:lang(ko) .catch{writing-mode:horizontal-tb;right:var(--gr);left:var(--gl);text-align:right;letter-spacing:.08em;line-height:1.5;font-size:clamp(24px,6vw,34px)}
+
+/* [2] 霧の中の文章（中央ぞろえ） */
+.concept{padding:clamp(110px,18vw,200px) var(--gr) clamp(120px,18vw,200px) var(--gl);text-align:center}
+.concept h2{margin:0 auto;max-width:24em;font:600 clamp(17px,4.4vw,20px)/2.2 var(--f);letter-spacing:.4em;text-wrap:balance}
+.concept p{margin:2.4em auto 0;max-width:30em}
+.concept span{display:block}
+.river{position:absolute;z-index:-1;pointer-events:none;right:-4%;bottom:-6%;width:min(70%,720px);height:auto;fill:none;stroke:var(--draw);stroke-width:1}
+:lang(en) .concept h2,:lang(ko) .concept h2{letter-spacing:.06em}
+
+/* 節の共通：写真＋縦書きの札 → 線つき小見出し → 2行の見出し → 本文 */
+.sec{padding:clamp(90px,14vw,180px) 0 0}
+.photo{position:relative;margin:0 var(--edge);overflow:hidden;background:#e7e4dc}
+.photo img{width:100%;aspect-ratio:3/2;object-fit:cover}
+@media (min-width:860px){.photo img{aspect-ratio:16/8}}
+.tag{position:absolute;z-index:1;top:clamp(16px,3vw,30px);right:clamp(16px,3vw,30px);margin:0;writing-mode:vertical-rl;color:#fff;
+  font:400 15px/1 var(--f);letter-spacing:.32em;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+:lang(en) .tag,:lang(ko) .tag{writing-mode:horizontal-tb;letter-spacing:.08em}
+.body{max-width:52rem;margin:0 var(--edge);padding:clamp(36px,6vw,64px) 0 0}
+@media (max-width:859px){.body{margin:0;padding-left:var(--gl);padding-right:var(--gr)}}
+.lbl{display:flex;align-items:center;gap:14px;margin:0;font-size:13px;letter-spacing:.3em;line-height:1}
+.lbl::before{content:"";width:34px;height:1px;background:currentColor;opacity:.7}
+h3{margin:1.4em 0 0;font:400 clamp(19px,4.8vw,22px)/1.9 var(--f);letter-spacing:.28em;text-wrap:balance}
+h3 span{display:block}
+:lang(en) h3,:lang(ko) h3{letter-spacing:.04em}
+.body > p{margin-top:1.6em;max-width:34em}
+.note{font-size:13px;color:var(--ink-2);line-height:2.1}
+
+/* 部屋の表 */
+.rooms{margin:2.4em 0 0;width:100%;border-collapse:collapse;font-size:14px;letter-spacing:.12em;line-height:1.8}
+.rooms th,.rooms td{padding:16px 10px 16px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
+.rooms thead th{font-size:12px;color:var(--ink-2);border-bottom-color:var(--ink-2)}
+.rooms td.y{font:400 17px/1.6 var(--f-lat);letter-spacing:.04em;white-space:nowrap;text-align:right;padding-right:0}
+.rooms thead th:last-child{text-align:right;padding-right:0}
+.rooms small{display:block;font-size:12px;color:var(--ink-2)}
+@media (max-width:560px){.rooms .sz{display:none}}
+
+/* 写真を重ねる（お風呂・お料理） */
+.pair{position:relative}
+.pair .sub{position:relative;z-index:2;width:min(46%,380px);margin:-14% var(--edge) 0 auto;border:6px solid var(--ground)}
+.pair .sub img{width:100%;aspect-ratio:4/3;object-fit:cover}
+
+/* 宿の様子 */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:clamp(30px,5vw,48px) var(--edge) 0}
+.grid img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#e7e4dc}
+@media (min-width:860px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.head{margin:0 var(--edge)}
+@media (max-width:859px){.head{margin:0;padding:0 var(--gr) 0 var(--gl)}}
+
+/* ご滞在の流れ（時刻順） */
+.flow{margin:2.2em 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.flow li{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:4px 18px;padding:18px 0;border-bottom:1px solid var(--line);line-height:1.9}
+.flow time{font:400 16px/1.9 var(--f-lat);letter-spacing:.06em}
+.flow small{display:block;font-size:12.5px;color:var(--ink-2);letter-spacing:.12em}
+
+/* 料金とご予約・アクセス */
+.rows{margin:2.2em 0 0;display:grid;grid-template-columns:7.4em minmax(0,1fr);border-top:1px solid var(--line);line-height:1.9}
+.rows dt,.rows dd{margin:0;padding:16px 0;border-bottom:1px solid var(--line)}
+.rows dt{font-size:13px;color:var(--ink-2);padding-right:12px}
+.rows dd{min-width:0;letter-spacing:.14em}
+.map{margin:2.4em 0 0;aspect-ratio:4/3;background:#e7e4dc;border:1px solid var(--line)}
+.map iframe{display:block;width:100%;height:100%;border:0;filter:grayscale(.85) contrast(.92)}
+@media (min-width:860px){.map{aspect-ratio:16/8}}
+.btn{display:flex;align-items:center;justify-content:center;gap:16px;width:min(100%,290px);margin:2.6em auto 0;padding:15px 22px;border:1px solid var(--ink);
+  text-decoration:none;font-size:14px;letter-spacing:.24em;line-height:1.4;transition:background-color .3s,color .3s}
+.btn::after{content:"";width:6px;height:6px;border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
+.btn:hover{background:var(--ink);color:var(--ground)}
+
+/* [10] 連絡の帯：細い縦線で3つに区切る */
+.contact{margin:clamp(110px,16vw,180px) var(--edge) 0;display:grid;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.contact > *{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:110px;padding:20px 12px;text-decoration:none;text-align:center;line-height:1.6}
+.contact > * + *{border-top:1px solid var(--line)}
+.contact small{font-size:11.5px;color:var(--ink-2);letter-spacing:.2em}
+.contact .num{font:400 21px/1.4 var(--f-lat);letter-spacing:.14em}
+@media (min-width:860px){.contact{grid-template-columns:1.3fr 1fr 1fr}.contact > * + *{border-top:0;border-left:1px solid var(--line)}}
+a.cell:hover{background:#f2f0ea}
+
+/* フッター */
+.foot{max-width:64rem;margin:0 auto;padding:clamp(60px,9vw,90px) var(--gr) calc(110px + env(safe-area-inset-bottom,0px)) var(--gl);font-size:13px;line-height:2.2;letter-spacing:.2em}
+.foot b{display:block;font-weight:400;font-size:16px;letter-spacing:.3em;margin-bottom:.6em}
+.demo{margin-top:2.4em;padding-top:1.6em;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2);letter-spacing:.08em;line-height:2}
+.demo strong{display:inline-block;margin-bottom:.4em;padding:0 8px;border:1px solid var(--ink-2);font-weight:400;letter-spacing:.2em}
+
+/* スマホ下部 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:rgba(251,250,247,.94);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.dock a{display:flex;align-items:center;justify-content:center;min-height:54px;text-decoration:none;font-size:14px;letter-spacing:.24em}
+.dock a + a{border-left:1px solid var(--line)}
+@media (min-width:860px){.dock{display:none}.foot{padding-bottom:60px}}
+
+/* 動き（「動きを減らす」設定では止める） */
+@media (prefers-reduced-motion:no-preference){
+  .hero img{animation:dusk 2.6s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes dusk{from{transform:scale(1.08);filter:brightness(.6)}to{transform:none;filter:none}}
+  .hero .mist{animation:drift 30s linear infinite alternate}
+  @keyframes drift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+  .catch b{animation:emerge 1.6s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes emerge{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:none}}
+  .hero-foot{animation:emerge 1.4s 3s both}
+  .fog::before{animation:drift 40s linear infinite alternate}
+  @supports (animation-timeline:view()){
+    .blur{animation:clear linear both;animation-timeline:view();animation-range:entry 5% cover 30%}
+    @keyframes clear{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+    .photo img,.grid img{animation:settle linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+    @keyframes settle{from{transform:scale(1.06)}to{transform:none}}
+    .river path{stroke-dasharray:2400;animation:draw linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
+    @keyframes draw{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}
+  }
+}
+</style>
+</head>
+<body>
+<a class="fixed-mark" href="#top">霧灯<small>KIRITOMO</small></a>
+<div class="lang" id="lb" role="group" aria-label="Language"></div>
+
+<main id="top">
+  <!-- [1] 最初の画面 -->
+  <section class="hero">
+    <img src="img/01-hero.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async">
+    <div class="mist" aria-hidden="true"></div>
+    <h1 class="catch"><span data-split="c1">霧のなかの、</span><span data-split="c2">六つの部屋。</span></h1>
+    <p class="hero-foot"><i aria-hidden="true"></i><span data-k="hf">大分県 由布院・金鱗湖から歩いて六分</span></p>
+  </section>
+
+  <!-- [2] 霧の中の文章 -->
+  <section class="fog concept">
+    <svg class="river" viewBox="0 0 720 420" aria-hidden="true"><path d="M720 40 C 600 60, 560 140, 470 150 S 300 110, 250 190 S 270 330, 150 350 S 20 330, 0 400"/><path d="M720 70 C 610 92, 575 168, 482 178 S 320 140, 272 214 S 290 352, 168 374 S 34 360, 6 420"/></svg>
+    <h2 class="blur"><span data-k="cp_h1">金鱗湖から歩いて六分。</span><span data-k="cp_h2">川沿いに、六つの部屋だけの宿です。</span></h2>
+    <p class="blur"><span data-k="cp_1a">お部屋はすべて露天風呂付き。</span><span data-k="cp_1b">お食事は一階の食事処の個室でお出しします。</span></p>
+    <p class="blur"><span data-k="cp_2a">由布院駅からは車で八分。</span><span data-k="cp_2b">送迎の車でお迎えにあがります。</span></p>
+  </section>
+
+  <!-- [3] お部屋 -->
+  <section class="sec" id="rooms">
+    <figure class="photo" style="margin-top:0;margin-bottom:0"><img src="img/02-room.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption class="tag" data-k="tag_room">離れ 霧の棟</figcaption></figure>
+    <div class="body">
+      <p class="lbl blur" data-k="l_room">お部屋</p>
+      <h3 class="blur"><span data-k="h_room1">全室、露天風呂付き。</span><span data-k="h_room2">本館に四室、離れに二室。</span></h3>
+      <p class="blur" data-k="room_b">どのお部屋にも、源泉かけ流しの露天風呂がついています。離れ「霧の棟」は広縁のある十二畳。本館は川に面した十畳と、ベッドを置いた八畳です。</p>
+      <table class="rooms blur" id="price">
+        <thead><tr><th data-k="t_r">お部屋</th><th class="sz" data-k="t_s">広さ</th><th data-k="t_n">室数</th><th data-k="t_p">一泊二食・おひとり</th></tr></thead>
+        <tbody>
+          <tr><td><span data-k="r1">本館 川の間</span><small data-k="r1s">和室10畳・露天風呂</small></td><td class="sz" data-k="r1z">10畳</td><td>2</td><td class="y">¥46,200〜</td></tr>
+          <tr><td><span data-k="r2">本館 森の間</span><small data-k="r2s">和室8畳・ベッド2台・露天風呂</small></td><td class="sz" data-k="r2z">8畳＋ベッド</td><td>2</td><td class="y">¥49,500〜</td></tr>
+          <tr><td><span data-k="r3">離れ 霧の棟</span><small data-k="r3s">和室12畳・広縁・露天風呂</small></td><td class="sz" data-k="r3z">12畳＋広縁</td><td>2</td><td class="y">¥62,700〜</td></tr>
+        </tbody>
+      </table>
+      <p class="note blur" style="margin-top:1.2em" data-k="room_n">2名1室でご利用のときのおひとりの料金です。税・サービス料込み。別に入湯税（おひとり1泊250円）がかかります。</p>
+      <a class="btn blur" href="#booking" data-k="btn_book">ご予約について</a>
+    </div>
+  </section>
+
+  <!-- [4] お風呂 -->
+  <section class="sec" id="bath">
+    <div class="pair">
+      <figure class="photo" style="margin-top:0;margin-bottom:0"><img src="img/03-rotenburo.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption class="tag" data-k="tag_bath">客室の露天風呂</figcaption></figure>
+      <figure class="sub" style="margin-bottom:0"><img src="img/07-kashikiri.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+    </div>
+    <div class="body">
+      <p class="lbl blur" data-k="l_bath">お風呂</p>
+      <h3 class="blur"><span data-k="h_bath1">大浴場はありません。</span><span data-k="h_bath2">お風呂は、お部屋と貸切で。</span></h3>
+      <p class="blur" data-k="bath_b">お部屋の露天風呂には、二十四時間いつでもお入りいただけます。ほかに貸切風呂「月」がひとつ。十五時から二十三時まで、四十五分ずつ、当日の先着順で無料です。共用の浴場がないので、刺青のある方も気兼ねなくお過ごしいただけます。</p>
+    </div>
+  </section>
+
+  <!-- [5] お料理 -->
+  <section class="sec" id="meal">
+    <div class="pair">
+      <figure class="photo" style="margin-top:0;margin-bottom:0"><img src="img/04-dinner.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption class="tag" data-k="tag_meal">食事処 灯</figcaption></figure>
+      <figure class="sub" style="margin-bottom:0"><img src="img/06-dining.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+    </div>
+    <div class="body">
+      <p class="lbl blur" data-k="l_meal">お料理</p>
+      <h3 class="blur"><span data-k="h_meal1">夕食は八品。</span><span data-k="h_meal2">一階の食事処の個室で。</span></h3>
+      <p class="blur" data-k="meal_b">豊後牛、関あじ、原木椎茸など、大分のものを八品で。夕食は十八時か十九時半から、ご予約のときにお選びください。朝食は七時半から九時までの和食です。</p>
+      <p class="note blur" style="margin-top:1.2em" data-k="meal_n">ベジタリアンの方、アレルギーのある方は、三日前までにお知らせいただければ対応します。ハラルには対応しておりません。</p>
+      <a class="btn blur" href="#stay" data-k="btn_stay">ご滞在の流れ</a>
+    </div>
+  </section>
+
+  <!-- [6] 宿の様子 -->
+  <section class="sec fog" id="gallery">
+    <div class="head"><p class="lbl blur" data-k="l_gal">宿の様子</p></div>
+    <div class="grid">
+      <img src="img/08-approach.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img src="img/05-mist.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img src="img/06-dining.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img src="img/07-kashikiri.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img src="img/02-room.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img src="img/03-rotenburo.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img src="img/04-dinner.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img src="img/01-hero.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+    </div>
+  </section>
+
+  <!-- [7] ご滞在の流れ -->
+  <section class="sec" id="stay">
+    <div class="body" style="padding-top:0">
+      <p class="lbl blur" data-k="l_flow">ご滞在の流れ</p>
+      <ol class="flow">
+        <li class="blur"><time>15:00–18:00</time><span><span data-k="f1">チェックイン</span><small data-k="f1n">18時を過ぎるときは、事前にお電話ください</small></span></li>
+        <li class="blur"><time>15:00–23:00</time><span><span data-k="f2">貸切風呂「月」</span><small data-k="f2n">45分ずつ・当日の先着順・無料</small></span></li>
+        <li class="blur"><time data-k="f3t">18:00 / 19:30</time><span><span data-k="f3">夕食</span><small data-k="f3n">ご予約のときにどちらかをお選びください</small></span></li>
+        <li class="blur"><time>23:00</time><span><span data-k="f4">玄関を閉めます</span><small data-k="f4n">お部屋の鍵で出入りできます。門限はありません</small></span></li>
+        <li class="blur"><time>7:30–9:00</time><span><span data-k="f5">朝食</span><small data-k="f5n">和食</small></span></li>
+        <li class="blur"><time>11:00</time><span data-k="f6">チェックアウト</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- [8] 料金とご予約 -->
+  <section class="sec" id="booking">
+    <div class="body" style="padding-top:0">
+      <p class="lbl blur" data-k="l_book">ご予約について</p>
+      <dl class="rows">
+        <dt data-k="b1">ご予約</dt><dd data-k="b1v">お電話またはメールで承ります</dd>
+        <dt data-k="b2">キャンセル料</dt><dd data-k="b2v">7日前まで無料／3日前 30%／前日 50%／当日 100%</dd>
+        <dt data-k="b3">お支払い</dt><dd data-k="b3v">クレジットカード・現金（QRコード決済はお使いいただけません）</dd>
+        <dt data-k="b4">お子さま</dt><dd data-k="b4v">12歳からお泊まりいただけます</dd>
+        <dt data-k="b5">おひとりで</dt><dd data-k="b5v">本館のお部屋のみ。料金は3割増しです</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- [9] アクセス -->
+  <section class="sec" id="access">
+    <div class="body" style="padding-top:0">
+      <p class="lbl blur" data-k="l_acc">アクセス</p>
+      <h3 class="blur"><span data-k="h_acc1">由布院駅から車で八分。</span><span data-k="h_acc2">送迎の車でお迎えにあがります。</span></h3>
+      <div class="map"><iframe title="Map" src="https://www.google.com/maps?q=%E9%87%91%E9%B1%97%E6%B9%96&amp;z=15&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <dl class="rows">
+        <dt data-k="a1">由布院駅</dt><dd data-k="a1v">車で8分。無料の送迎あり（15:00・16:00・17:00、ご予約制）</dd>
+        <dt data-k="a2">金鱗湖</dt><dd data-k="a2v">歩いて6分</dd>
+        <dt data-k="a3">大分空港</dt><dd data-k="a3v">バスで由布院駅まで約55分</dd>
+        <dt data-k="a4">福岡空港</dt><dd data-k="a4v">高速バスで由布院駅まで約2時間</dd>
+        <dt data-k="a5">住所</dt><dd data-k="a5v">大分県由布市湯布院町川上（架空の住所です）</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- [10] 連絡の帯 -->
+  <div class="contact">
+    <div class="cell"><small data-k="c_tel">お電話</small><span class="num">+81 977-XX-XXXX</span><small data-k="c_teln">架空の番号です</small></div>
+    <a class="cell" href="#price"><small data-k="c_price_s">お部屋と料金</small><span data-k="c_price">料金を見る</span></a>
+    <a class="cell" href="#booking"><small data-k="c_book_s">キャンセル料・お支払い</small><span data-k="c_book">ご予約について</span></a>
+  </div>
+
+  <footer class="foot">
+    <b data-k="ft_name">旅館 霧灯</b>
+    <p data-k="ft_addr">大分県由布市湯布院町川上（架空の住所です）</p>
+    <p>+81 977-XX-XXXX</p>
+    <div class="demo"><strong data-k="demo">見本</strong><p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「旅館 霧灯」は架空の宿で、実在の宿とは関係ありません。料金・電話番号・住所もすべて架空です。</p></div>
+  </footer>
+</main>
+
+<nav class="dock" aria-label="Shortcuts">
+  <a href="#price" data-k="dk1">料金</a>
+  <a href="#access" data-k="dk2">アクセス</a>
+</nav>
+
+<script>
+/* 日本語はHTMLに書いてある。ここには他の4言語だけを置く。 */
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={
+en:{btn_book:"Booking",btn_stay:"Your stay",c1:"Six rooms",c2:"in the mist.",hf:"Yufuin, Oita · 6 min walk from Lake Kinrin",
+ cp_h1:"Six minutes' walk from Lake Kinrin,",cp_h2:"a ryokan of just six rooms by the river.",cp_1a:"Every room has its own open-air bath.",cp_1b:"Meals are served in private rooms in our dining hall downstairs.",cp_2a:"We're 8 minutes by car from Yufuin Station,",cp_2b:"and we'll pick you up.",
+ tag_room:"Hanare villa “Kiri”",l_room:"Rooms",h_room1:"An open-air bath in every room.",h_room2:"Four in the main house, two detached villas.",
+ room_b:"Every room has its own open-air bath with free-flowing hot-spring water. The “Kiri” villas have 12 tatami mats and a veranda. In the main house there are 10-mat rooms facing the river and 8-mat rooms with beds.",
+ t_r:"Room",t_s:"Size",t_n:"Rooms",t_p:"Per person, with dinner & breakfast",
+ r1:"Main house “Kawa”",r1s:"10-mat tatami room, open-air bath",r1z:"10 mats",r2:"Main house “Mori”",r2s:"8-mat tatami room, two beds, open-air bath",r2z:"8 mats + beds",r3:"Hanare villa “Kiri”",r3s:"12-mat tatami room, veranda, open-air bath",r3z:"12 mats + veranda",
+ room_n:"Per-person price for two sharing a room. Tax and service included. A bathing tax of ¥250 per person per night is charged separately.",
+ tag_bath:"Your room's open-air bath",l_bath:"Baths",h_bath1:"There is no public bath.",h_bath2:"You bathe in your room or in a private bath.",
+ bath_b:"Your room's open-air bath is yours at any hour. There is also one private bath, “Tsuki”: free, 45 minutes at a time, first come first served on the day, 3 pm to 11 pm. With no shared bath, guests with tattoos can stay with no worries at all.",
+ tag_meal:"Dining hall “Akari”",l_meal:"Meals",h_meal1:"An eight-course dinner,",h_meal2:"served in a private room downstairs.",
+ meal_b:"Eight courses of Oita produce: Bungo beef, Seki horse mackerel, log-grown shiitake and more. Dinner starts at 6:00 or 7:30 pm; choose when you book. Breakfast is Japanese style, 7:30 to 9:00.",
+ meal_n:"We can cater for vegetarians and allergies if you tell us at least 3 days ahead. We cannot provide halal meals.",
+ l_gal:"Around the ryokan",l_flow:"Your stay",f1:"Check-in",f1n:"If you'll arrive after 6 pm, please call us",f2:"Private bath “Tsuki”",f2n:"45 minutes · first come, first served · free",f3t:"6:00 / 7:30 pm",f3:"Dinner",f3n:"Choose one when you book",
+ f4:"Front door locks",f4n:"Your room key opens it. No curfew",f5:"Breakfast",f5n:"Japanese style",f6:"Check-out",
+ l_book:"Booking",b1:"Booking",b1v:"By phone or email",b2:"Cancellation",b2v:"Free until 7 days before · 30% 3 days before · 50% the day before · 100% on the day",b3:"Payment",b3v:"Credit card or cash (QR-code payments not accepted)",b4:"Children",b4v:"Guests aged 12 and over",b5:"Solo guests",b5v:"Main-house rooms only, at 30% extra",
+ l_acc:"Access",h_acc1:"8 minutes by car from Yufuin Station.",h_acc2:"We'll pick you up.",
+ a1:"Yufuin Sta.",a1v:"8 min by car. Free pick-up at 3, 4 and 5 pm (please book)",a2:"Lake Kinrin",a2v:"6 min on foot",a3:"Oita Airport",a3v:"About 55 min by bus to Yufuin Station",a4:"Fukuoka Airport",a4v:"About 2 hours by highway bus to Yufuin Station",a5:"Address",a5v:"Kawakami, Yufuin-cho, Yufu, Oita (fictional address)",
+ c_tel:"Phone",c_teln:"Fictional number",c_price_s:"Rooms and rates",c_price:"See rates",c_book_s:"Cancellation & payment",c_book:"Booking",
+ ft_name:"Ryokan Kiritomo",ft_addr:"Kawakami, Yufuin-cho, Yufu, Oita (fictional address)",demo:"Demo",
+ foot:"This is a sample multilingual page made by yama × yama. “Ryokan Kiritomo” is fictional and not connected to any real inn. Rates, phone number and address are all invented.",dk1:"Rates",dk2:"Access"},
+
+"zh-Hant":{btn_book:"預約須知",btn_stay:"入住流程",c1:"霧氣之中，",c2:"只有六間客房。",hf:"大分縣 由布院・距金鱗湖步行六分鐘",
+ cp_h1:"距金鱗湖步行六分鐘，",cp_h2:"沿河而建、僅有六間客房的旅館。",cp_1a:"每間客房皆附露天溫泉。",cp_1b:"餐點於一樓餐廳的包廂享用。",cp_2a:"距由布院站車程八分鐘，",cp_2b:"提供接送服務。",
+ tag_room:"獨棟「霧之棟」",l_room:"客房",h_room1:"全客房附露天溫泉。",h_room2:"主館四間，獨棟兩間。",
+ room_b:"每間客房都有源泉放流的露天溫泉。獨棟「霧之棟」為附廣緣的十二疊。主館則有面河的十疊，以及擺放床鋪的八疊。",
+ t_r:"客房",t_s:"面積",t_n:"間數",t_p:"一泊二食・每人",
+ r1:"主館 川之間",r1s:"和室10疊・露天溫泉",r1z:"10疊",r2:"主館 森之間",r2s:"和室8疊・兩張床・露天溫泉",r2z:"8疊＋床",r3:"獨棟 霧之棟",r3s:"和室12疊・廣緣・露天溫泉",r3z:"12疊＋廣緣",
+ room_n:"為兩人一室時的每人價格。含稅與服務費。另收入湯稅（每人每晚250日圓）。",
+ tag_bath:"客房露天溫泉",l_bath:"溫泉",h_bath1:"本館沒有大浴場。",h_bath2:"請在客房或包場浴池泡湯。",
+ bath_b:"客房露天溫泉二十四小時皆可使用。另有包場浴池「月」一座，下午三點至晚上十一點，每次四十五分鐘，當日先到先用，免費。由於沒有共用浴場，有刺青的客人也能安心入住。",
+ tag_meal:"餐廳「燈」",l_meal:"料理",h_meal1:"晚餐共八道，",h_meal2:"於一樓餐廳包廂享用。",
+ meal_b:"以豐後牛、關竹筴魚、原木香菇等大分食材烹製八道料理。晚餐於18:00或19:30開始，請於預約時選擇。早餐為和食，7:30至9:00。",
+ meal_n:"素食者或有過敏者，請於三天前告知即可配合。無法提供清真料理。",
+ l_gal:"館內景色",l_flow:"入住流程",f1:"入住",f1n:"如晚於18點抵達，請事先來電",f2:"包場浴池「月」",f2n:"每次45分鐘・當日先到先用・免費",f3t:"18:00 / 19:30",f3:"晚餐",f3n:"請於預約時擇一",
+ f4:"大門上鎖",f4n:"可用房間鑰匙出入，無門禁",f5:"早餐",f5n:"和食",f6:"退房",
+ l_book:"預約須知",b1:"預約",b1v:"請以電話或電子郵件預約",b2:"取消費",b2v:"7天前免費／3天前30%／前一天50%／當天100%",b3:"付款",b3v:"信用卡・現金（不接受QR碼支付）",b4:"兒童",b4v:"12歲以上可入住",b5:"單人入住",b5v:"僅限主館客房，費用加收三成",
+ l_acc:"交通",h_acc1:"距由布院站車程八分鐘。",h_acc2:"提供接送服務。",
+ a1:"由布院站",a1v:"車程8分鐘。提供免費接送（15:00・16:00・17:00，需預約）",a2:"金鱗湖",a2v:"步行6分鐘",a3:"大分機場",a3v:"搭巴士至由布院站約55分鐘",a4:"福岡機場",a4v:"搭高速巴士至由布院站約2小時",a5:"地址",a5v:"大分縣由布市湯布院町川上（虛構地址）",
+ c_tel:"電話",c_teln:"虛構號碼",c_price_s:"客房與價格",c_price:"查看價格",c_book_s:"取消費・付款",c_book:"預約須知",
+ ft_name:"旅館 霧燈",ft_addr:"大分縣由布市湯布院町川上（虛構地址）",demo:"範例",
+ foot:"這是 yama × yama. 製作的多語言網頁範例。「旅館 霧燈」為虛構旅館，與任何實際旅館無關。價格、電話與地址皆為虛構。",dk1:"價格",dk2:"交通"},
+
+"zh-Hans":{btn_book:"预约须知",btn_stay:"入住流程",c1:"雾气之中，",c2:"只有六间客房。",hf:"大分县 由布院・距金鳞湖步行六分钟",
+ cp_h1:"距金鳞湖步行六分钟，",cp_h2:"沿河而建、仅有六间客房的旅馆。",cp_1a:"每间客房都带露天温泉。",cp_1b:"餐食在一楼餐厅的包间享用。",cp_2a:"距由布院站车程八分钟，",cp_2b:"提供接送服务。",
+ tag_room:"独栋「雾之栋」",l_room:"客房",h_room1:"全部客房带露天温泉。",h_room2:"主馆四间，独栋两间。",
+ room_b:"每间客房都有源泉直流的露天温泉。独栋「雾之栋」为带檐廊的十二叠。主馆有面向河流的十叠，以及摆放床铺的八叠。",
+ t_r:"客房",t_s:"面积",t_n:"间数",t_p:"含早晚餐・每人",
+ r1:"主馆 川之间",r1s:"和室10叠・露天温泉",r1z:"10叠",r2:"主馆 森之间",r2s:"和室8叠・两张床・露天温泉",r2z:"8叠＋床",r3:"独栋 雾之栋",r3s:"和室12叠・檐廊・露天温泉",r3z:"12叠＋檐廊",
+ room_n:"为两人一间时的每人价格。含税和服务费。另收入汤税（每人每晚250日元）。",
+ tag_bath:"客房露天温泉",l_bath:"温泉",h_bath1:"本馆没有大浴场。",h_bath2:"请在客房或包场浴池泡汤。",
+ bath_b:"客房露天温泉二十四小时都可使用。另有包场浴池「月」一处，下午三点至晚上十一点，每次四十五分钟，当日先到先用，免费。因为没有共用浴场，有纹身的客人也能放心入住。",
+ tag_meal:"餐厅「灯」",l_meal:"料理",h_meal1:"晚餐共八道，",h_meal2:"在一楼餐厅包间享用。",
+ meal_b:"用丰后牛、关竹荚鱼、原木香菇等大分食材做成八道料理。晚餐18:00或19:30开始，请在预约时选择。早餐为日式，7:30至9:00。",
+ meal_n:"素食者或有过敏的客人，请提前三天告知即可配合。无法提供清真餐。",
+ l_gal:"馆内风景",l_flow:"入住流程",f1:"入住",f1n:"如晚于18点到达，请提前来电",f2:"包场浴池「月」",f2n:"每次45分钟・当日先到先用・免费",f3t:"18:00 / 19:30",f3:"晚餐",f3n:"请在预约时选择其一",
+ f4:"大门上锁",f4n:"可用房间钥匙出入，没有门禁",f5:"早餐",f5n:"日式",f6:"退房",
+ l_book:"预约须知",b1:"预约",b1v:"请通过电话或电子邮件预约",b2:"取消费",b2v:"7天前免费／3天前30%／前一天50%／当天100%",b3:"付款",b3v:"信用卡・现金（不支持二维码支付）",b4:"儿童",b4v:"12岁以上可入住",b5:"单人入住",b5v:"仅限主馆客房，费用加收三成",
+ l_acc:"交通",h_acc1:"距由布院站车程八分钟。",h_acc2:"提供接送服务。",
+ a1:"由布院站",a1v:"车程8分钟。提供免费接送（15:00・16:00・17:00，需预约）",a2:"金鳞湖",a2v:"步行6分钟",a3:"大分机场",a3v:"乘巴士到由布院站约55分钟",a4:"福冈机场",a4v:"乘高速巴士到由布院站约2小时",a5:"地址",a5v:"大分县由布市汤布院町川上（虚构地址）",
+ c_tel:"电话",c_teln:"虚构号码",c_price_s:"客房与价格",c_price:"查看价格",c_book_s:"取消费・付款",c_book:"预约须知",
+ ft_name:"旅馆 雾灯",ft_addr:"大分县由布市汤布院町川上（虚构地址）",demo:"示例",
+ foot:"这是 yama × yama. 制作的多语言网页示例。「旅馆 雾灯」为虚构旅馆，与任何真实旅馆无关。价格、电话和地址均为虚构。",dk1:"价格",dk2:"交通"},
+
+ko:{btn_book:"예약 안내",btn_stay:"머무시는 하루",c1:"안개 속의",c2:"여섯 개의 객실.",hf:"오이타현 유후인 · 긴린코 호수에서 도보 6분",
+ cp_h1:"긴린코 호수에서 걸어서 6분,",cp_h2:"강가에 객실 여섯 개뿐인 료칸입니다.",cp_1a:"모든 객실에 노천탕이 있습니다.",cp_1b:"식사는 1층 식당의 개별실에서 드립니다.",cp_2a:"유후인역에서 차로 8분.",cp_2b:"송영 차량으로 모시러 갑니다.",
+ tag_room:"별채 「기리노토」",l_room:"객실",h_room1:"모든 객실에 노천탕.",h_room2:"본관 4실, 별채 2실.",
+ room_b:"모든 객실에 원천 그대로 흘려보내는 노천탕이 있습니다. 별채 「기리노토」는 툇마루가 있는 다다미 12장. 본관에는 강을 향한 다다미 10장 객실과 침대를 둔 8장 객실이 있습니다.",
+ t_r:"객실",t_s:"넓이",t_n:"객실 수",t_p:"1박 2식 · 1인",
+ r1:"본관 가와노마",r1s:"다다미 10장 · 노천탕",r1z:"10장",r2:"본관 모리노마",r2s:"다다미 8장 · 침대 2개 · 노천탕",r2z:"8장＋침대",r3:"별채 기리노토",r3s:"다다미 12장 · 툇마루 · 노천탕",r3z:"12장＋툇마루",
+ room_n:"2인 1실 이용 시 1인 요금입니다. 세금·봉사료 포함. 입욕세(1인 1박 250엔)가 별도로 부과됩니다.",
+ tag_bath:"객실 노천탕",l_bath:"온천",h_bath1:"대욕장은 없습니다.",h_bath2:"목욕은 객실과 전세탕에서.",
+ bath_b:"객실 노천탕은 24시간 언제든 이용하실 수 있습니다. 그 밖에 전세탕 「쓰키」가 하나 있습니다. 오후 3시부터 11시까지, 45분씩, 당일 선착순, 무료입니다. 공용 욕장이 없어서 문신이 있는 분도 편하게 머무실 수 있습니다.",
+ tag_meal:"식당 「아카리」",l_meal:"식사",h_meal1:"저녁은 여덟 가지 요리.",h_meal2:"1층 식당의 개별실에서.",
+ meal_b:"분고 소고기, 세키 전갱이, 원목 표고버섯 등 오이타의 식재료로 만든 여덟 가지 요리. 저녁은 18:00 또는 19:30 시작이며 예약 시 선택해 주세요. 아침은 7:30부터 9:00까지 일본식입니다.",
+ meal_n:"채식이나 알레르기가 있으신 분은 3일 전까지 알려 주시면 대응합니다. 할랄식은 제공하지 않습니다.",
+ l_gal:"료칸 풍경",l_flow:"머무시는 하루",f1:"체크인",f1n:"18시 이후 도착 시 미리 전화 주세요",f2:"전세탕 「쓰키」",f2n:"45분씩 · 당일 선착순 · 무료",f3t:"18:00 / 19:30",f3:"저녁 식사",f3n:"예약 시 둘 중 하나를 선택해 주세요",
+ f4:"현관을 잠급니다",f4n:"객실 열쇠로 출입할 수 있습니다. 통금 없음",f5:"아침 식사",f5n:"일본식",f6:"체크아웃",
+ l_book:"예약 안내",b1:"예약",b1v:"전화 또는 이메일로 받습니다",b2:"취소료",b2v:"7일 전까지 무료 / 3일 전 30% / 전날 50% / 당일 100%",b3:"결제",b3v:"신용카드·현금 (QR 결제는 이용할 수 없습니다)",b4:"어린이",b4v:"12세부터 숙박할 수 있습니다",b5:"1인 이용",b5v:"본관 객실만 가능, 요금 30% 추가",
+ l_acc:"오시는 길",h_acc1:"유후인역에서 차로 8분.",h_acc2:"송영 차량으로 모시러 갑니다.",
+ a1:"유후인역",a1v:"차로 8분. 무료 송영 (15:00·16:00·17:00, 예약제)",a2:"긴린코 호수",a2v:"도보 6분",a3:"오이타 공항",a3v:"버스로 유후인역까지 약 55분",a4:"후쿠오카 공항",a4v:"고속버스로 유후인역까지 약 2시간",a5:"주소",a5v:"오이타현 유후시 유후인초 가와카미 (가상의 주소)",
+ c_tel:"전화",c_teln:"가상의 번호",c_price_s:"객실과 요금",c_price:"요금 보기",c_book_s:"취소료·결제",c_book:"예약 안내",
+ ft_name:"료칸 기리토모",ft_addr:"오이타현 유후시 유후인초 가와카미 (가상의 주소)",demo:"견본",
+ foot:"이 페이지는 yama × yama.가 만든 다국어 페이지 견본입니다. '료칸 기리토모'는 가상의 숙소로, 실제 숙소와는 관계없습니다. 요금·전화번호·주소도 모두 가상입니다.",dk1:"요금",dk2:"오시는 길"}
+};
+const JA={};
+document.querySelectorAll("[data-k]").forEach(n=>{ JA[n.dataset.k]=n.textContent; });
+document.querySelectorAll("[data-split]").forEach(n=>{ JA[n.dataset.split]=n.textContent; });
+T.ja=JA;
+
+/* 最初の画面の言葉は1文字ずつ（霧から浮かぶ動き用） */
+let SPLIT_I=0;
+function split(el,text){ el.textContent=""; const step = /[a-z]/i.test(text) ? .04 : .14;
+  for(const ch of [...text]){ const b=document.createElement("b"); b.textContent=ch===" "?" ":ch; b.style.animationDelay=(.9+SPLIT_I*step).toFixed(2)+"s"; SPLIT_I++; el.appendChild(b); } }
+
+function apply(code){
+  const t=T[code]||T.ja;
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  SPLIT_I=0; document.querySelectorAll("[data-split]").forEach(n=>{ split(n, t[n.dataset.split] ?? JA[n.dataset.split]); });
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); }
+  document.documentElement.lang=code;
+  document.querySelectorAll("#lb button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem("kiritomo-lang",code); }catch(e){}
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem("kiritomo-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+const lb=document.getElementById("lb");
+for(const [code,label] of LANGS){
+  const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label;
+  b.addEventListener("click",()=>apply(code)); lb.appendChild(b);
+}
+apply(firstLang());
+/* 最初の画面を過ぎたら、屋号と言語切替を墨色に */
+new IntersectionObserver(([e])=>document.body.classList.toggle("past",!e.isIntersecting),{rootMargin:"-60px 0px 0px 0px"}).observe(document.querySelector(".hero"));
+</script>
+</body>
+</html>
