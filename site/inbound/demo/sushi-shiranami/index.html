@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の鮨店「鮨 しらなみ」のデモサイトです。実在の店ではありません。">
+<meta name="theme-color" content="#f1f1f1">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/s1-entrance.webp" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&amp;family=Inter+Tight:wght@500&amp;family=Shippori+Mincho:wght@400;700&amp;display=swap">
+<title>鮨 しらなみ</title>
+<style>
+/* 見本：日本料理店 宝善亭（houzentei.jp）。薄い灰の地に明朝、右に縦長の写真が残り、左で文が流れる。縦書きの見出し、細い欧文の大見出し、白い浮き帯、横に流れる章。 */
+:root{--bg:#f1f1f1;--ink:#000;--sub:#666;--line:#cfcfcf;--gold:#e7c098;--mn:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;--en:"Inter Tight",system-ui,sans-serif;--big:"Cormorant Garamond","Shippori Mincho",serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/2.3 var(--mn);letter-spacing:.06em;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+.en{font:500 9px/1.9 var(--en);letter-spacing:.02em}
+html:not([lang="ja"]) body{letter-spacing:.01em;line-height:2}
+
+.lang{position:fixed;top:18px;left:24px;z-index:40;display:flex;gap:2px}
+.lang button{padding:5px 8px;border:1px solid transparent;border-radius:99px;background:rgba(241,241,241,.8);color:#000;cursor:pointer;font:400 12px/1.2 var(--mn);white-space:nowrap}
+.lang button[aria-pressed="true"]{border-color:#000}
+
+/* 二つ割り：左に文、右に写真が残る */
+.split{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.left{min-width:0}
+.stage{position:sticky;top:0;height:100svh;padding:32px 32px 32px 0}
+.frame{position:relative;height:100%;overflow:hidden;background:#111}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
+.frame img.on{opacity:1}
+.frame::after{content:"";position:absolute;inset:-20%;background:radial-gradient(30% 22% at 30% 30%,rgba(255,236,200,.22),transparent 70%),radial-gradient(26% 30% at 70% 60%,rgba(0,0,0,.28),transparent 70%),radial-gradient(22% 18% at 55% 20%,rgba(255,236,200,.14),transparent 70%);mix-blend-mode:soft-light;pointer-events:none}
+
+.pane{min-height:100svh;padding:0 clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
+.hero{justify-content:space-between;padding-top:110px;padding-bottom:110px}
+.poem{text-align:center}
+.poem h1{font:700 17px/2.5 var(--mn);letter-spacing:.2em}
+.poem h1 span{display:block}
+.poem .en{margin-top:18px;color:#222}
+.vnav{display:flex;flex-direction:row-reverse;justify-content:center;gap:22px;font:400 13px/1 var(--mn);letter-spacing:.2em;height:150px}
+.vnav a{writing-mode:vertical-rl;text-decoration:none;position:relative;padding-top:14px}
+.vnav a::before{content:"";position:absolute;top:0;left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:#000}
+html[lang="en"] .vnav,html[lang="ko"] .vnav{flex-direction:column;height:auto;align-items:center;gap:14px;letter-spacing:.04em}
+html[lang="en"] .vnav a,html[lang="ko"] .vnav a{writing-mode:horizontal-tb;padding:0 0 0 14px}
+html[lang="en"] .vnav a::before,html[lang="ko"] .vnav a::before{top:50%;left:0;margin:-1.5px 0 0}
+.pill{display:inline-flex;align-items:center;gap:10px;align-self:center;padding:0 26px;height:46px;border:1px solid #000;border-radius:99px;text-decoration:none;font:400 13px/1 var(--mn);letter-spacing:.12em;transition:background .4s,color .4s}
+.pill::before{content:"";width:3px;height:3px;border-radius:50%;background:currentColor}
+.pill .en{font-size:10px}
+.pill:hover{background:#000;color:#fff}
+.now{margin-top:20px;text-align:center;font-size:12px;color:var(--sub)}
+.now .now-t{color:#000;margin-right:.8em}
+
+.about p{text-align:center;line-height:2.9}
+.about p+p{margin-top:2.6em}
+.about .pill{margin-top:56px}
+
+.sec{position:relative;justify-content:flex-start;padding-top:130px;padding-bottom:110px}
+.tagv{display:inline-block;writing-mode:vertical-rl;border:1px solid #000;padding:12px 6px;font:700 13px/1 var(--mn);letter-spacing:.3em}
+html[lang="en"] .tagv,html[lang="ko"] .tagv{writing-mode:horizontal-tb;padding:6px 12px;letter-spacing:.06em}
+.big{font:300 clamp(64px,7.4vw,104px)/1 var(--big);letter-spacing:-.01em;margin:20px 0 26px}
+.sec>.en{max-width:250px;color:#222}
+html[lang="en"] .sec>.en{display:none}
+.vhead{position:absolute;right:clamp(24px,5vw,72px);top:336px;writing-mode:vertical-rl;font:400 clamp(22px,2.1vw,28px)/1.9 var(--mn);letter-spacing:.24em;height:330px}
+html[lang="en"] .vhead,html[lang="ko"] .vhead{position:static;writing-mode:horizontal-tb;height:auto;margin-top:34px;letter-spacing:.01em;line-height:1.5}
+.body{margin-top:64px;max-width:calc(100% - 130px)}
+.body .price,.body .price+p{width:calc(100% + 130px);max-width:none}
+html[lang="en"] .body .price,html[lang="en"] .body .price+p,html[lang="ko"] .body .price,html[lang="ko"] .body .price+p{width:auto}
+html[lang="en"] .pill .en{display:none}
+html:not([lang="ja"]) .poem h1{letter-spacing:.06em;line-height:2}
+html[lang="en"] .body,html[lang="ko"] .body{margin-top:26px;max-width:none}
+.price{margin-top:34px;padding:18px 0;border-block:1px solid #000;display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:420px}
+.price b{font:300 38px/1 var(--big);letter-spacing:0}
+.price small{font-size:12px;color:var(--sub)}
+.m-ph{display:none}
+
+/* 横に流れる章：おまかせの流れ */
+.flow{position:relative;height:420vh;background:#000;color:#fff}
+.flow .pin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.flow .ttl{position:absolute;top:78px;left:clamp(24px,5vw,72px);display:flex;align-items:baseline;gap:18px}
+.flow .ttl b{font:300 clamp(34px,4vw,54px)/1 var(--big)}
+.flow .ttl span{font-size:13px;letter-spacing:.2em;color:#cfcfcf}
+.rail{display:flex;gap:6vw;padding-inline:8vw;will-change:transform;transform:translateX(calc(var(--p,0) * -1 * (100% - 100vw)))}
+.step{flex:0 0 min(430px,74vw);display:grid;gap:18px;align-content:start}
+.step .ph{aspect-ratio:3/2;overflow:hidden;background:#161616}
+.step .ph img{width:100%;height:100%;object-fit:cover}
+.step .ph.none{display:grid;place-items:center;border:1px solid #333;background:none}
+.step .ph.none span{writing-mode:vertical-rl;font:400 26px/1.6 var(--mn);letter-spacing:.3em;color:var(--gold)}
+html[lang="en"] .step .ph.none span,html[lang="ko"] .step .ph.none span{writing-mode:horizontal-tb;letter-spacing:.04em;font-size:22px}
+.step .n{font:300 40px/1 var(--big);color:var(--gold)}
+.step h3{font:700 18px/1.6 var(--mn);letter-spacing:.16em}
+.step p{font-size:13px;line-height:2;color:#dedede}
+.prog{position:absolute;left:8vw;right:8vw;bottom:54px;height:1px;background:#444}
+.prog i{display:block;height:100%;background:var(--gold);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+
+/* 下の章：広い幅 */
+.wide{padding:120px clamp(24px,6vw,96px)}
+.wide .hd{display:flex;align-items:flex-end;gap:26px;margin-bottom:50px}
+.wide .big{margin:0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #000}
+.cols>div{padding:30px 28px 34px 0;border-bottom:1px solid #000}
+.cols>div:not(:nth-child(3n+1)){padding-left:28px;border-left:1px solid var(--line)}
+.cols h3{font:700 15px/1.8 var(--mn);letter-spacing:.14em;margin-bottom:8px}
+.cols p{font-size:13.5px;line-height:2.1}
+.cols .en{display:block;margin-bottom:6px;color:var(--sub)}
+.rsv{background:#fff}
+.rsv dl{border-top:1px solid #000;max-width:880px}
+.rsv dl div{display:grid;grid-template-columns:170px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
+.rsv dt{font-weight:700;letter-spacing:.14em}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.info dl div{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.info dl div:first-child{border-top:1px solid #000}
+.info dt{font-weight:700}
+.map{height:clamp(300px,38vw,480px);background:#ddd}
+.map iframe{width:100%;height:100%;border:0;filter:grayscale(1) contrast(.95)}
+
+.foot{padding:70px 24px 130px;text-align:center;background:#000;color:#fff}
+.foot .lg{font:700 24px/1 var(--mn);letter-spacing:.4em;margin-bottom:24px}
+.foot .tag{display:inline-block;padding:1px 12px;border:1px solid #666;border-radius:99px;font-size:12px;color:#bbb;margin-bottom:10px}
+.foot p{max-width:620px;margin-inline:auto;font-size:12px;line-height:1.9;color:#aaa;letter-spacing:.02em}
+
+/* 白い浮き帯 */
+.dock{position:fixed;left:50%;bottom:18px;z-index:35;transform:translateX(-50%);display:flex;align-items:center;gap:26px;height:52px;padding:0 26px;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.12)}
+.dock b{font:700 17px/1 var(--mn);letter-spacing:.3em;white-space:nowrap}
+.dock a{text-decoration:none;font:500 12px/1 var(--en);position:relative;padding-left:14px;white-space:nowrap}
+.dock a::before{content:"";position:absolute;left:0;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:#000}
+.dock a.b{font:400 13px/1 var(--mn);letter-spacing:.1em}
+
+@media (prefers-reduced-motion:no-preference){
+  .frame{animation:unveil 1.8s cubic-bezier(.7,0,.2,1) both}
+  @keyframes unveil{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+  .frame img.on{animation:ken 14s ease-out both}
+  @keyframes ken{from{transform:scale(1.14)}to{transform:scale(1)}}
+  .frame::after{animation:komorebi 13s ease-in-out infinite alternate}
+  @keyframes komorebi{from{transform:translate(-4%,-2%) rotate(-2deg)}to{transform:translate(5%,4%) rotate(3deg)}}
+  .poem h1 span,.poem .en,.hero .vnav,.hero .pill,.hero .now{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}
+  .poem h1 span:nth-child(1){animation-delay:.7s}.poem h1 span:nth-child(2){animation-delay:1s}.poem .en{animation-delay:1.4s}.hero .vnav{animation-delay:1.7s}.hero .pill{animation-delay:1.9s}.hero .now{animation-delay:2.1s}
+  @keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  .dock{animation:dock 1s 2.2s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes dock{from{transform:translate(-50%,140%)}to{transform:translate(-50%,0)}}
+  .rv{opacity:0;transform:translateY(26px);filter:blur(5px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1.2s ease;transition-delay:var(--d,0s)}
+  .rv.in{opacity:1;transform:none;filter:none}
+  .big.rv{transform:translateX(-40px);letter-spacing:.12em;transition:opacity 1.4s ease,transform 1.6s cubic-bezier(.2,.7,.2,1),letter-spacing 1.8s cubic-bezier(.2,.7,.2,1),filter 1.2s}
+  .big.rv.in{letter-spacing:-.01em}
+  .vhead.rv{transform:none;clip-path:inset(0 0 100% 0);transition:clip-path 1.8s cubic-bezier(.7,0,.2,1) .3s,opacity .6s}
+  .vhead.rv.in{clip-path:inset(0)}
+  .step .ph img{transform:scale(calc(1.25 - var(--p,0) * .25))}
+}
+@media (prefers-reduced-motion:reduce){
+  .flow{height:auto}.flow .pin{position:static;height:auto;padding:110px 0 70px}
+  .rail{transform:none;overflow-x:auto;padding-bottom:20px}
+  .prog{display:none}
+  .rv{opacity:0;transition:opacity .6s}.rv.in{opacity:1}
+  html{scroll-behavior:auto}
+}
+
+@media (max-width:900px){
+  .lang{top:10px;left:10px}
+  .lang button{padding:4px 6px;font-size:11.5px}
+  .split{display:block}
+  .stage{position:relative;height:62svh;padding:0}
+  .split{display:flex;flex-direction:column}
+  .stage{order:-1}
+  .pane{min-height:0;padding:64px 24px}
+  .hero{padding:44px 24px 56px;gap:40px}
+  .sec{padding:76px 24px 64px}
+  .big{font-size:64px}
+  .vhead{top:86px;right:24px;font-size:22px;height:260px}
+  .body{margin-top:40px;max-width:calc(100% - 96px)}
+  html[lang="en"] .body,html[lang="ko"] .body{max-width:none}
+  .body .price,.body .price+p{width:calc(100% + 96px)}
+  html[lang="en"] .about br,html[lang="ko"] .about br{display:none}
+  .m-ph{display:block;margin:36px -24px 0}
+  .m-ph img{aspect-ratio:3/2;object-fit:cover;width:100%}
+  .flow{height:380vh}
+  .flow .ttl{top:60px}
+  .step .n{font-size:32px}
+  .wide{padding:76px 24px}
+  .wide .hd{margin-bottom:34px}
+  html[lang="en"] .wide .hd,html[lang="ko"] .wide .hd{flex-direction:column;align-items:flex-start;gap:12px}
+  .wide .big{font-size:56px}
+  .cols{grid-template-columns:1fr}
+  .cols>div,.cols>div:not(:nth-child(3n+1)){padding:22px 0;border-left:0}
+  .rsv dl div{grid-template-columns:1fr;gap:2px;padding:16px 0}
+  .info{grid-template-columns:1fr;gap:34px}
+  .info dl div{grid-template-columns:92px 1fr}
+  .dock{gap:16px;padding:0 18px;height:48px;bottom:12px}
+  .dock b{font-size:15px;letter-spacing:.2em}
+}
+</style>
+</head>
+<body>
+<div class="lang" id="lb" role="group" aria-label="Language"></div>
+
+<main id="top">
+<div class="split">
+  <div class="left">
+    <section class="pane hero" data-ph="0">
+      <div class="poem">
+        <h1><span data-k="poem1">暖簾をくぐれば</span><span data-k="poem2">白木の八席</span></h1>
+        <p class="en">Sushi Shiranami — an eight-seat counter<br>near Higashi Chaya, Kanazawa</p>
+      </div>
+      <nav class="vnav" aria-label="Menu"><a href="#omakase" data-k="nav1">おまかせ</a><a href="#seat" data-k="nav2">席と時間</a><a href="#rsv" data-k="nav3">ご予約</a><a href="#info" data-k="nav4">店舗情報</a></nav>
+      <div style="display:grid;justify-items:center">
+        <a class="pill" href="#rsv"><span data-k="nav3">ご予約</span><span class="en">Reserve</span></a>
+        <p class="now"><span class="now-t"></span><span data-k="hours_s">18:00／20:30 の二部制・水曜休み</span></p>
+      </div>
+    </section>
+
+    <section class="pane about" data-ph="1">
+      <p class="rv" data-kh="ab1">金沢・ひがし茶屋街から歩いて三分。<br>町家の一階に、白木のカウンターが<br>八席だけの鮨店です。</p>
+      <p class="rv" data-kh="ab2">毎朝、近江町市場で魚を選び、<br>のどぐろ、甘えび、香箱がになど、<br>能登と加賀の海のものを握ります。</p>
+      <a class="pill rv" href="#omakase"><span data-k="nav1">おまかせ</span><span class="en">Omakase</span></a>
+    </section>
+
+    <section class="pane sec" id="omakase" data-ph="2">
+      <div><span class="tagv rv" data-k="om_tag">お料理</span></div>
+      <h2 class="big rv">Omakase</h2>
+      <p class="en rv">One course only. Five small dishes, twelve pieces of nigiri, soup and tamago — chosen each morning at Omicho Market.</p>
+      <p class="vhead rv" data-kh="om_v">その日の海を、<br>一本のおまかせで。</p>
+      <div class="body rv">
+        <p data-k="om_p">お料理はおまかせの一本のみです。つまみ五品、握り十二貫、お椀、玉子の順にお出しします。お酒は石川の地酒を中心に十二種。</p>
+        <p class="price"><span data-k="om_name">おまかせ</span><b>¥22,000</b></p>
+        <p style="font-size:12px;color:#666" data-k="om_note">おひとりの料金です。税・サービス料込み。お飲み物は別です。</p>
+      </div>
+      <figure class="m-ph"><img src="img/s2-hands.webp" alt="" loading="lazy" width="1024" height="1536"></figure>
+    </section>
+  </div>
+  <div class="stage" aria-hidden="true"><div class="frame" id="frame">
+    <img class="on" src="img/s1-entrance.webp" alt="" width="1024" height="1536">
+    <img src="img/s7-counter.webp" alt="" width="1536" height="1024" loading="lazy">
+    <img src="img/s2-hands.webp" alt="" width="1024" height="1536" loading="lazy">
+  </div></div>
+</div>
+
+<section class="flow" data-sp="pin" aria-label="Course">
+  <div class="pin">
+    <div class="ttl"><b>The course</b><span data-k="fl_h">おまかせの流れ・約二時間</span></div>
+    <ol class="rail">
+      <li class="step"><div class="ph"><img src="img/s6-kani.webp" alt="" loading="lazy" width="1536" height="1024"></div><span class="n">01</span><h3 data-k="f1">先付とつまみ</h3><p data-k="f1_d">香箱がに、白えびの昆布締めなど五品。冬は蟹、夏は岩牡蠣が入ります。</p></li>
+      <li class="step"><div class="ph"><img src="img/s5-sake.webp" alt="" loading="lazy" width="1536" height="1024"></div><span class="n">02</span><h3 data-k="f2">お酒</h3><p data-k="f2_d">石川の地酒を中心に十二種。錫の片口で、一合からお出しします。お茶もご用意しています。</p></li>
+      <li class="step"><div class="ph"><img src="img/s4-ebi.webp" alt="" loading="lazy" width="1536" height="1024"></div><span class="n">03</span><h3 data-k="f3">握り 前半</h3><p data-k="f3_d">白身、甘えび、こはだなど六貫。醤油は塗ってお出ししますので、そのままどうぞ。</p></li>
+      <li class="step"><div class="ph"><img src="img/s3-nodoguro.webp" alt="" loading="lazy" width="1536" height="1024"></div><span class="n">04</span><h3 data-k="f4">握り 後半</h3><p data-k="f4_d">炙ったのどぐろ、鮪の漬け、うに、穴子など六貫。手でも箸でも、お好きなほうで。</p></li>
+      <li class="step"><div class="ph none"><span data-k="f5_w">〆</span></div><span class="n">05</span><h3 data-k="f5">巻物、お椀、玉子</h3><p data-k="f5_d">かんぴょう巻、あら汁、甘い玉子で締めます。追加の握りは一貫から承ります。</p></li>
+    </ol>
+    <div class="prog"><i></i></div>
+  </div>
+</section>
+
+<section class="wide" id="seat">
+  <div class="hd"><span class="tagv rv" data-k="st_tag">席と時間</span><h2 class="big rv">Seating</h2></div>
+  <div class="cols">
+    <div class="rv"><span class="en">Two seatings</span><h3 data-k="st1">18:00と20:30の二部制</h3><p data-k="st1_d">皆さまご一緒に始めます。開始の10分前までにお越しください。</p></div>
+    <div class="rv" style="--d:.1s"><span class="en">Eight seats</span><h3 data-k="st2">カウンター八席</h3><p data-k="st2_d">個室とテーブル席はありません。一組は四名さままでです。</p></div>
+    <div class="rv" style="--d:.2s"><span class="en">Children</span><h3 data-k="st3">お子さまは12歳から</h3><p data-k="st3_d">大人と同じおまかせを召し上がれる方に限らせていただいています。</p></div>
+    <div class="rv"><span class="en">Allergies</span><h3 data-k="st4">アレルギーと苦手なもの</h3><p data-k="st4_d">ご予約のときにお知らせください。わさび抜き、しゃり小さめもできます。生の魚を召し上がれない方、ベジタリアンの方向けのお料理はご用意がありません。</p></div>
+    <div class="rv" style="--d:.1s"><span class="en">Fragrance</span><h3 data-k="st5">香水はお控えください</h3><p data-k="st5_d">鮨の香りを楽しんでいただくため、強い香りはご遠慮をお願いしています。</p></div>
+    <div class="rv" style="--d:.2s"><span class="en">Photos</span><h3 data-k="st6">写真はお料理だけ</h3><p data-k="st6_d">お料理の写真はどうぞ。動画と、ほかのお客さまが写る撮影はご遠慮ください。</p></div>
+  </div>
+</section>
+
+<section class="wide rsv" id="rsv">
+  <div class="hd"><span class="tagv rv" data-k="rs_tag">ご予約</span><h2 class="big rv">Reserve</h2></div>
+  <dl>
+    <div class="rv"><dt data-k="r1">ご予約の方法</dt><dd data-k="r1_d">お電話で承ります（14:00–17:00）。英語でもお話しいただけます。ご宿泊先のコンシェルジュからのご予約も承ります。</dd></div>
+    <div class="rv"><dt data-k="r2">受付の開始</dt><dd data-k="r2_d">毎月1日に、翌々月の末日までのご予約を受け付けます。</dd></div>
+    <div class="rv"><dt data-k="r3">キャンセル料</dt><dd data-k="r3_d">3日前から50%、前日と当日は100%をいただきます。</dd></div>
+    <div class="rv"><dt data-k="r4">お支払い</dt><dd data-k="r4_d">クレジットカード（VISA・Mastercard・JCB・AMEX）と現金。QRコード決済はお使いいただけません。</dd></div>
+  </dl>
+</section>
+
+<section class="wide" id="info">
+  <div class="hd"><span class="tagv rv" data-k="in_tag">店舗情報</span><h2 class="big rv">Access</h2></div>
+  <div class="info">
+    <dl class="rv">
+      <div><dt data-k="i_hours">営業</dt><dd data-k="i_hours_v">18:00–23:00（18:00／20:30 の二部制）</dd></div>
+      <div><dt data-k="i_rest">休み</dt><dd data-k="i_rest_v">水曜・第2火曜</dd></div>
+      <div><dt data-k="i_seat">席</dt><dd data-k="i_seat_v">カウンター8席・全席禁煙</dd></div>
+      <div><dt data-k="i_bus">バス</dt><dd data-k="i_bus_v">金沢駅東口から城下まち金沢周遊バスで約10分、「橋場町」下車、徒歩3分</dd></div>
+      <div><dt data-k="i_taxi">タクシー</dt><dd data-k="i_taxi_v">金沢駅から約8分</dd></div>
+      <div><dt data-k="i_tel">電話</dt><dd data-k="i_tel_v">+81 76-XXX-XXXX（架空の番号です）</dd></div>
+      <div><dt data-k="i_addr">住所</dt><dd data-k="i_addr_v">石川県金沢市東山（架空の住所です）</dd></div>
+    </dl>
+    <div class="map rv"><iframe title="Map" src="https://www.google.com/maps?q=%E3%81%B2%E3%81%8C%E3%81%97%E8%8C%B6%E5%B1%8B%E8%A1%97&amp;z=15&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="lg">しらなみ</div>
+  <div><span class="tag" data-k="demo">見本</span></div>
+  <p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「鮨 しらなみ」は架空の店で、実在の店とは関係ありません。料金・営業時間・電話番号・住所もすべて架空です。</p>
+</footer>
+
+<div class="dock"><b>しらなみ</b><a href="#omakase">Menu</a><a class="b" href="#rsv" data-k="nav3">ご予約</a></div>
+
+<script>
+const SHOP={key:"shiranami",rest:["Wed"],open:1080,close:1380};
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={"ja":{"poem1":"暖簾をくぐれば","poem2":"白木の八席","nav1":"おまかせ","nav2":"席と時間","nav3":"ご予約","nav4":"店舗情報","hours_s":"18:00／20:30 の二部制・水曜休み","s_open":"営業中","s_shut":"本日は終了しました","s_rest":"本日は定休日です","s_wait":"18:00に開店します","ab1":"金沢・ひがし茶屋街から歩いて三分。<br>町家の一階に、白木のカウンターが<br>八席だけの鮨店です。","ab2":"毎朝、近江町市場で魚を選び、<br>のどぐろ、甘えび、香箱がになど、<br>能登と加賀の海のものを握ります。","om_tag":"お料理","om_v":"その日の海を、<br>一本のおまかせで。","om_p":"お料理はおまかせの一本のみです。つまみ五品、握り十二貫、お椀、玉子の順にお出しします。お酒は石川の地酒を中心に十二種。","om_name":"おまかせ","om_note":"おひとりの料金です。税・サービス料込み。お飲み物は別です。","fl_h":"おまかせの流れ・約二時間","f1":"先付とつまみ","f1_d":"香箱がに、白えびの昆布締めなど五品。冬は蟹、夏は岩牡蠣が入ります。","f2":"お酒","f2_d":"石川の地酒を中心に十二種。錫の片口で、一合からお出しします。お茶もご用意しています。","f3":"握り 前半","f3_d":"白身、甘えび、こはだなど六貫。醤油は塗ってお出ししますので、そのままどうぞ。","f4":"握り 後半","f4_d":"炙ったのどぐろ、鮪の漬け、うに、穴子など六貫。手でも箸でも、お好きなほうで。","f5":"巻物、お椀、玉子","f5_d":"かんぴょう巻、あら汁、甘い玉子で締めます。追加の握りは一貫から承ります。","f5_w":"〆","st_tag":"席と時間","st1":"18:00と20:30の二部制","st1_d":"皆さまご一緒に始めます。開始の10分前までにお越しください。","st2":"カウンター八席","st2_d":"個室とテーブル席はありません。一組は四名さままでです。","st3":"お子さまは12歳から","st3_d":"大人と同じおまかせを召し上がれる方に限らせていただいています。","st4":"アレルギーと苦手なもの","st4_d":"ご予約のときにお知らせください。わさび抜き、しゃり小さめもできます。生の魚を召し上がれない方、ベジタリアンの方向けのお料理はご用意がありません。","st5":"香水はお控えください","st5_d":"鮨の香りを楽しんでいただくため、強い香りはご遠慮をお願いしています。","st6":"写真はお料理だけ","st6_d":"お料理の写真はどうぞ。動画と、ほかのお客さまが写る撮影はご遠慮ください。","rs_tag":"ご予約","r1":"ご予約の方法","r1_d":"お電話で承ります（14:00–17:00）。英語でもお話しいただけます。ご宿泊先のコンシェルジュからのご予約も承ります。","r2":"受付の開始","r2_d":"毎月1日に、翌々月の末日までのご予約を受け付けます。","r3":"キャンセル料","r3_d":"3日前から50%、前日と当日は100%をいただきます。","r4":"お支払い","r4_d":"クレジットカード（VISA・Mastercard・JCB・AMEX）と現金。QRコード決済はお使いいただけません。","in_tag":"店舗情報","i_hours":"営業","i_hours_v":"18:00–23:00（18:00／20:30 の二部制）","i_rest":"休み","i_rest_v":"水曜・第2火曜","i_seat":"席","i_seat_v":"カウンター8席・全席禁煙","i_bus":"バス","i_bus_v":"金沢駅東口から城下まち金沢周遊バスで約10分、「橋場町」下車、徒歩3分","i_taxi":"タクシー","i_taxi_v":"金沢駅から約8分","i_tel":"電話","i_tel_v":"+81 76-XXX-XXXX（架空の番号です）","i_addr":"住所","i_addr_v":"石川県金沢市東山（架空の住所です）","demo":"見本","foot":"これは yama × yama. が作った多言語ページの見本です。「鮨 しらなみ」は架空の店で、実在の店とは関係ありません。料金・営業時間・電話番号・住所もすべて架空です。"},"en":{"poem1":"Through the noren,","poem2":"eight seats of pale cypress","nav1":"Omakase","nav2":"Seating","nav3":"Reservations","nav4":"Access","hours_s":"Two seatings, 18:00 and 20:30 · Closed Wed","s_open":"Open now","s_shut":"Closed for today","s_rest":"Closed today","s_wait":"Opens at 18:00","ab1":"Three minutes on foot from Higashi Chaya, Kanazawa.<br>On the ground floor of an old townhouse,<br>a sushi counter of pale cypress with just eight seats.","ab2":"Each morning we choose the fish at Omicho Market<br>and serve the catch of Noto and Kaga:<br>nodoguro, sweet shrimp, snow crab in season.","om_tag":"Cuisine","om_v":"The day’s catch,<br>in a single course.","om_p":"We serve one omakase course only: five small dishes, twelve pieces of nigiri, soup, then tamago. Twelve kinds of sake, mostly from Ishikawa.","om_name":"Omakase","om_note":"Per person, tax and service included. Drinks are extra.","fl_h":"How the course unfolds · about two hours","f1":"Small dishes","f1_d":"Five dishes, such as kobako crab and kelp-cured white shrimp. Crab in winter, rock oysters in summer.","f2":"Sake","f2_d":"Twelve kinds, mostly from Ishikawa, served from a tin flask by the go (180 ml). Tea is also available.","f3":"Nigiri, first half","f3_d":"Six pieces: white fish, sweet shrimp, kohada. Each is already brushed with soy sauce, so eat it as it comes.","f4":"Nigiri, second half","f4_d":"Six pieces: seared nodoguro, marinated tuna, sea urchin, conger eel. Use fingers or chopsticks, as you like.","f5":"Roll, soup and tamago","f5_d":"We finish with a kanpyo roll, fish-bone miso soup and sweet tamago. Extra nigiri can be ordered by the piece.","f5_w":"Finish","st_tag":"Seating","st1":"Two seatings: 18:00 and 20:30","st1_d":"All guests start together. Please arrive ten minutes before your seating.","st2":"Eight counter seats","st2_d":"There are no private rooms or tables. Parties of up to four.","st3":"Children from age 12","st3_d":"We welcome children who can enjoy the same course as adults.","st4":"Allergies and dislikes","st4_d":"Please tell us when you book. We can leave out wasabi or make the rice smaller. We are unable to offer a course without raw fish or a vegetarian course.","st5":"Please avoid perfume","st5_d":"So that everyone can enjoy the aroma of the sushi, we ask guests not to wear strong scents.","st6":"Photos of the food only","st6_d":"You are welcome to photograph the food. Please do not film, or photograph other guests.","rs_tag":"Reservations","r1":"How to book","r1_d":"By phone, 14:00–17:00. We can take your call in English. Bookings through your hotel concierge are also welcome.","r2":"When bookings open","r2_d":"On the first of each month we open bookings up to the end of the month after next.","r3":"Cancellation","r3_d":"50% from three days before; 100% on the day before and on the day.","r4":"Payment","r4_d":"Credit cards (VISA, Mastercard, JCB, AMEX) and cash. QR code payments are not accepted.","in_tag":"Access","i_hours":"Hours","i_hours_v":"18:00–23:00 (seatings at 18:00 and 20:30)","i_rest":"Closed","i_rest_v":"Wednesdays and the second Tuesday of the month","i_seat":"Seats","i_seat_v":"8 counter seats, non-smoking","i_bus":"Bus","i_bus_v":"About 10 min on the Kanazawa Loop Bus from Kanazawa Station east exit; get off at Hashiba-cho, then 3 min on foot","i_taxi":"Taxi","i_taxi_v":"About 8 min from Kanazawa Station","i_tel":"Phone","i_tel_v":"+81 76-XXX-XXXX (fictional number)","i_addr":"Address","i_addr_v":"Higashiyama, Kanazawa, Ishikawa (fictional address)","demo":"Sample","foot":"This is a sample multilingual page made by yama × yama. “Sushi Shiranami” is a fictional restaurant, unrelated to any real business. Prices, hours, phone number and address are all fictional."},"zh-Hant":{"poem1":"穿過暖簾","poem2":"白木八席","nav1":"主廚套餐","nav2":"座位與時間","nav3":"預約","nav4":"店鋪資訊","hours_s":"18:00／20:30 兩場制・週三公休","s_open":"營業中","s_shut":"今日已結束","s_rest":"今日公休","s_wait":"18:00開店","ab1":"距金澤・東茶屋街步行三分鐘。<br>町家一樓，<br>只有八席白木吧檯的壽司店。","ab2":"每天早晨在近江町市場挑魚，<br>紅喉、甜蝦、香箱蟹等，<br>握製能登與加賀的海味。","om_tag":"料理","om_v":"當日的海味，<br>盡在一套主廚套餐。","om_p":"料理僅提供一種主廚套餐，依序為小菜五品、握壽司十二貫、湯品、玉子燒。酒類以石川地酒為主，共十二種。","om_name":"主廚套餐","om_note":"每位價格，含稅與服務費。飲品另計。","fl_h":"套餐流程・約兩小時","f1":"前菜與小菜","f1_d":"香箱蟹、昆布漬白蝦等五品。冬季有螃蟹，夏季有岩牡蠣。","f2":"日本酒","f2_d":"以石川地酒為主共十二種，以錫製片口盛裝，一合（180ml）起。亦備有茶。","f3":"握壽司 前半","f3_d":"白肉魚、甜蝦、小鰭等六貫。已刷上醬油，請直接享用。","f4":"握壽司 後半","f4_d":"炙燒紅喉、醬漬鮪魚、海膽、星鰻等六貫。用手或筷子皆可。","f5":"卷物、湯品、玉子燒","f5_d":"以干瓢卷、魚骨味噌湯、甜玉子燒收尾。可單點加點握壽司。","f5_w":"收尾","st_tag":"座位與時間","st1":"18:00與20:30兩場制","st1_d":"所有客人同時開始。請於開始前10分鐘抵達。","st2":"吧檯八席","st2_d":"沒有包廂與桌席。每組最多四位。","st3":"孩童需滿12歲","st3_d":"僅限能與成人享用相同套餐的孩童。","st4":"過敏與不吃的食材","st4_d":"請於預約時告知。可去芥末、減少醋飯。恕無法提供不含生魚或素食的套餐。","st5":"請勿使用香水","st5_d":"為了讓大家享受壽司的香氣，請避免濃烈的香味。","st6":"僅可拍攝料理","st6_d":"歡迎拍攝料理。請勿錄影，或拍到其他客人。","rs_tag":"預約","r1":"預約方式","r1_d":"請來電預約（14:00–17:00），可用英語。亦接受飯店禮賓人員代為預約。","r2":"開放預約時間","r2_d":"每月1日開放至隔兩個月月底的預約。","r3":"取消費用","r3_d":"3天前起收取50%，前一天與當天收取100%。","r4":"付款方式","r4_d":"信用卡（VISA・Mastercard・JCB・AMEX）與現金。不接受QR碼支付。","in_tag":"店鋪資訊","i_hours":"營業時間","i_hours_v":"18:00–23:00（18:00／20:30 兩場制）","i_rest":"公休","i_rest_v":"週三、每月第二個週二","i_seat":"座位","i_seat_v":"吧檯8席・全面禁菸","i_bus":"公車","i_bus_v":"從金澤站東口搭城下町金澤周遊巴士約10分鐘，「橋場町」下車步行3分鐘","i_taxi":"計程車","i_taxi_v":"從金澤站約8分鐘","i_tel":"電話","i_tel_v":"+81 76-XXX-XXXX（虛構號碼）","i_addr":"地址","i_addr_v":"石川縣金澤市東山（虛構地址）","demo":"範例","foot":"這是 yama × yama. 製作的多語言頁面範例。「鮨 しらなみ」為虛構店家，與任何實際店家無關。價格、營業時間、電話與地址皆為虛構。"},"zh-Hans":{"poem1":"穿过暖帘","poem2":"白木八席","nav1":"主厨套餐","nav2":"座位与时间","nav3":"预约","nav4":"店铺信息","hours_s":"18:00／20:30 两场制・周三休息","s_open":"营业中","s_shut":"今日已结束","s_rest":"今日休息","s_wait":"18:00开门","ab1":"距金泽・东茶屋街步行三分钟。<br>町家一楼，<br>只有八席白木吧台的寿司店。","ab2":"每天早晨在近江町市场挑鱼，<br>红喉、甜虾、香箱蟹等，<br>握制能登与加贺的海味。","om_tag":"料理","om_v":"当日的海味，<br>尽在一套主厨套餐。","om_p":"料理仅提供一种主厨套餐，依次为小菜五品、握寿司十二贯、汤品、玉子烧。酒类以石川地酒为主，共十二种。","om_name":"主厨套餐","om_note":"每位价格，含税与服务费。饮品另计。","fl_h":"套餐流程・约两小时","f1":"前菜与小菜","f1_d":"香箱蟹、昆布渍白虾等五品。冬季有螃蟹，夏季有岩牡蛎。","f2":"日本酒","f2_d":"以石川地酒为主共十二种，以锡制片口盛装，一合（180ml）起。也备有茶。","f3":"握寿司 前半","f3_d":"白肉鱼、甜虾、小鳍等六贯。已刷上酱油，请直接享用。","f4":"握寿司 后半","f4_d":"炙烤红喉、酱渍金枪鱼、海胆、星鳗等六贯。用手或筷子都可以。","f5":"卷物、汤品、玉子烧","f5_d":"以干瓢卷、鱼骨味噌汤、甜玉子烧收尾。可单点加点握寿司。","f5_w":"收尾","st_tag":"座位与时间","st1":"18:00与20:30两场制","st1_d":"所有客人同时开始。请于开始前10分钟到达。","st2":"吧台八席","st2_d":"没有包间与桌席。每组最多四位。","st3":"儿童需满12岁","st3_d":"仅限能与成人享用相同套餐的儿童。","st4":"过敏与不吃的食材","st4_d":"请在预约时告知。可去芥末、减少醋饭。恕无法提供不含生鱼或素食的套餐。","st5":"请勿使用香水","st5_d":"为了让大家享受寿司的香气，请避免浓烈的香味。","st6":"仅可拍摄料理","st6_d":"欢迎拍摄料理。请勿录像，或拍到其他客人。","rs_tag":"预约","r1":"预约方式","r1_d":"请来电预约（14:00–17:00），可用英语。也接受酒店礼宾人员代为预约。","r2":"开放预约时间","r2_d":"每月1日开放至隔两个月月底的预约。","r3":"取消费用","r3_d":"3天前起收取50%，前一天与当天收取100%。","r4":"支付方式","r4_d":"信用卡（VISA・Mastercard・JCB・AMEX）与现金。不接受二维码支付。","in_tag":"店铺信息","i_hours":"营业时间","i_hours_v":"18:00–23:00（18:00／20:30 两场制）","i_rest":"休息","i_rest_v":"周三、每月第二个周二","i_seat":"座位","i_seat_v":"吧台8席・全面禁烟","i_bus":"公交","i_bus_v":"从金泽站东口乘城下町金泽周游巴士约10分钟，「桥场町」下车步行3分钟","i_taxi":"出租车","i_taxi_v":"从金泽站约8分钟","i_tel":"电话","i_tel_v":"+81 76-XXX-XXXX（虚构号码）","i_addr":"地址","i_addr_v":"石川县金泽市东山（虚构地址）","demo":"示例","foot":"这是 yama × yama. 制作的多语言页面示例。「鮨 しらなみ」为虚构店铺，与任何实际店铺无关。价格、营业时间、电话与地址均为虚构。"},"ko":{"poem1":"노렌을 지나면","poem2":"백목의 여덟 자리","nav1":"오마카세","nav2":"좌석과 시간","nav3":"예약","nav4":"오시는 길","hours_s":"18:00／20:30 2부제・수요일 휴무","s_open":"영업 중","s_shut":"오늘 영업 종료","s_rest":"오늘은 정기 휴일","s_wait":"18:00에 엽니다","ab1":"가나자와 히가시 차야가이에서 걸어서 3분.<br>마치야 1층에, 백목 카운터<br>여덟 자리뿐인 스시집입니다.","ab2":"매일 아침 오미초 시장에서 생선을 고르고,<br>노도구로, 단새우, 고바코가니 등<br>노토와 가가의 바다를 쥡니다.","om_tag":"요리","om_v":"그날의 바다를,<br>오마카세 한 코스로.","om_p":"요리는 오마카세 한 코스뿐입니다. 안주 다섯 가지, 니기리 열두 점, 국, 달걀구이 순으로 냅니다. 술은 이시카와 지역 술을 중심으로 열두 가지.","om_name":"오마카세","om_note":"1인 요금입니다. 세금・봉사료 포함. 음료는 별도입니다.","fl_h":"오마카세의 흐름・약 2시간","f1":"전채와 안주","f1_d":"고바코가니, 다시마에 절인 흰새우 등 다섯 가지. 겨울에는 게, 여름에는 바위굴이 나옵니다.","f2":"술","f2_d":"이시카와 지역 술을 중심으로 열두 가지. 주석 술병에 1홉(180ml)부터 냅니다. 차도 준비되어 있습니다.","f3":"니기리 전반","f3_d":"흰살생선, 단새우, 전어 등 여섯 점. 간장을 발라 내므로 그대로 드세요.","f4":"니기리 후반","f4_d":"살짝 구운 노도구로, 참치 절임, 성게, 붕장어 등 여섯 점. 손으로든 젓가락으로든 편한 쪽으로.","f5":"마키, 국, 달걀구이","f5_d":"박고지 마키, 생선뼈 된장국, 달콤한 달걀구이로 마무리합니다. 추가 니기리는 한 점부터 주문하실 수 있습니다.","f5_w":"마무리","st_tag":"좌석과 시간","st1":"18:00와 20:30의 2부제","st1_d":"모든 손님이 함께 시작합니다. 시작 10분 전까지 와 주세요.","st2":"카운터 여덟 자리","st2_d":"개별실과 테이블석은 없습니다. 한 팀은 네 분까지입니다.","st3":"어린이는 12세부터","st3_d":"어른과 같은 오마카세를 드실 수 있는 분에 한합니다.","st4":"알레르기와 못 드시는 것","st4_d":"예약하실 때 알려 주세요. 와사비 빼기, 밥 적게도 가능합니다. 날생선을 못 드시는 분이나 채식하시는 분을 위한 코스는 준비되어 있지 않습니다.","st5":"향수는 삼가 주세요","st5_d":"스시의 향을 즐기실 수 있도록 강한 향은 삼가 주시기 바랍니다.","st6":"사진은 요리만","st6_d":"요리 사진은 찍으셔도 됩니다. 동영상과 다른 손님이 나오는 촬영은 삼가 주세요.","rs_tag":"예약","r1":"예약 방법","r1_d":"전화로 받습니다(14:00–17:00). 영어로도 통화하실 수 있습니다. 숙소 컨시어지를 통한 예약도 받습니다.","r2":"예약 시작일","r2_d":"매월 1일에 다다음 달 말일까지의 예약을 받습니다.","r3":"취소 수수료","r3_d":"3일 전부터 50%, 전날과 당일은 100%를 받습니다.","r4":"결제","r4_d":"신용카드(VISA・Mastercard・JCB・AMEX)와 현금. QR코드 결제는 사용하실 수 없습니다.","in_tag":"오시는 길","i_hours":"영업","i_hours_v":"18:00–23:00(18:00／20:30 2부제)","i_rest":"휴무","i_rest_v":"수요일・둘째 화요일","i_seat":"좌석","i_seat_v":"카운터 8석・전석 금연","i_bus":"버스","i_bus_v":"가나자와역 동쪽 출구에서 조카마치 가나자와 주유 버스로 약 10분, 「하시바초」 하차, 도보 3분","i_taxi":"택시","i_taxi_v":"가나자와역에서 약 8분","i_tel":"전화","i_tel_v":"+81 76-XXX-XXXX(가상의 번호)","i_addr":"주소","i_addr_v":"이시카와현 가나자와시 히가시야마(가상의 주소)","demo":"견본","foot":"yama × yama.가 만든 다국어 페이지 견본입니다. 「스시 시라나미」는 가상의 가게이며 실제 가게와는 관계가 없습니다. 요금・영업시간・전화번호・주소도 모두 가상입니다."}};
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",month:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,mo:+p.month,m:(+p.hour)*60+(+p.minute)};
+}
+function state(){
+  const n=now();
+  if(SHOP.off&&SHOP.off.includes(n.mo)) return "rest";
+  if(SHOP.rest.includes(n.wd)) return "rest";
+  if(n.m<SHOP.open) return "wait";
+  return n.m<SHOP.close ? "open" : "shut";
+}
+function apply(code){
+  const t=T[code]||T.ja;
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  document.querySelectorAll("[data-kh]").forEach(n=>{ const v=t[n.dataset.kh]; if(v!=null) n.innerHTML=v; });
+  document.querySelectorAll("[data-k-aria]").forEach(n=>{ const v=t[n.dataset.kAria]; if(v!=null) n.setAttribute("aria-label",v); });
+  const s=state(); document.querySelectorAll(".now").forEach(n=>{ n.dataset.s=s; n.querySelector(".now-t").textContent=t[{open:"s_open",shut:"s_shut",rest:"s_rest",wait:"s_wait"}[s]]; });
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  if(fr){ const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); } }
+  document.documentElement.lang=code;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem(SHOP.key+"-lang",code); }catch(e){}
+  if(window.onLang) window.onLang(code);
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem(SHOP.key+"-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+const lb=document.getElementById("lb");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+apply(firstLang());
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+document.querySelectorAll(".rv").forEach(n=>io.observe(n));
+/* スクロール連動：data-sp の要素に、画面内の進み具合 --p（0〜1）を入れる */
+const SP=[...document.querySelectorAll("[data-sp]")];
+function tick(){
+  const vh=innerHeight;
+  for(const n of SP){ const r=n.getBoundingClientRect(); const mode=n.dataset.sp;
+    let p = mode==="pin" ? (-r.top)/(r.height-vh) : (vh-r.top)/(vh+r.height);
+    n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+  document.documentElement.style.setProperty("--sy",String(scrollY));
+}
+if(!REDUCE){ let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true}); addEventListener("resize",tick); }
+tick();
+
+/* 左の章が切り替わると、右の写真も入れ替える */
+const imgs=[...document.querySelectorAll("#frame img")];
+const pio=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const i=+e.target.dataset.ph; imgs.forEach((m,j)=>m.classList.toggle("on",j===i)); } }),{rootMargin:"-45% 0px -45% 0px"});
+document.querySelectorAll("[data-ph]").forEach(n=>pio.observe(n));
+</script>
+</body>
+</html>

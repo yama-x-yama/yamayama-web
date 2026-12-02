@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空のキャンプ場「からまつ湖キャンプ場」のデモサイトです。実在の施設ではありません。">
+<meta name="theme-color" content="#0b8388">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/c1-hero.webp" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800&amp;family=Caveat+Brush&amp;family=Noto+Sans+JP:wght@400;700&amp;display=swap">
+<title>からまつ湖キャンプ場</title>
+<style>
+/* 見本：グリーンパーク山東（greenpark-santo.com）。薄い水色の紙の地、特大のステンシル文字と手書きの黄色、散らばった写真、アイコンの帯、黒い丸ボタン、画面に留まって切り替わる「泊まる・食べる・遊ぶ」。 */
+:root{--paper:#e1f4f2;--tl:#0b8388;--dk:#066c70;--sky:#64b6f9;--co:#f45562;--ye:#fec352;--mint:#30c5b6;--ink:#000;--k2:#292929;
+  --st:"Big Shoulders Stencil Display","Noto Sans JP",sans-serif;--hw:"Caveat Brush",cursive;--bd:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 14px/2 var(--bd);letter-spacing:.06em;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+.w{width:min(1120px,100% - 48px);margin-inline:auto}
+
+.logo{position:fixed;top:0;left:0;z-index:40;display:grid;justify-items:center;gap:4px;padding:14px 18px 12px;background:#fff;border-radius:0 0 18px 0;text-decoration:none}
+.logo svg{width:52px;height:30px}
+.logo b{font:700 12px/1.2 var(--bd);letter-spacing:.08em}
+.lang{position:fixed;top:14px;right:16px;z-index:40;display:flex;gap:3px;padding:5px;background:var(--k2);border-radius:99px}
+.lang button{height:28px;padding:0 10px;border:0;border-radius:99px;background:none;color:#fff;cursor:pointer;font:700 12px/1 var(--bd);white-space:nowrap}
+.lang button[aria-pressed="true"]{background:#fff;color:#000}
+
+/* 最初の画面 */
+.hero{position:relative;height:min(100svh,860px);min-height:560px}
+.hero>img{width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 30%,transparent 60%,rgba(0,0,0,.3))}
+.vlabel{position:absolute;left:clamp(26px,13vw,170px);top:30%;z-index:3;display:flex;flex-direction:row-reverse;gap:6px;transform:rotate(8deg);transform-origin:50% 0}
+.vlabel span{writing-mode:vertical-rl;background:#fff;padding:14px 8px;font:700 clamp(17px,1.9vw,24px)/1.2 var(--bd);letter-spacing:.24em;box-shadow:4px 6px 0 rgba(0,0,0,.14)}
+html[lang="en"] .vlabel,html[lang="ko"] .vlabel{flex-direction:column;align-items:flex-start;transform:rotate(-5deg)}
+html[lang="en"] .vlabel span,html[lang="ko"] .vlabel span{writing-mode:horizontal-tb;padding:6px 14px;letter-spacing:.04em}
+.ghost{position:absolute;right:2vw;top:16%;z-index:2;font:800 clamp(90px,17vw,250px)/.8 var(--st);color:rgba(255,255,255,.3);letter-spacing:.01em;pointer-events:none}
+.strip{position:absolute;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:auto 1fr;background:#fff}
+.now{display:flex;align-items:center;gap:8px;padding:0 22px;background:var(--co);color:#fff;font:700 12.5px/1.4 var(--bd);border-radius:0 18px 0 0}
+.now[data-s="open"]{background:var(--tl)}
+.icons{display:flex;overflow-x:auto;scrollbar-width:none}
+.icons::-webkit-scrollbar{display:none}
+.icons a{flex:1 0 auto;min-width:104px;display:grid;justify-items:center;gap:6px;padding:14px 10px 12px;text-decoration:none;font:700 12px/1.2 var(--bd);border-left:1px solid #e5e5e5;transition:background .3s}
+.icons a:hover{background:var(--paper)}
+.icons svg{width:34px;height:30px}
+
+/* 紹介：特大の文字と散らばった写真 */
+.about{position:relative;padding:150px 0 170px;overflow:clip;background:radial-gradient(60% 40% at 80% 10%,rgba(255,255,255,.7),transparent),var(--paper)}
+.about .w{position:relative;z-index:2}
+.about .lab{font:700 15px/1 var(--bd);letter-spacing:.2em}
+.giant{font:800 clamp(72px,14vw,190px)/.86 var(--st);letter-spacing:.01em;margin-top:10px;color:var(--k2)}
+.giant span{display:block}
+.script{display:inline-block;font:400 clamp(44px,7vw,92px)/1 var(--hw);color:#e7b100;transform:rotate(-8deg) translateY(-.5em);margin-left:clamp(120px,24vw,340px)}
+.about .txt{max-width:460px;margin-top:10px}
+.about .txt p+p{margin-top:1.2em}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:26px;min-width:230px;height:56px;margin-top:28px;padding:0 10px 0 28px;border-radius:99px;background:var(--k2);color:#fff;text-decoration:none;font:700 13px/1 var(--bd)}
+.btn::after{content:"›";width:36px;height:36px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font:700 18px/1 var(--bd);transition:transform .3s}
+.btn:hover::after{transform:translateX(4px)}
+.pola{position:absolute;z-index:1;width:var(--w);padding:9px 9px 34px;background:#fff;box-shadow:0 10px 30px rgba(0,60,60,.18);transform:translateY(calc((var(--p,.5) - .5) * var(--k,-120px))) rotate(var(--r))}
+.pola img{aspect-ratio:4/3;object-fit:cover;width:100%}
+.p1{--w:clamp(150px,22vw,300px);--r:7deg;right:5%;top:70px;--k:-160px}
+.p2{--w:clamp(130px,17vw,230px);--r:-9deg;right:26%;top:330px;--k:90px}
+.p3{--w:clamp(140px,20vw,270px);--r:5deg;right:3%;bottom:70px;--k:-90px}
+.p4{--w:clamp(110px,14vw,190px);--r:-6deg;left:3%;bottom:30px;--k:140px}
+.sun{position:absolute;z-index:1;width:clamp(70px,9vw,120px);right:36%;top:120px}
+.sun2{left:48%;top:auto;bottom:120px;width:clamp(50px,6vw,84px)}
+
+/* 泊まる・食べる・遊ぶ（画面に留まって切り替わる） */
+.areas{position:relative;height:340vh}
+.areas .pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.area{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center;padding:90px clamp(24px,7vw,110px) 60px;color:#fff}
+.a1{background:var(--tl)}
+.a2{background:var(--co);--a:clamp(0,calc((var(--p,0) - .2) * 6),1);clip-path:inset(calc((1 - var(--a)) * 100%) 0 0 0)}
+.a3{background:var(--sky);--a:clamp(0,calc((var(--p,0) - .56) * 6),1);clip-path:inset(calc((1 - var(--a)) * 100%) 0 0 0)}
+.area .no{font:800 clamp(70px,10vw,150px)/.8 var(--st);opacity:.28}
+.area .en{font:400 30px/1 var(--hw);color:var(--ye);margin-left:8px}
+html[lang="en"] .area .en{display:none}
+.area h2{font:700 clamp(26px,3vw,34px)/1.4 var(--bd);letter-spacing:.1em;margin:8px 0 18px}
+.area ul{border-top:2px solid rgba(255,255,255,.6)}
+.area li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.6)}
+.area li b{font-size:15.5px}
+.area li i{font:700 16px/2 var(--bd);font-style:normal}
+.area li span{grid-column:1/-1;font-size:12.5px;line-height:1.75;opacity:.95}
+.area figure{position:relative}
+.area figure img{aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:26px;border:8px solid #fff;transform:rotate(var(--r,3deg))}
+.dots{position:absolute;right:20px;top:50%;z-index:5;display:grid;gap:10px;transform:translateY(-50%)}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45)}
+
+/* レンタル */
+.rent{padding:120px 0 110px}
+.rent .w{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.ttl{font:800 clamp(56px,8vw,110px)/.9 var(--st);color:var(--k2)}
+.ttl+p{font:700 15px/1.6 var(--bd);letter-spacing:.2em;margin:6px 0 22px}
+.rent .tbl{border-top:2px solid #000}
+.rent .tbl li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid rgba(0,0,0,.2)}
+.rent .tbl b{font-weight:700}
+.rent figure img{aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:26px;border:8px solid #fff;transform:rotate(-3deg);box-shadow:0 14px 34px rgba(0,60,60,.16)}
+.small{margin-top:14px;font-size:12.5px;line-height:1.8}
+
+/* 流れる写真 */
+.gal{background:var(--mint);padding:70px 0;overflow:hidden}
+.gal .row{display:flex;gap:28px;width:max-content}
+.gal figure{flex:0 0 clamp(200px,24vw,320px);padding:9px 9px 30px;background:#fff;transform:rotate(var(--r))}
+.gal figure:nth-child(odd){margin-top:26px}
+.gal img{aspect-ratio:4/3;object-fit:cover;width:100%}
+
+/* きまり・予約・行き方 */
+.rules{padding:110px 0 90px}
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+.rg li{padding:22px 22px 24px;background:#fff;border-radius:20px}
+.rg h3{font:700 15.5px/1.6 var(--bd);display:flex;gap:10px;align-items:baseline}
+.rg h3::before{content:attr(data-n);font:800 26px/1 var(--st);color:var(--tl)}
+.rg p{margin-top:4px;font-size:13px;line-height:1.85}
+.book{padding:90px 0;background:var(--k2);color:#fff}
+.book .ttl{color:#fff}
+.book dl{border-top:2px solid #fff;margin-top:26px;max-width:900px}
+.book dl div{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:16px 0;border-bottom:1px dashed rgba(255,255,255,.5)}
+.book dt{font-weight:700}
+.acc{padding:110px 0 120px}
+.acc .w>div{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:26px;align-items:start}
+.acc dl{border-top:2px solid #000}
+.acc dl div{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid rgba(0,0,0,.2);font-size:13.5px}
+.acc dt{font-weight:700}
+.map{height:clamp(300px,36vw,460px);overflow:hidden;border-radius:26px;border:8px solid #fff;background:#cfe}
+.map iframe{width:100%;height:100%;border:0}
+
+.foot{padding:56px 24px 80px;text-align:center;background:var(--tl);color:#fff}
+.foot .lg{font:800 44px/1 var(--st);margin-bottom:16px}
+.foot .tag{display:inline-block;padding:1px 14px;border:1.5px solid #fff;border-radius:99px;font-size:12px;margin-bottom:10px}
+.foot p{max-width:640px;margin-inline:auto;font-size:12.5px;line-height:1.85}
+.totop{position:fixed;right:16px;bottom:16px;z-index:30;width:70px;height:70px;border-radius:50%;background:var(--k2);color:#fff;display:grid;place-items:center;text-decoration:none;font:700 11px/1.2 var(--bd);text-align:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.totop.on{opacity:1;pointer-events:auto}
+
+@media (prefers-reduced-motion:no-preference){
+  .hero>img{animation:hz 2.6s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes hz{from{transform:scale(1.2)}to{transform:none}}
+  .hero{overflow:hidden}
+  .vlabel{animation:swing 1.6s .5s cubic-bezier(.3,1.4,.5,1) both}
+  @keyframes swing{0%{transform:rotate(-50deg);opacity:0}60%{opacity:1}100%{transform:rotate(8deg)}}
+  html[lang="en"] .vlabel,html[lang="ko"] .vlabel{animation-name:swing2}
+  @keyframes swing2{0%{transform:rotate(30deg);opacity:0}100%{transform:rotate(-5deg);opacity:1}}
+  .ghost{animation:ghost 2s .3s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes ghost{from{transform:translateX(30%);opacity:0}to{transform:none;opacity:1}}
+  .strip{animation:strip 1s 1s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes strip{from{transform:translateY(100%)}to{transform:none}}
+  .icons a:hover svg{animation:hop .5s}
+  @keyframes hop{40%{transform:translateY(-7px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}}
+  .sun{animation:spin 16s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .giant span{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
+  .giant span:nth-child(2){transition-delay:.18s}
+  .giant.in span{clip-path:inset(0 -10% 0 0)}
+  .script{opacity:0;transition:opacity .5s .9s,transform .8s .9s cubic-bezier(.3,1.6,.5,1);transform:rotate(-30deg) translateY(-.2em) scale(.6)}
+  .giant.in+.script{opacity:1;transform:rotate(-8deg) translateY(-.5em)}
+  .pola{transition:opacity .9s ease var(--d,0s),scale 1s cubic-bezier(.3,1.4,.5,1) var(--d,0s);opacity:0;scale:.5}
+  .pola.in{opacity:1;scale:1}
+  .rv{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+  .rv.in{opacity:1;transform:none}
+  .area figure img{transform:rotate(calc(var(--r,3deg) + (var(--p,0) - .5) * 8deg))}
+  .gal .row{animation:roll 46s linear infinite}
+  @keyframes roll{to{transform:translateX(-50%)}}
+  .ttl.rv{transform:translateX(-60px) skewX(-8deg)}
+  .ttl.rv.in{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .areas{height:auto}.areas .pin{position:static;height:auto}
+  .area{position:relative;clip-path:none!important}
+  .dots{display:none}
+  .gal .row{width:auto;overflow-x:auto}
+  .rv{opacity:0;transition:opacity .6s}.rv.in{opacity:1}
+  html{scroll-behavior:auto}
+}
+
+@media (max-width:860px){
+  .logo{padding:10px 12px 8px}
+  .logo svg{width:40px;height:24px}
+  .logo b{font-size:10.5px}
+  .lang{top:8px;right:8px;padding:4px}
+  .lang button{height:26px;padding:0 7px;font-size:11.5px}
+  .hero{height:88svh}
+  .vlabel{left:22px;top:24%}
+  .strip{grid-template-columns:1fr}
+  .now{padding:8px 16px;border-radius:0}
+  .icons a{min-width:84px;padding:10px 6px}
+  .about{padding:90px 0 300px}
+  .script{margin-left:30vw}
+  .p1{right:-4%;top:auto;bottom:150px}.p2{right:auto;left:6%;top:auto;bottom:180px}.p3{right:20%;bottom:10px}.p4{display:none}
+  .sun{right:6%;top:60px}.sun2{display:none}
+  .area{grid-template-columns:1fr;align-content:center;gap:18px;padding:70px 22px 30px}
+  .area figure{order:-1;width:64%;justify-self:end}
+  .area figure img{border-width:5px;border-radius:18px}
+  .area .no{font-size:64px}
+  .area h2{font-size:22px;margin:4px 0 10px}
+  .area li{padding:8px 0}
+  .area li b{font-size:14px}.area li i{font-size:14.5px}
+  .area li span{font-size:12px;line-height:1.6}
+  .dots{right:8px}
+  .rent{padding:80px 0}
+  .rent .w{grid-template-columns:1fr;gap:34px}
+  .rg{grid-template-columns:1fr}
+  .book dl div{grid-template-columns:1fr;gap:0;padding:14px 0}
+  .acc{padding:80px 0}
+  .acc .w>div{grid-template-columns:1fr;gap:30px}
+  .acc dl div{grid-template-columns:92px 1fr}
+  .totop{width:56px;height:56px;right:10px;bottom:10px}
+}
+</style>
+</head>
+<body>
+<a class="logo" href="#top" aria-label="Karamatsu Lake Camp"><svg viewBox="0 0 52 30" aria-hidden="true"><path d="M2 28 18 6l8 11 5-7 19 18z" fill="#0b8388"/><path d="M18 6l5 7-5 3-4-4z" fill="#fff"/><path d="M2 28h48" stroke="#066c70" stroke-width="2"/></svg><b data-k="logo">からまつ湖キャンプ場</b></a>
+<div class="lang" id="lb" role="group" aria-label="Language"></div>
+
+<main id="top">
+<section class="hero">
+  <img src="img/c1-hero.webp" alt="" width="1536" height="1024">
+  <div class="ghost" aria-hidden="true">CAMP</div>
+  <h1 class="vlabel"><span data-k="v1">湖のほとりで、</span><span data-k="v2">焚き火と星空。</span></h1>
+  <div class="strip">
+    <p class="now"><span class="now-t"></span></p>
+    <nav class="icons" aria-label="Menu">
+      <a href="#areas"><svg viewBox="0 0 34 30"><path d="M3 27 17 4l14 23z" fill="#0b8388"/><path d="M17 14l6 13H11z" fill="#fff"/></svg><span data-k="i1">テント</span></a>
+      <a href="#areas"><svg viewBox="0 0 34 30"><path d="M3 14 17 3l14 11v13H3z" fill="#f45562"/><rect x="14" y="17" width="7" height="10" fill="#fff"/></svg><span data-k="i2">キャビン</span></a>
+      <a href="#areas"><svg viewBox="0 0 34 30"><path d="M4 12h26a13 13 0 0 1-26 0z" fill="#292929"/><path d="M9 25l-3 4M25 25l3 4" stroke="#292929" stroke-width="2.4" stroke-linecap="round"/><path d="M11 8q2-3 0-6M17 8q2-3 0-6M23 8q2-3 0-6" stroke="#f45562" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span data-k="i3">BBQ</span></a>
+      <a href="#areas"><svg viewBox="0 0 34 30"><path d="M1 16h32c-3 7-9 9-16 9S4 23 1 16z" fill="#64b6f9"/><path d="M10 4l14 22" stroke="#292929" stroke-width="2.4" stroke-linecap="round"/></svg><span data-k="i4">カヌー</span></a>
+      <a href="#rent"><svg viewBox="0 0 34 30"><rect x="11" y="9" width="12" height="15" rx="3" fill="#fec352"/><path d="M12 9q5-9 10 0M9 26h16" stroke="#292929" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><span data-k="i5">レンタル</span></a>
+      <a href="#acc"><svg viewBox="0 0 34 30"><path d="M17 28s9-10 9-17a9 9 0 0 0-18 0c0 7 9 17 9 17z" fill="#0b8388"/><circle cx="17" cy="11" r="3.4" fill="#fff"/></svg><span data-k="i6">アクセス</span></a>
+    </nav>
+  </div>
+</section>
+
+<section class="about" data-sp>
+  <svg class="sun" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="20" fill="#fec352"/><g stroke="#fec352" stroke-width="6" stroke-linecap="round"><path d="M50 6v14M50 80v14M6 50h14M80 50h14M19 19l10 10M71 71l10 10M19 81l10-10M71 29l10-10"/></g></svg>
+  <svg class="sun sun2" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="20" fill="none" stroke="#0b8388" stroke-width="5"/><g stroke="#0b8388" stroke-width="5" stroke-linecap="round"><path d="M50 6v14M50 80v14M6 50h14M80 50h14M19 19l10 10M71 71l10 10M19 81l10-10M71 29l10-10"/></g></svg>
+  <figure class="pola p1"><img src="img/c2-site.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  <figure class="pola p2" style="--d:.15s"><img src="img/c5-canoe.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  <figure class="pola p3" style="--d:.3s"><img src="img/c6-fire.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  <figure class="pola p4" style="--d:.45s"><img src="img/c4-bbq.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  <div class="w">
+    <p class="lab">ABOUT</p>
+    <div class="giant rv" aria-hidden="true"><span>KARAMATSU</span><span>LAKE</span></div>
+    <span class="script" aria-hidden="true">Camp</span>
+    <div class="txt rv">
+      <p data-k="ab1">八ヶ岳のふもと、標高1,400mの湖畔にあるキャンプ場です。からまつと白樺の林に、テントサイト40区画とキャビン6棟があります。</p>
+      <p data-k="ab2">道具はすべて借りられるので、手ぶらでお越しいただけます。営業は4月下旬から11月上旬までです。</p>
+      <a class="btn" href="#book" data-k="go_book">予約について</a>
+    </div>
+  </div>
+</section>
+
+<section class="areas" id="areas" data-sp="pin">
+  <div class="pin">
+    <div class="area a1">
+      <div><span class="no">01</span><span class="en">Stay</span><h2 data-k="s_h">泊まる</h2>
+        <ul><li><b data-k="s1">テントサイト（1区画）</b><i>¥5,500</i><span data-k="s1_d">1泊・5名まで。車1台を横に停められます。広さは約10m×10m。</span></li><li><b data-k="s2">キャビン（1棟）</b><i>¥16,500</i><span data-k="s2_d">1泊・4名まで。ベッド4台、電源、暖房つき。トイレとシャワーは共同です。</span></li><li><b data-k="s3">手ぶらセット</b><i>+¥8,800</i><span data-k="s3_d">テント・寝袋・マット・ランタン・いす・テーブルを2名分。設営もお手伝いします。</span></li></ul></div>
+      <figure><img src="img/c3-cabin.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+    </div>
+    <div class="area a2">
+      <div><span class="no">02</span><span class="en">Eat</span><h2 data-k="e_h">食べる</h2>
+        <ul><li><b data-k="e1">BBQセット（1名）</b><i>¥3,300</i><span data-k="e1_d">信州の牛肉・豚肉・野菜・焼きおにぎり。コンロと炭つき。3日前までにご予約ください。野菜だけのセットもあります。</span></li><li><b data-k="e2">薪（1束）</b><i>¥800</i><span data-k="e2_d">焚き火台をお使いください。地面で直接火を焚くことはできません。</span></li><li><b data-k="e3">売店</b><i>8:00–18:00</i><span data-k="e3_d">飲み物、氷、調味料、ガス缶、朝食用のパンとコーヒー。</span></li></ul></div>
+      <figure style="--r:-4deg"><img src="img/c4-bbq.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+    </div>
+    <div class="area a3">
+      <div><span class="no">03</span><span class="en">Play</span><h2 data-k="p_h">遊ぶ</h2>
+        <ul><li><b data-k="p1">カヌー（60分・1艇）</b><i>¥2,200</i><span data-k="p1_d">2名乗り。ライフジャケットつき。朝6:00からの朝もやの時間がおすすめです。</span></li><li><b data-k="p2">星空の広場</b><i data-k="free">無料</i><span data-k="p2_d">21:00に場内の明かりを落とします。晴れた夜は天の川が見えます。</span></li><li><b data-k="p3">近くの温泉</b><i>¥700</i><span data-k="p3_d">車で10分の日帰り温泉。受付で割引券をお渡しします。</span></li></ul></div>
+      <figure style="--r:4deg"><img src="img/c5-canoe.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+    </div>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="rent" id="rent">
+  <div class="w">
+    <div>
+      <h2 class="ttl rv">RENTAL</h2><p data-k="rt_h">道具を借りる</p>
+      <ul class="tbl rv">
+        <li><b data-k="t1">テント（4人用）</b><span>¥5,500</span></li>
+        <li><b data-k="t2">寝袋</b><span>¥1,100</span></li>
+        <li><b data-k="t3">焚き火台</b><span>¥1,650</span></li>
+        <li><b data-k="t4">いす2脚とテーブル</b><span>¥1,100</span></li>
+        <li><b data-k="t5">ランタン</b><span>¥550</span></li>
+        <li><b data-k="t6">BBQコンロ</b><span>¥1,650</span></li>
+      </ul>
+      <p class="small" data-k="rt_n">1泊の料金です。ご予約のときにお申し込みください。標高が高く、夏でも夜は10℃前後まで下がります。上着をお持ちください。</p>
+    </div>
+    <figure class="rv"><img src="img/c7-gear.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  </div>
+</section>
+
+<section class="gal" aria-hidden="true">
+  <div class="row">
+    <figure style="--r:-3deg"><img src="img/c1-hero.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:2deg"><img src="img/c6-fire.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:-2deg"><img src="img/c2-site.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:3deg"><img src="img/c5-canoe.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:-2deg"><img src="img/c3-cabin.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:2deg"><img src="img/c4-bbq.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+    <figure style="--r:-3deg"><img src="img/c1-hero.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:2deg"><img src="img/c6-fire.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:-2deg"><img src="img/c2-site.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:3deg"><img src="img/c5-canoe.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:-2deg"><img src="img/c3-cabin.webp" alt="" loading="lazy" width="1536" height="1024"></figure><figure style="--r:2deg"><img src="img/c4-bbq.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  </div>
+</section>
+
+<section class="rules" id="rules">
+  <div class="w">
+    <h2 class="ttl rv">RULES</h2><p data-k="ru_h">場内のきまり</p>
+    <ol class="rg">
+      <li class="rv"><h3 data-n="1" data-k="r1">チェックイン 13:00–17:00</h3><p data-k="r1_d">チェックアウトは11:00まで。17:00を過ぎる場合はお電話ください。</p></li>
+      <li class="rv" style="--d:.08s"><h3 data-n="2" data-k="r2">21:00から7:00は静かに</h3><p data-k="r2_d">音楽と大きな声はお控えください。車の出入りもできません。</p></li>
+      <li class="rv" style="--d:.16s"><h3 data-n="3" data-k="r3">食べ物を外に置かない</h3><p data-k="r3_d">夜は車かキャビンの中へ。きつねや鹿が来ます。</p></li>
+      <li class="rv"><h3 data-n="4" data-k="r4">ごみは分けて、ごみ置き場へ</h3><p data-k="r4_d">燃えるごみ・缶・びん・ペットボトルに分けてください。灰は灰捨て場へ。</p></li>
+      <li class="rv" style="--d:.08s"><h3 data-n="5" data-k="r5">花火は手持ちだけ、20:00まで</h3><p data-k="r5_d">湖畔の広場でお願いします。打ち上げ花火はできません。</p></li>
+      <li class="rv" style="--d:.16s"><h3 data-n="6" data-k="r6">ペットはリードをつけて</h3><p data-k="r6_d">テントサイトのみご一緒に泊まれます。キャビンには入れません。</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="w">
+    <h2 class="ttl rv">BOOKING</h2><p data-k="bk_h">ご予約</p>
+    <dl>
+      <div class="rv"><dt data-k="b1">ご予約の方法</dt><dd data-k="b1_d">お電話（8:00–18:00）またはメールで承ります。英語でもどうぞ。ご利用日の3か月前から受け付けます。</dd></div>
+      <div class="rv"><dt data-k="b2">キャンセル料</dt><dd data-k="b2_d">7日前まで無料、6日前から前日まで50%、当日100%。台風などで閉場するときはいただきません。</dd></div>
+      <div class="rv"><dt data-k="b3">お支払い</dt><dd data-k="b3_d">当日、受付でお支払いください。現金・クレジットカード・PayPayが使えます。</dd></div>
+      <div class="rv"><dt data-k="b4">雨の日</dt><dd data-k="b4_d">雨でも営業します。BBQ用の屋根つきの炊事棟があります。</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="acc" id="acc">
+  <div class="w">
+    <h2 class="ttl rv">ACCESS</h2><p data-k="ac_h">行き方</p>
+    <div>
+      <dl class="rv">
+        <div><dt data-k="a_season">営業期間</dt><dd data-k="a_season_v">4月下旬〜11月上旬（期間中は無休）</dd></div>
+        <div><dt data-k="a_front">受付</dt><dd data-k="a_front_v">8:00–18:00</dd></div>
+        <div><dt data-k="a_car">車</dt><dd data-k="a_car_v">中央自動車道 諏訪ICから約40分。駐車場は1区画につき1台無料。</dd></div>
+        <div><dt data-k="a_train">電車とバス</dt><dd data-k="a_train_v">JR茅野駅からバスで約45分、終点下車。バス停まで送迎します（要予約）。</dd></div>
+        <div><dt data-k="a_tokyo">東京から</dt><dd data-k="a_tokyo_v">新宿駅から特急あずさで茅野駅まで約2時間10分</dd></div>
+        <div><dt data-k="a_tel">電話</dt><dd data-k="a_tel_v">+81 266-XX-XXXX（架空の番号です）</dd></div>
+        <div><dt data-k="a_addr">住所</dt><dd data-k="a_addr_v">長野県茅野市（架空の住所です）</dd></div>
+      </dl>
+      <div class="map rv"><iframe title="Map" src="https://www.google.com/maps?q=%E8%8C%85%E9%87%8E%E9%A7%85&amp;z=11&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="lg">KARAMATSU LAKE CAMP</div>
+  <div><span class="tag" data-k="demo">見本</span></div>
+  <p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「からまつ湖キャンプ場」は架空の施設で、実在の施設とは関係ありません。料金・営業期間・電話番号・住所もすべて架空です。</p>
+</footer>
+<a class="totop" id="tt" href="#top">▲<br>TOP</a>
+
+<script>
+const SHOP={key:"karamatsu",rest:[],off:[12,1,2,3],open:480,close:1080};
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={"ja":{"logo":"からまつ湖キャンプ場","s_open":"受付中（8:00–18:00）","s_shut":"本日の受付は終了しました","s_rest":"冬季休業中です（4月下旬に再開）","s_wait":"受付は8:00からです","v1":"湖のほとりで、","v2":"焚き火と星空。","i1":"テント","i2":"キャビン","i3":"BBQ","i4":"カヌー","i5":"レンタル","i6":"アクセス","ab1":"八ヶ岳のふもと、標高1,400mの湖畔にあるキャンプ場です。からまつと白樺の林に、テントサイト40区画とキャビン6棟があります。","ab2":"道具はすべて借りられるので、手ぶらでお越しいただけます。営業は4月下旬から11月上旬までです。","go_book":"予約について","s_h":"泊まる","s1":"テントサイト（1区画）","s1_d":"1泊・5名まで。車1台を横に停められます。広さは約10m×10m。","s2":"キャビン（1棟）","s2_d":"1泊・4名まで。ベッド4台、電源、暖房つき。トイレとシャワーは共同です。","s3":"手ぶらセット","s3_d":"テント・寝袋・マット・ランタン・いす・テーブルを2名分。設営もお手伝いします。","e_h":"食べる","e1":"BBQセット（1名）","e1_d":"信州の牛肉・豚肉・野菜・焼きおにぎり。コンロと炭つき。3日前までにご予約ください。野菜だけのセットもあります。","e2":"薪（1束）","e2_d":"焚き火台をお使いください。地面で直接火を焚くことはできません。","e3":"売店","e3_d":"飲み物、氷、調味料、ガス缶、朝食用のパンとコーヒー。","p_h":"遊ぶ","p1":"カヌー（60分・1艇）","p1_d":"2名乗り。ライフジャケットつき。朝6:00からの朝もやの時間がおすすめです。","p2":"星空の広場","p2_d":"21:00に場内の明かりを落とします。晴れた夜は天の川が見えます。","p3":"近くの温泉","p3_d":"車で10分の日帰り温泉。受付で割引券をお渡しします。","free":"無料","rt_h":"道具を借りる","t1":"テント（4人用）","t2":"寝袋","t3":"焚き火台","t4":"いす2脚とテーブル","t5":"ランタン","t6":"BBQコンロ","rt_n":"1泊の料金です。ご予約のときにお申し込みください。標高が高く、夏でも夜は10℃前後まで下がります。上着をお持ちください。","ru_h":"場内のきまり","r1":"チェックイン 13:00–17:00","r1_d":"チェックアウトは11:00まで。17:00を過ぎる場合はお電話ください。","r2":"21:00から7:00は静かに","r2_d":"音楽と大きな声はお控えください。車の出入りもできません。","r3":"食べ物を外に置かない","r3_d":"夜は車かキャビンの中へ。きつねや鹿が来ます。","r4":"ごみは分けて、ごみ置き場へ","r4_d":"燃えるごみ・缶・びん・ペットボトルに分けてください。灰は灰捨て場へ。","r5":"花火は手持ちだけ、20:00まで","r5_d":"湖畔の広場でお願いします。打ち上げ花火はできません。","r6":"ペットはリードをつけて","r6_d":"テントサイトのみご一緒に泊まれます。キャビンには入れません。","bk_h":"ご予約","b1":"ご予約の方法","b1_d":"お電話（8:00–18:00）またはメールで承ります。英語でもどうぞ。ご利用日の3か月前から受け付けます。","b2":"キャンセル料","b2_d":"7日前まで無料、6日前から前日まで50%、当日100%。台風などで閉場するときはいただきません。","b3":"お支払い","b3_d":"当日、受付でお支払いください。現金・クレジットカード・PayPayが使えます。","b4":"雨の日","b4_d":"雨でも営業します。BBQ用の屋根つきの炊事棟があります。","ac_h":"行き方","a_season":"営業期間","a_season_v":"4月下旬〜11月上旬（期間中は無休）","a_front":"受付","a_front_v":"8:00–18:00","a_car":"車","a_car_v":"中央自動車道 諏訪ICから約40分。駐車場は1区画につき1台無料。","a_train":"電車とバス","a_train_v":"JR茅野駅からバスで約45分、終点下車。バス停まで送迎します（要予約）。","a_tokyo":"東京から","a_tokyo_v":"新宿駅から特急あずさで茅野駅まで約2時間10分","a_tel":"電話","a_tel_v":"+81 266-XX-XXXX（架空の番号です）","a_addr":"住所","a_addr_v":"長野県茅野市（架空の住所です）","demo":"見本","foot":"これは yama × yama. が作った多言語ページの見本です。「からまつ湖キャンプ場」は架空の施設で、実在の施設とは関係ありません。料金・営業期間・電話番号・住所もすべて架空です。"},"en":{"logo":"Karamatsu Lake Camp","s_open":"Reception open (8:00–18:00)","s_shut":"Reception closed for today","s_rest":"Closed for winter (reopens late April)","s_wait":"Reception opens at 8:00","v1":"By the lake,","v2":"a campfire and the stars.","i1":"Tent pitches","i2":"Cabins","i3":"BBQ","i4":"Canoes","i5":"Rental","i6":"Access","ab1":"A lakeside campground at 1,400 m, at the foot of the Yatsugatake mountains. Forty tent pitches and six cabins sit among larch and white birch.","ab2":"You can rent everything you need, so come empty-handed if you like. We are open from late April to early November.","go_book":"How to book","s_h":"Stay","s1":"Tent pitch","s1_d":"Per night, up to 5 people. Park one car beside your tent. About 10 m × 10 m.","s2":"Cabin","s2_d":"Per night, up to 4 people. Four beds, power and heating. Shared toilets and showers.","s3":"Empty-handed set","s3_d":"Tent, sleeping bags, mats, lantern, chairs and table for two. We help you pitch.","e_h":"Eat","e1":"BBQ set (per person)","e1_d":"Shinshu beef, pork, vegetables and grilled rice balls, with grill and charcoal. Book three days ahead. A vegetable-only set is available.","e2":"Firewood (bundle)","e2_d":"Please use a fire pit. Fires directly on the ground are not allowed.","e3":"Camp shop","e3_d":"Drinks, ice, seasonings, gas canisters, and bread and coffee for breakfast.","p_h":"Play","p1":"Canoe (60 min, per boat)","p1_d":"Seats two, life jackets included. The misty early morning from 6:00 is the best time.","p2":"Stargazing field","p2_d":"Site lights go down at 21:00. On clear nights you can see the Milky Way.","p3":"Hot spring nearby","p3_d":"A day-use hot spring 10 minutes away by car. Ask for a discount ticket at reception.","free":"Free","rt_h":"Gear to rent","t1":"Tent (4-person)","t2":"Sleeping bag","t3":"Fire pit","t4":"Two chairs and a table","t5":"Lantern","t6":"BBQ grill","rt_n":"Prices are per night. Please request rentals when you book. At this altitude, nights drop to around 10°C even in summer, so bring a jacket.","ru_h":"Campground rules","r1":"Check-in 13:00–17:00","r1_d":"Check-out by 11:00. Please call if you will arrive after 17:00.","r2":"Quiet hours 21:00–7:00","r2_d":"No music or loud voices. Cars cannot enter or leave during these hours.","r3":"Keep food inside","r3_d":"At night, store it in your car or cabin. Foxes and deer visit.","r4":"Sort your rubbish","r4_d":"Separate burnables, cans, glass and plastic bottles. Ashes go in the ash bin.","r5":"Hand-held fireworks only, until 20:00","r5_d":"Please use the lakeside field. No rockets or aerial fireworks.","r6":"Pets on a lead","r6_d":"Welcome on tent pitches only. Pets cannot enter the cabins.","bk_h":"Reservations","b1":"How to book","b1_d":"By phone (8:00–18:00) or email, in English if you prefer. Bookings open three months ahead.","b2":"Cancellation","b2_d":"Free up to 7 days before; 50% from 6 days to the day before; 100% on the day. No charge if we close for a typhoon or similar.","b3":"Payment","b3_d":"Pay at reception on arrival. Cash, credit cards and PayPay are accepted.","b4":"Rainy days","b4_d":"We stay open in the rain. There is a roofed cooking shelter for barbecues.","ac_h":"Getting here","a_season":"Season","a_season_v":"Late April to early November (open every day in season)","a_front":"Reception","a_front_v":"8:00–18:00","a_car":"By car","a_car_v":"About 40 min from Suwa IC on the Chuo Expressway. One free parking space per pitch.","a_train":"Train and bus","a_train_v":"About 45 min by bus from JR Chino Station to the last stop. We pick you up from there (please book).","a_tokyo":"From Tokyo","a_tokyo_v":"About 2 h 10 min from Shinjuku to Chino on the Azusa limited express","a_tel":"Phone","a_tel_v":"+81 266-XX-XXXX (fictional number)","a_addr":"Address","a_addr_v":"Chino, Nagano (fictional address)","demo":"Sample","foot":"This is a sample multilingual page made by yama × yama. “Karamatsu Lake Camp” is a fictional campground, unrelated to any real business. Prices, season, phone number and address are all fictional."},"zh-Hant":{"logo":"落葉松湖露營場","s_open":"櫃檯服務中（8:00–18:00）","s_shut":"今日櫃檯服務已結束","s_rest":"冬季休業中（4月下旬重新開放）","s_wait":"櫃檯8:00開始服務","v1":"在湖畔，","v2":"營火與星空。","i1":"帳篷營位","i2":"小木屋","i3":"BBQ","i4":"獨木舟","i5":"租借","i6":"交通","ab1":"位於八岳山麓、海拔1,400公尺湖畔的露營場。落葉松與白樺林間，設有40個帳篷營位與6棟小木屋。","ab2":"所有裝備皆可租借，空手前來也沒問題。營業期間為4月下旬至11月上旬。","go_book":"預約方式","s_h":"住宿","s1":"帳篷營位（1區）","s1_d":"1晚・最多5人。可在旁停放1輛車。約10m×10m。","s2":"小木屋（1棟）","s2_d":"1晚・最多4人。4張床、附電源與暖氣。廁所與淋浴間為共用。","s3":"空手露營組","s3_d":"含2人份帳篷、睡袋、睡墊、露營燈、椅子與桌子，並協助搭設。","e_h":"餐飲","e1":"BBQ套餐（1人）","e1_d":"信州牛肉、豬肉、蔬菜、烤飯糰，附烤爐與木炭。請於3天前預約。另有純蔬菜套餐。","e2":"木柴（1捆）","e2_d":"請使用焚火台，不可直接在地面生火。","e3":"販賣部","e3_d":"飲料、冰塊、調味料、瓦斯罐，以及早餐用的麵包與咖啡。","p_h":"遊玩","p1":"獨木舟（60分鐘・1艘）","p1_d":"2人座，附救生衣。推薦清晨6:00起的晨霧時段。","p2":"星空廣場","p2_d":"21:00起調暗場內燈光。晴朗的夜晚可見銀河。","p3":"附近的溫泉","p3_d":"開車10分鐘可達的日歸溫泉。櫃檯提供折價券。","free":"免費","rt_h":"租借裝備","t1":"帳篷（4人用）","t2":"睡袋","t3":"焚火台","t4":"椅子2張與桌子","t5":"露營燈","t6":"BBQ烤爐","rt_n":"以上為1晚價格，請於預約時申請。此處海拔高，夏夜也會降至10℃左右，請攜帶外套。","ru_h":"場內規定","r1":"入場 13:00–17:00","r1_d":"退場時間為11:00前。若超過17:00抵達，請來電告知。","r2":"21:00至7:00請保持安靜","r2_d":"請勿播放音樂或大聲喧嘩，車輛亦不可進出。","r3":"食物不可放在戶外","r3_d":"夜間請收進車內或小木屋，會有狐狸與鹿出沒。","r4":"垃圾請分類後丟至集中處","r4_d":"請分為可燃垃圾、鐵鋁罐、玻璃瓶、寶特瓶。灰燼請倒入灰燼回收處。","r5":"僅限手持煙火，至20:00止","r5_d":"請於湖畔廣場施放，不可施放高空煙火。","r6":"寵物請繫上牽繩","r6_d":"僅帳篷營位可攜帶寵物住宿，不可進入小木屋。","bk_h":"預約","b1":"預約方式","b1_d":"請以電話（8:00–18:00）或電子郵件預約，可用英語。使用日3個月前開放預約。","b2":"取消費用","b2_d":"7天前免費，6天前至前一天收取50%，當天100%。因颱風等原因關閉時不收費。","b3":"付款方式","b3_d":"請於當天在櫃檯付款。可使用現金、信用卡、PayPay。","b4":"雨天","b4_d":"雨天照常營業，設有可BBQ的遮雨炊事棟。","ac_h":"交通方式","a_season":"營業期間","a_season_v":"4月下旬〜11月上旬（期間內無休）","a_front":"櫃檯","a_front_v":"8:00–18:00","a_car":"開車","a_car_v":"從中央自動車道諏訪IC約40分鐘。每區免費停放1輛車。","a_train":"電車與巴士","a_train_v":"從JR茅野站搭巴士約45分鐘，終點站下車。可至站牌接送（需預約）。","a_tokyo":"從東京","a_tokyo_v":"從新宿站搭特急梓號至茅野站約2小時10分鐘","a_tel":"電話","a_tel_v":"+81 266-XX-XXXX（虛構號碼）","a_addr":"地址","a_addr_v":"長野縣茅野市（虛構地址）","demo":"範例","foot":"這是 yama × yama. 製作的多語言頁面範例。「落葉松湖露營場」為虛構設施，與任何實際設施無關。費用、營業期間、電話與地址皆為虛構。"},"zh-Hans":{"logo":"落叶松湖露营场","s_open":"前台服务中（8:00–18:00）","s_shut":"今日前台服务已结束","s_rest":"冬季休业中（4月下旬重新开放）","s_wait":"前台8:00开始服务","v1":"在湖畔，","v2":"篝火与星空。","i1":"帐篷营位","i2":"小木屋","i3":"BBQ","i4":"独木舟","i5":"租借","i6":"交通","ab1":"位于八岳山麓、海拔1,400米湖畔的露营场。落叶松与白桦林间，设有40个帐篷营位与6栋小木屋。","ab2":"所有装备都可租借，空手前来也没问题。营业期间为4月下旬至11月上旬。","go_book":"预约方式","s_h":"住宿","s1":"帐篷营位（1区）","s1_d":"1晚・最多5人。可在旁停放1辆车。约10m×10m。","s2":"小木屋（1栋）","s2_d":"1晚・最多4人。4张床、附电源与暖气。厕所与淋浴间为共用。","s3":"空手露营组","s3_d":"含2人份帐篷、睡袋、睡垫、露营灯、椅子与桌子，并协助搭设。","e_h":"餐饮","e1":"BBQ套餐（1人）","e1_d":"信州牛肉、猪肉、蔬菜、烤饭团，附烤炉与木炭。请于3天前预约。另有纯蔬菜套餐。","e2":"木柴（1捆）","e2_d":"请使用焚火台，不可直接在地面生火。","e3":"小卖部","e3_d":"饮料、冰块、调味料、气罐，以及早餐用的面包与咖啡。","p_h":"游玩","p1":"独木舟（60分钟・1艘）","p1_d":"2人座，附救生衣。推荐清晨6:00起的晨雾时段。","p2":"星空广场","p2_d":"21:00起调暗场内灯光。晴朗的夜晚可见银河。","p3":"附近的温泉","p3_d":"开车10分钟可达的日归温泉。前台提供折扣券。","free":"免费","rt_h":"租借装备","t1":"帐篷（4人用）","t2":"睡袋","t3":"焚火台","t4":"椅子2把与桌子","t5":"露营灯","t6":"BBQ烤炉","rt_n":"以上为1晚价格，请在预约时申请。此处海拔高，夏夜也会降至10℃左右，请携带外套。","ru_h":"场内规定","r1":"入场 13:00–17:00","r1_d":"退场时间为11:00前。若超过17:00到达，请来电告知。","r2":"21:00至7:00请保持安静","r2_d":"请勿播放音乐或大声喧哗，车辆也不可进出。","r3":"食物不可放在户外","r3_d":"夜间请收进车内或小木屋，会有狐狸与鹿出没。","r4":"垃圾请分类后丢至集中处","r4_d":"请分为可燃垃圾、易拉罐、玻璃瓶、塑料瓶。灰烬请倒入灰烬回收处。","r5":"仅限手持烟花，至20:00止","r5_d":"请在湖畔广场燃放，不可燃放高空烟花。","r6":"宠物请系上牵绳","r6_d":"仅帐篷营位可携带宠物住宿，不可进入小木屋。","bk_h":"预约","b1":"预约方式","b1_d":"请以电话（8:00–18:00）或电子邮件预约，可用英语。使用日3个月前开放预约。","b2":"取消费用","b2_d":"7天前免费，6天前至前一天收取50%，当天100%。因台风等原因关闭时不收费。","b3":"支付方式","b3_d":"请于当天在前台付款。可使用现金、信用卡、PayPay。","b4":"雨天","b4_d":"雨天照常营业，设有可BBQ的遮雨炊事棚。","ac_h":"交通方式","a_season":"营业期间","a_season_v":"4月下旬〜11月上旬（期间内无休）","a_front":"前台","a_front_v":"8:00–18:00","a_car":"自驾","a_car_v":"从中央自动车道诹访IC约40分钟。每区免费停放1辆车。","a_train":"电车与巴士","a_train_v":"从JR茅野站乘巴士约45分钟，终点站下车。可至站牌接送（需预约）。","a_tokyo":"从东京","a_tokyo_v":"从新宿站乘特急梓号至茅野站约2小时10分钟","a_tel":"电话","a_tel_v":"+81 266-XX-XXXX（虚构号码）","a_addr":"地址","a_addr_v":"长野县茅野市（虚构地址）","demo":"示例","foot":"这是 yama × yama. 制作的多语言页面示例。「落叶松湖露营场」为虚构设施，与任何实际设施无关。费用、营业期间、电话与地址均为虚构。"},"ko":{"logo":"가라마쓰호 캠핑장","s_open":"접수 중(8:00–18:00)","s_shut":"오늘 접수는 종료되었습니다","s_rest":"겨울 휴업 중입니다(4월 하순 재개)","s_wait":"접수는 8:00부터입니다","v1":"호숫가에서,","v2":"모닥불과 별하늘.","i1":"텐트","i2":"캐빈","i3":"BBQ","i4":"카누","i5":"대여","i6":"오시는 길","ab1":"야쓰가타케 기슭, 해발 1,400m 호숫가에 있는 캠핑장입니다. 낙엽송과 자작나무 숲에 텐트 사이트 40구획과 캐빈 6동이 있습니다.","ab2":"장비는 모두 빌릴 수 있어 빈손으로 오셔도 됩니다. 영업은 4월 하순부터 11월 상순까지입니다.","go_book":"예약 안내","s_h":"숙박","s1":"텐트 사이트(1구획)","s1_d":"1박・5명까지. 차 1대를 옆에 세울 수 있습니다. 넓이 약 10m×10m.","s2":"캐빈(1동)","s2_d":"1박・4명까지. 침대 4개, 전원, 난방 포함. 화장실과 샤워실은 공용입니다.","s3":"빈손 세트","s3_d":"텐트・침낭・매트・랜턴・의자・테이블 2인분. 설치도 도와 드립니다.","e_h":"식사","e1":"BBQ 세트(1명)","e1_d":"신슈 소고기・돼지고기・채소・구운 주먹밥. 그릴과 숯 포함. 3일 전까지 예약해 주세요. 채소만 있는 세트도 있습니다.","e2":"장작(1묶음)","e2_d":"화로대를 사용해 주세요. 땅에 직접 불을 피울 수 없습니다.","e3":"매점","e3_d":"음료, 얼음, 조미료, 가스통, 아침용 빵과 커피.","p_h":"놀기","p1":"카누(60분・1척)","p1_d":"2인승. 구명조끼 포함. 아침 6:00부터의 물안개 시간을 추천합니다.","p2":"별 보는 광장","p2_d":"21:00에 장내 조명을 낮춥니다. 맑은 밤에는 은하수가 보입니다.","p3":"가까운 온천","p3_d":"차로 10분 거리의 당일 온천. 접수처에서 할인권을 드립니다.","free":"무료","rt_h":"장비 빌리기","t1":"텐트(4인용)","t2":"침낭","t3":"화로대","t4":"의자 2개와 테이블","t5":"랜턴","t6":"BBQ 그릴","rt_n":"1박 요금입니다. 예약하실 때 신청해 주세요. 해발이 높아 여름에도 밤에는 10℃ 안팎까지 내려갑니다. 겉옷을 챙겨 주세요.","ru_h":"캠핑장 규칙","r1":"체크인 13:00–17:00","r1_d":"체크아웃은 11:00까지. 17:00를 넘길 경우 전화 주세요.","r2":"21:00부터 7:00까지는 조용히","r2_d":"음악과 큰 소리는 삼가 주세요. 차량 출입도 할 수 없습니다.","r3":"음식을 밖에 두지 않기","r3_d":"밤에는 차나 캐빈 안에 넣어 주세요. 여우와 사슴이 옵니다.","r4":"쓰레기는 분리해서 배출 장소로","r4_d":"타는 쓰레기・캔・병・페트병으로 나눠 주세요. 재는 재 버리는 곳에.","r5":"불꽃놀이는 손에 드는 것만, 20:00까지","r5_d":"호숫가 광장에서 해 주세요. 쏘아 올리는 불꽃은 할 수 없습니다.","r6":"반려동물은 목줄을 채워서","r6_d":"텐트 사이트에서만 함께 묵을 수 있습니다. 캐빈에는 들어갈 수 없습니다.","bk_h":"예약","b1":"예약 방법","b1_d":"전화(8:00–18:00) 또는 이메일로 받습니다. 영어도 가능합니다. 이용일 3개월 전부터 접수합니다.","b2":"취소 수수료","b2_d":"7일 전까지 무료, 6일 전부터 전날까지 50%, 당일 100%. 태풍 등으로 문을 닫을 때는 받지 않습니다.","b3":"결제","b3_d":"당일 접수처에서 결제해 주세요. 현금・신용카드・PayPay를 쓸 수 있습니다.","b4":"비 오는 날","b4_d":"비가 와도 영업합니다. BBQ를 할 수 있는 지붕 있는 취사동이 있습니다.","ac_h":"오시는 길","a_season":"영업 기간","a_season_v":"4월 하순〜11월 상순(기간 중 무휴)","a_front":"접수","a_front_v":"8:00–18:00","a_car":"자동차","a_car_v":"주오 자동차도 스와IC에서 약 40분. 주차는 1구획당 1대 무료.","a_train":"전철과 버스","a_train_v":"JR 지노역에서 버스로 약 45분, 종점 하차. 정류장까지 마중 나갑니다(예약 필요).","a_tokyo":"도쿄에서","a_tokyo_v":"신주쿠역에서 특급 아즈사로 지노역까지 약 2시간 10분","a_tel":"전화","a_tel_v":"+81 266-XX-XXXX(가상의 번호)","a_addr":"주소","a_addr_v":"나가노현 지노시(가상의 주소)","demo":"견본","foot":"yama × yama.가 만든 다국어 페이지 견본입니다. 「가라마쓰호 캠핑장」은 가상의 시설이며 실제 시설과는 관계가 없습니다. 요금・영업 기간・전화번호・주소도 모두 가상입니다."}};
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",month:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,mo:+p.month,m:(+p.hour)*60+(+p.minute)};
+}
+function state(){
+  const n=now();
+  if(SHOP.off&&SHOP.off.includes(n.mo)) return "rest";
+  if(SHOP.rest.includes(n.wd)) return "rest";
+  if(n.m<SHOP.open) return "wait";
+  return n.m<SHOP.close ? "open" : "shut";
+}
+function apply(code){
+  const t=T[code]||T.ja;
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  document.querySelectorAll("[data-kh]").forEach(n=>{ const v=t[n.dataset.kh]; if(v!=null) n.innerHTML=v; });
+  document.querySelectorAll("[data-k-aria]").forEach(n=>{ const v=t[n.dataset.kAria]; if(v!=null) n.setAttribute("aria-label",v); });
+  const s=state(); document.querySelectorAll(".now").forEach(n=>{ n.dataset.s=s; n.querySelector(".now-t").textContent=t[{open:"s_open",shut:"s_shut",rest:"s_rest",wait:"s_wait"}[s]]; });
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  if(fr){ const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); } }
+  document.documentElement.lang=code;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem(SHOP.key+"-lang",code); }catch(e){}
+  if(window.onLang) window.onLang(code);
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem(SHOP.key+"-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+const lb=document.getElementById("lb");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+apply(firstLang());
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+document.querySelectorAll(".rv").forEach(n=>io.observe(n));
+/* スクロール連動：data-sp の要素に、画面内の進み具合 --p（0〜1）を入れる */
+const SP=[...document.querySelectorAll("[data-sp]")];
+function tick(){
+  const vh=innerHeight;
+  for(const n of SP){ const r=n.getBoundingClientRect(); const mode=n.dataset.sp;
+    let p = mode==="pin" ? (-r.top)/(r.height-vh) : (vh-r.top)/(vh+r.height);
+    n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+  document.documentElement.style.setProperty("--sy",String(scrollY));
+}
+if(!REDUCE){ let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true}); addEventListener("resize",tick); }
+tick();
+
+document.querySelectorAll(".pola").forEach(n=>io.observe(n));
+const tt=document.getElementById("tt");
+addEventListener("scroll",()=>tt.classList.toggle("on",scrollY>600),{passive:true});
+</script>
+</body>
+</html>
