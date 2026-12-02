@@ -179,11 +179,25 @@ a{color:#0a0a0a}a:hover{color:#6e6e6e}
 /* ───────── Footer ───────── */
 .yx-foot{background:#0a0a0a;color:#ffffff;padding:clamp(72px,8.5vw,124px) clamp(20px,4vw,56px) clamp(22px,2.6vw,36px)}
 .yx-fgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:48px clamp(28px,5vw,80px)}
+.yx-fgrid>:first-child{container-type:inline-size}
 @media (max-width:859px){
   .yx-fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .yx-fgrid>:first-child{grid-column:1 / -1}
 }
-.yx-mail{display:inline-block;padding-bottom:.12em;color:#ffffff;font-size:clamp(24px,4.2vw,64px);font-weight:500;letter-spacing:-.03em;line-height:1.1;background:linear-gradient(currentColor,currentColor) left bottom/100% 2px no-repeat;transition:background-size .7s var(--ease)}
+.yx-mail{
+  display:inline-block;
+  max-inline-size:100%;
+  overflow-wrap:anywhere;
+  padding-bottom:.12em;
+  color:#ffffff;
+  font-size:clamp(1.25rem,3.4vw,3.25rem);
+  font-size:clamp(1.25rem,min(3.4vw,7.5cqi),3.25rem);
+  font-weight:500;
+  letter-spacing:-.03em;
+  line-height:1.1;
+  background:linear-gradient(currentColor,currentColor) left bottom/100% 2px no-repeat;
+  transition:background-size .7s var(--ease);
+}
 .yx-mail:hover{color:#ffffff;background-size:0% 2px;background-position:right bottom}
 .yx-fcol{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:15px}
 .yx-fcol .yx-label{margin-bottom:10px;color:#9b9b9b}
