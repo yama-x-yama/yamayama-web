@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy | medziq.</title>
+<meta name="description" content="Privacy Policy — medziq.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAFBF9">
+<link rel="icon" href="../../assets/brand/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/brand/app-icon-256.png">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="ja" href="../../privacy/index.html">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="proto-ribbon">This is a design prototype. Content is not final and is not an official notice.</p>
+<header class="site-header" data-header>
+  <div class="container-wide header-inner">
+    <a class="wordmark" href="../index.html">medziq.</a>
+    <nav class="nav-main" aria-label="Main">
+      <a href="../index.html#walkthrough">How it works</a>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#availability">Availability</a>
+      <a href="../support/index.html">Support</a>
+    </nav>
+    <a class="lang" href="../../privacy/index.html" hreflang="ja" lang="ja">日本語</a>
+    <details class="menu">
+      <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></summary>
+      <nav class="menu-panel" aria-label="Menu">
+        <a href="../index.html#walkthrough">How it works</a>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#availability">Availability</a>
+      <a href="../support/index.html">Support</a>
+        <hr>
+        <a href="index.html">Privacy Policy</a>
+        <a href="../terms/index.html">Terms of Use</a>
+      </nav>
+    </details>
+  </div>
+</header>
+<main id="main">
+  <div class="container doc">
+    <aside class="doc-toc" aria-label="On this page">
+      <div class="toc-desk" data-spy><p class="toc-label">On this page</p><ol><li><a href="#google-data">Google Calendar and Google Drive</a></li><li><a href="#section-2">Study data, accounts and sharing</a></li><li><a href="#section-3">Em and online transcription</a></li><li><a href="#section-4">Optional app usage sharing</a></li><li><a href="#section-5">Website and support</a></li></ol></div>
+      <details><summary>On this page</summary><ol><li><a href="#google-data">Google Calendar and Google Drive</a></li><li><a href="#section-2">Study data, accounts and sharing</a></li><li><a href="#section-3">Em and online transcription</a></li><li><a href="#section-4">Optional app usage sharing</a></li><li><a href="#section-5">Website and support</a></li></ol></details>
+    </aside>
+    <article>
+      <p class="doc-back"><a href="../index.html">← Back to home</a></p>
+      <h1 class="doc-title">Privacy Policy</h1>
+      <p class="doc-meta">medziq.</p>
+      <p class="doc-draft" role="note">Draft text for a design prototype. Please refer to the <a href="https://medziq.com/">official medziq. site</a> for the current version.</p>
+      <div class="prose">
+<p>medziq. is a study app for reading course materials, taking notes and reviewing. This page explains how the app and its official website handle data.</p>
+<h2 id="google-data">Google Calendar and Google Drive</h2>
+<p>Connecting Google is optional. The read-only Google Calendar integration displays classes, exams and other events from calendars you select. meziq. does not create, change or delete events or files in Google.</p>
+<h3 id="sub-1">Data we access and why</h3>
+<ul><li><strong>Account and calendar selection</strong>. We use your Google account identifier, calendar IDs and display names, whether a calendar is primary, and your selections to identify the account, show the calendar picker and sync again.</li><li><strong>Events in selected calendars</strong>. We read event IDs, status, titles, start and end times or dates, and attachment information (file IDs, titles, URLs and file types). We use this information to display events and find attachments eligible for import.</li><li><strong>Google Drive attachments</strong>. Importing materials requires separate read access to Google Drive. For supported attachments on events in selected calendars, we check details such as name, type, size, version and whether downloading is allowed, then download or export a PDF. The app saves materials you choose or eligible materials when you turn on automatic lecture material saving. Viewing events alone does not require the additional Drive permission.</li></ul>
+<h3 id="sub-2">Where data is stored and for how long</h3>
+<p>The refresh token, Google account identifier, calendar list and your selections are stored in the connection record in Google Cloud (Firebase Cloud Firestore). Connection records have no fixed expiration period in days and are deleted after a successful disconnect. Temporary connection codes stop working after their expiry. Expiry does not itself automatically delete the pending connection record.</p>
+<p>Fetched events and attachment information are cached on your device for offline access. The browser app uses IndexedDB. Sync generally fetches events from the last 90 days through the next 400 days. This is the range fetched. Cached events are updated when you sync, and events fetched via your Google account are cleared from the cache on the device where you disconnect. Other devices reflect the change when they next check the connection. Imported PDFs remain as copies in your library.</p>
+<h3 id="sub-3">Protection and external services</h3>
+<p>We use HTTPS. Google connection uses temporary verification information and PKCE. The app cannot directly read or write server-side connection records. Server operations such as sync verify your meziq. sign-in. Data in Cloud Firestore uses Google Cloud’s standard encryption at rest.</p>
+<p>Google event and connection data are used to provide the integration through Google APIs and meziq.’s processing on Google Cloud. We do not sell this data or use it for advertising. There is no flow that uses the event cache or connection tokens for sending to Em or training AI models.</p>
+<p>PDFs imported from Drive remain in the library and are handled like other course materials. They can be included in supported backups, shared with a group you choose, or sent to OpenAI when you ask Em a question with an excerpt or image from that material. Importing a PDF alone does not send it to OpenAI.</p>
+<p>The <a class="ext" href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including its Limited Use requirements, applies to the use and transfer of information received from Google APIs.</p>
+<h3 id="sub-4">Disconnecting and deleting data</h3>
+<p>Open Calendar in the app, open connection settings at the top right, and select Disconnect. A successful disconnect revokes the Google permission and deletes the server connection record and synced events on that device. You can also revoke permission from <a class="ext" href="https://myaccount.google.com/connections" rel="noopener">third-party connections in your Google Account</a>. Disconnect in the app as well to remove the server connection and local cache.</p>
+<p>Delete imported PDFs from your library. Disconnecting does not itself remove copies on other devices, in exported backups or with people you shared them with. Contact <a href="../support/index.html#account">Support</a> for help deleting connection or related data.</p>
+<h3 id="sub-5">iCal subscriptions</h3>
+<p>iCal is a separate, read-only feature that does not use the Google account OAuth connection. Subscription URLs and imported events are stored on the device. When signed in on the web, meziq. retrieves the feed from Google through its server. Removing the subscription in calendar connection settings removes its URL and cached events on that device.</p>
+<h2 id="section-2">Study data, accounts and sharing</h2>
+<p>Course materials, handwriting and study notes can be stored on your device. Supported environments can create a recovery copy on the device and back up changes to materials, handwriting, notes and settings to the cloud when you are signed in. Recordings and transcripts are excluded from automatic backups. Where supported, backing up an individual lecture also copies the audio and transcript to a folder you choose.</p>
+<p>Group members can access materials and notes you share with them. Profile details you set are stored on the server, and information such as your display name is shown to people you share with. You can <a href="../support/index.html#account">request account deletion</a>.</p>
+<h2 id="section-3">Em and online transcription</h2>
+<p>When you ask Em a question or use online question creation or material organization, meziq. sends data relevant to your request to OpenAI, such as the request, material titles, page references, excerpts or attached images. Learning memory and practice review settings can include related conversations, study activity and review items. Creating practice questions from a lecture transcript sends excerpts and may store the generated questions, answers and citations on the server so you can reopen them on the same account. You can manage permissions and learning memory in the app.</p>
+<p>Before online transcription, the confirmation screen identifies where each recording will be sent. Supported cloud transcription sends audio through meziq.’s server in Tokyo to Soniox in the United States. We request deletion of the audio and results after processing. Files and results that remain in the <a class="ext" href="https://soniox.com/docs/stt/async/limits-and-quotas" rel="noopener">Soniox Async API</a> are automatically deleted after 30 days. Older online methods and Apple speech recognition send audio to OpenAI or Apple, depending on the method selected.</p>
+<h2 id="section-4">Optional app usage sharing</h2>
+<p>App usage sharing is off by default. If enabled, Firebase aggregates daily counts of features used and action outcomes. It does not include material titles, handwriting, notes, questions and answers, recordings, transcripts, calendar content or screen recordings. We authenticate submissions using your account. Aggregate counts do not store account IDs, email addresses or persistent device IDs. Turning sharing off or signing out discards unsent counts. Submitted counts remain in the aggregates.</p>
+<h2 id="section-5">Website and support</h2>
+<p>This website requires no sign-in and does not include ads, analytics or tracking cookies. In-app support receives your message and category and, if you include them, your reply address, screenshots and app or operating system information. We use the sender address and message from emails as necessary to respond and investigate.</p>
+<p>Contact <a href="mailto:taiki@ourpins.app">taiki@ourpins.app</a>.</p>
+      </div>
+    </article>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="wordmark" href="../index.html">medziq.</a>
+      <p>A study app for medical students</p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="index.html">Privacy Policy</a></li>
+      <li><a href="index.html#google-data">How Google data is handled</a></li>
+      <li><a href="../terms/index.html">Terms of Use</a></li>
+      <li><a href="../support/index.html">Support</a></li>
+      <li><a href="../../index.html" hreflang="ja" lang="ja">日本語</a></li>
+    </ul>
+    <div class="footer-notes">
+      <p>Screens are from the test build. Materials, events, study records and chats are samples made for the screenshots.</p>
+      <p>Heart model source: <a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Shape conversion, coloring and rendering by medziq.</p>
+    </div>
+  </div>
+</footer>
+<dialog class="lb" data-lightbox aria-label="Enlarged screen">
+  <div class="lb-bar">
+    <p class="lb-cap" data-lb-cap></p>
+    <button class="lb-btn" type="button" data-lb-actual aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span class="t">Actual size</span></button>
+    <button class="lb-btn" type="button" data-lb-close><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="t">Close (Esc)</span></button>
+  </div>
+  <div class="lb-stage"><img alt=""></div>
+</dialog>
+</body>
+</html>

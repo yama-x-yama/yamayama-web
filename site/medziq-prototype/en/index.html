@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>medziq. | A study app for medical students</title>
+<meta name="description" content="Annotate lecture PDFs, look up medical terms, explore anatomy in 3D and review with practice questions, all in one app. Now in testing on TestFlight.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAFBF9">
+<link rel="icon" href="../assets/brand/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/brand/app-icon-256.png">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="ja" href="../index.html">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="proto-ribbon">This is a design prototype. Content is not final and is not an official notice.</p>
+<header class="site-header" data-header>
+  <div class="container-wide header-inner">
+    <a class="wordmark" href="index.html">medziq.</a>
+    <nav class="nav-main" aria-label="Main">
+      <a href="#walkthrough">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#availability">Availability</a>
+      <a href="support/index.html">Support</a>
+    </nav>
+    <a class="lang" href="../index.html" hreflang="ja" lang="ja">日本語</a>
+    <details class="menu">
+      <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></summary>
+      <nav class="menu-panel" aria-label="Menu">
+        <a href="#walkthrough">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#availability">Availability</a>
+      <a href="support/index.html">Support</a>
+        <hr>
+        <a href="privacy/index.html">Privacy Policy</a>
+        <a href="terms/index.html">Terms of Use</a>
+      </nav>
+    </details>
+  </div>
+</header>
+<main id="main">
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-bg" aria-hidden="true"><span class="aurora a1"></span><span class="aurora a2"></span><span class="grid"></span></div>
+  <div class="container hero-head">
+    <p class="status">Now in testing on TestFlight</p>
+    <h1 class="hero-title" id="hero-title">A study app for <span class="nb grad">medical students</span></h1>
+    <p class="hero-lead">Annotate lecture PDFs, look up unfamiliar terms, then review by answering questions. Keep the learning you start in class going, all in one app.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#walkthrough">See the real screens<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+      <a class="btn btn-glass" href="#features">Browse features<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+  <div class="hero-player" id="hero-media" data-hero-video data-autoplay data-state="idle">
+    <div class="hero-stage" data-stage>
+      <figure class="hs-window">
+        <div class="hero-screen">
+          <video controls muted playsinline loop preload="metadata" poster="../assets/screens/16-heart-fullscreen.png" width="1194" height="834" aria-label="A silent clip from medziq. Anatomy 3D: the heart model turns from the front to an oblique view and back" aria-describedby="hero-video-desc">
+            <source src="../assets/motion/heart-rotation.webm" type="video/webm">
+            <source src="../assets/motion/heart-rotation.mp4" type="video/mp4">
+          </video>
+        </div>
+      </figure>
+      <figure class="hs-card hs-a"><div class="hs-float"><figcaption class="hs-chip">Lecture PDF</figcaption><button class="shot hs-shot" type="button" data-zoom data-src="../assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="Pulmonary circuit: right ventricle → pulmonary artery → lungs → pulmonary veins → left atrium. Systemic circuit: left ventricle → aorta → body → venae cavae → right atrium. Review question: where does blood returning from the lungs enter first?" data-cap="Lecture PDF"><div class="crop " style="--x:0.14;--y:0.455;--w:0.56;aspect-ratio:1337 / 509"><img src="../assets/screens/02-lecture.png" width="2388" height="1668" alt="Pulmonary circuit: right ventricle → pulmonary artery → lungs → pulmonary veins → left atrium. Systemic circuit: left ventricle → aorta → body → venae cavae → right atrium. Review question: where does blood returning from the lungs enter first?" decoding="async"></div></button></div></figure>
+      <figure class="hs-card hs-b"><div class="hs-float"><figcaption class="hs-chip">Medical dictionary</figcaption><button class="shot hs-shot" type="button" data-zoom data-src="../assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="The dictionary entry for the tricuspid valve with its English and Chinese names and definition." data-cap="Medical dictionary"><div class="crop " style="--x:0.435;--y:0.085;--w:0.47;aspect-ratio:1122 / 651"><img src="../assets/screens/04-dictionary.png" width="2388" height="1668" alt="The dictionary entry for the tricuspid valve with its English and Chinese names and definition." decoding="async"></div></button></div></figure>
+      <figure class="hs-card hs-c"><div class="hs-float"><figcaption class="hs-chip">Practice</figcaption><button class="shot hs-shot" type="button" data-zoom data-src="../assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="The question “Which vessel carries blood out of the right ventricle?” with the answer, pulmonary artery, and explanation." data-cap="Practice"><div class="crop " style="--x:0.115;--y:0.17;--w:0.5;aspect-ratio:1194 / 651"><img src="../assets/screens/14-practice-answer.png" width="2388" height="1668" alt="The question “Which vessel carries blood out of the right ventricle?” with the answer, pulmonary artery, and explanation." decoding="async"></div></button></div></figure>
+    </div>
+    <div class="container hero-foot">
+      <div class="hero-controls">
+        <button class="play" type="button" data-play data-label-idle="Rotate the heart" data-label-playing="Pause motion" data-label-paused="Rotate the heart" data-label-ended="Watch again">
+          <span class="disc"><span data-icon="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span data-icon="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></span><span data-icon="replay"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 13.5A7 7 0 1 0 7 7.3"/><path d="M7 3.5v4h4"/></svg></span></span>
+          <span data-label>Rotate the heart</span>
+        </button>
+        <button class="icon-btn" type="button" data-zoom data-src="../assets/screens/16-heart-fullscreen.png" data-w="2388" data-h="1668" data-alt="Anatomy 3D in full screen: a 3D heart model with the aorta, pulmonary trunk and superior vena cava, viewed from the front on a dark background." data-cap="Anatomy 3D, full screen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><span>Enlarge still</span></button>
+      </div>
+      <p class="media-caption" id="hero-video-desc">The center is the actual Anatomy 3D screen: the heart model turns from the front to an oblique view and back, on repeat (no sound). Screens show the app’s Japanese interface.<span class="credit">Heart model source: <a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Shape conversion, coloring and rendering by medziq.</span></p>
+    </div>
+  </div>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track"><ul><li>Annotate lecture PDFs</li><li>Look up terms</li><li>Rotate the heart</li><li>Answer one at a time</li><li>Rate your recall</li><li>Build summaries</li><li>Share with classmates</li><li>Check your schedule</li></ul><ul><li>Annotate lecture PDFs</li><li>Look up terms</li><li>Rotate the heart</li><li>Answer one at a time</li><li>Rate your recall</li><li>Build summaries</li><li>Share with classmates</li><li>Check your schedule</li></ul></div></div>
+</section>
+<section class="section section-paper" id="walkthrough" aria-labelledby="walk-title">
+  <div class="container">
+    <p class="eyebrow">One lecture, start to finish</p>
+    <h2 class="section-title" id="walk-title">After the lecture, can you explain how blood flows?</h2>
+    <p class="section-intro">Using a sample handout, “Blood flow through the heart,” here is a review session in medziq. in four steps.</p>
+    <div class="walk" data-walk>
+      <div class="walk-tabs" aria-label="Four review steps">
+        <button class="walk-tab" type="button" id="tab-read" data-target="step-read" aria-selected="true"><span class="num">01</span><span class="label">Read</span><span class="screen">Lecture PDF</span><span class="bar" aria-hidden="true"></span></button>
+        <button class="walk-tab" type="button" id="tab-lookup" data-target="step-lookup" aria-selected="false"><span class="num">02</span><span class="label">Look up</span><span class="screen">Medical dictionary</span><span class="bar" aria-hidden="true"></span></button>
+        <button class="walk-tab" type="button" id="tab-3d" data-target="step-3d" aria-selected="false"><span class="num">03</span><span class="label">See in 3D</span><span class="screen">Anatomy 3D</span><span class="bar" aria-hidden="true"></span></button>
+        <button class="walk-tab" type="button" id="tab-solve" data-target="step-solve" aria-selected="false"><span class="num">04</span><span class="label">Check yourself</span><span class="screen">Practice</span><span class="bar" aria-hidden="true"></span></button>
+      </div>
+      <div class="walk-panels">
+      <div class="walk-panel is-active" id="step-read">
+        <div class="step-head"><span class="step-num">01</span><h3 class="step-title">Read<span class="step-screen">　Lecture PDF</span></h3></div>
+        <p class="step-text">Open the lecture PDF and annotate as you read. Follow the pulmonary and systemic circuits from ventricle to atrium.</p>
+        <figure class="fig stage">
+          <button class="shot" type="button" data-zoom data-src="../assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="A lecture PDF, “Blood flow through the heart,” open with an annotation toolbar above. The page lists the pulmonary and systemic circuits and a review question." data-cap="Lecture PDF">
+            <div class="crop " style="--x:0.13;--y:0.2;--w:0.72;aspect-ratio:1719 / 1201" data-scrollzoom data-target="0.13,0.2,0.72"><img src="../assets/screens/02-lecture.png" width="2388" height="1668" alt="A lecture PDF, “Blood flow through the heart,” open with an annotation toolbar above. The page lists the pulmonary and systemic circuits and a review question." decoding="async"></div>
+            <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+          </button>
+        </figure>
+        <div class="step-mobile">
+          <figure class="fig">
+            <button class="shot" type="button" data-zoom data-src="../assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="A lecture PDF, “Blood flow through the heart,” open with an annotation toolbar above. The page lists the pulmonary and systemic circuits and a review question." data-cap="Lecture PDF">
+              <div class="crop is-full "><img src="../assets/screens/02-lecture.png" width="2388" height="1668" alt="A lecture PDF, “Blood flow through the heart,” open with an annotation toolbar above. The page lists the pulmonary and systemic circuits and a review question." loading="lazy" decoding="async"></div>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+            </button>
+          </figure>
+          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>Close-up</p>
+          <figure class="fig">
+            <button class="shot" type="button" data-zoom data-src="../assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="A lecture PDF, “Blood flow through the heart,” open with an annotation toolbar above. The page lists the pulmonary and systemic circuits and a review question." data-cap="Lecture PDF">
+              <div class="crop " style="--x:0.14;--y:0.455;--w:0.56;aspect-ratio:1337 / 509"><img src="../assets/screens/02-lecture.png" width="2388" height="1668" alt="Pulmonary circuit: right ventricle → pulmonary artery → lungs → pulmonary veins → left atrium. Systemic circuit: left ventricle → aorta → body → venae cavae → right atrium. Review question: where does blood returning from the lungs enter first?" loading="lazy" decoding="async"></div>
+            </button>
+          </figure>
+        </div>
+      </div>
+      <div class="walk-panel" id="step-lookup">
+        <div class="step-head"><span class="step-num">02</span><h3 class="step-title">Look up<span class="step-screen">　Medical dictionary</span></h3></div>
+        <p class="step-text">Look up an unfamiliar term on the spot. For the tricuspid valve you get English and Chinese names, a definition, and related notes and questions, with the source shown.</p>
+        <figure class="fig stage">
+          <button class="shot" type="button" data-zoom data-src="../assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="The medical dictionary entry for 三尖弁 (tricuspid valve): Chinese name, alternative name, a one-line definition, related notes and questions, and the definition source (OpenStax, Anatomy and Physiology 2e, 19.1)." data-cap="Medical dictionary">
+            <div class="crop " style="--x:0.12;--y:0.065;--w:0.88;aspect-ratio:2101 / 1468"><img src="../assets/screens/04-dictionary.png" width="2388" height="1668" alt="The medical dictionary entry for 三尖弁 (tricuspid valve): Chinese name, alternative name, a one-line definition, related notes and questions, and the definition source (OpenStax, Anatomy and Physiology 2e, 19.1)." loading="lazy" decoding="async"></div>
+            <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+          </button>
+        </figure>
+        <div class="step-mobile">
+          <figure class="fig">
+            <button class="shot" type="button" data-zoom data-src="../assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="The medical dictionary entry for 三尖弁 (tricuspid valve): Chinese name, alternative name, a one-line definition, related notes and questions, and the definition source (OpenStax, Anatomy and Physiology 2e, 19.1)." data-cap="Medical dictionary">
+              <div class="crop is-full "><img src="../assets/screens/04-dictionary.png" width="2388" height="1668" alt="The medical dictionary entry for 三尖弁 (tricuspid valve): Chinese name, alternative name, a one-line definition, related notes and questions, and the definition source (OpenStax, Anatomy and Physiology 2e, 19.1)." loading="lazy" decoding="async"></div>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+            </button>
+          </figure>
+          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>Close-up</p>
+          <figure class="fig">
+            <button class="shot" type="button" data-zoom data-src="../assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="The medical dictionary entry for 三尖弁 (tricuspid valve): Chinese name, alternative name, a one-line definition, related notes and questions, and the definition source (OpenStax, Anatomy and Physiology 2e, 19.1)." data-cap="Medical dictionary">
+              <div class="crop " style="--x:0.435;--y:0.085;--w:0.47;aspect-ratio:1122 / 651"><img src="../assets/screens/04-dictionary.png" width="2388" height="1668" alt="The tricuspid valve entry with its English and Chinese names and definition, followed by links to Anatomy 3D, Ask Em, Save to notes, Create question and Search everywhere." loading="lazy" decoding="async"></div>
+            </button>
+          </figure>
+        </div>
+      </div>
+      <div class="walk-panel" id="step-3d">
+        <div class="step-head"><span class="step-num">03</span><h3 class="step-title">See in 3D<span class="step-screen">　Anatomy 3D</span></h3></div>
+        <p class="step-text">Turn the heart model to see where the great vessels leave the ventricles. The study panel shows an explanation of the part and related materials.</p>
+        <figure class="fig stage">
+          <button class="shot" type="button" data-zoom data-src="../assets/screens/05-anatomy.png" data-w="2388" data-h="1668" data-alt="Anatomy 3D: a 3D heart model on a dark background, with a study panel explaining the vessels that leave the left and right ventricles and a list of related materials." data-cap="Anatomy 3D">
+            <div class="crop " style="--x:0.17;--y:0.07;--w:0.83;aspect-ratio:1982 / 1384"><img src="../assets/screens/05-anatomy.png" width="2388" height="1668" alt="Anatomy 3D: a 3D heart model on a dark background, with a study panel explaining the vessels that leave the left and right ventricles and a list of related materials." loading="lazy" decoding="async"></div>
+            <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+          </button><figcaption>Heart model source: <a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Shape conversion, coloring and rendering by medziq.</figcaption>
+        </figure>
+        <div class="step-mobile">
+          <figure class="fig">
+            <button class="shot" type="button" data-zoom data-src="../assets/screens/05-anatomy.png" data-w="2388" data-h="1668" data-alt="Anatomy 3D: a 3D heart model on a dark background, with a study panel explaining the vessels that leave the left and right ventricles and a list of related materials." data-cap="Anatomy 3D">
+              <div class="crop is-full "><img src="../assets/screens/05-anatomy.png" width="2388" height="1668" alt="Anatomy 3D: a 3D heart model on a dark background, with a study panel explaining the vessels that leave the left and right ventricles and a list of related materials." loading="lazy" decoding="async"></div>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+            </button><figcaption>Heart model source: <a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Shape conversion, coloring and rendering by medziq.</figcaption>
+          </figure>
+          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>Close-up</p>
+          <figure class="fig">
+            <button class="shot" type="button" data-zoom data-src="../assets/screens/05-anatomy.png" data-w="2388" data-h="1668" data-alt="Anatomy 3D: a 3D heart model on a dark background, with a study panel explaining the vessels that leave the left and right ventricles and a list of related materials." data-cap="Anatomy 3D">
+              <div class="crop " style="--x:0.175;--y:0.07;--w:0.29;aspect-ratio:693 / 767"><img src="../assets/screens/05-anatomy.png" width="2388" height="1668" alt="The heart study panel with tabs for anatomy, histology, physiology, biochemistry, immunology, pathology, pharmacology and clinical, and an explanation of the vessels leaving the ventricles." loading="lazy" decoding="async"></div>
+            </button>
+          </figure>
+        </div>
+      </div>
+      <div class="walk-panel" id="step-solve">
+        <div class="step-head"><span class="step-num">04</span><h3 class="step-title">Check yourself<span class="step-screen">　Practice</span></h3></div>
+        <p class="step-text">Where does blood leaving the right ventricle go? Close the handout, answer one question, read the explanation, then record whether you recalled it.</p>
+        <figure class="fig stage">
+          <button class="shot" type="button" data-zoom data-src="../assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="The answer screen for “Which vessel carries blood out of the right ventricle?”: answer “pulmonary artery,” an explanation, links back to the handout and Anatomy 3D, and three self-rating choices — couldn’t recall, hesitated, recalled." data-cap="Practice">
+            <div class="crop " style="--x:0.09;--y:0.18;--w:0.82;aspect-ratio:1958 / 1368"><img src="../assets/screens/14-practice-answer.png" width="2388" height="1668" alt="The answer screen for “Which vessel carries blood out of the right ventricle?”: answer “pulmonary artery,” an explanation, links back to the handout and Anatomy 3D, and three self-rating choices — couldn’t recall, hesitated, recalled." loading="lazy" decoding="async"></div>
+            <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+          </button>
+        </figure>
+        <div class="step-mobile">
+          <figure class="fig">
+            <button class="shot" type="button" data-zoom data-src="../assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="The answer screen for “Which vessel carries blood out of the right ventricle?”: answer “pulmonary artery,” an explanation, links back to the handout and Anatomy 3D, and three self-rating choices — couldn’t recall, hesitated, recalled." data-cap="Practice">
+              <div class="crop is-full "><img src="../assets/screens/14-practice-answer.png" width="2388" height="1668" alt="The answer screen for “Which vessel carries blood out of the right ventricle?”: answer “pulmonary artery,” an explanation, links back to the handout and Anatomy 3D, and three self-rating choices — couldn’t recall, hesitated, recalled." loading="lazy" decoding="async"></div>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+            </button>
+          </figure>
+          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>Close-up</p>
+          <figure class="fig">
+            <button class="shot" type="button" data-zoom data-src="../assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="The answer screen for “Which vessel carries blood out of the right ventricle?”: answer “pulmonary artery,” an explanation, links back to the handout and Anatomy 3D, and three self-rating choices — couldn’t recall, hesitated, recalled." data-cap="Practice">
+              <div class="crop " style="--x:0.115;--y:0.36;--w:0.4;aspect-ratio:955 / 617"><img src="../assets/screens/14-practice-answer.png" width="2388" height="1668" alt="The answer, pulmonary artery, with its explanation and links to the handout page, Anatomy 3D, Em and study notes." loading="lazy" decoding="async"></div>
+            </button>
+          </figure>
+          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>Close-up</p>
+          <figure class="fig">
+            <button class="shot" type="button" data-zoom data-src="../assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="The answer screen for “Which vessel carries blood out of the right ventricle?”: answer “pulmonary artery,” an explanation, links back to the handout and Anatomy 3D, and three self-rating choices — couldn’t recall, hesitated, recalled." data-cap="Practice">
+              <div class="crop " style="--x:0.115;--y:0.865;--w:0.51;aspect-ratio:1218 / 217"><img src="../assets/screens/14-practice-answer.png" width="2388" height="1668" alt="The prompt “Did you recall it on your own?” with the choices couldn’t recall (in 10 minutes) and hesitated (in 6 hours)." loading="lazy" decoding="async"></div>
+            </button>
+          </figure>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="walk-foot"><p>Select an image to see the whole screen. Materials and study records are samples made for these screenshots.</p><a class="link-arrow" href="#features">See these screens by feature<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="container">
+    <p class="eyebrow">Features</p>
+    <h2 class="section-title" id="features-title">Browse features</h2>
+    <p class="section-intro">Find what you want to do. Every image is an actual screen from the test build. Available features vary by device, build, account and plan.</p>
+    <nav aria-label="Feature index" id="feature-index">
+      <ol class="f-index">
+      <li><a class="cat" href="#record"><span class="n">1</span>Keep your classes</a>
+        <ul class="feats"><li><a href="#f-library">Organize materials by subject</a></li><li><a href="#f-pdf">Annotate lecture PDFs</a></li><li><a href="#f-note">Take handwritten notes</a></li><li><a href="#f-paper">Choose your paper</a></li><li><a href="#f-recording">Record and transcribe lectures</a></li></ul></li>
+      <li><a class="cat" href="#understand"><span class="n">2</span>Deepen understanding</a>
+        <ul class="feats"><li><a href="#f-dict">Look up terms in the medical dictionary</a></li><li><a href="#f-anatomy">Rotate and zoom in Anatomy 3D</a></li><li><a href="#f-em">Ask Em</a></li></ul></li>
+      <li><a class="cat" href="#review"><span class="n">3</span>Recall and retain</a>
+        <ul class="feats"><li><a href="#f-sets">Practice with question sets</a></li><li><a href="#f-solve">Answer one at a time, then read the explanation</a></li><li><a href="#f-rate">Record whether you recalled it</a></li><li><a href="#f-memo">Keep source pages with notes</a></li><li><a href="#f-summary">Build review summaries</a></li></ul></li>
+      <li><a class="cat" href="#group"><span class="n">4</span>Learn with classmates</a>
+        <ul class="feats"><li><a href="#f-share">Share materials in a group</a></li><li><a href="#f-save">Save chat attachments to your materials</a></li></ul></li>
+      <li><a class="cat" href="#plan"><span class="n">5</span>Plan and look back</a>
+        <ul class="feats"><li><a href="#f-calendar">See classes and exams on a calendar</a></li><li><a href="#f-history">Look back on study time and daily records</a></li><li><a href="#f-google">Google Calendar connection</a></li></ul></li>
+      </ol>
+    </nav>
+    <p class="f-note">Select an image to enlarge the actual screen. Materials, events, study records and chats are samples made for the screenshots.</p>
+    <div class="features-body">
+      <nav class="chapter-nav" aria-label="Sections" data-spy>
+        <p>Sections</p>
+        <ol><li><a href="#record">Keep your classes</a></li><li><a href="#understand">Deepen understanding</a></li><li><a href="#review">Recall and retain</a></li><li><a href="#group">Learn with classmates</a></li><li><a href="#plan">Plan and look back</a></li></ol>
+      </nav>
+      <div class="chapters">
+      <section class="chapter" id="record" aria-labelledby="record-title">
+        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">01</p><h3 class="chapter-title" id="record-title">Keep your classes</h3><p class="chapter-lead">Lecture handouts and handwritten notes, organized by subject in one place.</p></div>
+        <div class="row row-wide">
+          <div class="row-text"><div class="feat" id="f-library"><h4 class="feat-name">Organize materials by subject</h4><p class="feat-desc">Keep lecture PDFs and notes in subject folders such as anatomy and physiology. Your next class and the questions due for review appear on the same screen.</p><p class="feat-ex"><span class="tag">e.g.</span><span>“Circulatory physiology lecture,” today 10:00 · 2 questions due</span></p></div></div>
+          <div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/01-library.png" data-w="2388" data-h="1668" data-alt="The library: today’s lecture and review session, 2 questions due for review, subject folders (anatomy, biochemistry, physiology, histology, pharmacology) and a list of lecture PDFs and notes." data-cap="Library">
+    <div class="crop v-desk has-mob" style="--x:0.17;--y:0;--w:0.83;aspect-ratio:1982 / 1201"><img src="../assets/screens/01-library.png" width="2388" height="1668" alt="The library: today’s lecture and review session, 2 questions due for review, subject folders (anatomy, biochemistry, physiology, histology, pharmacology) and a list of lecture PDFs and notes." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.18;--y:0.31;--w:0.42;aspect-ratio:1003 / 667"><img src="../assets/screens/01-library.png" width="2388" height="1668" alt="The library: today’s lecture and review session, 2 questions due for review, subject folders (anatomy, biochemistry, physiology, histology, pharmacology) and a list of lecture PDFs and notes." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button>
+</figure></div>
+        </div>
+        <div class="row row-wide flip">
+          <div class="row-text"><div class="feat" id="f-pdf"><h4 class="feat-name">Annotate lecture PDFs</h4><p class="feat-desc">Open handouts as they are and write on them as you read. Switch between materials and notes with tabs.</p><p class="feat-ex"><span class="tag">e.g.</span><span>Page 1 of the handout “Blood flow through the heart”</span></p></div></div>
+          <div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="The lecture PDF “Blood flow through the heart” open in a tab, with the annotation toolbar." data-cap="Lecture PDF">
+    <div class="crop v-desk has-mob" style="--x:0;--y:0.065;--w:0.9;aspect-ratio:2149 / 1151"><img src="../assets/screens/02-lecture.png" width="2388" height="1668" alt="The lecture PDF “Blood flow through the heart” open in a tab, with the annotation toolbar." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0;--y:0.065;--w:0.54;aspect-ratio:1290 / 834"><img src="../assets/screens/02-lecture.png" width="2388" height="1668" alt="The lecture PDF “Blood flow through the heart” open in a tab, with the annotation toolbar." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button>
+</figure></div>
+        </div>
+        <div class="row row-pair">
+          <div class="col"><div class="row-text"><div class="feat" id="f-note"><h4 class="feat-name">Take handwritten notes</h4><p class="feat-desc">Write down the path of blood on grid paper and add lines and diagrams.</p><p class="feat-ex"><span class="tag">e.g.</span><span>A note summarizing the pulmonary and systemic circuits</span></p></div></div><div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/03-notebook.png" data-w="2388" data-h="1668" data-alt="A grid notebook page, “Heart and blood flow,” with the pulmonary and systemic circuits written out and hand-drawn lines." data-cap="Notebook">
+    <div class="crop v-desk has-mob" style="--x:0;--y:0.07;--w:0.7;aspect-ratio:1672 / 1551"><img src="../assets/screens/03-notebook.png" width="2388" height="1668" alt="A grid notebook page, “Heart and blood flow,” with the pulmonary and systemic circuits written out and hand-drawn lines." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.17;--y:0.37;--w:0.52;aspect-ratio:1242 / 784"><img src="../assets/screens/03-notebook.png" width="2388" height="1668" alt="A grid notebook page, “Heart and blood flow,” with the pulmonary and systemic circuits written out and hand-drawn lines." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button>
+</figure></div></div>
+          <div class="col"><div class="row-text"><div class="feat" id="f-paper"><h4 class="feat-name">Choose your paper</h4><p class="feat-desc">Beyond grid and graph paper, the Medicine & Science set includes anatomy sketch paper, a case summary note and a hexagonal chemistry grid. Choose size, orientation and paper color too.</p><p class="feat-ex"><span class="tag">e.g.</span><span>Anatomy sketch paper (A4, portrait, white)</span></p></div></div><div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/15-paper.png" data-w="2388" data-h="1668" data-alt="The paper picker’s Medicine &amp; Science tab: case summary note, anatomy sketch paper (selected), hexagonal chemistry grid and graph paper." data-cap="Paper picker">
+    <div class="crop v-desk" style="--x:0.085;--y:0.06;--w:0.43;aspect-ratio:1027 / 951"><img src="../assets/screens/15-paper.png" width="2388" height="1668" alt="The paper picker’s Medicine &amp; Science tab: case summary note, anatomy sketch paper (selected), hexagonal chemistry grid and graph paper." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button>
+</figure></div></div>
+        </div>
+        <div class="row row-note" id="f-recording">
+          <div><span class="feat-label">Supported iPad builds</span><h4 class="feat-name">Record and transcribe lectures</h4><p class="feat-desc">On supported iPad builds, record lectures and create transcripts. Availability varies by device, build and plan.</p></div>
+        </div>
+        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to the feature index</a></p>
+      </section>
+      <section class="chapter" id="understand" aria-labelledby="understand-title">
+        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">02</p><h3 class="chapter-title" id="understand-title">Deepen understanding</h3><p class="chapter-lead">Look up terms, check them in 3D, and ask Em about what is still unclear.</p></div>
+        <div class="row row-stack">
+          <div class="stack-text"><div class="feat" id="f-dict"><h4 class="feat-name">Look up terms in the medical dictionary</h4><p class="feat-desc">Entries give Japanese, English and Chinese names and a short definition with its source, together with related pages, questions and your own notes.</p></div><div class="stack-side"><p class="feat-ex"><span class="tag">e.g.</span><span>三尖弁 — tricuspid valve / 三尖瓣</span></p></div></div>
+          <div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="The dictionary entry for 三尖弁 (tricuspid valve) with its Chinese and alternative names, definition, related materials, notes and questions, and the definition source (OpenStax, Anatomy and Physiology 2e, 19.1)." data-cap="Medical dictionary">
+    <div class="crop v-desk has-mob" style="--x:0.175;--y:0;--w:0.825;aspect-ratio:1970 / 1668"><img src="../assets/screens/04-dictionary.png" width="2388" height="1668" alt="The dictionary entry for 三尖弁 (tricuspid valve) with its Chinese and alternative names, definition, related materials, notes and questions, and the definition source (OpenStax, Anatomy and Physiology 2e, 19.1)." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.12;--y:0.13;--w:0.66;aspect-ratio:1101 / 1385"><img src="../assets/screens/13-dictionary-portrait.png" width="1668" height="2388" alt="The tricuspid valve entry in portrait: names, definition, related notes and questions, and the definition source (OpenStax)." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button><figcaption>The app shows the source of each definition.</figcaption>
+</figure></div>
+        </div>
+        <div class="row row-stack">
+          <div class="stack-text"><div class="feat" id="f-anatomy"><h4 class="feat-name">Rotate and zoom in Anatomy 3D</h4><p class="feat-desc">Rotate and zoom the heart model to see how its parts relate. The study panel covers each part from angles such as anatomy, physiology and pathology.</p></div><div class="stack-side"><p class="feat-ex"><span class="tag">e.g.</span><span>Heart — “Vessels leaving the left and right ventricles”</span></p><p class="feat-more"><a class="link-arrow" href="#hero-media">Watch the heart rotate</a></p></div></div>
+          <div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/05-anatomy.png" data-w="2388" data-h="1668" data-alt="Anatomy 3D showing the heart model, with a study panel explaining the vessels that leave the ventricles and listing related materials." data-cap="Anatomy 3D">
+    <div class="crop v-desk has-mob" style="--x:0.175;--y:0;--w:0.825;aspect-ratio:1970 / 1668"><img src="../assets/screens/05-anatomy.png" width="2388" height="1668" alt="Anatomy 3D showing the heart model, with a study panel explaining the vessels that leave the ventricles and listing related materials." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.175;--y:0.07;--w:0.29;aspect-ratio:693 / 767"><img src="../assets/screens/05-anatomy.png" width="2388" height="1668" alt="Anatomy 3D showing the heart model, with a study panel explaining the vessels that leave the ventricles and listing related materials." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button><figcaption>Heart model source: <a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Shape conversion, coloring and rendering by medziq.</figcaption>
+</figure></div>
+        </div>
+        <div class="row row-wide">
+          <div class="row-text"><div class="feat" id="f-em"><h4 class="feat-name">Ask Em</h4><p class="feat-desc">Ask Em, the AI assistant, study questions with reference to the material on screen. Em is for study support and is not intended for medical practice, diagnosis or treatment.</p><p class="feat-ex"><span class="tag">e.g.</span><span>“Organize the pulmonary circuit based on this material.”</span></p></div></div>
+          <div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/07-em.png" data-w="2388" data-h="1668" data-alt="Em’s panel over an open lecture PDF, referencing “Blood flow through the heart, p.1 (current page),” with “Organize the pulmonary circuit based on this material” typed but not yet sent." data-cap="Em, the AI assistant">
+    <div class="crop v-desk has-mob" style="--x:0.28;--y:0.26;--w:0.72;aspect-ratio:1719 / 867"><img src="../assets/screens/07-em.png" width="2388" height="1668" alt="Em’s panel over an open lecture PDF, referencing “Blood flow through the heart, p.1 (current page),” with “Organize the pulmonary circuit based on this material” typed but not yet sent." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.655;--y:0.345;--w:0.33;aspect-ratio:788 / 676"><img src="../assets/screens/07-em.png" width="2388" height="1668" alt="Em’s panel over an open lecture PDF, referencing “Blood flow through the heart, p.1 (current page),” with “Organize the pulmonary circuit based on this material” typed but not yet sent." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button><figcaption>A question typed but not yet sent.</figcaption>
+</figure></div>
+        </div>
+        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to the feature index</a></p>
+      </section>
+      <section class="chapter" id="review" aria-labelledby="review-title">
+        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">03</p><h3 class="chapter-title" id="review-title">Recall and retain</h3><p class="chapter-lead">Answer, record whether you recalled it, and review starting from your weak spots.</p></div>
+        <div class="row row-wide">
+          <div class="row-text"><div class="feat" id="f-sets"><h4 class="feat-name">Practice with question sets</h4><p class="feat-desc">Each set shows how many questions are learned, shaky, weak or not yet studied. Filter by retention to choose what to review.</p><p class="feat-ex"><span class="tag">e.g.</span><span>Circulatory physiology basics (4) — 3 shaky, 1 weak</span></p></div></div>
+          <div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/06-practice.png" data-w="2388" data-h="1668" data-alt="The question set “Circulatory physiology basics” showing retention — 0 learned, 3 shaky, 1 weak, 0 not studied — and the list of four questions." data-cap="Question set">
+    <div class="crop v-desk has-mob" style="--x:0.175;--y:0.07;--w:0.825;aspect-ratio:1970 / 1251"><img src="../assets/screens/06-practice.png" width="2388" height="1668" alt="The question set “Circulatory physiology basics” showing retention — 0 learned, 3 shaky, 1 weak, 0 not studied — and the list of four questions." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.18;--y:0.08;--w:0.48;aspect-ratio:1146 / 1201"><img src="../assets/screens/06-practice.png" width="2388" height="1668" alt="The question set “Circulatory physiology basics” showing retention — 0 learned, 3 shaky, 1 weak, 0 not studied — and the list of four questions." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button>
+</figure></div>
+        </div>
+        <div class="row row-wide flip">
+          <div class="row-text"><div class="feat" id="f-solve"><h4 class="feat-name">Answer one at a time, then read the explanation</h4><p class="feat-desc">Answer one question at a time and check the answer and explanation. From there, go back to the handout page or to Anatomy 3D.</p><p class="feat-ex"><span class="tag">e.g.</span><span>Which vessel carries blood out of the right ventricle? → Pulmonary artery</span></p></div><div class="feat" id="f-rate"><h4 class="feat-name">Record whether you recalled it</h4><p class="feat-desc">After answering, choose “couldn’t recall,” “hesitated” or “recalled.” Each choice shows a guide to when you’ll see the question again.</p></div></div>
+          <div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="The answer and explanation for “Which vessel carries blood out of the right ventricle?” with links to the handout, Anatomy 3D, Em and notes, and three buttons for rating recall." data-cap="Answering a question">
+    <div class="crop v-desk has-mob" style="--x:0.115;--y:0.17;--w:0.77;aspect-ratio:1839 / 1384"><img src="../assets/screens/14-practice-answer.png" width="2388" height="1668" alt="The answer and explanation for “Which vessel carries blood out of the right ventricle?” with links to the handout, Anatomy 3D, Em and notes, and three buttons for rating recall." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.115;--y:0.36;--w:0.4;aspect-ratio:955 / 1068"><img src="../assets/screens/14-practice-answer.png" width="2388" height="1668" alt="The answer and explanation for “Which vessel carries blood out of the right ventricle?” with links to the handout, Anatomy 3D, Em and notes, and three buttons for rating recall." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button>
+</figure></div>
+        </div>
+        <div class="row row-pair">
+          <div class="col"><div class="row-text"><div class="feat" id="f-memo"><h4 class="feat-name">Keep source pages with notes</h4><p class="feat-desc">Notes keep the handout page you referred to, so you can return to the original. You can also turn notes into summaries or questions.</p><p class="feat-ex"><span class="tag">e.g.</span><span>“Pulmonary circuit path” → Blood flow through the heart, p.1</span></p></div></div><div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/08-memo.png" data-w="2388" data-h="1668" data-alt="The study note “Pulmonary circuit path” with its referenced material (Blood flow through the heart, open p.1) and buttons to create a summary or questions." data-cap="Study note">
+    <div class="crop v-desk" style="--x:0.225;--y:0.07;--w:0.52;aspect-ratio:1242 / 684"><img src="../assets/screens/08-memo.png" width="2388" height="1668" alt="The study note “Pulmonary circuit path” with its referenced material (Blood flow through the heart, open p.1) and buttons to create a summary or questions." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button>
+</figure></div></div>
+          <div class="col"><div class="row-text"><div class="feat" id="f-summary"><h4 class="feat-name">Build review summaries</h4><p class="feat-desc">Combine selected notes and questions into a summary for review. Each item links to its source page.</p><p class="feat-ex"><span class="tag">e.g.</span><span>“Circulatory physiology review” — 2 notes</span></p></div></div><div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/12-summary.png" data-w="2388" data-h="1668" data-alt="The summary “Circulatory physiology review” with two study notes, each linking to its source page." data-cap="Review summary">
+    <div class="crop v-desk" style="--x:0.13;--y:0.25;--w:0.5;aspect-ratio:1194 / 784"><img src="../assets/screens/12-summary.png" width="2388" height="1668" alt="The summary “Circulatory physiology review” with two study notes, each linking to its source page." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button>
+</figure></div></div>
+        </div>
+        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to the feature index</a></p>
+      </section>
+      <section class="chapter" id="group" aria-labelledby="group-title">
+        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">04</p><h3 class="chapter-title" id="group-title">Learn with classmates</h3><p class="chapter-lead">Bring materials and questions together with classmates from the same course.</p></div>
+        <div class="row row-duo">
+          <div class="duo-text"><div class="feat" id="f-share"><h4 class="feat-name">Share materials in a group</h4><p class="feat-desc">Bring shared PDFs, collaborative notes and question sets together in a group, and talk them over in chat.</p></div><div class="feat" id="f-save"><h4 class="feat-name">Save chat attachments to your materials</h4><p class="feat-desc">Save a file attached in chat straight to your own materials, then annotate and review it like any other material.</p></div></div>
+          <div class="duo-full"><p class="duo-label">Whole screen</p><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/09-group.png" data-w="2388" data-h="1668" data-alt="The group “Circulatory physiology study group”: shared materials on the left and the chat on the right." data-cap="Group materials and chat">
+    <div class="crop is-full v-desk"><img src="../assets/screens/09-group.png" width="2388" height="1668" alt="The group “Circulatory physiology study group”: shared materials on the left and the chat on the right." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button>
+</figure></div>
+          <div class="duo-zoom"><p class="duo-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>Close-up of the attachment and save action</p><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/09-group.png" data-w="2388" data-h="1668" data-alt="Close-up of the chat: a message sharing the lecture PDF “Blood flow through the heart,” marked as saved to group materials, with “Save to my materials” and “Open group materials,” and a reply saying they will read it before practice." data-cap="Group chat">
+    <div class="crop v-desk" style="--x:0.655;--y:0.37;--w:0.345;aspect-ratio:824 / 901"><img src="../assets/screens/09-group.png" width="2388" height="1668" alt="Close-up of the chat: a message sharing the lecture PDF “Blood flow through the heart,” marked as saved to group materials, with “Save to my materials” and “Open group materials,” and a reply saying they will read it before practice." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button><figcaption>The conversation is a sample made for the screenshot.</figcaption>
+</figure></div>
+        </div>
+        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to the feature index</a></p>
+      </section>
+      <section class="chapter" id="plan" aria-labelledby="plan-title">
+        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">05</p><h3 class="chapter-title" id="plan-title">Plan and look back</h3><p class="chapter-lead">Check class and exam dates, and look back at how much you actually studied.</p></div>
+        <div class="row row-wide">
+          <div class="row-text"><div class="feat" id="f-calendar"><h4 class="feat-name">See classes and exams on a calendar</h4><p class="feat-desc">View lectures, exams and assignments by month, week or list.</p><p class="feat-ex"><span class="tag">e.g.</span><span>Thu 11/26 physiology lecture · Fri 11/27 quiz</span></p></div></div>
+          <div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/10-calendar.png" data-w="2388" data-h="1668" data-alt="A month view for November 2026: a physiology lecture and an anatomy review session on Thu 11/26, with a quiz and a lab report coming up." data-cap="Class calendar">
+    <div class="crop v-desk has-mob" style="--x:0.175;--y:0;--w:0.825;aspect-ratio:1970 / 1068"><img src="../assets/screens/10-calendar.png" width="2388" height="1668" alt="A month view for November 2026: a physiology lecture and an anatomy review session on Thu 11/26, with a quiz and a lab report coming up." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.62;--y:0.1;--w:0.37;aspect-ratio:884 / 717"><img src="../assets/screens/10-calendar.png" width="2388" height="1668" alt="A month view for November 2026: a physiology lecture and an anatomy review session on Thu 11/26, with a quiz and a lab report coming up." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button><figcaption>Sample events made for the screenshot; no Google data is shown.</figcaption>
+</figure></div>
+        </div>
+        <div class="row row-wide flip">
+          <div class="row-text"><div class="feat" id="f-history"><h4 class="feat-name">Look back on study time and daily records</h4><p class="feat-desc">See weekly or monthly study time and questions answered in charts, and daily study in a heatmap. Select a date to open that day’s record.</p><p class="feat-ex"><span class="tag">e.g.</span><span>This week: 6 h 9 min over 4 days</span></p></div></div>
+          <div class="row-fig"><figure class="fig">
+  <button class="shot" type="button" data-zoom data-src="../assets/screens/11-history.png" data-w="2388" data-h="1668" data-alt="Study history: 6 h 9 min studied over 4 days this week, a bar chart of study time, a November heatmap and a link to daily records." data-cap="Study history">
+    <div class="crop v-desk has-mob" style="--x:0.175;--y:0;--w:0.825;aspect-ratio:1970 / 1668"><img src="../assets/screens/11-history.png" width="2388" height="1668" alt="Study history: 6 h 9 min studied over 4 days this week, a bar chart of study time, a November heatmap and a link to daily records." loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.59;--y:0.29;--w:0.4;aspect-ratio:955 / 934"><img src="../assets/screens/11-history.png" width="2388" height="1668" alt="Study history: 6 h 9 min studied over 4 days this week, a bar chart of study time, a November heatmap and a link to daily records." loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
+  </button><figcaption>Study times and records are samples.</figcaption>
+</figure></div>
+        </div>
+        <div class="row row-note google" id="f-google">
+          <div><span class="feat-label">Optional</span><h4 class="feat-name">Google Calendar connection</h4><p class="feat-desc">When connected, medziq. reads class and exam events from the calendars you select so you can check them in the app. Events on Google are added, changed or deleted in Google Calendar.</p></div><p class="note-links"><a class="link-arrow" href="privacy/index.html#google-data">How Google data is handled (Privacy Policy)<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="link-arrow" href="support/index.html#disconnect">How to disconnect (Support)<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        </div>
+        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to the feature index</a></p>
+      </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="availability" aria-labelledby="avail-title">
+  <div class="container avail">
+    <img class="app-icon" src="../assets/brand/app-icon-256.png" width="256" height="256" alt="The medziq. app icon" loading="lazy">
+    <div class="avail-body">
+      <h2 class="section-title" id="avail-title">Availability</h2>
+      <p>medziq. is in development. The current version is being tested on TestFlight, and available features vary by device, build, account and plan.</p>
+    </div>
+    <div class="avail-actions">
+      <a class="btn btn-primary" href="#features">See features</a>
+      <a class="btn btn-quiet" href="support/index.html">Support</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="wordmark" href="index.html">medziq.</a>
+      <p>A study app for medical students</p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="privacy/index.html">Privacy Policy</a></li>
+      <li><a href="privacy/index.html#google-data">How Google data is handled</a></li>
+      <li><a href="terms/index.html">Terms of Use</a></li>
+      <li><a href="support/index.html">Support</a></li>
+      <li><a href="../index.html" hreflang="ja" lang="ja">日本語</a></li>
+    </ul>
+    <div class="footer-notes">
+      <p>Screens are from the test build. Materials, events, study records and chats are samples made for the screenshots.</p>
+      <p>Heart model source: <a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Shape conversion, coloring and rendering by medziq.</p>
+    </div>
+  </div>
+</footer>
+<dialog class="lb" data-lightbox aria-label="Enlarged screen">
+  <div class="lb-bar">
+    <p class="lb-cap" data-lb-cap></p>
+    <button class="lb-btn" type="button" data-lb-actual aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span class="t">Actual size</span></button>
+    <button class="lb-btn" type="button" data-lb-close><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="t">Close (Esc)</span></button>
+  </div>
+  <div class="lb-stage"><img alt=""></div>
+</dialog>
+</body>
+</html>
