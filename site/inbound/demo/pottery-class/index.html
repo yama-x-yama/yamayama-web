@@ -149,6 +149,41 @@ button{font:inherit}
   .pot svg{animation:bob 1.2s ease-in-out infinite alternate}
   @keyframes bob{to{transform:translateY(-4px)}}
 }
+
+/* 動き（多め）：ろくろの上で土が器になっていく／届くまでの印が順に灯る／大きな英字が流れる */
+.throw,.mq{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .hero .big,.hero .side{overflow:clip}
+  .hero .big img{scale:1.08;translate:0 calc(min(var(--sy,0),900) * .06px)}
+  .hero .side img{translate:0 calc(min(var(--sy,0),900) * -.05px)}
+  .plans .plan.rv:nth-child(2){transition-delay:.15s}
+  .bring li{opacity:0;scale:.85;transition:opacity .4s,scale .5s cubic-bezier(.3,1.6,.5,1)}
+  .bring.in li{opacity:1;scale:1}
+  .bring.in li:nth-child(2){transition-delay:.08s}.bring.in li:nth-child(3){transition-delay:.16s}.bring.in li:nth-child(4){transition-delay:.24s}.bring.in li:nth-child(5){transition-delay:.32s}
+  /* 大きな英字の帯 */
+  .mq{display:block;overflow:hidden;padding:6px 0 0;margin-top:40px}
+  .mq p{white-space:nowrap;font:800 clamp(64px,12vw,160px)/1 var(--lat);letter-spacing:.01em;color:var(--org);text-transform:uppercase;translate:calc((var(--p,0) - .5) * -36%) 0}
+  .mq p span{color:transparent;-webkit-text-stroke:2px var(--org)}
+  /* 届くまで：印が順に橙になる */
+  .stop::after{content:"";position:absolute;top:18px;left:4px;width:14px;height:14px;border-radius:50%;background:var(--org);scale:clamp(0,(var(--p,1) - var(--t)) * 14,1)}
+  .stop:nth-child(1){--t:0}.stop:nth-child(2){--t:.31}.stop:nth-child(3){--t:.64}.stop:nth-child(4){--t:.95}
+  @media (max-width:640px){.stop::after{top:14px}}
+  /* 当日の90分：左に留まったろくろの上で、土の形が変わる */
+  .fl-wrap{display:grid}
+  @media (min-width:900px){.fl-wrap{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}}
+  .throw{display:grid;justify-items:center;gap:6px;position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+  @media (min-width:900px){.throw{top:14vh;padding:0;border:0;background:none}}
+  @media (max-width:899px){.throw{grid-template-columns:132px minmax(0,1fr);justify-items:start;align-items:center;gap:14px}}
+  .throw svg{width:min(100%,380px);height:auto;display:block}
+  @media (max-width:899px){.throw svg{width:132px}}
+  .throw .tm{font:800 clamp(40px,5.6vw,72px)/1 var(--lat);color:var(--org);letter-spacing:.01em}
+  .throw .tm small{display:block;margin-top:6px;font:600 12px/1 var(--lat);letter-spacing:.18em;color:var(--sub)}
+  .clay{opacity:0;scale:.86;transform-origin:120px 158px;transform-box:view-box;transition:opacity .45s,scale .6s cubic-bezier(.3,1.5,.5,1)}
+  .throw[data-step="0"] .c0,.throw[data-step="1"] .c1,.throw[data-step="2"] .c2,.throw[data-step="3"] .c3,.throw[data-step="4"] .c4{opacity:1;scale:1}
+  .spin{animation:spin .9s linear infinite}
+  @keyframes spin{to{stroke-dashoffset:-32}}
+  .flow li{transition:opacity .4s}
+}
 @media (prefers-reduced-motion:reduce){.wheel svg{transform:none}.track .rail i{transform:none}.pot{left:100%}}
 </style>
 </head>
@@ -179,6 +214,7 @@ button{font:inherit}
   </div>
 </section>
 
+<div class="mq" data-sp aria-hidden="true"><p>Mashiko <span>Pottery</span> Class · Mashiko <span>Pottery</span> Class · Mashiko <span>Pottery</span></p></div>
 <section class="kiln sec" id="kiln">
   <div class="w">
     <div class="hd rv"><span class="en">Until it arrives</span><h2 data-k="h_kiln">作ったものが届くまで</h2><p data-k="kiln_lede">作品は焼き上げてからお送りします。体験当日のお持ち帰りはできません。</p></div>
@@ -198,13 +234,22 @@ button{font:inherit}
 
 <section class="w sec" id="flow">
   <div class="hd rv"><span class="en">90 minutes</span><h2 data-k="h_flow">当日の90分</h2></div>
-  <ol class="flow">
+  <div class="fl-wrap"><div class="throw" data-step="0" aria-hidden="true"><svg viewBox="0 0 240 200">
+  <path d="M30 160v16a90 18 0 0 0 180 0v-16" fill="#cfc3b5"/>
+  <ellipse cx="120" cy="160" rx="90" ry="18" fill="#e3d9cc"/>
+  <ellipse class="spin" cx="120" cy="160" rx="68" ry="12" fill="none" stroke="#bfb2a3" stroke-width="2" stroke-dasharray="6 10"/>
+  <g class="clay c0"><path d="M84 160C84 132 100 120 120 120S156 132 156 160Z" fill="#b98a68"/></g>
+  <g class="clay c1"><path d="M92 160C96 130 108 92 120 92S144 130 148 160Z" fill="#b98a68"/><path d="M112 104c4-3 12-3 16 0" stroke="#9a6f52" stroke-width="2" fill="none"/></g>
+  <g class="clay c2"><path d="M90 160L93 98H147L150 160Z" fill="#b98a68"/><ellipse cx="120" cy="98" rx="27" ry="6" fill="#8f654a"/><path d="M93 128h54" stroke="#a27659" stroke-width="1.5"/></g>
+  <g class="clay c3"><path d="M68 112C70 142 92 160 120 160S170 142 172 112Z" fill="#d9822f"/><ellipse cx="120" cy="112" rx="52" ry="10" fill="#9c5320"/><path d="M76 124c20 8 68 8 88 0" stroke="#f0a35e" stroke-width="2" fill="none"/></g>
+  <g class="clay c4"><path d="M44 112C46 142 66 160 92 160S138 142 140 112Z" fill="#d9822f"/><ellipse cx="92" cy="112" rx="48" ry="9" fill="#9c5320"/><rect x="150" y="116" width="58" height="44" fill="#fff" stroke="#333" stroke-width="2"/><path d="M150 132h58" stroke="#f07a1a" stroke-width="6"/><path d="M160 146h26M160 152h18" stroke="#333" stroke-width="1.5"/></g>
+</svg><p class="tm"><span id="tmv">0:00</span><small>/ 1:30</small></p></div><ol class="flow">
     <li class="rv"><span class="m">0:00</span><b data-k="f1">受付と、手を洗う</b><p data-k="f1_n">エプロンをお貸しします。爪が長い方は、ろくろは難しいことがあります。</p></li>
     <li class="rv"><span class="m">0:10</span><b data-k="f2">かたちの説明</b><p data-k="f2_n">見本を見ながら、何を作るか決めます。</p></li>
     <li class="rv"><span class="m">0:25</span><b data-k="f3">作る</b><p data-k="f3_n">職人が横について、手を添えます。</p></li>
     <li class="rv"><span class="m">1:10</span><b data-k="f4">大きさと色を決める</b><p data-k="f4_n">底に名前を彫ります。釉薬は5色から選べます。写真を撮るならこの時間に。</p></li>
     <li class="rv"><span class="m">1:25</span><b data-k="f5">送り先を記入して、終了</b><p data-k="f5_n">送り先をご記入ください。海外の住所も大丈夫です。</p></li>
-  </ol>
+  </ol></div>
   <div class="flowpic rv"><img src="img/02-shelf.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><img src="img/04-glaze.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>
 </section>
 
@@ -276,6 +321,37 @@ function onScroll(){
 if(!reduce){ track.style.setProperty("--p","0"); addEventListener("scroll",onScroll,{passive:true}); onScroll(); }
 const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -10% 0px"});
 document.querySelectorAll(".rv").forEach(n=>io.observe(n));
+
+(function(){
+  const th=document.querySelector(".throw"), tv=document.getElementById("tmv"), li=[...document.querySelectorAll(".flow li")];
+  window.__extraTick=function(){
+    const mid=innerHeight*.6; let k=0;
+    li.forEach((n,i)=>{ if(n.getBoundingClientRect().top<mid) k=i; });
+    if(th.dataset.step!==String(k)){ th.dataset.step=k; tv.textContent=li[k].querySelector(".m").textContent; }
+  };
+})();
+
+/* 動き：data-sp の要素に進み具合 --p（0〜1）を入れる。「動きを減らす」設定では何もしない */
+(function(){
+  const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FD=[...document.querySelectorAll(".fade,.rv")];
+  if(REDUCE){ FD.forEach(n=>n.classList.add("in")); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+  FD.forEach(n=>io.observe(n));
+  const SP=[...document.querySelectorAll("[data-sp]")];
+  function tick(){
+    const vh=innerHeight;
+    for(const n of SP){ const r=n.getBoundingClientRect(); const pin=n.dataset.sp==="pin";
+      let p = pin ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+      n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+    document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
+    if(window.__extraTick) window.__extraTick();
+  }
+  let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
+  addEventListener("resize",()=>{ if(window.__measure) window.__measure(); tick(); });
+  if(window.__measure) window.__measure();
+  tick(); addEventListener("load",()=>{ if(window.__measure) window.__measure(); tick(); });
+})();
 </script>
 </body>
 </html>
