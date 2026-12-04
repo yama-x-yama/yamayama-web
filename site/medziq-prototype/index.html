@@ -1,428 +1,258 @@
-<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>medziq.｜医学部生のための学習アプリ</title>
-<meta name="description" content="講義PDFへの書き込み、医学辞典、解剖3D、問題演習と復習を、ひとつのアプリで。医学部生のための学習アプリ medziq.（現在はTestFlightで検証中）">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FAFBF9">
-<link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
-<link rel="apple-touch-icon" href="assets/brand/app-icon-256.png">
-<link rel="alternate" hreflang="ja" href="index.html">
-<link rel="alternate" hreflang="en" href="en/index.html">
-<script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="assets/tokens.css">
-<link rel="stylesheet" href="assets/site.css">
-<script src="assets/site.js" defer></script>
-</head>
-<body>
-<a class="skip" href="#main">本文へ移動</a>
-<p class="proto-ribbon">デザインの試作ページです。内容は確定前のもので、正式な案内ではありません。</p>
-<header class="site-header" data-header>
-  <div class="container-wide header-inner">
-    <a class="wordmark" href="index.html">medziq.</a>
-    <nav class="nav-main" aria-label="メイン">
-      <a href="#walkthrough">使い方</a>
-      <a href="#features">機能</a>
-      <a href="#availability">公開状況</a>
-      <a href="support/index.html">サポート</a>
-    </nav>
-    <a class="lang" href="en/index.html" hreflang="en" lang="en">English</a>
-    <details class="menu">
-      <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>メニュー</span></summary>
-      <nav class="menu-panel" aria-label="メニュー">
-        <a href="#walkthrough">使い方</a>
-      <a href="#features">機能</a>
-      <a href="#availability">公開状況</a>
-      <a href="support/index.html">サポート</a>
-        <hr>
-        <a href="privacy/index.html">プライバシーポリシー</a>
-        <a href="terms/index.html">利用規約</a>
-      </nav>
-    </details>
-  </div>
-</header>
-<main id="main">
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="hero-bg" aria-hidden="true"><span class="aurora a1"></span><span class="aurora a2"></span><span class="grid"></span></div>
-  <div class="container hero-head">
-    <p class="status">現在はTestFlightで検証中</p>
-    <h1 class="hero-title" id="hero-title"><span class="nb">医学部生のための</span><span class="nb grad">学習アプリ</span></h1>
-    <p class="hero-lead">講義PDFに書き込み、わからない言葉を引き、問題を解いて復習する。授業で始めた学びを、ひとつのアプリで続けられます。</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#walkthrough">実際の画面を見る<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
-      <a class="btn btn-glass" href="#features">機能を探す<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div>
-  </div>
-  <div class="hero-player" id="hero-media" data-hero-video data-autoplay data-state="idle">
-    <div class="hero-stage" data-stage>
-      <figure class="hs-window">
-        <div class="hero-screen">
-          <video controls muted playsinline loop preload="metadata" poster="assets/screens/16-heart-fullscreen.png" width="1194" height="834" aria-label="medziq. の解剖3Dで、心臓を正面から斜めへ回転させて戻す無音の動画" aria-describedby="hero-video-desc">
-            <source src="assets/motion/heart-rotation.webm" type="video/webm">
-            <source src="assets/motion/heart-rotation.mp4" type="video/mp4">
-          </video>
-        </div>
-      </figure>
-      <figure class="hs-card hs-a"><div class="hs-float"><figcaption class="hs-chip">講義PDF</figcaption><button class="shot hs-shot" type="button" data-zoom data-src="assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="肺循環：右心室→肺動脈→肺→肺静脈→左心房。体循環：左心室→大動脈→全身→大静脈→右心房。確認問題「肺から戻った血液が最初に入るのはどこだろう？」" data-cap="講義PDF"><div class="crop " style="--x:0.14;--y:0.455;--w:0.56;aspect-ratio:1337 / 509"><img src="assets/screens/02-lecture.png" width="2388" height="1668" alt="肺循環：右心室→肺動脈→肺→肺静脈→左心房。体循環：左心室→大動脈→全身→大静脈→右心房。確認問題「肺から戻った血液が最初に入るのはどこだろう？」" decoding="async"></div></button></div></figure>
-      <figure class="hs-card hs-b"><div class="hs-float"><figcaption class="hs-chip">医学辞典</figcaption><button class="shot hs-shot" type="button" data-zoom data-src="assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="医学辞典の三尖弁の項目。tricuspid valve、中国語「三尖瓣」、説明「右心房と右心室の間にある房室弁。」" data-cap="医学辞典"><div class="crop " style="--x:0.435;--y:0.085;--w:0.47;aspect-ratio:1122 / 651"><img src="assets/screens/04-dictionary.png" width="2388" height="1668" alt="医学辞典の三尖弁の項目。tricuspid valve、中国語「三尖瓣」、説明「右心房と右心室の間にある房室弁。」" decoding="async"></div></button></div></figure>
-      <figure class="hs-card hs-c"><div class="hs-float"><figcaption class="hs-chip">問題演習</figcaption><button class="shot hs-shot" type="button" data-zoom data-src="assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="問題「右心室から血液が流れ出す血管は？」と、解答「肺動脈」・解説" data-cap="問題演習"><div class="crop " style="--x:0.115;--y:0.17;--w:0.5;aspect-ratio:1194 / 651"><img src="assets/screens/14-practice-answer.png" width="2388" height="1668" alt="問題「右心室から血液が流れ出す血管は？」と、解答「肺動脈」・解説" decoding="async"></div></button></div></figure>
-    </div>
-    <div class="container hero-foot">
-      <div class="hero-controls">
-        <button class="play" type="button" data-play data-label-idle="心臓を回す" data-label-playing="動きを止める" data-label-paused="心臓を回す" data-label-ended="もう一度見る">
-          <span class="disc"><span data-icon="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span data-icon="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></span><span data-icon="replay"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 13.5A7 7 0 1 0 7 7.3"/><path d="M7 3.5v4h4"/></svg></span></span>
-          <span data-label>心臓を回す</span>
-        </button>
-        <button class="icon-btn" type="button" data-zoom data-src="assets/screens/16-heart-fullscreen.png" data-w="2388" data-h="1668" data-alt="解剖3Dの全画面表示。暗い背景に、大動脈・肺動脈・上大静脈が出る心臓の3Dモデルを正面から表示している" data-cap="解剖3D・全画面"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><span>静止画を拡大</span></button>
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#FAFBF9"><title>medziq. | 医学部生のための学習アプリ</title><meta name="description" content="medziq.は、講義資料の閲覧・書き込み、手書きノート、医学辞典、解剖3D、問題演習をまとめた、iPadを中心とする医学部生向けの学習アプリです。"><meta name="robots" content="noindex, follow"><link rel="icon" type="image/png" href="C:/Program Files/Git/medziq-prototype/app-icon-64.png"><link rel="apple-touch-icon" href="C:/Program Files/Git/medziq-prototype/assets/medziq/app-icon-256.png"><link rel="stylesheet" href="C:/Program Files/Git/medziq-prototype/screen-crops.css"><script src="C:/Program Files/Git/medziq-prototype/assets/medziq/site.js" defer></script><meta property="og:site_name" content="medziq."><meta property="og:type" content="website"><meta property="og:title" content="medziq. | 医学部生のための学習アプリ"><meta property="og:description" content="medziq.は、講義資料の閲覧・書き込み、手書きノート、医学辞典、解剖3D、問題演習をまとめた、iPadを中心とする医学部生向けの学習アプリです。"><meta property="og:locale" content="ja_JP"><meta property="og:image" content="https://medziq.com/app-icon.png"><meta property="og:image:alt" content="medziq."><meta name="twitter:card" content="summary"><link rel="canonical" href="https://medziq.com/"><meta property="og:url" content="https://medziq.com/"><link rel="alternate" hreflang="ja" href="https://medziq.com/"><link rel="alternate" hreflang="en" href="https://medziq.com/en"><link rel="alternate" hreflang="x-default" href="https://medziq.com/"><link rel="stylesheet" href="C:/Program Files/Git/medziq-prototype/_astro/Home.ChjGoeen.css"><link rel="stylesheet" href="C:/Program Files/Git/medziq-prototype/_astro/SiteLayout.Dqf3qoUa.css"></head><body><p style="margin:0;padding:6px 16px;background:#FBF6E8;color:#8A6D1F;border-bottom:1px dashed #E3D4A6;font:13px/1.5 system-ui,sans-serif;text-align:center">デザインの試作ページです。内容は確定前のもので、正式な案内ではありません。</p><a class="skip" href="#main">本文へ移動</a><header class="site-header" data-header><div class="container-wide header-inner"><a class="wordmark" href="C:/Program Files/Git/medziq-prototype/">medziq.</a><nav class="nav-main" aria-label="メイン"><a href="#walkthrough">使い方</a><a href="#features">機能</a><a href="#availability">公開状況</a><a href="C:/Program Files/Git/medziq-prototype/support">サポート</a></nav><a class="lang" href="C:/Program Files/Git/medziq-prototype/en" lang="en" hreflang="en">English</a><details class="menu"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>メニュー</span></summary><nav class="menu-panel" aria-label="メニュー"><a href="#walkthrough">使い方</a><a href="#features">機能</a><a href="#availability">公開状況</a><a href="C:/Program Files/Git/medziq-prototype/support">サポート</a><hr><a href="C:/Program Files/Git/medziq-prototype/privacy">プライバシーポリシー</a><a href="C:/Program Files/Git/medziq-prototype/terms">利用規約</a></nav></details></div></header><main id="main" tabindex="-1"><article class="lecture" id="top" aria-labelledby="hero-title"><header class="lecture-mast container-wide"><h1 id="hero-title"><span>医学部生のための</span><span>学習アプリ</span></h1><div class="lecture-deck"><p>講義資料に書き込み、わからないことを調べ、問題を解いて復習する。授業で始めた学びを、iPadで続けられます。</p><span>現在はTestFlightで検証中</span></div><nav class="mast-contents" aria-label="学習の流れ"><a href="#step-read"><b>書き込む</b><span>講義PDF・ノート</span></a><a href="#step-lookup"><b>調べる</b><span>医学辞典</span></a><a href="#step-3d"><b>立体で見る</b><span>解剖3D</span></a><a href="#step-solve"><b>解いて復習する</b><span>問題演習</span></a></nav></header><section class="reading-room container-wide" id="walkthrough" data-lesson aria-label="講義資料の使い方"><nav class="lesson-tabs" aria-label="講義の操作例"><a id="tab-read" href="#step-read">講義PDF</a><a id="tab-source" href="#step-source">学習メモ</a></nav><section class="lecture-example" id="step-read"><figure class="study-film film-tablet" data-film data-state="idle"><div class="screen-mount"><div class="screen-edge"><div class="screen-glass"><video id="film-read" controls muted playsinline preload="none" width="1194" height="834" aria-label="肺から戻った血液はどこへ？　講義資料の確認問題に、自分の言葉で答えを書き込みます。" poster="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/lecture-annotation.webp"><source src="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/lecture-annotation.mp4" type="video/mp4"></video><img class="lecture-detail" src="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/lecture-annotation-detail.webp" width="1194" height="834" alt="" aria-hidden="true" decoding="async"><div class="focus-layer" aria-hidden="true"><span class="focus-mark focus-at-read" data-side="right"><i></i><b>ここに答えを書く</b></span></div></div></div></div><figcaption class="film-description"><div class="lecture-copy"><h2>資料の余白に、<br>答えを書く。</h2><p>肺から戻った血液はどこへ？　講義資料の確認問題に、自分の言葉で答えを書き込みます。</p></div><div class="film-controls"><button type="button" class="film-play" data-play aria-controls="film-read" data-label-idle="書き込みを見る" data-label-playing="一時停止" data-label-paused="続きを再生" data-label-ended="もう一度見る"><span class="play-symbol" aria-hidden="true"></span><span data-label>書き込みを見る</span></button><button type="button" class="film-full" data-full-film hidden aria-controls="film-read">動画を全画面で見る</button><button type="button" class="film-expand" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="講義PDF「心臓を通る血液の流れ」を開いた画面。上部に書き込み用のツールバー、資料には肺循環と体循環の順路と確認問題が並ぶ" data-cap="講義PDF" aria-label="講義PDF · 拡大">拡大</button></div></figcaption></figure></section><section class="lecture-example" id="step-source"><figure class="study-film film-tablet" data-film data-state="idle"><div class="screen-mount"><div class="screen-edge"><div class="screen-glass"><video id="film-source" controls muted playsinline preload="none" width="1194" height="834" aria-label="「肺循環の経路」のメモから、参照した講義資料の1ページ目を開きます。" poster="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/memo-source.webp"><source src="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/memo-source.mp4" type="video/mp4"></video><div class="focus-layer" aria-hidden="true"><span class="focus-mark focus-at-source" data-side="bottom"><i></i><b>元のページを開く</b></span></div></div></div></div><figcaption class="film-description"><div class="lecture-copy"><h2>メモから、<br>元の資料へ。</h2><p>「肺循環の経路」のメモから、参照した講義資料の1ページ目を開きます。</p></div><div class="film-controls"><button type="button" class="film-play" data-play aria-controls="film-source" data-label-idle="資料に戻る操作を見る" data-label-playing="一時停止" data-label-paused="続きを再生" data-label-ended="もう一度見る"><span class="play-symbol" aria-hidden="true"></span><span data-label>資料に戻る操作を見る</span></button><button type="button" class="film-full" data-full-film hidden aria-controls="film-source">動画を全画面で見る</button><button type="button" class="film-expand" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/08-memo.png" data-w="2388" data-h="1668" data-alt="肺循環の経路の学習メモから、元の講義PDFの1ページ目を開ける画面" data-cap="学習メモ" aria-label="学習メモ · 拡大">拡大</button></div></figcaption></figure></section></section><section id="step-lookup" class="dictionary-spread container-wide" aria-labelledby="dictionary-title"><div class="dictionary-copy"><p class="scene-name" id="tab-lookup">医学辞典</p><h2 id="dictionary-title">三尖弁は、<br>どこにある？</h2><p>右心房と右心室の間にある弁。読み慣れない用語を引くと、英語・中国語の表記、関連する教材と問題までたどれます。</p><p class="dictionary-source">用語の出典　<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy">OpenStax · Heart Anatomy</a></p></div><figure class="study-film film-dictionary" data-film data-state="idle"><div class="screen-mount"><div class="screen-edge"><div class="screen-glass"><video id="dictionary-film" controls muted playsinline preload="none" width="1194" height="834" aria-label="検索欄に三尖弁を入力し、項目と出典を開く無音の操作例" poster="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/valve-lookup.webp"><source src="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/valve-lookup.mp4" type="video/mp4"></video><picture class="term-still" aria-hidden="true"><source media="(max-width:600px)" srcset="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/dictionary-entry-mobile.webp"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/dictionary-entry.webp" width="1200" height="647" alt="" loading="lazy"></picture><div class="focus-layer" aria-hidden="true"><span class="focus-mark focus-at-lookup" data-side="bottom"><i></i><b>ここから解剖3Dへ</b></span></div></div></div></div><figcaption class="film-description"><div class="film-controls"><button type="button" class="film-play" data-play aria-controls="dictionary-film" data-label-idle="辞典で引く操作を見る" data-label-playing="一時停止" data-label-paused="続きを再生" data-label-ended="もう一度見る"><span class="play-symbol" aria-hidden="true"></span><span data-label>辞典で引く操作を見る</span></button><button type="button" class="film-full" data-full-film hidden aria-controls="dictionary-film">動画を全画面で見る</button><button type="button" class="film-expand" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="医学辞典で三尖弁を表示した画面。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明「右心房と右心室の間にある房室弁。弁尖は腱索を介して乳頭筋につながる。」、関連するメモと問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" data-cap="医学辞典" aria-label="医学辞典 · 拡大">拡大</button></div></figcaption></figure></section><section class="anatomy-plate" id="step-3d" aria-labelledby="anatomy-title"><div class="anatomy-inner container-wide" id="anatomy"><div class="anatomy-copy"><p class="scene-name" id="tab-3d">解剖3D</p><h2 id="anatomy-title">心臓を回して、<br>血管を見る。</h2><p>右心室から出た血液はどこへ向かう？　心臓を好きな角度から眺めて、大動脈と肺動脈の位置を見比べてみましょう。</p></div><div id="hero-media"><figure class="heart-model" data-heart-model><div class="heart-stage"><img class="heart-poster" alt="解剖3Dの全画面表示。暗い背景に、大動脈・肺動脈・上大静脈が出る心臓の3Dモデルを正面から表示している" src="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/heart-poster.webp" loading="lazy" width="1194" height="834"><canvas hidden tabindex="0" role="group" aria-label="操作できる心臓の立体模型" aria-describedby="heart-instructions"></canvas><p class="heart-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"></path></svg><span class="hint-pointer">ドラッグして回す</span><span class="hint-touch">左右になぞって回す</span></p></div><figcaption><p class="heart-instructions" id="heart-instructions" hidden><span class="heart-pointer">ドラッグで回転 · 矢印キーでも操作できます</span><span class="heart-touch">左右にスワイプで回転 · 縦にスワイプでページ移動</span></p><p class="heart-fallback" role="status" hidden>この環境では心臓の静止画を表示しています。</p><div class="heart-controls"><button type="button" data-spin hidden data-start="自動回転を再開" data-stop="自動回転を止める"></button><button type="button" data-front hidden>正面に戻す</button><button type="button" class="film-expand" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/16-heart-fullscreen.png" data-w="2388" data-h="1668" data-alt="解剖3Dの全画面表示。暗い背景に、大動脈・肺動脈・上大静脈が出る心臓の3Dモデルを正面から表示している" data-cap="解剖3D・心臓">実画面を拡大</button><noscript><a href="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/16-heart-fullscreen.png">実画面を拡大</a></noscript></div></figcaption></figure><script type="module" src="C:/Program Files/Git/medziq-prototype/assets/medziq/heart.js"></script></div><details class="model-source"><summary>心臓モデルの出典 · BodyParts3D</summary><p>心臓モデルの原資料：<a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>。medziq. で形状の変換・着色・描画を行っています。</p></details></div></section><section class="practice-spread container-wide" id="step-solve" aria-labelledby="practice-title"><div class="recall"><p class="scene-name" id="tab-solve">問題演習</p><h2 id="practice-title">右心室から血液が<br>流れ出す血管は？</h2><details><summary><span>答えを確かめる</span><span>答えを閉じる</span></summary><p><strong>肺動脈</strong><br>右心室から出た血液は、肺動脈を通って肺に向かいます。</p></details><p class="recall-hint">解説を読み、思い出せたかを記録して次の一問へ。</p></div><figure class="study-film film-exercise" data-film data-state="idle"><div class="screen-mount"><div class="screen-edge"><div class="screen-glass"><video id="practice-film" controls muted playsinline preload="none" width="1194" height="834" aria-label="解答を表示し「思い出せた」を選んで次の問題へ進む操作例" poster="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/practice-recall.webp"><source src="C:/Program Files/Git/medziq-prototype/assets/medziq/motion/practice-recall.mp4" type="video/mp4"></video><div class="focus-layer" aria-hidden="true"><span class="focus-mark focus-at-solve" data-side="top"><i></i><b>思い出してから、答えを開く</b></span></div></div></div></div><figcaption class="film-description"><div class="film-controls"><button type="button" class="film-play" data-play aria-controls="practice-film" data-label-idle="一問解く流れを見る" data-label-playing="一時停止" data-label-paused="続きを再生" data-label-ended="もう一度見る"><span class="play-symbol" aria-hidden="true"></span><span data-label>一問解く流れを見る</span></button><button type="button" class="film-full" data-full-film hidden aria-controls="practice-film">動画を全画面で見る</button><button type="button" class="film-expand" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料や解剖3Dへ戻る操作と、「自力で思い出せましたか？」に答える3つの選択肢（思い出せなかった・少し迷った・思い出せた）" data-cap="問題演習" aria-label="問題演習 · 拡大">拡大</button></div></figcaption></figure></section></article><section id="learning-cycle" class="cycle-section" aria-labelledby="cycle-title"><div class="container-wide cycle-layout"><div class="cycle-copy"><p class="cycle-kicker">医学部生の学習サイクル</p><h2 id="cycle-title">資料を閉じて、<br>もう一度解く。</h2><p>答えを見る前に、自分の言葉で思い出す。迷ったところは講義資料に戻って確かめ、日をおいてもう一度解いてみる。</p><p>medziq. では、一問ごとに思い出せたかを記録できます。「苦手」の問題を選べば、次の復習をそこから始められます。</p></div><nav class="cycle-map" aria-label="学習サイクルから各機能を見る"><svg class="cycle-orbit" viewBox="0 0 600 400" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="cycle-base" d="M300 56 a204 144 0 1 1 0 288 a204 144 0 1 1 0 -288"></path><path class="cycle-trace" d="M300 56 a204 144 0 1 1 0 288 a204 144 0 1 1 0 -288" pathLength="1"></path><path class="cycle-arrow" d="M-5 -4 L1 0 L-5 4" transform="translate(402 75) rotate(22)"></path><path class="cycle-arrow" d="M-5 -4 L1 0 L-5 4" transform="translate(504 200) rotate(90)"></path><path class="cycle-arrow" d="M-5 -4 L1 0 L-5 4" transform="translate(402 325) rotate(158)"></path><path class="cycle-arrow" d="M-5 -4 L1 0 L-5 4" transform="translate(198 325) rotate(202)"></path><path class="cycle-arrow" d="M-5 -4 L1 0 L-5 4" transform="translate(96 200) rotate(270)"></path><path class="cycle-arrow" d="M-5 -4 L1 0 L-5 4" transform="translate(198 75) rotate(338)"></path></svg><div class="cycle-hub"><strong>medziq.</strong><span>学習履歴</span></div><ol><li><a href="#step-read"><b>講義を受ける</b><span>講義PDF・ノート</span></a></li><li><a href="#step-lookup"><b>用語を調べる</b><span>医学辞典</span></a></li><li><a href="#step-3d"><b>構造をつかむ</b><span>解剖3D</span></a></li><li><a href="#step-solve"><b>思い出す</b><span>問題演習</span></a></li><li><a href="#step-source"><b>教材に戻る</b><span>学習メモ・出典</span></a></li><li><a href="#f-rate"><b>日をおいて解く</b><span>自己評価・復習</span></a></li></ol></nav><div class="cycle-research"><h3>なぜ、日をおいて思い出すのか。</h3><div><p>答えを隠して記憶から取り出す「検索練習」と、時間を空けて学び直す「間隔反復」。医学・医療系の教育研究では、こうした練習を取り入れた授業でテスト成績が向上した例が報告されています。</p><details><summary>学習法の研究を読む（3本）</summary><ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/41601436/">医学教育における間隔反復のメタ分析</a><small>Maye &amp; Hurley · 2026</small><p>13研究、学習者21,415人の結果を統合すると、間隔反復を行った群は通常の方法で学習した群より客観テストの成績が高く、標準化平均差は0.78（95%信頼区間 0.56–0.99）でした。これは異なるテストの成績差を共通の尺度で表した値です。</p></li><li><a href="https://link.springer.com/article/10.1007/s10459-023-10274-3">医療専門職教育における分散学習と検索練習</a><small>Trumble et al. · 2024</small><p>56研究に含まれる63実験のうち43実験で、分散学習、検索練習、またはその組み合わせに有意な成績向上が見られました。比較した学習方法やテストの内容は研究ごとに異なります。</p></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/42866698/">医学部生の試験成績と知識の保持に関するレビュー</a><small>Luu &amp; Severance · 2026</small><p>医学部生を対象とした21研究では、授業に組み込んで継続的に思い出す練習をした場合に結果が比較的一貫していました。学生が自主的にフラッシュカードを使った観察研究では、もともとの学力や学習習慣の影響も考えられます。</p></li></ul><p class="cycle-note">上記は学習方法についての研究結果です。いずれの研究も、medziq. を使った場合の効果は測定していません。</p></details></div></div></div></section><section id="features" class="feature-catalog" aria-labelledby="features-title">
+    <div class="catalog-width">
+      <div id="feature-index" class="catalog-directory">
+        <header><h2 id="features-title">機能を探す</h2></header>
+        <nav aria-label="機能の索引"><ul class="catalog-index"><li>
+    <a class="catalog-topic" href="#record">授業を残す</a>
+    <ul class="catalog-index-links"><li><a href="#f-library">科目フォルダ</a></li><li><a href="#f-pdf">講義PDF</a></li><li><a href="#f-note">手書きノート</a></li><li><a href="#f-paper">用紙</a></li><li><a href="#f-recording">講義録音</a></li></ul></li><li>
+    <a class="catalog-topic" href="#understand">理解を深める</a>
+    <ul class="catalog-index-links"><li><a href="#f-dict">医学辞典</a></li><li><a href="#f-anatomy">解剖3D</a></li><li><a href="#f-em">エム</a></li></ul></li><li>
+    <a class="catalog-topic" href="#review">思い出して定着させる</a>
+    <ul class="catalog-index-links"><li><a href="#f-sets">問題セット</a></li><li><a href="#f-solve">一問一答</a></li><li><a href="#f-rate">自己評価</a></li><li><a href="#f-memo">学習メモ</a></li><li><a href="#f-summary">復習用のまとめ</a></li></ul></li><li>
+    <a class="catalog-topic" href="#group">仲間と学ぶ</a>
+    <ul class="catalog-index-links"><li><a href="#f-share">グループ共有</a></li><li><a href="#f-save">チャットの添付資料</a></li></ul></li><li>
+    <a class="catalog-topic" href="#plan">予定と学習を振り返る</a>
+    <ul class="catalog-index-links"><li><a href="#f-calendar">カレンダー</a></li><li><a href="#f-history">学習記録</a></li><li><a href="#f-google">Google カレンダー連携</a></li></ul></li></ul></nav>
       </div>
-      <p class="media-caption" id="hero-video-desc">中央は解剖3Dの実画面です。心臓のモデルを正面から斜めへ回し、もとの向きに戻す操作を繰り返し再生しています（無音）。<span class="credit">心臓モデルの原資料：<a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>。medziq. で形状の変換・着色・描画を行っています。</span></p>
-    </div>
-  </div>
-  <div class="marquee" aria-hidden="true"><div class="marquee-track"><ul><li>講義PDFに書き込む</li><li>用語を引く</li><li>心臓を回す</li><li>一問ずつ解く</li><li>思い出せたか記録する</li><li>メモをまとめる</li><li>仲間と共有する</li><li>予定を確かめる</li></ul><ul><li>講義PDFに書き込む</li><li>用語を引く</li><li>心臓を回す</li><li>一問ずつ解く</li><li>思い出せたか記録する</li><li>メモをまとめる</li><li>仲間と共有する</li><li>予定を確かめる</li></ul></div></div>
-</section>
-<section class="section section-paper" id="walkthrough" aria-labelledby="walk-title">
-  <div class="container">
-    <p class="eyebrow">一つの講義でたどる</p>
-    <h2 class="section-title" id="walk-title">講義のあと、血液の流れを説明できますか。</h2>
-    <p class="section-intro">撮影用の講義資料「心臓を通る血液の流れ」を例に、medziq.での復習を4つの手順でたどります。</p>
-    <div class="walk" data-walk>
-      <div class="walk-tabs" aria-label="復習の4つの手順">
-        <button class="walk-tab" type="button" id="tab-read" data-target="step-read" aria-selected="true"><span class="num">01</span><span class="label">読む</span><span class="screen">講義PDF</span><span class="bar" aria-hidden="true"></span></button>
-        <button class="walk-tab" type="button" id="tab-lookup" data-target="step-lookup" aria-selected="false"><span class="num">02</span><span class="label">調べる</span><span class="screen">医学辞典</span><span class="bar" aria-hidden="true"></span></button>
-        <button class="walk-tab" type="button" id="tab-3d" data-target="step-3d" aria-selected="false"><span class="num">03</span><span class="label">立体で見る</span><span class="screen">解剖3D</span><span class="bar" aria-hidden="true"></span></button>
-        <button class="walk-tab" type="button" id="tab-solve" data-target="step-solve" aria-selected="false"><span class="num">04</span><span class="label">解いて確かめる</span><span class="screen">問題演習</span><span class="bar" aria-hidden="true"></span></button>
-      </div>
-      <div class="walk-panels">
-      <div class="walk-panel is-active" id="step-read">
-        <div class="step-head"><span class="step-num">01</span><h3 class="step-title">読む<span class="step-screen">　講義PDF</span></h3></div>
-        <p class="step-text">講義PDFを開き、書き込みながら読む。肺循環と体循環を、心室から心房まで順にたどります。</p>
-        <figure class="fig stage">
-          <button class="shot" type="button" data-zoom data-src="assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="講義PDF「心臓を通る血液の流れ」を開いた画面。上部に書き込み用のツールバー、資料には肺循環と体循環の順路と確認問題が並ぶ" data-cap="講義PDF">
-            <div class="crop " style="--x:0.13;--y:0.2;--w:0.72;aspect-ratio:1719 / 1201" data-scrollzoom data-target="0.13,0.2,0.72"><img src="assets/screens/02-lecture.png" width="2388" height="1668" alt="講義PDF「心臓を通る血液の流れ」を開いた画面。上部に書き込み用のツールバー、資料には肺循環と体循環の順路と確認問題が並ぶ" decoding="async"></div>
-            <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-          </button>
-        </figure>
-        <div class="step-mobile">
-          <figure class="fig">
-            <button class="shot" type="button" data-zoom data-src="assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="講義PDF「心臓を通る血液の流れ」を開いた画面。上部に書き込み用のツールバー、資料には肺循環と体循環の順路と確認問題が並ぶ" data-cap="講義PDF">
-              <div class="crop is-full "><img src="assets/screens/02-lecture.png" width="2388" height="1668" alt="講義PDF「心臓を通る血液の流れ」を開いた画面。上部に書き込み用のツールバー、資料には肺循環と体循環の順路と確認問題が並ぶ" loading="lazy" decoding="async"></div>
-              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-            </button>
-          </figure>
-          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>必要な箇所を拡大</p>
-          <figure class="fig">
-            <button class="shot" type="button" data-zoom data-src="assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="講義PDF「心臓を通る血液の流れ」を開いた画面。上部に書き込み用のツールバー、資料には肺循環と体循環の順路と確認問題が並ぶ" data-cap="講義PDF">
-              <div class="crop " style="--x:0.14;--y:0.455;--w:0.56;aspect-ratio:1337 / 509"><img src="assets/screens/02-lecture.png" width="2388" height="1668" alt="肺循環：右心室→肺動脈→肺→肺静脈→左心房。体循環：左心室→大動脈→全身→大静脈→右心房。確認問題「肺から戻った血液が最初に入るのはどこだろう？」" loading="lazy" decoding="async"></div>
-            </button>
-          </figure>
-        </div>
-      </div>
-      <div class="walk-panel" id="step-lookup">
-        <div class="step-head"><span class="step-num">02</span><h3 class="step-title">調べる<span class="step-screen">　医学辞典</span></h3></div>
-        <p class="step-text">わからない言葉は、その場で医学辞典へ。三尖弁を引くと、英語・中国語の表記と説明、関連するメモや問題が、出典とともに並びます。</p>
-        <figure class="fig stage">
-          <button class="shot" type="button" data-zoom data-src="assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="医学辞典で三尖弁を表示した画面。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明「右心房と右心室の間にある房室弁。弁尖は腱索を介して乳頭筋につながる。」、関連するメモと問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" data-cap="医学辞典">
-            <div class="crop " style="--x:0.12;--y:0.065;--w:0.88;aspect-ratio:2101 / 1468"><img src="assets/screens/04-dictionary.png" width="2388" height="1668" alt="医学辞典で三尖弁を表示した画面。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明「右心房と右心室の間にある房室弁。弁尖は腱索を介して乳頭筋につながる。」、関連するメモと問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" loading="lazy" decoding="async"></div>
-            <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-          </button>
-        </figure>
-        <div class="step-mobile">
-          <figure class="fig">
-            <button class="shot" type="button" data-zoom data-src="assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="医学辞典で三尖弁を表示した画面。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明「右心房と右心室の間にある房室弁。弁尖は腱索を介して乳頭筋につながる。」、関連するメモと問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" data-cap="医学辞典">
-              <div class="crop is-full "><img src="assets/screens/04-dictionary.png" width="2388" height="1668" alt="医学辞典で三尖弁を表示した画面。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明「右心房と右心室の間にある房室弁。弁尖は腱索を介して乳頭筋につながる。」、関連するメモと問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" loading="lazy" decoding="async"></div>
-              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-            </button>
-          </figure>
-          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>必要な箇所を拡大</p>
-          <figure class="fig">
-            <button class="shot" type="button" data-zoom data-src="assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="医学辞典で三尖弁を表示した画面。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明「右心房と右心室の間にある房室弁。弁尖は腱索を介して乳頭筋につながる。」、関連するメモと問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" data-cap="医学辞典">
-              <div class="crop " style="--x:0.435;--y:0.085;--w:0.47;aspect-ratio:1122 / 651"><img src="assets/screens/04-dictionary.png" width="2388" height="1668" alt="三尖弁の項目。tricuspid valve、中国語 三尖瓣、別名 右房室弁。説明「右心房と右心室の間にある房室弁。弁尖は腱索を介して乳頭筋につながる。」と、3D解剖・エムに質問・メモに保存・問題を作成・横断検索への操作" loading="lazy" decoding="async"></div>
-            </button>
-          </figure>
-        </div>
-      </div>
-      <div class="walk-panel" id="step-3d">
-        <div class="step-head"><span class="step-num">03</span><h3 class="step-title">立体で見る<span class="step-screen">　解剖3D</span></h3></div>
-        <p class="step-text">心臓のモデルを回して、血管が出る位置を確かめる。学習パネルには、部位の説明と関連する教材が並びます。</p>
-        <figure class="fig stage">
-          <button class="shot" type="button" data-zoom data-src="assets/screens/05-anatomy.png" data-w="2388" data-h="1668" data-alt="解剖3Dの画面。右に暗い背景の心臓の3Dモデル、左の学習パネルに「左右の心室から出る血管」の説明と、関連する教材の一覧" data-cap="解剖3D">
-            <div class="crop " style="--x:0.17;--y:0.07;--w:0.83;aspect-ratio:1982 / 1384"><img src="assets/screens/05-anatomy.png" width="2388" height="1668" alt="解剖3Dの画面。右に暗い背景の心臓の3Dモデル、左の学習パネルに「左右の心室から出る血管」の説明と、関連する教材の一覧" loading="lazy" decoding="async"></div>
-            <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-          </button><figcaption>心臓モデルの原資料：<a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>。medziq. で形状の変換・着色・描画を行っています。</figcaption>
-        </figure>
-        <div class="step-mobile">
-          <figure class="fig">
-            <button class="shot" type="button" data-zoom data-src="assets/screens/05-anatomy.png" data-w="2388" data-h="1668" data-alt="解剖3Dの画面。右に暗い背景の心臓の3Dモデル、左の学習パネルに「左右の心室から出る血管」の説明と、関連する教材の一覧" data-cap="解剖3D">
-              <div class="crop is-full "><img src="assets/screens/05-anatomy.png" width="2388" height="1668" alt="解剖3Dの画面。右に暗い背景の心臓の3Dモデル、左の学習パネルに「左右の心室から出る血管」の説明と、関連する教材の一覧" loading="lazy" decoding="async"></div>
-              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-            </button><figcaption>心臓モデルの原資料：<a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>。medziq. で形状の変換・着色・描画を行っています。</figcaption>
-          </figure>
-          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>必要な箇所を拡大</p>
-          <figure class="fig">
-            <button class="shot" type="button" data-zoom data-src="assets/screens/05-anatomy.png" data-w="2388" data-h="1668" data-alt="解剖3Dの画面。右に暗い背景の心臓の3Dモデル、左の学習パネルに「左右の心室から出る血管」の説明と、関連する教材の一覧" data-cap="解剖3D">
-              <div class="crop " style="--x:0.175;--y:0.07;--w:0.29;aspect-ratio:693 / 767"><img src="assets/screens/05-anatomy.png" width="2388" height="1668" alt="心臓の学習パネル。解剖・組織・生理・生化学・免疫・病理・薬理・臨床の切り替えと、「左右の心室から出る血管」の説明" loading="lazy" decoding="async"></div>
-            </button>
-          </figure>
-        </div>
-      </div>
-      <div class="walk-panel" id="step-solve">
-        <div class="step-head"><span class="step-num">04</span><h3 class="step-title">解いて確かめる<span class="step-screen">　問題演習</span></h3></div>
-        <p class="step-text">右心室から出た血液はどこへ？　講義資料を閉じて一問解き、解説を読んだら、思い出せたかを記録します。</p>
-        <figure class="fig stage">
-          <button class="shot" type="button" data-zoom data-src="assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料や解剖3Dへ戻る操作と、「自力で思い出せましたか？」に答える3つの選択肢（思い出せなかった・少し迷った・思い出せた）" data-cap="問題演習">
-            <div class="crop " style="--x:0.09;--y:0.18;--w:0.82;aspect-ratio:1958 / 1368"><img src="assets/screens/14-practice-answer.png" width="2388" height="1668" alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料や解剖3Dへ戻る操作と、「自力で思い出せましたか？」に答える3つの選択肢（思い出せなかった・少し迷った・思い出せた）" loading="lazy" decoding="async"></div>
-            <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-          </button>
-        </figure>
-        <div class="step-mobile">
-          <figure class="fig">
-            <button class="shot" type="button" data-zoom data-src="assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料や解剖3Dへ戻る操作と、「自力で思い出せましたか？」に答える3つの選択肢（思い出せなかった・少し迷った・思い出せた）" data-cap="問題演習">
-              <div class="crop is-full "><img src="assets/screens/14-practice-answer.png" width="2388" height="1668" alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料や解剖3Dへ戻る操作と、「自力で思い出せましたか？」に答える3つの選択肢（思い出せなかった・少し迷った・思い出せた）" loading="lazy" decoding="async"></div>
-              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-            </button>
-          </figure>
-          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>必要な箇所を拡大</p>
-          <figure class="fig">
-            <button class="shot" type="button" data-zoom data-src="assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料や解剖3Dへ戻る操作と、「自力で思い出せましたか？」に答える3つの選択肢（思い出せなかった・少し迷った・思い出せた）" data-cap="問題演習">
-              <div class="crop " style="--x:0.115;--y:0.36;--w:0.4;aspect-ratio:955 / 617"><img src="assets/screens/14-practice-answer.png" width="2388" height="1668" alt="解答「肺動脈」、解説「肺動脈を通って肺に向かう。」と、講義資料のページ・解剖3D・エム・学習メモへの操作" loading="lazy" decoding="async"></div>
-            </button>
-          </figure>
-          <p class="zoom-label" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>必要な箇所を拡大</p>
-          <figure class="fig">
-            <button class="shot" type="button" data-zoom data-src="assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料や解剖3Dへ戻る操作と、「自力で思い出せましたか？」に答える3つの選択肢（思い出せなかった・少し迷った・思い出せた）" data-cap="問題演習">
-              <div class="crop " style="--x:0.115;--y:0.865;--w:0.51;aspect-ratio:1218 / 217"><img src="assets/screens/14-practice-answer.png" width="2388" height="1668" alt="「自力で思い出せましたか？」と、思い出せなかった（10分後）・少し迷った（6時間後）の選択肢" loading="lazy" decoding="async"></div>
-            </button>
-          </figure>
-        </div>
-      </div>
-      </div>
-    </div>
-    <div class="walk-foot"><p>画像を選ぶと、画面全体を拡大できます。教材と学習記録は撮影用の作例です。</p><a class="link-arrow" href="#features">これらの画面を機能ごとに見る<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  </div>
-</section>
-<section class="section" id="features" aria-labelledby="features-title">
-  <div class="container">
-    <p class="eyebrow">機能</p>
-    <h2 class="section-title" id="features-title">機能を探す</h2>
-    <p class="section-intro">やりたいことから探せます。画面はすべて検証版の実際の表示です。使える機能や範囲は、端末・ビルド・アカウント・プランによって異なります。</p>
-    <nav aria-label="機能の索引" id="feature-index">
-      <ol class="f-index">
-      <li><a class="cat" href="#record"><span class="n">1</span>授業を残す</a>
-        <ul class="feats"><li><a href="#f-library">科目ごとに教材をまとめる</a></li><li><a href="#f-pdf">講義PDFに書き込む</a></li><li><a href="#f-note">手書きでノートをとる</a></li><li><a href="#f-paper">用紙を選ぶ</a></li><li><a href="#f-recording">講義を録音して文字起こしする</a></li></ul></li>
-      <li><a class="cat" href="#understand"><span class="n">2</span>理解を深める</a>
-        <ul class="feats"><li><a href="#f-dict">医学辞典で用語を引く</a></li><li><a href="#f-anatomy">解剖3Dで回して確かめる</a></li><li><a href="#f-em">エムに質問する</a></li></ul></li>
-      <li><a class="cat" href="#review"><span class="n">3</span>思い出して定着させる</a>
-        <ul class="feats"><li><a href="#f-sets">問題セットで演習する</a></li><li><a href="#f-solve">一問ずつ解いて、解説を読む</a></li><li><a href="#f-rate">思い出せたかを記録する</a></li><li><a href="#f-memo">学習メモに出典ページを残す</a></li><li><a href="#f-summary">復習用のまとめをつくる</a></li></ul></li>
-      <li><a class="cat" href="#group"><span class="n">4</span>仲間と学ぶ</a>
-        <ul class="feats"><li><a href="#f-share">グループで教材を共有する</a></li><li><a href="#f-save">チャットの資料を自分の教材に保存する</a></li></ul></li>
-      <li><a class="cat" href="#plan"><span class="n">5</span>予定と学習を振り返る</a>
-        <ul class="feats"><li><a href="#f-calendar">授業と試験をカレンダーで確かめる</a></li><li><a href="#f-history">学習時間と日別の記録を振り返る</a></li><li><a href="#f-google">Google カレンダーとの連携</a></li></ul></li>
-      </ol>
-    </nav>
-    <p class="f-note">画像を選ぶと、実画面を拡大できます。教材・予定・学習記録・チャットは撮影用の作例です。</p>
-    <div class="features-body">
-      <nav class="chapter-nav" aria-label="この章の項目" data-spy>
-        <p>この章の項目</p>
-        <ol><li><a href="#record">授業を残す</a></li><li><a href="#understand">理解を深める</a></li><li><a href="#review">思い出して定着させる</a></li><li><a href="#group">仲間と学ぶ</a></li><li><a href="#plan">予定と学習を振り返る</a></li></ol>
-      </nav>
-      <div class="chapters">
-      <section class="chapter" id="record" aria-labelledby="record-title">
-        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">01</p><h3 class="chapter-title" id="record-title">授業を残す</h3><p class="chapter-lead">配られた講義資料も、手で書いたノートも、科目ごとに一か所へ。</p></div>
-        <div class="row row-wide">
-          <div class="row-text"><div class="feat" id="f-library"><h4 class="feat-name">科目ごとに教材をまとめる</h4><p class="feat-desc">解剖学・生理学などの科目フォルダに、講義PDFとノートを分けて置けます。次の授業や、復習待ちの問題も同じ画面に並びます。</p><p class="feat-ex"><span class="tag">例</span><span>「循環生理の講義」今日 10:00／復習待ち 2問</span></p></div></div>
-          <div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/01-library.png" data-w="2388" data-h="1668" data-alt="教材ライブラリ。今日の講義と復習会、復習待ち2問、解剖学・生化学・生理学・組織学・薬理学の科目フォルダ、講義PDFとノートの一覧" data-cap="教材ライブラリ">
-    <div class="crop v-desk has-mob" style="--x:0.17;--y:0;--w:0.83;aspect-ratio:1982 / 1201"><img src="assets/screens/01-library.png" width="2388" height="1668" alt="教材ライブラリ。今日の講義と復習会、復習待ち2問、解剖学・生化学・生理学・組織学・薬理学の科目フォルダ、講義PDFとノートの一覧" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.18;--y:0.31;--w:0.42;aspect-ratio:1003 / 667"><img src="assets/screens/01-library.png" width="2388" height="1668" alt="教材ライブラリ。今日の講義と復習会、復習待ち2問、解剖学・生化学・生理学・組織学・薬理学の科目フォルダ、講義PDFとノートの一覧" loading="lazy" decoding="async"></div>
+      <p class="catalog-note">画像を選ぶと、実画面を拡大できます。教材・予定・学習記録・チャットは撮影用の作例です。</p>
+      <section class="catalog-chapter" id="record" aria-labelledby="record-title">
+      <header><h3 id="record-title">授業を残す</h3><p>配られた講義資料も、手で書いたノートも、科目ごとに一か所へ。</p>
+      <a class="catalog-back" href="#feature-index">機能の索引へ戻る<span aria-hidden="true"> ↑</span></a></header>
+      <div class="catalog-entries"><details class="catalog-entry" data-catalog-entry id="f-note" open>
+        <summary><h4>手書きでノートをとる</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>方眼のノートに血液の経路を書き留め、線や図を描き足せます。</p>
+      <p class="catalog-example">例　肺循環と体循環の順路をまとめたノート</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・ノート" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/03-notebook.png" data-w="2388" data-h="1668" data-alt="方眼のノート「心臓と血液の流れ」。肺循環と体循環の順路を書き留め、手書きの線を描き足している" data-cap="ノート">
+    <div class="crop v-desk has-mob crop-0-0_07-0_7-1672-1551"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/03-notebook.png" width="2388" height="1668" alt="方眼のノート「心臓と血液の流れ」。肺循環と体循環の順路を書き留め、手書きの線を描き足している" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_17-0_37-0_52-1242-784"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/03-notebook.png" width="2388" height="1668" alt="方眼のノート「心臓と血液の流れ」。肺循環と体循環の順路を書き留め、手書きの線を描き足している" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button>
 </figure></div>
-        </div>
-        <div class="row row-wide flip">
-          <div class="row-text"><div class="feat" id="f-pdf"><h4 class="feat-name">講義PDFに書き込む</h4><p class="feat-desc">配られた講義資料をそのまま開いて、書き込みながら読めます。複数の資料やノートは、タブで切り替えられます。</p><p class="feat-ex"><span class="tag">例</span><span>講義資料「心臓を通る血液の流れ」1ページ目</span></p></div></div>
-          <div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="講義PDF「心臓を通る血液の流れ」をタブで開き、書き込み用のツールバーを表示した画面" data-cap="講義PDF">
-    <div class="crop v-desk has-mob" style="--x:0;--y:0.065;--w:0.9;aspect-ratio:2149 / 1151"><img src="assets/screens/02-lecture.png" width="2388" height="1668" alt="講義PDF「心臓を通る血液の流れ」をタブで開き、書き込み用のツールバーを表示した画面" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0;--y:0.065;--w:0.54;aspect-ratio:1290 / 834"><img src="assets/screens/02-lecture.png" width="2388" height="1668" alt="講義PDF「心臓を通る血液の流れ」をタブで開き、書き込み用のツールバーを表示した画面" loading="lazy" decoding="async"></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-library">
+        <summary><h4>科目ごとに教材をまとめる</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>解剖学・生理学などの科目フォルダに、講義PDFとノートを分けて置けます。次の授業や、復習待ちの問題も同じ画面に並びます。</p>
+      <p class="catalog-example">例　「循環生理の講義」今日 10:00／復習待ち 2問</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・教材ライブラリ" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/01-library.png" data-w="2388" data-h="1668" data-alt="教材ライブラリ。今日の講義と復習会、復習待ち2問、解剖学・生化学・生理学・組織学・薬理学の科目フォルダ、講義PDFとノートの一覧" data-cap="教材ライブラリ">
+    <div class="crop v-desk has-mob crop-0_17-0-0_83-1982-1201"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/01-library.png" width="2388" height="1668" alt="教材ライブラリ。今日の講義と復習会、復習待ち2問、解剖学・生化学・生理学・組織学・薬理学の科目フォルダ、講義PDFとノートの一覧" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_18-0_31-0_42-1003-667"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/01-library.png" width="2388" height="1668" alt="教材ライブラリ。今日の講義と復習会、復習待ち2問、解剖学・生化学・生理学・組織学・薬理学の科目フォルダ、講義PDFとノートの一覧" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button>
 </figure></div>
-        </div>
-        <div class="row row-pair">
-          <div class="col"><div class="row-text"><div class="feat" id="f-note"><h4 class="feat-name">手書きでノートをとる</h4><p class="feat-desc">方眼のノートに血液の経路を書き留め、線や図を描き足せます。</p><p class="feat-ex"><span class="tag">例</span><span>肺循環と体循環の順路をまとめたノート</span></p></div></div><div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/03-notebook.png" data-w="2388" data-h="1668" data-alt="方眼のノート「心臓と血液の流れ」。肺循環と体循環の順路を書き留め、手書きの線を描き足している" data-cap="ノート">
-    <div class="crop v-desk has-mob" style="--x:0;--y:0.07;--w:0.7;aspect-ratio:1672 / 1551"><img src="assets/screens/03-notebook.png" width="2388" height="1668" alt="方眼のノート「心臓と血液の流れ」。肺循環と体循環の順路を書き留め、手書きの線を描き足している" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.17;--y:0.37;--w:0.52;aspect-ratio:1242 / 784"><img src="assets/screens/03-notebook.png" width="2388" height="1668" alt="方眼のノート「心臓と血液の流れ」。肺循環と体循環の順路を書き留め、手書きの線を描き足している" loading="lazy" decoding="async"></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-pdf">
+        <summary><h4>講義PDFに書き込む</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>配られた講義資料をそのまま開いて、書き込みながら読めます。複数の資料やノートは、タブで切り替えられます。</p>
+      <p class="catalog-example">例　講義資料「心臓を通る血液の流れ」1ページ目</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・講義PDF" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/02-lecture.png" data-w="2388" data-h="1668" data-alt="講義PDF「心臓を通る血液の流れ」をタブで開き、書き込み用のツールバーを表示した画面" data-cap="講義PDF">
+    <div class="crop v-desk has-mob crop-0-0_065-0_9-2149-1151"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/02-lecture.png" width="2388" height="1668" alt="講義PDF「心臓を通る血液の流れ」をタブで開き、書き込み用のツールバーを表示した画面" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0-0_065-0_54-1290-834"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/02-lecture.png" width="2388" height="1668" alt="講義PDF「心臓を通る血液の流れ」をタブで開き、書き込み用のツールバーを表示した画面" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button>
-</figure></div></div>
-          <div class="col"><div class="row-text"><div class="feat" id="f-paper"><h4 class="feat-name">用紙を選ぶ</h4><p class="feat-desc">方眼やグラフ用紙のほか、「医学・理系」には解剖スケッチ用紙・症例整理ノート・化学六角方眼があります。サイズや向き、用紙の色も選べます。</p><p class="feat-ex"><span class="tag">例</span><span>解剖スケッチ用紙（A4・縦向き・白）</span></p></div></div><div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/15-paper.png" data-w="2388" data-h="1668" data-alt="用紙を選択する画面の「医学・理系」。症例整理ノート、解剖スケッチ用紙（選択中）、化学六角方眼、グラフ用紙" data-cap="用紙を選ぶ">
-    <div class="crop v-desk" style="--x:0.085;--y:0.06;--w:0.43;aspect-ratio:1027 / 951"><img src="assets/screens/15-paper.png" width="2388" height="1668" alt="用紙を選択する画面の「医学・理系」。症例整理ノート、解剖スケッチ用紙（選択中）、化学六角方眼、グラフ用紙" loading="lazy" decoding="async"></div>
-    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-  </button>
-</figure></div></div>
-        </div>
-        <div class="row row-note" id="f-recording">
-          <div><span class="feat-label">対応するiPadビルド</span><h4 class="feat-name">講義を録音して文字起こしする</h4><p class="feat-desc">対応するiPadビルドでは、講義を録音し、文字起こしを作成できます。利用できる範囲は、端末・ビルド・プランによって異なります。</p></div>
-        </div>
-        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>機能の索引へ戻る</a></p>
-      </section>
-      <section class="chapter" id="understand" aria-labelledby="understand-title">
-        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">02</p><h3 class="chapter-title" id="understand-title">理解を深める</h3><p class="chapter-lead">わからない言葉を引き、立体で確かめ、残った疑問はエムに聞く。</p></div>
-        <div class="row row-stack">
-          <div class="stack-text"><div class="feat" id="f-dict"><h4 class="feat-name">医学辞典で用語を引く</h4><p class="feat-desc">日本語・英語・中国語の表記と短い説明に、出典が付きます。関連する教材のページや問題、自分のメモもまとめて表示します。</p></div><div class="stack-side"><p class="feat-ex"><span class="tag">例</span><span>三尖弁 — tricuspid valve／三尖瓣</span></p></div></div>
-          <div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="医学辞典の三尖弁の項目。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明、関連する教材・メモ・問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" data-cap="医学辞典">
-    <div class="crop v-desk has-mob" style="--x:0.175;--y:0;--w:0.825;aspect-ratio:1970 / 1668"><img src="assets/screens/04-dictionary.png" width="2388" height="1668" alt="医学辞典の三尖弁の項目。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明、関連する教材・メモ・問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.12;--y:0.13;--w:0.66;aspect-ratio:1101 / 1385"><img src="assets/screens/13-dictionary-portrait.png" width="1668" height="2388" alt="縦向きの画面で読む三尖弁の項目。英語・中国語の表記、説明、関連するメモと問題、用語説明の出典（OpenStax）" loading="lazy" decoding="async"></div>
-    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-  </button><figcaption>用語説明には、アプリ内で出典が表示されます。</figcaption>
 </figure></div>
-        </div>
-        <div class="row row-stack">
-          <div class="stack-text"><div class="feat" id="f-anatomy"><h4 class="feat-name">解剖3Dで回して確かめる</h4><p class="feat-desc">心臓のモデルを回転・拡大して、部位の位置関係を確かめられます。学習パネルでは、解剖・生理・病理などの観点から部位を学べます。</p></div><div class="stack-side"><p class="feat-ex"><span class="tag">例</span><span>心臓 —「左右の心室から出る血管」</span></p><p class="feat-more"><a class="link-arrow" href="#hero-media">心臓を回す動画を見る</a></p></div></div>
-          <div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/05-anatomy.png" data-w="2388" data-h="1668" data-alt="解剖3Dで心臓のモデルを表示した画面。学習パネルに「左右の心室から出る血管」の説明と関連する教材" data-cap="解剖3D">
-    <div class="crop v-desk has-mob" style="--x:0.175;--y:0;--w:0.825;aspect-ratio:1970 / 1668"><img src="assets/screens/05-anatomy.png" width="2388" height="1668" alt="解剖3Dで心臓のモデルを表示した画面。学習パネルに「左右の心室から出る血管」の説明と関連する教材" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.175;--y:0.07;--w:0.29;aspect-ratio:693 / 767"><img src="assets/screens/05-anatomy.png" width="2388" height="1668" alt="解剖3Dで心臓のモデルを表示した画面。学習パネルに「左右の心室から出る血管」の説明と関連する教材" loading="lazy" decoding="async"></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-paper">
+        <summary><h4>用紙を選ぶ</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>方眼やグラフ用紙のほか、「医学・理系」には解剖スケッチ用紙・症例整理ノート・化学六角方眼があります。サイズや向き、用紙の色も選べます。</p>
+      <p class="catalog-example">例　解剖スケッチ用紙（A4・縦向き・白）</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・用紙を選ぶ" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/15-paper.png" data-w="2388" data-h="1668" data-alt="用紙を選択する画面の「医学・理系」。症例整理ノート、解剖スケッチ用紙（選択中）、化学六角方眼、グラフ用紙" data-cap="用紙を選ぶ">
+    <div class="crop v-desk crop-0_085-0_06-0_43-1027-951"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/15-paper.png" width="2388" height="1668" alt="用紙を選択する画面の「医学・理系」。症例整理ノート、解剖スケッチ用紙（選択中）、化学六角方眼、グラフ用紙" loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
+  </button>
+</figure></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-recording">
+        <summary><h4>講義を録音して文字起こしする</h4><small>対応するiPadビルド</small></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>対応するiPadビルドでは、講義を録音し、文字起こしを作成できます。利用できる範囲は、端末・ビルド・プランによって異なります。</p>
+      
+      
+      
+      </div></div>
+      </details></div>
+    </section><section class="catalog-chapter" id="understand" aria-labelledby="understand-title">
+      <header><h3 id="understand-title">理解を深める</h3><p>わからない言葉を引き、立体で確かめ、残った疑問はエムに聞く。</p>
+      <a class="catalog-back" href="#feature-index">機能の索引へ戻る<span aria-hidden="true"> ↑</span></a></header>
+      <div class="catalog-entries"><details class="catalog-entry" data-catalog-entry id="f-dict" open>
+        <summary><h4>医学辞典で用語を引く</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>日本語・英語・中国語の表記と短い説明に、出典が付きます。関連する教材のページや問題、自分のメモもまとめて表示します。</p>
+      <p class="catalog-example">例　三尖弁 — tricuspid valve／三尖瓣</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・医学辞典" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/04-dictionary.png" data-w="2388" data-h="1668" data-alt="医学辞典の三尖弁の項目。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明、関連する教材・メモ・問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" data-cap="医学辞典">
+    <div class="crop v-desk has-mob crop-0_175-0-0_825-1970-1668"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/04-dictionary.png" width="2388" height="1668" alt="医学辞典の三尖弁の項目。tricuspid valve、中国語「三尖瓣」、別名「右房室弁」、説明、関連する教材・メモ・問題、用語説明の出典（OpenStax『Anatomy and Physiology 2e』19.1 心臓）" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_12-0_13-0_66-1101-1385"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/13-dictionary-portrait.png" width="1668" height="2388" alt="縦向きの画面で読む三尖弁の項目。英語・中国語の表記、説明、関連するメモと問題、用語説明の出典（OpenStax）" loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
+  </button><figcaption>三尖弁の用語説明の出典　<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy" rel="noopener">OpenStax, Anatomy and Physiology 2e, 19.1 Heart Anatomy</a></figcaption>
+</figure></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-anatomy">
+        <summary><h4>解剖3Dで回して確かめる</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>心臓のモデルを回転・拡大して、部位の位置関係を確かめられます。学習パネルでは、解剖・生理・病理などの観点から部位を学べます。</p>
+      <p class="catalog-example">例　心臓 —「左右の心室から出る血管」</p>
+      <a class="link-arrow" href="#anatomy">心臓を回す動画を見る</a>
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・解剖3D" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/05-anatomy.png" data-w="2388" data-h="1668" data-alt="解剖3Dで心臓のモデルを表示した画面。学習パネルに「左右の心室から出る血管」の説明と関連する教材" data-cap="解剖3D">
+    <div class="crop v-desk has-mob crop-0_175-0-0_825-1970-1668"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/05-anatomy.png" width="2388" height="1668" alt="解剖3Dで心臓のモデルを表示した画面。学習パネルに「左右の心室から出る血管」の説明と関連する教材" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_175-0_07-0_29-693-767"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/05-anatomy.png" width="2388" height="1668" alt="解剖3Dで心臓のモデルを表示した画面。学習パネルに「左右の心室から出る血管」の説明と関連する教材" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button><figcaption>心臓モデルの原資料：<a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>。medziq. で形状の変換・着色・描画を行っています。</figcaption>
 </figure></div>
-        </div>
-        <div class="row row-wide">
-          <div class="row-text"><div class="feat" id="f-em"><h4 class="feat-name">エムに質問する</h4><p class="feat-desc">AIアシスタント「エム」に、表示中の教材を参照しながら、学習上の疑問を質問できます。エムは学習の補助に使う機能で、医療行為・診断・治療を目的としたものではありません。</p><p class="feat-ex"><span class="tag">例</span><span>「肺循環の経路を、この教材をもとに整理して。」</span></p></div></div>
-          <div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/07-em.png" data-w="2388" data-h="1668" data-alt="講義PDFを開いたままエムのパネルを表示。「心臓を通る血液の流れ・p.1 表示中のページを参照」とあり、入力欄に「肺循環の経路を、この教材をもとに整理して。」と入力した送信前の状態" data-cap="AIアシスタント「エム」">
-    <div class="crop v-desk has-mob" style="--x:0.28;--y:0.26;--w:0.72;aspect-ratio:1719 / 867"><img src="assets/screens/07-em.png" width="2388" height="1668" alt="講義PDFを開いたままエムのパネルを表示。「心臓を通る血液の流れ・p.1 表示中のページを参照」とあり、入力欄に「肺循環の経路を、この教材をもとに整理して。」と入力した送信前の状態" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.655;--y:0.345;--w:0.33;aspect-ratio:788 / 676"><img src="assets/screens/07-em.png" width="2388" height="1668" alt="講義PDFを開いたままエムのパネルを表示。「心臓を通る血液の流れ・p.1 表示中のページを参照」とあり、入力欄に「肺循環の経路を、この教材をもとに整理して。」と入力した送信前の状態" loading="lazy" decoding="async"></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-em">
+        <summary><h4>エムに質問する</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>AIアシスタント「エム」に、表示中の教材を参照しながら、学習上の疑問を質問できます。エムは学習の補助に使う機能で、医療行為・診断・治療を目的としたものではありません。</p>
+      <p class="catalog-example">例　「肺循環の経路を、この教材をもとに整理して。」</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・AIアシスタント「エム」" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/07-em.png" data-w="2388" data-h="1668" data-alt="講義PDFを開いたままエムのパネルを表示。「心臓を通る血液の流れ・p.1 表示中のページを参照」とあり、入力欄に「肺循環の経路を、この教材をもとに整理して。」と入力した送信前の状態" data-cap="AIアシスタント「エム」">
+    <div class="crop v-desk has-mob crop-0_28-0_26-0_72-1719-867"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/07-em.png" width="2388" height="1668" alt="講義PDFを開いたままエムのパネルを表示。「心臓を通る血液の流れ・p.1 表示中のページを参照」とあり、入力欄に「肺循環の経路を、この教材をもとに整理して。」と入力した送信前の状態" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_655-0_345-0_33-788-676"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/07-em.png" width="2388" height="1668" alt="講義PDFを開いたままエムのパネルを表示。「心臓を通る血液の流れ・p.1 表示中のページを参照」とあり、入力欄に「肺循環の経路を、この教材をもとに整理して。」と入力した送信前の状態" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button><figcaption>送信前の質問の入力例です。</figcaption>
 </figure></div>
-        </div>
-        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>機能の索引へ戻る</a></p>
-      </section>
-      <section class="chapter" id="review" aria-labelledby="review-title">
-        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">03</p><h3 class="chapter-title" id="review-title">思い出して定着させる</h3><p class="chapter-lead">解いて、思い出せたかを記録して、苦手なところから復習する。</p></div>
-        <div class="row row-wide">
-          <div class="row-text"><div class="feat" id="f-sets"><h4 class="feat-name">問題セットで演習する</h4><p class="feat-desc">問題セットごとに「覚えた・うろ覚え・苦手・未学習」の数がわかります。定着度で問題を絞り込んで、復習する問題を選べます。</p><p class="feat-ex"><span class="tag">例</span><span>循環生理の基礎（4問）— うろ覚え 3問・苦手 1問</span></p></div></div>
-          <div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/06-practice.png" data-w="2388" data-h="1668" data-alt="問題セット「循環生理の基礎」。覚えた0問・うろ覚え3問・苦手1問・未学習0問の定着度と、4問の一覧" data-cap="問題セットと定着度">
-    <div class="crop v-desk has-mob" style="--x:0.175;--y:0.07;--w:0.825;aspect-ratio:1970 / 1251"><img src="assets/screens/06-practice.png" width="2388" height="1668" alt="問題セット「循環生理の基礎」。覚えた0問・うろ覚え3問・苦手1問・未学習0問の定着度と、4問の一覧" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.18;--y:0.08;--w:0.48;aspect-ratio:1146 / 1201"><img src="assets/screens/06-practice.png" width="2388" height="1668" alt="問題セット「循環生理の基礎」。覚えた0問・うろ覚え3問・苦手1問・未学習0問の定着度と、4問の一覧" loading="lazy" decoding="async"></div>
+      </details></div>
+    </section><section class="catalog-chapter" id="review" aria-labelledby="review-title">
+      <header><h3 id="review-title">思い出して定着させる</h3><p>解いて、思い出せたかを記録して、苦手なところから復習する。</p>
+      <a class="catalog-back" href="#feature-index">機能の索引へ戻る<span aria-hidden="true"> ↑</span></a></header>
+      <div class="catalog-entries"><details class="catalog-entry" data-catalog-entry id="f-memo" open>
+        <summary><h4>学習メモに出典ページを残す</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>メモには参照した講義資料のページが残り、そこから元の資料に戻れます。メモから、まとめや問題も作れます。</p>
+      <p class="catalog-example">例　「肺循環の経路」→ 心臓を通る血液の流れ p.1</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・学習メモ" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/08-memo.png" data-w="2388" data-h="1668" data-alt="学習メモ「肺循環の経路」。参照した教材「心臓を通る血液の流れ p.1を開く」と、まとめを作成・ここから問題を作成の操作" data-cap="学習メモ">
+    <div class="crop v-desk crop-0_225-0_07-0_52-1242-684"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/08-memo.png" width="2388" height="1668" alt="学習メモ「肺循環の経路」。参照した教材「心臓を通る血液の流れ p.1を開く」と、まとめを作成・ここから問題を作成の操作" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button>
 </figure></div>
-        </div>
-        <div class="row row-wide flip">
-          <div class="row-text"><div class="feat" id="f-solve"><h4 class="feat-name">一問ずつ解いて、解説を読む</h4><p class="feat-desc">一問一答で解き、解答と解説を確かめます。そこから講義資料の該当ページや解剖3Dに戻れます。</p><p class="feat-ex"><span class="tag">例</span><span>右心室から血液が流れ出す血管は？ → 肺動脈</span></p></div><div class="feat" id="f-rate"><h4 class="feat-name">思い出せたかを記録する</h4><p class="feat-desc">解答のあとに「思い出せなかった・少し迷った・思い出せた」から選びます。選択肢には、次に見直すまでの目安が表示されます。</p></div></div>
-          <div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料・解剖3D・エム・学習メモへの操作と、思い出せたかを選ぶ3つのボタン" data-cap="問題に解答する">
-    <div class="crop v-desk has-mob" style="--x:0.115;--y:0.17;--w:0.77;aspect-ratio:1839 / 1384"><img src="assets/screens/14-practice-answer.png" width="2388" height="1668" alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料・解剖3D・エム・学習メモへの操作と、思い出せたかを選ぶ3つのボタン" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.115;--y:0.36;--w:0.4;aspect-ratio:955 / 1068"><img src="assets/screens/14-practice-answer.png" width="2388" height="1668" alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料・解剖3D・エム・学習メモへの操作と、思い出せたかを選ぶ3つのボタン" loading="lazy" decoding="async"></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-sets">
+        <summary><h4>問題セットで演習する</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>問題セットごとに「覚えた・うろ覚え・苦手・未学習」の数がわかります。定着度で問題を絞り込んで、復習する問題を選べます。</p>
+      <p class="catalog-example">例　循環生理の基礎（4問）— うろ覚え 3問・苦手 1問</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・問題セットと定着度" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/06-practice.png" data-w="2388" data-h="1668" data-alt="問題セット「循環生理の基礎」。覚えた0問・うろ覚え3問・苦手1問・未学習0問の定着度と、4問の一覧" data-cap="問題セットと定着度">
+    <div class="crop v-desk has-mob crop-0_175-0_07-0_825-1970-1251"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/06-practice.png" width="2388" height="1668" alt="問題セット「循環生理の基礎」。覚えた0問・うろ覚え3問・苦手1問・未学習0問の定着度と、4問の一覧" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_18-0_08-0_48-1146-1201"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/06-practice.png" width="2388" height="1668" alt="問題セット「循環生理の基礎」。覚えた0問・うろ覚え3問・苦手1問・未学習0問の定着度と、4問の一覧" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button>
 </figure></div>
-        </div>
-        <div class="row row-pair">
-          <div class="col"><div class="row-text"><div class="feat" id="f-memo"><h4 class="feat-name">学習メモに出典ページを残す</h4><p class="feat-desc">メモには参照した講義資料のページが残り、そこから元の資料に戻れます。メモから、まとめや問題も作れます。</p><p class="feat-ex"><span class="tag">例</span><span>「肺循環の経路」→ 心臓を通る血液の流れ p.1</span></p></div></div><div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/08-memo.png" data-w="2388" data-h="1668" data-alt="学習メモ「肺循環の経路」。参照した教材「心臓を通る血液の流れ p.1を開く」と、まとめを作成・ここから問題を作成の操作" data-cap="学習メモ">
-    <div class="crop v-desk" style="--x:0.225;--y:0.07;--w:0.52;aspect-ratio:1242 / 684"><img src="assets/screens/08-memo.png" width="2388" height="1668" alt="学習メモ「肺循環の経路」。参照した教材「心臓を通る血液の流れ p.1を開く」と、まとめを作成・ここから問題を作成の操作" loading="lazy" decoding="async"></div>
-    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-  </button>
-</figure></div></div>
-          <div class="col"><div class="row-text"><div class="feat" id="f-summary"><h4 class="feat-name">復習用のまとめをつくる</h4><p class="feat-desc">選んだメモや問題を並べて、復習用のまとめにできます。項目ごとに出典ページへのリンクが付きます。</p><p class="feat-ex"><span class="tag">例</span><span>「循環生理の復習」— メモ 2件</span></p></div></div><div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/12-summary.png" data-w="2388" data-h="1668" data-alt="まとめ「循環生理の復習」に、学習メモ2件（肺循環の経路／心房と心室の間にある弁）が出典ページへのリンク付きで並ぶ" data-cap="復習用のまとめ">
-    <div class="crop v-desk" style="--x:0.13;--y:0.25;--w:0.5;aspect-ratio:1194 / 784"><img src="assets/screens/12-summary.png" width="2388" height="1668" alt="まとめ「循環生理の復習」に、学習メモ2件（肺循環の経路／心房と心室の間にある弁）が出典ページへのリンク付きで並ぶ" loading="lazy" decoding="async"></div>
-    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
-  </button>
-</figure></div></div>
-        </div>
-        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>機能の索引へ戻る</a></p>
-      </section>
-      <section class="chapter" id="group" aria-labelledby="group-title">
-        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">04</p><h3 class="chapter-title" id="group-title">仲間と学ぶ</h3><p class="chapter-lead">同じ授業の仲間と、資料と問題を持ち寄る。</p></div>
-        <div class="row row-duo">
-          <div class="duo-text"><div class="feat" id="f-share"><h4 class="feat-name">グループで教材を共有する</h4><p class="feat-desc">グループの中で、共有PDF・共同ノート・問題セットを持ち寄り、チャットで相談できます。</p></div><div class="feat" id="f-save"><h4 class="feat-name">チャットの資料を自分の教材に保存する</h4><p class="feat-desc">チャットに添付された資料は、その場で「自分の教材に保存」できます。保存すれば、自分の教材として書き込みや復習に使えます。</p></div></div>
-          <div class="duo-full"><p class="duo-label">画面全体</p><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/09-group.png" data-w="2388" data-h="1668" data-alt="グループ「循環生理の勉強会」の画面。左に共有教材の一覧、右にチャット" data-cap="共有教材とチャット">
-    <div class="crop is-full v-desk"><img src="assets/screens/09-group.png" width="2388" height="1668" alt="グループ「循環生理の勉強会」の画面。左に共有教材の一覧、右にチャット" loading="lazy" decoding="async"></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-solve">
+        <summary><h4>一問ずつ解いて、解説を読む</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>一問一答で解き、解答と解説を確かめます。そこから講義資料の該当ページや解剖3Dに戻れます。</p>
+      <p class="catalog-example">例　右心室から血液が流れ出す血管は？ → 肺動脈</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・問題に解答する" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料・解剖3D・エム・学習メモへの操作と、思い出せたかを選ぶ3つのボタン" data-cap="問題に解答する">
+    <div class="crop v-desk has-mob crop-0_115-0_17-0_77-1839-1384"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/14-practice-answer.png" width="2388" height="1668" alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料・解剖3D・エム・学習メモへの操作と、思い出せたかを選ぶ3つのボタン" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_115-0_36-0_4-955-1068"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/14-practice-answer.png" width="2388" height="1668" alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料・解剖3D・エム・学習メモへの操作と、思い出せたかを選ぶ3つのボタン" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button>
 </figure></div>
-          <div class="duo-zoom"><p class="duo-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg>添付資料と保存の操作を拡大</p><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/09-group.png" data-w="2388" data-h="1668" data-alt="チャットの拡大。「肺循環と体循環を見比べられる資料をまとめました。」に講義PDF「心臓を通る血液の流れ」が添付され、「グループの教材に保存済み」「自分の教材に保存」「グループの教材を開く」の操作。返信は「ありがとう。演習の前に読んでおきます。」" data-cap="共有教材とチャット">
-    <div class="crop v-desk" style="--x:0.655;--y:0.37;--w:0.345;aspect-ratio:824 / 901"><img src="assets/screens/09-group.png" width="2388" height="1668" alt="チャットの拡大。「肺循環と体循環を見比べられる資料をまとめました。」に講義PDF「心臓を通る血液の流れ」が添付され、「グループの教材に保存済み」「自分の教材に保存」「グループの教材を開く」の操作。返信は「ありがとう。演習の前に読んでおきます。」" loading="lazy" decoding="async"></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-rate">
+        <summary><h4>思い出せたかを記録する</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>解答のあとに「思い出せなかった・少し迷った・思い出せた」から選びます。選択肢には、次に見直すまでの目安が表示されます。</p>
+      
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・問題に解答する" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/14-practice-answer.png" data-w="2388" data-h="1668" data-alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料・解剖3D・エム・学習メモへの操作と、思い出せたかを選ぶ3つのボタン" data-cap="問題に解答する">
+    <div class="crop v-desk has-mob crop-0_115-0_17-0_77-1839-1384"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/14-practice-answer.png" width="2388" height="1668" alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料・解剖3D・エム・学習メモへの操作と、思い出せたかを選ぶ3つのボタン" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_115-0_36-0_4-955-1068"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/14-practice-answer.png" width="2388" height="1668" alt="問題「右心室から血液が流れ出す血管は？」の解答「肺動脈」と解説。講義資料・解剖3D・エム・学習メモへの操作と、思い出せたかを選ぶ3つのボタン" loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
+  </button>
+</figure></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-summary">
+        <summary><h4>復習用のまとめをつくる</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>選んだメモや問題を並べて、復習用のまとめにできます。項目ごとに出典ページへのリンクが付きます。</p>
+      <p class="catalog-example">例　「循環生理の復習」— メモ 2件</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・復習用のまとめ" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/12-summary.png" data-w="2388" data-h="1668" data-alt="まとめ「循環生理の復習」に、学習メモ2件（肺循環の経路／心房と心室の間にある弁）が出典ページへのリンク付きで並ぶ" data-cap="復習用のまとめ">
+    <div class="crop v-desk crop-0_13-0_25-0_5-1194-784"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/12-summary.png" width="2388" height="1668" alt="まとめ「循環生理の復習」に、学習メモ2件（肺循環の経路／心房と心室の間にある弁）が出典ページへのリンク付きで並ぶ" loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
+  </button>
+</figure></div>
+      </details></div>
+    </section><section class="catalog-chapter" id="group" aria-labelledby="group-title">
+      <header><h3 id="group-title">仲間と学ぶ</h3><p>同じ授業の仲間と、資料と問題を持ち寄る。</p>
+      <a class="catalog-back" href="#feature-index">機能の索引へ戻る<span aria-hidden="true"> ↑</span></a></header>
+      <div class="catalog-entries"><details class="catalog-entry" data-catalog-entry id="f-save" open>
+        <summary><h4>チャットの資料を自分の教材に保存する</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>チャットに添付された資料は、その場で「自分の教材に保存」できます。保存すれば、自分の教材として書き込みや復習に使えます。</p>
+      
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・共有教材とチャット" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/09-group.png" data-w="2388" data-h="1668" data-alt="チャットの拡大。「肺循環と体循環を見比べられる資料をまとめました。」に講義PDF「心臓を通る血液の流れ」が添付され、「グループの教材に保存済み」「自分の教材に保存」「グループの教材を開く」の操作。返信は「ありがとう。演習の前に読んでおきます。」" data-cap="共有教材とチャット">
+    <div class="crop v-desk crop-0_655-0_37-0_345-824-901"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/09-group.png" width="2388" height="1668" alt="チャットの拡大。「肺循環と体循環を見比べられる資料をまとめました。」に講義PDF「心臓を通る血液の流れ」が添付され、「グループの教材に保存済み」「自分の教材に保存」「グループの教材を開く」の操作。返信は「ありがとう。演習の前に読んでおきます。」" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button><figcaption>会話は撮影用の作例です。</figcaption>
 </figure></div>
-        </div>
-        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>機能の索引へ戻る</a></p>
-      </section>
-      <section class="chapter" id="plan" aria-labelledby="plan-title">
-        <div class="chapter-head"><p class="chapter-num" aria-hidden="true">05</p><h3 class="chapter-title" id="plan-title">予定と学習を振り返る</h3><p class="chapter-lead">授業と試験の予定を確かめ、実際にどれだけ学んだかを振り返る。</p></div>
-        <div class="row row-wide">
-          <div class="row-text"><div class="feat" id="f-calendar"><h4 class="feat-name">授業と試験をカレンダーで確かめる</h4><p class="feat-desc">講義・試験・課題などの予定を、月・週・一覧の表示で確かめられます。</p><p class="feat-ex"><span class="tag">例</span><span>11/26(木) 循環生理の講義／11/27(金) 小テスト</span></p></div></div>
-          <div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/10-calendar.png" data-w="2388" data-h="1668" data-alt="2026年11月の月表示のカレンダー。11/26(木)に循環生理の講義と解剖学の復習会、今後の予定に小テストと実習レポート提出" data-cap="授業カレンダー">
-    <div class="crop v-desk has-mob" style="--x:0.175;--y:0;--w:0.825;aspect-ratio:1970 / 1068"><img src="assets/screens/10-calendar.png" width="2388" height="1668" alt="2026年11月の月表示のカレンダー。11/26(木)に循環生理の講義と解剖学の復習会、今後の予定に小テストと実習レポート提出" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.62;--y:0.1;--w:0.37;aspect-ratio:884 / 717"><img src="assets/screens/10-calendar.png" width="2388" height="1668" alt="2026年11月の月表示のカレンダー。11/26(木)に循環生理の講義と解剖学の復習会、今後の予定に小テストと実習レポート提出" loading="lazy" decoding="async"></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-share">
+        <summary><h4>グループで教材を共有する</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>グループの中で、共有PDF・共同ノート・問題セットを持ち寄り、チャットで相談できます。</p>
+      
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・共有教材とチャット" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/09-group.png" data-w="2388" data-h="1668" data-alt="グループ「循環生理の勉強会」の画面。左に共有教材の一覧、右にチャット" data-cap="共有教材とチャット">
+    <div class="crop is-full v-desk"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/09-group.png" width="2388" height="1668" alt="グループ「循環生理の勉強会」の画面。左に共有教材の一覧、右にチャット" loading="lazy" decoding="async"></div>
+    <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
+  </button>
+</figure></div>
+      </details></div>
+    </section><section class="catalog-chapter" id="plan" aria-labelledby="plan-title">
+      <header><h3 id="plan-title">予定と学習を振り返る</h3><p>授業と試験の予定を確かめ、実際にどれだけ学んだかを振り返る。</p>
+      <a class="catalog-back" href="#feature-index">機能の索引へ戻る<span aria-hidden="true"> ↑</span></a></header>
+      <div class="catalog-entries"><details class="catalog-entry" data-catalog-entry id="f-calendar" open>
+        <summary><h4>授業と試験をカレンダーで確かめる</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>講義・試験・課題などの予定を、月・週・一覧の表示で確かめられます。</p>
+      <p class="catalog-example">例　11/26(木) 循環生理の講義／11/27(金) 小テスト</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・授業カレンダー" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/10-calendar.png" data-w="2388" data-h="1668" data-alt="2026年11月の月表示のカレンダー。11/26(木)に循環生理の講義と解剖学の復習会、今後の予定に小テストと実習レポート提出" data-cap="授業カレンダー">
+    <div class="crop v-desk has-mob crop-0_175-0-0_825-1970-1068"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/10-calendar.png" width="2388" height="1668" alt="2026年11月の月表示のカレンダー。11/26(木)に循環生理の講義と解剖学の復習会、今後の予定に小テストと実習レポート提出" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_62-0_1-0_37-884-717"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/10-calendar.png" width="2388" height="1668" alt="2026年11月の月表示のカレンダー。11/26(木)に循環生理の講義と解剖学の復習会、今後の予定に小テストと実習レポート提出" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button><figcaption>予定は撮影用の作例です。Googleのデータは含まれていません。</figcaption>
 </figure></div>
-        </div>
-        <div class="row row-wide flip">
-          <div class="row-text"><div class="feat" id="f-history"><h4 class="feat-name">学習時間と日別の記録を振り返る</h4><p class="feat-desc">週や月ごとの学習時間と演習した問題数をグラフで、毎日の学習量をヒートマップで確かめられます。日付を選ぶと、その日の記録を開けます。</p><p class="feat-ex"><span class="tag">例</span><span>今週 6時間9分・4日間</span></p></div></div>
-          <div class="row-fig"><figure class="fig">
-  <button class="shot" type="button" data-zoom data-src="assets/screens/11-history.png" data-w="2388" data-h="1668" data-alt="学習記録。週間の学習時間6時間9分・学習日数4日間、学習時間の推移の棒グラフ、11月の学習カレンダー（ヒートマップ）と「日別の記録を見る」" data-cap="学習記録">
-    <div class="crop v-desk has-mob" style="--x:0.175;--y:0;--w:0.825;aspect-ratio:1970 / 1668"><img src="assets/screens/11-history.png" width="2388" height="1668" alt="学習記録。週間の学習時間6時間9分・学習日数4日間、学習時間の推移の棒グラフ、11月の学習カレンダー（ヒートマップ）と「日別の記録を見る」" loading="lazy" decoding="async"></div><div class="crop v-mob" style="--x:0.59;--y:0.29;--w:0.4;aspect-ratio:955 / 934"><img src="assets/screens/11-history.png" width="2388" height="1668" alt="学習記録。週間の学習時間6時間9分・学習日数4日間、学習時間の推移の棒グラフ、11月の学習カレンダー（ヒートマップ）と「日別の記録を見る」" loading="lazy" decoding="async"></div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-history">
+        <summary><h4>学習時間と日別の記録を振り返る</h4></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>週や月ごとの学習時間と演習した問題数をグラフで、毎日の学習量をヒートマップで確かめられます。日付を選ぶと、その日の記録を開けます。</p>
+      <p class="catalog-example">例　今週 6時間9分・4日間</p>
+      
+      
+      </div><figure class="fig">
+  <button class="shot" type="button" aria-label="拡大・学習記録" data-zoom data-src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/11-history.png" data-w="2388" data-h="1668" data-alt="学習記録。週間の学習時間6時間9分・学習日数4日間、学習時間の推移の棒グラフ、11月の学習カレンダー（ヒートマップ）と「日別の記録を見る」" data-cap="学習記録">
+    <div class="crop v-desk has-mob crop-0_175-0-0_825-1970-1668"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/11-history.png" width="2388" height="1668" alt="学習記録。週間の学習時間6時間9分・学習日数4日間、学習時間の推移の棒グラフ、11月の学習カレンダー（ヒートマップ）と「日別の記録を見る」" loading="lazy" decoding="async"></div><div class="crop v-mob crop-0_59-0_29-0_4-955-934"><img src="C:/Program Files/Git/medziq-prototype/assets/medziq/screens/11-history.png" width="2388" height="1668" alt="学習記録。週間の学習時間6時間9分・学習日数4日間、学習時間の推移の棒グラフ、11月の学習カレンダー（ヒートマップ）と「日別の記録を見る」" loading="lazy" decoding="async"></div>
     <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span>拡大</span></span>
   </button><figcaption>学習時間と記録は撮影用の作例です。</figcaption>
 </figure></div>
-        </div>
-        <div class="row row-note google" id="f-google">
-          <div><span class="feat-label">任意</span><h4 class="feat-name">Google カレンダーとの連携</h4><p class="feat-desc">連携すると、選択したカレンダーから授業や試験の予定を読み取り、medziq.の中で確認できます。Google上の予定の追加・変更・削除は、Google カレンダーで行います。</p></div><p class="note-links"><a class="link-arrow" href="privacy/index.html#google-data">Google データの取り扱い（プライバシーポリシー）<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="link-arrow" href="support/index.html#disconnect">連携を解除する方法（サポート）<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-        </div>
-        <p class="back-index"><a class="link-arrow" href="#feature-index"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>機能の索引へ戻る</a></p>
-      </section>
-      </div>
+      </details><details class="catalog-entry" data-catalog-entry id="f-google" open>
+        <summary><h4>Google カレンダーとの連携</h4><small>任意</small></summary>
+        <div class="catalog-entry-body"><div class="catalog-description"><p>連携すると、選択したカレンダーから授業や試験の予定を読み取り、medziq.の中で確認できます。連携は読み取り専用です。予定の追加・変更・削除はGoogle カレンダーで行います。</p>
+      
+      
+      <ul><li><a href="C:/Program Files/Git/medziq-prototype/privacy#google-data">Google データの取り扱い（プライバシーポリシー）</a></li><li><a href="C:/Program Files/Git/medziq-prototype/support#disconnect">連携を解除する方法（サポート）</a></li></ul>
+      </div></div>
+      </details></div>
+    </section>
     </div>
-  </div>
-</section>
-
-<section class="section" id="availability" aria-labelledby="avail-title">
+  </section><section class="section" id="availability" aria-labelledby="avail-title">
   <div class="container avail">
-    <img class="app-icon" src="assets/brand/app-icon-256.png" width="256" height="256" alt="medziq. のアプリアイコン" loading="lazy">
+    <img class="app-icon" src="C:/Program Files/Git/medziq-prototype/assets/medziq/app-icon-256.png" width="256" height="256" alt="medziq. のアプリアイコン" loading="lazy">
     <div class="avail-body">
       <h2 class="section-title" id="avail-title">公開状況</h2>
       <p>medziq.は開発中のアプリです。現在はTestFlightで検証中のバージョンで、使える機能や範囲は、端末・ビルド・アカウント・プランによって異なります。</p>
     </div>
     <div class="avail-actions">
       <a class="btn btn-primary" href="#features">機能を見る</a>
-      <a class="btn btn-quiet" href="support/index.html">サポート</a>
+      <a class="btn btn-quiet" href="C:/Program Files/Git/medziq-prototype/support">サポート</a>
     </div>
   </div>
-</section>
-</main>
-<footer class="site-footer">
-  <div class="container footer-grid">
-    <div class="footer-brand">
-      <a class="wordmark" href="index.html">medziq.</a>
-      <p>医学部生のための学習アプリ</p>
-    </div>
-    <ul class="footer-links">
-      <li><a href="privacy/index.html">プライバシーポリシー</a></li>
-      <li><a href="privacy/index.html#google-data">Google データの取り扱い</a></li>
-      <li><a href="terms/index.html">利用規約</a></li>
-      <li><a href="support/index.html">サポート</a></li>
-      <li><a href="en/index.html" hreflang="en" lang="en">English</a></li>
-    </ul>
-    <div class="footer-notes">
-      <p>掲載している画面は検証版のものです。教材・予定・学習記録・チャットは撮影用の作例です。</p>
-      <p>心臓モデルの原資料：<a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>。medziq. で形状の変換・着色・描画を行っています。</p>
-    </div>
-  </div>
-</footer>
-<dialog class="lb" data-lightbox aria-label="実画面の拡大表示">
-  <div class="lb-bar">
-    <p class="lb-cap" data-lb-cap></p>
-    <button class="lb-btn" type="button" data-lb-actual aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg><span class="t">原寸で見る</span></button>
-    <button class="lb-btn" type="button" data-lb-close><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="t">閉じる（Esc）</span></button>
-  </div>
-  <div class="lb-stage"><img alt=""></div>
-</dialog>
-</body>
-</html>
+</section><dialog class="lb" data-lightbox aria-label="実画面の拡大表示"><div class="lb-bar"><p class="lb-cap" data-lb-cap></p><button class="lb-btn" type="button" data-lb-actual aria-pressed="false" aria-label="原寸で見る"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"></path></svg><span class="t">原寸で見る</span></button><button class="lb-btn" type="button" data-lb-close aria-label="閉じる（Esc）"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="t">閉じる（Esc）</span></button></div><div class="lb-stage"><img alt=""></div></dialog><script src="C:/Program Files/Git/medziq-prototype/assets/medziq/catalog.js" defer></script></main><footer class="site-footer"><div class="container footer-grid"><div class="footer-brand"><a class="wordmark" href="C:/Program Files/Git/medziq-prototype/">medziq.</a><p>医学部生のための学習アプリ</p></div><ul class="footer-links"><li><a href="C:/Program Files/Git/medziq-prototype/privacy">プライバシーポリシー</a></li><li><a href="C:/Program Files/Git/medziq-prototype/terms">利用規約</a></li><li><a href="C:/Program Files/Git/medziq-prototype/support">サポート</a></li><li><a href="C:/Program Files/Git/medziq-prototype/privacy#google-data">Google データの取り扱い</a></li><li><a href="C:/Program Files/Git/medziq-prototype/en" hreflang="en" lang="en">English</a></li></ul><div class="footer-notes"><p>掲載している画面は検証版のものです。教材・予定・学習記録・チャットは撮影用の作例です。</p><p>心臓モデルの原資料：<a href="https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/desc.html" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>。medziq. で形状の変換・着色・描画を行っています。</p></div></div></footer></body></html>
