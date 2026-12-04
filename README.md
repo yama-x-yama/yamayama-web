@@ -13,7 +13,7 @@
 
 公式Instagram: [@yamaxyama.studio](https://www.instagram.com/yamaxyama.studio/)
 
-OurPinsとほんのメモのカードにはApp Storeと公式サイトへのリンク、語録部のカードにはApp Storeへのリンクがあります。Day Maxer、Lacrosse Board、Rugby Board、Medziq.はComing soon表示です。Medziq.のカードからは[公式サイト](https://medziq.com/)を開けます。
+OurPinsとほんのメモのカードにはApp Storeと公式サイトへのリンク、語録部のカードにはApp Storeへのリンクがあります。Day Maxer、Lacrosse Board、Rugby Board、Medziq.はComing soon表示です。Medziq.のカードからは[公式サイト](https://medziq.com/)、Lacrosse Boardのカードからは[公式サイト](https://ourpins.app/lax-board/)を開けます。Lacrosse Boardが公開されたら、Coming soonをApp Storeへのリンクに差し替えます。
 
 ## 初回のGitHub Pages設定
 
