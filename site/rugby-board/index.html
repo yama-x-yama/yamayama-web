@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rugby Board — 動かして、送れる。ラグビーの作戦ボード</title>
+<meta name="description" content="開けばすぐグラウンド。駒を動かすだけでプレーを記録して、チームのLINEにそのまま再生できる動画で送れるラグビー専用の作戦ボードアプリ。15人制・7人制に対応し、スクラムやラインアウトはワンタップで並びます。">
+<link rel="canonical" href="https://yamaxyama.com/rugby-board/">
+<link rel="alternate" hreflang="ja" href="https://yamaxyama.com/rugby-board/">
+<link rel="alternate" hreflang="en" href="https://yamaxyama.com/rugby-board/en/">
+<link rel="alternate" hreflang="x-default" href="https://yamaxyama.com/rugby-board/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rugby Board">
+<meta property="og:title" content="Rugby Board — 動かして、送れる。ラグビーの作戦ボード">
+<meta property="og:description" content="駒を動かすだけでプレーを記録。チームのLINEに、そのまま再生できる動画で送れます。">
+<meta property="og:url" content="https://yamaxyama.com/rugby-board/">
+<meta property="og:image" content="https://yamaxyama.com/rugby-board/assets/og-ja.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yamaxyama.com/rugby-board/assets/og-ja.png">
+<meta name="theme-color" content="#0A0F15">
+<link rel="icon" type="image/png" href="/rugby-board/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/rugby-board/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/rugby-board/rugby.css?v=1">
+<script>document.documentElement.className += ' js';</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/rugby-board/"><img src="/rugby-board/assets/icon-256.png" alt="" width="30" height="30">Rugby Board</a>
+    <nav aria-label="メニュー">
+      <a class="hide-sm" href="#how">使い方</a>
+      <a class="hide-sm" href="#fields">グラウンド</a>
+      <a class="hide-sm" href="#pro">料金</a>
+      <a href="/rugby-board/support/">サポート</a>
+      <a class="lang" href="/rugby-board/en/" hreflang="en" lang="en">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <svg class="hero-lines" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><line x1="0" y1="150" x2="1200" y2="150" stroke-width="4"/><line x1="0" y1="430" x2="1200" y2="430"/><line x1="0" y1="215" x2="1200" y2="215" stroke-dasharray="64 64"/><line x1="0" y1="700" x2="1200" y2="700" stroke-dasharray="64 64"/><path d="M780 150V20M860 150V20M780 96H860" stroke-width="4"/></g></svg>
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">ラグビー専用の作戦ボード</p>
+        <h1>開けば、<br>そこが<br><em>グラウンド。</em></h1>
+        <p class="lede">駒を動かすだけでプレーを記録。<br><b>チームのLINEに、そのまま再生できる動画</b>で送れます。</p>
+        <div class="cta">
+          <span class="soon" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span>App Storeで近日公開<small>iPhone・iPad</small></span></span>
+          <span class="note"><b>無料</b>ではじめられます</span>
+        </div>
+      </div>
+      <div class="hero-phone">
+        <div class="phone"><div class="screen" id="hero-board"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="how">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">How it works</p>
+        <h2 class="h2">並べて、動かして、<em>送る。</em></h2>
+        <p class="section-lede">練習前の5分で、今日のプレーをチーム全員に。説明はボードがしてくれます。</p>
+      </div>
+      <div class="steps">
+        <article class="step reveal">
+          <span class="num">01</span>
+          <h3>並べる</h3>
+          <p>スクラム、ラインアウト、ドロップアウトをワンタップ。両チームが、立つべき場所に並びます。</p>
+          <div class="board" data-board="set" data-label="ラインアウトの配置。両チームのフォワードが並び、バックスは10m下がっている"></div>
+        </article>
+        <article class="step reveal">
+          <span class="num">02</span>
+          <h3>動かして記録</h3>
+          <p>赤いボタンを押して駒を動かすだけ。動きが1手ずつ記録され、スピードを変えて再生できます。</p>
+          <p class="legend"><span><svg viewBox="0 0 30 10" aria-hidden="true"><path d="M2 5H23" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.4"/><path d="M29 5l-6.5-3.4v6.8z" fill="#fff"/></svg>走る</span><span><svg viewBox="0 0 30 10" aria-hidden="true"><path d="M2 5H23" fill="none" stroke="#FFD96A" stroke-linecap="round" stroke-width="2.2" stroke-dasharray="5 4"/><path d="M29 5l-6.5-3.4v6.8z" fill="#FFD96A"/></svg>パス</span><span><svg viewBox="0 0 30 10" aria-hidden="true"><path d="M2 5H23" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" stroke-dasharray="0.1 5.2"/><path d="M29 5l-6.5-3.4v6.8z" fill="#fff"/></svg>キック</span></p>
+          <div class="board" data-board="play" data-label="スクラムからのプレー。走るコース、パス、キックが線で描かれている"></div>
+        </article>
+        <article class="step reveal">
+          <span class="num">03</span>
+          <h3>チームに送る</h3>
+          <p>動画、画像、プレーファイル、共有コード。チームがいつも使っている方法で届けられます。</p>
+          <div class="board" data-board="video" data-label="プレーを動画にしたところ"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="fields">
+    <div class="wrap explorer" id="explorer">
+      <div class="reveal">
+        <p class="kicker">Built for rugby</p>
+        <h2 class="h2">ラグビーを、<br><em>分かっている</em>ボード。</h2>
+        <p class="section-lede">15人制と7人制。World Rugby の競技規則どおりのグラウンドに、背番号つきの選手が並びます。セットプレーを選ぶと、相手チームまで立つべき場所に付きます。</p>
+        <div style="margin-top:30px">
+          <div class="tabs" role="tablist" aria-label="グラウンド">
+            <button class="tab" role="tab" aria-selected="true" data-field="xvHalf">15人制</button>
+            <button class="tab" role="tab" aria-selected="false" data-field="sevensHalf">7人制</button>
+          </div>
+          <p class="spec"></p>
+          <p class="sets-label"><i style="background:var(--blue)"></i>セットプレー</p>
+          <div class="chips" data-sets="setPiece"></div>
+          <p class="sets-label"><i style="background:var(--blue)"></i>アタックの形</p>
+          <div class="chips" data-sets="attack"></div>
+          <p class="sets-label"><i style="background:var(--red)"></i>ディフェンスの形</p>
+          <div class="chips" data-sets="defense"></div>
+          <p class="hint">押してみてください。アプリと同じ配置で駒が動きます。</p>
+        </div>
+      </div>
+      <div class="pitch reveal" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="share">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">Share</p>
+        <h2 class="h2">チームが使っている<br>方法で、<em>届ける。</em></h2>
+      </div>
+      <div class="share-grid">
+        <article class="card code reveal">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M17 6l3 3M14 9l2 2"/></svg></span>
+          <h3>共有コード</h3>
+          <p>コードを1回入力してもらえば、保存したプレーがチーム全員に届きます。あとから追加したプレーも、そのまま。</p>
+          <div class="code-box">
+            <div class="lbl">あなたのコード</div>
+            <div class="val">ABCD-2345</div>
+            <div class="tags"><span>アカウント登録なし</span><span>名前・メール不要</span><span>いつでも共有停止</span></div>
+          </div>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3"/></svg></span>
+          <h3>動画（MP4）</h3>
+          <p>LINE・メッセージ・WhatsAppで、そのまま再生できます。</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>
+          <h3>画像</h3>
+          <p>ボードを1枚の画像に。ミーティング資料にも。</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/></svg></span>
+          <h3>プレーファイル</h3>
+          <p>ほかのコーチが自分のアプリで開いて、そのまま編集できます。</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
+          <h3>受け取ったプレーはすべて開ける</h3>
+          <p>送られてきたプレーは、Proでなくても使われた線・色・駒のまま表示されます。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="playbook">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">Playbook</p>
+        <h2 class="h2">プレーブックは、<em>手元に。</em></h2>
+      </div>
+      <div class="mini">
+        <article class="card reveal"><h3>自動で保存</h3><p>保存ボタンはありません。動かしたそばから残ります。</p></article>
+        <article class="card reveal"><h3>分類とメモ</h3><p>アタック、ディフェンス、スクラム、ラインアウト、リスタート、キック、ブレイクダウン、練習メニュー。</p></article>
+        <article class="card reveal"><h3>線を書き込む</h3><p>走るコース・パス・キックを、それぞれ違う線で。色は8色。</p></article>
+        <article class="card reveal"><h3>機種変更も安心</h3><p>全プレーを1つのファイルにバックアップして、新しいiPhoneへ。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="pro">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">Free &amp; Pro</p>
+        <h2 class="h2">ここまで、<em>無料。</em></h2>
+        <p class="section-lede">配置して、記録して、動画で送る。チームで使う流れは、すべて無料でできます。</p>
+      </div>
+      <div class="plans">
+        <article class="plan reveal">
+          <span class="tag">Free</span>
+          <h3>無料</h3>
+          <p class="sub">小さな広告が表示されます</p>
+          <ul>
+            <li>15人制・7人制のフル／ハーフ</li>
+            <li>選手・ボールの配置と、プレーの記録・再生</li>
+            <li>セットプレー、アタック、ディフェンスの定番の配置</li>
+            <li>走るコース・パス・キックの線</li>
+            <li>動画・画像・プレーファイル・共有コードでの共有</li>
+          </ul>
+        </article>
+        <article class="plan pro reveal">
+          <span class="tag">Pro</span>
+          <h3>Pro</h3>
+          <p class="sub">月額・年額・買い切りから選べます</p>
+          <ul>
+            <li>広告なし</li>
+            <li>線の全色、ゾーン・実線・破線</li>
+            <li>向きを変えられるタックルバッグ、審判、マーカー、どちらのチームでもない選手</li>
+            <li>選手の番号や名前を書き換える</li>
+            <li>自分の配置をプリセットとして保存</li>
+          </ul>
+        </article>
+      </div>
+      <p class="plans-note reveal">3つのプランはどれも中身が同じです。価格はアプリ内でお住まいの地域の通貨で表示されます。</p>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">FAQ</p>
+        <h2 class="h2">よくある質問</h2>
+      </div>
+      <div class="faq reveal">
+        <details><summary>アカウント登録は必要ですか？</summary><p>いりません。名前もメールアドレスも聞きません。インストールしたら、すぐにボードが開きます。</p></details>
+        <details><summary>電波がないグラウンドでも使えますか？</summary><p>使えます。ボードの操作、プレーの記録、動画の書き出しは端末の中で動きます。共有コードでのやり取りだけはインターネット接続が必要です。</p></details>
+        <details><summary>7人制にも使えますか？</summary><p>使えます。15人制と7人制のそれぞれに、フルとハーフのグラウンドと、専用の配置があります。</p></details>
+        <details><summary>iPadでも使えますか？</summary><p>使えます。大きな画面で、ミーティングでの説明にも向いています（縦向き）。</p></details>
+        <details><summary>受け取ったプレーを見るのにProは必要ですか？</summary><p>いいえ。共有コードやプレーファイルで受け取ったプレーは、Proでなくてもすべての線・色・駒のまま開けます。</p></details>
+        <details><summary>Android版はありますか？</summary><p>今のところiPhoneとiPadのみです。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap reveal">
+      <img class="icon" src="/rugby-board/assets/icon-256.png" alt="" width="96" height="96">
+      <h2 class="h2">次の練習から、<br><em>ボードで説明しよう。</em></h2>
+      <div class="cta">
+        <span class="soon" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span>App Storeで近日公開<small>iPhone・iPad</small></span></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <nav aria-label="フッター">
+      <a href="/rugby-board/support/">サポート・お問い合わせ</a>
+      <a href="/rugby-board/privacy/">プライバシーポリシー</a>
+      <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">利用規約（EULA）</a>
+      <a href="/rugby-board/en/" hreflang="en" lang="en">English</a>
+    </nav>
+    <div>© 2026 OurPins</div>
+  </div>
+</footer>
+
+<script src="/rugby-board/fields.js?v=1" defer></script>
+<script src="/rugby-board/rugby.js?v=1" defer></script>
+</body>
+</html>
