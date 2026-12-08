@@ -13,13 +13,14 @@
 
 公式Instagram: [@yamaxyama.studio](https://www.instagram.com/yamaxyama.studio/)
 
-OurPinsとほんのメモのカードにはApp Storeと公式サイトへのリンク、語録部のカードにはApp Storeへのリンクがあります。Day Maxer、Lacrosse Board、Rugby Board、Netball Board、Handball Board、Field Hockey Board、Water Polo Board、Ultimate Board、Gaelic Board、Medziq.はComing soon表示です。Medziq.のカードからは[公式サイト](https://medziq.com/)、Rugby Boardのカードからは[公式サイト](https://yamaxyama.com/rugby-board/)を開けます。Rugby Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/rugby-board/` にあります（2026-12-09に ourpins.app から移しました）。グラウンドの線と駒の配置 `site/rugby-board/fields.js` は、アプリのリポジトリ（`yama-x-yama/rugbyboard`）の `docs/preview/export-fields.ts` で書き出したもので、手で編集しません。プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じなので、変えるときは両方を直します。
+OurPinsとほんのメモのカードにはApp Storeと公式サイトへのリンク、語録部のカードにはApp Storeへのリンクがあります。Day Maxer、Lacrosse Board、Rugby Board、Netball Board、Handball Board、Field Hockey Board、Water Polo Board、Ultimate Board、Gaelic Board、Floorball Board、Medziq.はComing soon表示です。Medziq.のカードからは[公式サイト](https://medziq.com/)、Rugby Boardのカードからは[公式サイト](https://yamaxyama.com/rugby-board/)を開けます。Rugby Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/rugby-board/` にあります（2026-12-09に ourpins.app から移しました）。グラウンドの線と駒の配置 `site/rugby-board/fields.js` は、アプリのリポジトリ（`yama-x-yama/rugbyboard`）の `docs/preview/export-fields.ts` で書き出したもので、手で編集しません。プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じなので、変えるときは両方を直します。
 Netball Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/netball-board/` にあり、Rugby Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/netballboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Handball Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/handball-board/` にあり、Netball Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/handballboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Field Hockey Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/field-hockey-board/` にあり、Handball Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/fieldhockeyboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Water Polo Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/water-polo-board/` にあり、Field Hockey Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/waterpoloboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Ultimate Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/ultimate-board/` にあり、Water Polo Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/ultimateboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Gaelic Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/gaelic-board/` にあり、Ultimate Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/gaelicboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
+Floorball Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/floorball-board/` にあり、Gaelic Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/floorballboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 
 ## 初回のGitHub Pages設定
 
