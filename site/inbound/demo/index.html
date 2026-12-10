@@ -20,25 +20,27 @@
 <style>
 /* 見本一覧。事業ページ（../style.css）の配色と書体をそのまま使う。 */
 .gal{margin:0;padding:0;list-style:none;border-bottom:1px solid #ededed}
-.gal > li{border-top:1px solid #ededed}
-.gal a{display:grid;grid-template-columns:clamp(4.6rem,15vw,8.5rem) minmax(0,1fr) auto;align-items:center;
-  gap:10px clamp(16px,2.6vw,28px);padding:clamp(24px,3.4vw,38px) 0;color:#0a0a0a}
-.gal-img{grid-column:1;grid-row:1 / span 3;align-self:start}
+.gal > li{display:grid;grid-template-columns:clamp(4.6rem,15vw,8.5rem) minmax(0,1fr);gap:0 clamp(16px,2.6vw,28px);
+  padding:clamp(24px,3.4vw,38px) 0;border-top:1px solid #ededed;color:#0a0a0a}
+.gal-img{grid-column:1;grid-row:1 / span 4;align-self:start}
 .gal-img img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#f1f1f1}
-.gal a:hover{color:#0a0a0a}
-.gal-kind{grid-column:2;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#6e6e6e}
-.gal-name{grid-column:2;margin:8px 0 0;font-size:clamp(23px,3.4vw,38px);font-weight:600;
-  letter-spacing:-.03em;line-height:1.25;font-feature-settings:"palt";
-  transition:transform .6s cubic-bezier(.16,1,.3,1)}
-.gal a:hover .gal-name{transform:translateX(clamp(6px,1vw,14px))}
-.gal-note{grid-column:2;margin:10px 0 0;max-width:34em;font-size:14.5px;line-height:1.9;color:#4a4a4a}
-.gal-go{grid-column:3;grid-row:1 / span 3;display:flex;align-items:center;justify-content:center;
-  width:46px;height:46px;border:1px solid #cfcfcf;border-radius:50%;flex:none;
-  transition:background-color .4s ease,color .4s ease,border-color .4s ease}
-.gal a:hover .gal-go{background:#0a0a0a;color:#ffffff;border-color:#0a0a0a}
+.gal-kind,.gal-name,.gal-note,.gal-btns{grid-column:2}
+.gal-kind{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#6e6e6e}
+.gal-name{margin:8px 0 0;font-size:clamp(23px,3.4vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1.25;font-feature-settings:"palt"}
+.gal-note{margin:10px 0 0;max-width:34em;font-size:14.5px;line-height:1.9;color:#4a4a4a}
+.gal-btns{display:flex;flex-wrap:wrap;gap:10px;margin:clamp(16px,2vw,22px) 0 0}
+.gal-b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;
+  border:1px solid #0a0a0a;background:#0a0a0a;color:#ffffff;font-size:14px;font-weight:500;letter-spacing:.02em;
+  transition:opacity .35s ease,border-color .35s ease}
+.gal-b:hover{color:#ffffff;opacity:.78}
+.gal-b.is-off{background:none;color:#0a0a0a;border-color:#cfcfcf}
+.gal-b.is-off:hover{color:#0a0a0a;opacity:1;border-color:#0a0a0a}
 @media (max-width:539px){
-  .gal a{grid-template-columns:clamp(4.6rem,22vw,7rem) minmax(0,1fr)}
-  .gal-go{grid-column:2;grid-row:auto;margin-top:16px}
+  .gal > li{grid-template-columns:clamp(4.6rem,22vw,7rem) minmax(0,1fr)}
+  .gal-img{grid-row:1 / span 3}
+  .gal-btns{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gal-btns.is-one{grid-template-columns:1fr}
+  .gal-b{padding:0 8px;font-size:13.5px}
 }
 .gal-soon{display:flex;flex-wrap:wrap;gap:8px;margin:clamp(26px,3.4vw,38px) 0 0;padding:0;list-style:none}
 .gal-soon li{padding:7px 14px;border:1px dashed #d4d4d4;border-radius:999px;font-size:12.5px;
@@ -48,13 +50,17 @@
 .tier-no{margin:0;font-size:12px;font-weight:500;letter-spacing:.16em;color:#6e6e6e}
 .tier-h{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;font-size:clamp(30px,5vw,56px);font-weight:700;letter-spacing:-.04em;line-height:1.2}
 .tier-n{font-size:13px;font-weight:500;letter-spacing:.06em;color:#6e6e6e}
-.tier-lead{margin:0;max-width:36em;font-size:14.5px;line-height:1.9;color:#4a4a4a}
 .tier-nav{display:flex;flex-wrap:wrap;gap:10px;margin:clamp(22px,3vw,32px) 0 0;padding:0;list-style:none}
-.tier-nav a{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border:1px solid #cfcfcf;border-radius:999px;font-size:14px;color:#0a0a0a;text-decoration:none;transition:background-color .3s,color .3s,border-color .3s}
+.tier-nav a{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border:1px solid #cfcfcf;border-radius:999px;font-size:14px;color:#0a0a0a;text-decoration:none;transition:background-color .3s ease,border-color .3s ease,color .3s ease}
 .tier-nav a span{font-size:12px;color:#6e6e6e}
 .tier-nav a:hover{background:#0a0a0a;border-color:#0a0a0a;color:#fff}
 .tier-nav a:hover span{color:#cfcfcf}
-.gal-mo{display:inline-block;margin-left:12px;padding:1px 9px;border:1px solid #cfcfcf;border-radius:999px;font-size:11px;letter-spacing:.06em;text-transform:none;color:#4a4a4a}
+.how{display:grid;gap:8px;margin:clamp(18px,2.4vw,26px) 0 0;padding:0;list-style:none;font-size:13.5px;line-height:1.7;color:#4a4a4a}
+.how li{display:flex;align-items:baseline;gap:12px}
+.how b{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:5.6em;min-height:28px;padding:0 12px;border-radius:999px;font-weight:500;font-size:12.5px}
+.how .on{background:#0a0a0a;color:#fff;border:1px solid #0a0a0a}
+.how .off{border:1px solid #cfcfcf;color:#0a0a0a}
+.how-note{margin:10px 0 0;font-size:13.5px;line-height:1.8;color:#6e6e6e}
 </style>
 </head>
 <body>
@@ -80,248 +86,170 @@
       <div class="wrap">
         <p class="hero-kicker label">見本</p>
         <h1 class="jp" style="font-size:clamp(28px,5.4vw,60px)">お店ごとに、<br>別のページを作ります。</h1>
-        <p class="hero-lead jp">どれも架空のお店・施設で作った見本です。業種が違えば、載せる情報も見た目も変わります。同じ型に流し込んだものではありません。動きの多いもの・少ないもの・動かないものの3つに分けて並べています。スマホでご覧ください。</p>
-        <ul class="tier-nav" aria-label="動きの量で選ぶ">
-          <li><a href="#more">動き多め<span>10</span></a></li>
-          <li><a href="#less">動き少し<span>5</span></a></li>
-          <li><a href="#none">動きなし<span>2</span></a></li>
+        <p class="hero-lead jp">どれも架空のお店・施設で作った見本です。業種が違えば、載せる情報も見た目も変わります。同じ型に流し込んだものではありません。スマホでご覧ください。</p>
+        <!-- how:start -->
+        <ul class="how jp">
+          <li><b class="on">動きあり</b><span>スクロールに合わせて写真や文字が動くページ</span></li>
+          <li><b class="off">動きなし</b><span>同じ内容を、動かさずに見せるページ</span></li>
         </ul>
+        <p class="how-note jp">どの見本も両方で見られます。開いたあとは、画面左下のボタンで切り替えられます。</p>
+        <ul class="tier-nav" aria-label="業種で選ぶ">
+          <li><a href="#eat">食べる・飲む<span>7</span></a></li>
+          <li><a href="#stay">泊まる・温まる<span>4</span></a></li>
+          <li><a href="#do">体験・サービス<span>4</span></a></li>
+          <li><a href="#shop">買う<span>2</span></a></li>
+        </ul>
+        <!-- how:end -->
       </div>
     </section>
 
+<!-- gal:start（gallery2.py が作る。手で書き換えない） -->
     <section class="sec" style="padding-top:clamp(28px,3.4vw,44px)">
       <div class="wrap">
-        <div class="tier" id="more">
+        <div class="tier" id="eat">
           <p class="tier-no">01</p>
-          <h2 class="tier-h jp">動きの多いページ<span class="tier-n">10店</span></h2>
-          <p class="tier-lead jp">スクロールに合わせて写真が流れたり、画面に留まったまま場面が切り替わったりします。</p>
+          <h2 class="tier-h jp">食べる・飲む<span class="tier-n">7店</span></h2>
         </div>
         <ul class="gal">
-
           <li>
-            <a href="./sushi-shiranami/">
-              <span class="gal-img"><img src="thumb/sushi.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">鮨店</span>
-              <span class="gal-name jp">鮨 しらなみ</span>
-              <span class="gal-note jp">おまかせ一本の流れを、横に流れる五つの場面で見せるページ。右に写真が残り、左で文が進みます。二部制の時間、予約の開始日、キャンセル料まで。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/sushi.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">鮨店</span>
+            <h3 class="gal-name jp">鮨 しらなみ</h3>
+            <p class="gal-note jp">おまかせ一本の流れを、横に流れる五つの場面で見せるページ。右に写真が残り、左で文が進みます。二部制の時間、予約の開始日、キャンセル料まで。</p>
+            <p class="gal-btns"><a class="gal-b" href="./sushi-shiranami/?motion=on" aria-label="鮨 しらなみを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./sushi-shiranami/?motion=off" aria-label="鮨 しらなみを動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./sake-marusan/">
-              <span class="gal-img"><img src="thumb/sake.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">立ち飲み・酒屋</span>
-              <span class="gal-name jp">角打ち まるさん</span>
-              <span class="gal-note jp">はじめての角打ちの手順を三つで。傾いた大きな札が重なって入り、とっくりのキャラクターが動きます。味を五つの印から指差しで選べます。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/ramen.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">ラーメン</span>
+            <h3 class="gal-name jp">青竹 とみや</h3>
+            <p class="gal-note jp">券売機の図が動いて、お札を入れてから席に着くまでを見せるページ。麺の量も棒で示しています。</p>
+            <p class="gal-btns"><a class="gal-b" href="./ramen-sano/?motion=on" aria-label="青竹 とみやを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./ramen-sano/?motion=off" aria-label="青竹 とみやを動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./ramen-sano/">
-              <span class="gal-img"><img src="thumb/ramen.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">ラーメン</span>
-              <span class="gal-name jp">青竹 とみや</span>
-              <span class="gal-note jp">券売機の図が動いて、お札を入れてから席に着くまでを見せるページ。麺の量も棒で示しています。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/izakaya.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">居酒屋</span>
+            <h3 class="gal-name jp">居酒屋 大松</h3>
+            <p class="gal-note jp">品書きに値段と量の目安を添えたページ。お通しのこと、宴会コース、支払い方法まで、初めての方が席に着く前に知りたいことを載せています。</p>
+            <p class="gal-btns"><a class="gal-b" href="./izakaya-daimatsu/?motion=on" aria-label="居酒屋 大松を動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./izakaya-daimatsu/?motion=off" aria-label="居酒屋 大松を動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./coffee-mizunara/">
-              <span class="gal-img"><img src="thumb/coffee.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">カフェ・焙煎所</span>
-              <span class="gal-name jp">焙煎所 みずなら</span>
-              <span class="gal-note jp">豆の産地と焙煎度、Wi-Fiや電源のあるなし。画面に留まったまま、豆の色が生豆から深煎りへ変わります。地の色も、焙煎のように緑から濃い茶色へ。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/sake.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">立ち飲み・酒屋</span>
+            <h3 class="gal-name jp">角打ち まるさん</h3>
+            <p class="gal-note jp">はじめての角打ちの手順を三つで。傾いた大きな札が重なって入り、とっくりのキャラクターが動きます。味を五つの印から指差しで選べます。</p>
+            <p class="gal-btns"><a class="gal-b" href="./sake-marusan/?motion=on" aria-label="角打ち まるさんを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./sake-marusan/?motion=off" aria-label="角打ち まるさんを動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./onsen-akagane/">
-              <span class="gal-img"><img src="thumb/onsen.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">日帰り温泉・サウナ</span>
-              <span class="gal-name jp">湯処 あかがね</span>
-              <span class="gal-note jp">料金、入浴の手順、刺青のきまり。開くと紅葉が画面のふちに舞い込んで、谷の写真が現れます。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/coffee.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">カフェ・焙煎所</span>
+            <h3 class="gal-name jp">焙煎所 みずなら</h3>
+            <p class="gal-note jp">豆の産地と焙煎度、Wi-Fiや電源のあるなし。画面に留まったまま、豆の色が生豆から深煎りへ変わります。地の色も、焙煎のように緑から濃い茶色へ。</p>
+            <p class="gal-btns"><a class="gal-b" href="./coffee-mizunara/?motion=on" aria-label="焙煎所 みずならを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./coffee-mizunara/?motion=off" aria-label="焙煎所 みずならを動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./camp-karamatsu/">
-              <span class="gal-img"><img src="thumb/camp.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">キャンプ場</span>
-              <span class="gal-name jp">からまつ湖キャンプ場</span>
-              <span class="gal-note jp">「泊まる・食べる・遊ぶ」が画面に留まったまま切り替わるページ。散らばった写真、レンタルの値段、場内のきまり、駅からの送迎まで。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/wacafe.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">和カフェ・甘味処</span>
+            <h3 class="gal-name jp">茶寮 ひとは</h3>
+            <p class="gal-note jp">予約を取らないお店なので、曜日と時間ごとの混み具合と、待ち方を先に伝えるページ。茶道の作法がいらないことも書いています。</p>
+            <p class="gal-btns"><a class="gal-b" href="./saryo-hitoha/?motion=on" aria-label="茶寮 ひとはを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./saryo-hitoha/?motion=off" aria-label="茶寮 ひとはを動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./kimono-hiyori/">
-              <span class="gal-img"><img src="thumb/kimono.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">着物レンタル</span>
-              <span class="gal-name jp">着物 ひより</span>
-              <span class="gal-note jp">プランごとの料金と含まれるもの、着付けにかかる時間、返却の時刻。円い写真がスクロールで大きく開き、桜・紅葉・雪の写真が画面に留まったまま横へ流れます。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/yuba.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">食事処・甘味</span>
+            <h3 class="gal-name jp">湯波茶屋 すぎもと</h3>
+            <p class="gal-note jp">品ごとのアレルギーの表と、宗教上の制限。湯気のような白い霧の中に、縦書きの屋号を置いたページ。</p>
+            <p class="gal-btns"><a class="gal-b" href="./yuba-chaya/?motion=on" aria-label="湯波茶屋 すぎもとを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./yuba-chaya/?motion=off" aria-label="湯波茶屋 すぎもとを動きなしで見る">動きなしで見る</a></p>
           </li>
-
-          <li>
-            <a href="./pottery-class/">
-              <span class="gal-img"><img src="thumb/pottery.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">陶芸などの体験</span>
-              <span class="gal-name jp">益子 ろくろ場</span>
-              <span class="gal-note jp">2つのプランを並べて比べられるページ。当日の90分は、ろくろの上の土が器に変わっていく絵と一緒に。届くまでの2〜3か月は、器が線の上を進む図で伝えています。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
-          </li>
-
-          <li>
-            <a href="./ichigo-farm/">
-              <span class="gal-img"><img src="thumb/ichigo.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">いちご狩り・観光農園</span>
-              <span class="gal-name jp">八幡いちご園</span>
-              <span class="gal-note jp">30分の持ち時間を、針が回る時計で見せるページ。持ち帰りができないこと、品種が日替わりであることを先に伝えます。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
-          </li>
-
-          <li>
-            <a href="./knife-kogetsu/">
-              <span class="gal-img"><img src="thumb/knife.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">包丁店</span>
-              <span class="gal-name jp">包丁処 鋼月</span>
-              <span class="gal-note jp">用途から選べる四本と、名入れ・研ぎ直し・免税。飛行機に乗るときの注意も載せています。傾いた写真が横に流れ、半円の写真から始まります。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
-          </li>
-
         </ul>
-
-        <div class="tier" id="less">
+        <div class="tier" id="stay">
           <p class="tier-no">02</p>
-          <h2 class="tier-h jp">動きの少ないページ<span class="tier-n">5店</span></h2>
-          <p class="tier-lead jp">写真や文字が静かに現れる程度の動きです。</p>
+          <h2 class="tier-h jp">泊まる・温まる<span class="tier-n">4店</span></h2>
         </div>
         <ul class="gal">
-
           <li>
-            <a href="./izakaya-daimatsu/">
-              <span class="gal-img"><img src="thumb/izakaya.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">居酒屋</span>
-              <span class="gal-name jp">居酒屋 大松</span>
-              <span class="gal-note jp">品書きに値段と量の目安を添えたページ。お通しのこと、宴会コース、支払い方法まで、初めての方が席に着く前に知りたいことを載せています。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/kiritomo.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">温泉旅館</span>
+            <h3 class="gal-name jp">旅館 霧灯</h3>
+            <p class="gal-note jp">部屋ごとの料金、貸切風呂と刺青のこと、到着から出発までの流れ。六部屋だけの静かな宿を、写真と余白で見せたページ。</p>
+            <p class="gal-btns"><a class="gal-b" href="./ryokan-kiritomo/?motion=on" aria-label="旅館 霧灯を動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./ryokan-kiritomo/?motion=off" aria-label="旅館 霧灯を動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./saryo-hitoha/">
-              <span class="gal-img"><img src="thumb/wacafe.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">和カフェ・甘味処</span>
-              <span class="gal-name jp">茶寮 ひとは</span>
-              <span class="gal-note jp">予約を取らないお店なので、曜日と時間ごとの混み具合と、待ち方を先に伝えるページ。茶道の作法がいらないことも書いています。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/ryokan.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">民宿・小さな宿</span>
+            <h3 class="gal-name jp">茅野や</h3>
+            <p class="gal-note jp">一泊の時間割を背骨にしたページ。時刻ごとに帯の色が昼から夜、朝へと変わり、太陽の印が月に変わります。</p>
+            <p class="gal-btns"><a class="gal-b" href="./ryokan-kayano/?motion=on" aria-label="茅野やを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./ryokan-kayano/?motion=off" aria-label="茅野やを動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./yuba-chaya/">
-              <span class="gal-img"><img src="thumb/yuba.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">食事処・甘味</span>
-              <span class="gal-name jp">湯波茶屋 すぎもと</span>
-              <span class="gal-note jp">品ごとのアレルギーの表と、宗教上の制限。湯気のような白い霧の中に、縦書きの屋号を置いたページ。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/onsen.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">日帰り温泉・サウナ</span>
+            <h3 class="gal-name jp">湯処 あかがね</h3>
+            <p class="gal-note jp">料金、入浴の手順、刺青のきまり。開くと紅葉が画面のふちに舞い込んで、谷の写真が現れます。</p>
+            <p class="gal-btns"><a class="gal-b" href="./onsen-akagane/?motion=on" aria-label="湯処 あかがねを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./onsen-akagane/?motion=off" aria-label="湯処 あかがねを動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./ryokan-kiritomo/">
-              <span class="gal-img"><img src="thumb/kiritomo.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">温泉旅館</span>
-              <span class="gal-name jp">旅館 霧灯</span>
-              <span class="gal-note jp">部屋ごとの料金、貸切風呂と刺青のこと、到着から出発までの流れ。六部屋だけの静かな宿を、写真と余白で見せたページ。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/camp.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">キャンプ場</span>
+            <h3 class="gal-name jp">からまつ湖キャンプ場</h3>
+            <p class="gal-note jp">「泊まる・食べる・遊ぶ」が画面に留まったまま切り替わるページ。散らばった写真、レンタルの値段、場内のきまり、駅からの送迎まで。</p>
+            <p class="gal-btns"><a class="gal-b" href="./camp-karamatsu/?motion=on" aria-label="からまつ湖キャンプ場を動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./camp-karamatsu/?motion=off" aria-label="からまつ湖キャンプ場を動きなしで見る">動きなしで見る</a></p>
           </li>
-
-          <li>
-            <a href="./ryokan-kayano/">
-              <span class="gal-img"><img src="thumb/ryokan.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">民宿・小さな宿</span>
-              <span class="gal-name jp">茅野や</span>
-              <span class="gal-note jp">一泊の時間割を背骨にしたページ。時刻ごとに帯の色が昼から夜、朝へと変わり、太陽の印が月に変わります。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
-          </li>
-
         </ul>
-
-        <div class="tier" id="none">
+        <div class="tier" id="do">
           <p class="tier-no">03</p>
-          <h2 class="tier-h jp">動きのないページ<span class="tier-n">2店</span></h2>
-          <p class="tier-lead jp">動きはありません。文字と写真だけで見せます。</p>
+          <h2 class="tier-h jp">体験・サービス<span class="tier-n">4店</span></h2>
         </div>
         <ul class="gal">
-
           <li>
-            <a href="./mashiko-utsuwa/">
-              <span class="gal-img"><img src="thumb/utsuwa.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">土産物・工芸品</span>
-              <span class="gal-name jp">器 土と灰</span>
-              <span class="gal-note jp">品物の寸法と値段、海外への発送、免税の有無。器を一点ずつ台帳のように並べた、静かなページ。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/kimono.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">着物レンタル</span>
+            <h3 class="gal-name jp">着物 ひより</h3>
+            <p class="gal-note jp">プランごとの料金と含まれるもの、着付けにかかる時間、返却の時刻。円い写真がスクロールで大きく開き、桜・紅葉・雪の写真が画面に留まったまま横へ流れます。</p>
+            <p class="gal-btns"><a class="gal-b" href="./kimono-hiyori/?motion=on" aria-label="着物 ひよりを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./kimono-hiyori/?motion=off" aria-label="着物 ひよりを動きなしで見る">動きなしで見る</a></p>
           </li>
-
           <li>
-            <a href="./salon-kuon/">
-              <span class="gal-img"><img src="thumb/salon.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
-              <span class="gal-kind">美容室</span>
-              <span class="gal-name jp">KUON</span>
-              <span class="gal-note jp">料金より先に「日本語が話せなくても大丈夫」を置いたページ。髪の長さを指差しで伝えられる図があります。</span>
-              <span class="gal-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
+            <span class="gal-img"><img src="thumb/pottery.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">陶芸などの体験</span>
+            <h3 class="gal-name jp">益子 ろくろ場</h3>
+            <p class="gal-note jp">2つのプランを並べて比べられるページ。当日の90分は、ろくろの上の土が器に変わっていく絵と一緒に。届くまでの2〜3か月は、器が線の上を進む図で伝えています。</p>
+            <p class="gal-btns"><a class="gal-b" href="./pottery-class/?motion=on" aria-label="益子 ろくろ場を動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./pottery-class/?motion=off" aria-label="益子 ろくろ場を動きなしで見る">動きなしで見る</a></p>
           </li>
-
+          <li>
+            <span class="gal-img"><img src="thumb/ichigo.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">いちご狩り・観光農園</span>
+            <h3 class="gal-name jp">八幡いちご園</h3>
+            <p class="gal-note jp">30分の持ち時間を、針が回る時計で見せるページ。持ち帰りができないこと、品種が日替わりであることを先に伝えます。</p>
+            <p class="gal-btns"><a class="gal-b" href="./ichigo-farm/?motion=on" aria-label="八幡いちご園を動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./ichigo-farm/?motion=off" aria-label="八幡いちご園を動きなしで見る">動きなしで見る</a></p>
+          </li>
+          <li>
+            <span class="gal-img"><img src="thumb/salon.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">美容室</span>
+            <h3 class="gal-name jp">KUON</h3>
+            <p class="gal-note jp">料金より先に「日本語が話せなくても大丈夫」を置いたページ。髪の長さを指差しで伝えられる図があります。</p>
+            <p class="gal-btns"><a class="gal-b" href="./salon-kuon/?motion=on" aria-label="KUONを動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./salon-kuon/?motion=off" aria-label="KUONを動きなしで見る">動きなしで見る</a></p>
+          </li>
         </ul>
-
+        <div class="tier" id="shop">
+          <p class="tier-no">04</p>
+          <h2 class="tier-h jp">買う<span class="tier-n">2店</span></h2>
+        </div>
+        <ul class="gal">
+          <li>
+            <span class="gal-img"><img src="thumb/knife.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">包丁店</span>
+            <h3 class="gal-name jp">包丁処 鋼月</h3>
+            <p class="gal-note jp">用途から選べる四本と、名入れ・研ぎ直し・免税。飛行機に乗るときの注意も載せています。傾いた写真が横に流れ、半円の写真から始まります。</p>
+            <p class="gal-btns"><a class="gal-b" href="./knife-kogetsu/?motion=on" aria-label="包丁処 鋼月を動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./knife-kogetsu/?motion=off" aria-label="包丁処 鋼月を動きなしで見る">動きなしで見る</a></p>
+          </li>
+          <li>
+            <span class="gal-img"><img src="thumb/utsuwa.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span>
+            <span class="gal-kind">土産物・工芸品</span>
+            <h3 class="gal-name jp">器 土と灰</h3>
+            <p class="gal-note jp">品物の寸法と値段、海外への発送、免税の有無。器を一点ずつ台帳のように並べた、静かなページ。</p>
+            <p class="gal-btns"><a class="gal-b" href="./mashiko-utsuwa/?motion=on" aria-label="器 土と灰を動きありで見る">動きありで見る</a><a class="gal-b is-off" href="./mashiko-utsuwa/?motion=off" aria-label="器 土と灰を動きなしで見る">動きなしで見る</a></p>
+          </li>
+        </ul>
+<!-- gal:end -->
         <p class="jp" style="margin:clamp(30px,3.6vw,44px) 0 0;font-size:14.5px;line-height:1.95;color:#6e6e6e">お探しの業種がまだない場合は、<a href="../#contact" style="text-decoration:underline;text-underline-offset:4px">ご連絡</a>ください。先にその業種でお作りします。飲食店以外も承っています。</p>
         <ul class="gal-soon">
           <li>観光ツアー</li>
@@ -346,13 +274,13 @@
       <div class="foot-grid">
         <nav class="fcol" aria-label="見本">
           <span class="label">見本</span>
-          <a href="./izakaya-daimatsu/">居酒屋 大松</a>
           <a href="./sushi-shiranami/">鮨 しらなみ</a>
+          <a href="./ramen-sano/">青竹 とみや</a>
+          <a href="./izakaya-daimatsu/">居酒屋 大松</a>
           <a href="./sake-marusan/">角打ち まるさん</a>
+          <a href="./coffee-mizunara/">焙煎所 みずなら</a>
           <a href="./saryo-hitoha/">茶寮 ひとは</a>
           <a href="./yuba-chaya/">湯波茶屋 すぎもと</a>
-          <a href="./ramen-sano/">青竹 とみや</a>
-          <a href="./coffee-mizunara/">焙煎所 みずなら</a>
           <a href="./ryokan-kiritomo/">旅館 霧灯</a>
           <a href="./ryokan-kayano/">茅野や</a>
           <a href="./onsen-akagane/">湯処 あかがね</a>
@@ -360,9 +288,9 @@
           <a href="./kimono-hiyori/">着物 ひより</a>
           <a href="./pottery-class/">益子 ろくろ場</a>
           <a href="./ichigo-farm/">八幡いちご園</a>
-          <a href="./mashiko-utsuwa/">器 土と灰</a>
-          <a href="./knife-kogetsu/">包丁処 鋼月</a>
           <a href="./salon-kuon/">KUON</a>
+          <a href="./knife-kogetsu/">包丁処 鋼月</a>
+          <a href="./mashiko-utsuwa/">器 土と灰</a>
         </nav>
         <nav class="fcol" aria-label="ご案内">
           <span class="label">ご案内</span>
