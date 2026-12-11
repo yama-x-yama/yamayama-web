@@ -224,33 +224,31 @@ button{font:inherit}
   .mq i{flex:none;width:9px;height:9px;margin:0 clamp(26px,4vw,54px);background:var(--gold);rotate:45deg}
   @keyframes mq{to{transform:translateX(-25%)}}
 
-  /* お品書き：画面に留まり、スクロールで一品ずつ。次の写真が下から開いて前の写真を覆う */
-  .pin{--p:0;height:calc(100svh + 2000px)}
-  .pin-in{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;padding:18px 0 62px}
-  .pin .head{margin-bottom:14px}
-  .pin .lede{margin:0 0 12px}
-  .pin .menu{display:block;position:relative;flex:1;min-height:0;counter-reset:d}
-  .pin .dish{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;counter-increment:d;pointer-events:none}
-  .pin .dish.on{pointer-events:auto}
-  .pin .dish::before{content:"0" counter(d) " / 04";font:italic 500 17px/1.6 var(--gar);letter-spacing:.14em;color:#b08c58}
-  .pin .dish img{height:auto;aspect-ratio:4/3;max-height:max(120px,calc(100svh - 470px));clip-path:inset(100% 0 0 0);scale:1.06;transition:clip-path 1.4s cubic-bezier(.65,0,.2,1),scale 2.4s cubic-bezier(.22,.7,.18,1)}
-  .pin .dish.on img,.pin .dish.past img{clip-path:inset(0);scale:1}
+  /* お品書き：四品を横に並べ、品名のタブを押す／左右にスワイプで一品ずつ見る（画面には留めない）。写真は初めて見るときに下から開く */
+  .pin{--p:0}
+  .ptabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px}
+  .ptabs::-webkit-scrollbar{display:none}
+  .ptabs button{flex:none;padding:12px 1px 9px;border:0;border-bottom:1px solid transparent;background:none;color:#bdb8ad;font:inherit;font-size:14px;line-height:1.5;letter-spacing:.1em;cursor:pointer;transition:color .3s,border-color .3s}
+  .ptabs button[aria-selected="true"]{color:#f1efe9;border-bottom-color:#b08c58}
+  .pin .menu{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;counter-reset:d}
+  .pin .menu::-webkit-scrollbar{display:none}
+  .pin .dish{flex:0 0 100%;min-width:0;scroll-snap-align:start;counter-increment:d}
+  .pin .dish::before{content:"0" counter(d) " / 04";display:block;margin-bottom:6px;font:italic 500 17px/1.6 var(--gar);letter-spacing:.14em;color:#b08c58}
+  .pin .dish img{clip-path:inset(100% 0 0 0);scale:1.06;transition:clip-path 1.4s cubic-bezier(.65,0,.2,1),scale 2.4s cubic-bezier(.22,.7,.18,1)}
+  .pin .dish.seen img{clip-path:inset(0);scale:1}
   .pin .dish::before,.pin .dish > :not(img){opacity:0;translate:0 14px;transition:opacity .35s ease,translate .35s ease}
-  .pin .dish.on::before,.pin .dish.on > :not(img){opacity:1;translate:none;transition:opacity 1s cubic-bezier(.22,.7,.18,1) .45s,translate 1s cubic-bezier(.22,.7,.18,1) .45s}
-  .pin .dish.on > p{opacity:.88;transition-delay:.6s}
-  .pin .dish.on > .tags{transition-delay:.75s}
-  .pin-ui{display:flex;align-items:center;gap:14px;margin-top:12px}
+  .pin .dish.on::before,.pin .dish.on > :not(img){opacity:1;translate:none;transition:opacity .8s cubic-bezier(.22,.7,.18,1) .15s,translate .8s cubic-bezier(.22,.7,.18,1) .15s}
+  .pin .dish.on > p{opacity:.88;transition-delay:.25s}
+  .pin .dish.on > .tags{transition-delay:.35s}
+  .pin-ui{display:flex;align-items:center;gap:14px;margin-top:22px}
   .pin-ui i{flex:none;width:9px;height:9px;rotate:45deg;border:1px solid #b08c58;transition:background .6s ease}
   .pin-ui i.on{background:#b08c58}
   .pin-ui span{position:relative;flex:1;height:1px;background:rgba(255,255,255,.22)}
   .pin-ui span::after{content:"";position:absolute;inset:0;background:#b08c58;transform-origin:0 50%;transform:scaleX(var(--p))}
-  @media (min-width:1000px){.pin-in{padding:84px 0 62px}}
   @media (min-width:760px){
-    .pin .head{margin-bottom:22px}
-    .pin .lede{margin:0 0 20px}
     .pin .dish{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:clamp(32px,5vw,64px);align-items:start}
-    .pin .dish img{grid-column:1;grid-row:1/-1;align-self:center;max-height:max(160px,calc(100svh - 330px))}
-    .pin .dish::before{grid-column:2;grid-row:2;font-size:20px}
+    .pin .dish img{grid-column:1;grid-row:1/-1;align-self:center}
+    .pin .dish::before{grid-column:2;grid-row:2;margin-bottom:0;font-size:20px}
     .pin .dish .row{grid-column:2;grid-row:3}
     .pin .dish > p{grid-column:2;grid-row:4}
     .pin .dish .tags{grid-column:2;grid-row:5}
@@ -297,7 +295,7 @@ button{font:inherit}
 
 <section class="band" id="menu">
   <div class="w sec">
-   <div class="pin" data-sp="pin"><div class="pin-in">
+   <div class="pin"><div class="pin-in">
     <div class="head"><span class="dia"><span>2</span></span><div><h2 data-k="h_menu">お品書き</h2><span class="en">Menu</span></div></div>
     <p class="lede" data-k="menu_lede">税込価格です。食材はその日の仕入れで変わることがあります。</p>
     <div class="menu">
@@ -423,7 +421,24 @@ document.getElementById("copy").addEventListener("click",e=>{
   const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -10% 0px"});
   RV.forEach(n=>io.observe(n));
   /* スクロールの進み具合：data-sp に --p（0〜1）、html に --sy */
-  const pin=document.querySelector(".pin"), dishes=$$(".dish",pin), dots=$$(".pin-ui i",pin);
+  const pin=document.querySelector(".pin"), box=pin.querySelector(".menu"), dishes=$$(".dish",pin), dots=$$(".pin-ui i",pin);
+  /* お品書き：品名のタブを押すとその品へ横に送る。横スクロールの位置に合わせて、タブ・印・線を替える */
+  const ptabs=document.createElement("div"); ptabs.className="ptabs"; ptabs.setAttribute("role","tablist");
+  dishes.forEach((d,i)=>{ const src=d.querySelector("h3"), b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected","false");
+    b.dataset.k=src.dataset.k; b.textContent=src.textContent;
+    b.addEventListener("click",()=>box.scrollTo({left:d.offsetLeft-dishes[0].offsetLeft,behavior:"smooth"})); ptabs.appendChild(b); });
+  box.before(ptabs);
+  function step(force){
+    const x=box.scrollLeft, max=Math.max(1,box.scrollWidth-box.clientWidth), s=Math.max(0,Math.min(dishes.length-1,Math.round(x/Math.max(1,box.clientWidth))));
+    pin.style.setProperty("--p",Math.min(1,x/max).toFixed(4));
+    if(!force && pin.dataset.step===String(s)) return; pin.dataset.step=String(s);
+    dishes.forEach((d,i)=>{ d.classList.toggle("on",i===s); if(i===s) d.classList.add("seen"); });
+    dots.forEach((d,i)=>d.classList.toggle("on",i<=s));
+    [...ptabs.children].forEach((b,i)=>b.setAttribute("aria-selected",String(i===s)));
+    const tb=ptabs.children[s]; ptabs.scrollTo({left:tb.offsetLeft-ptabs.children[0].offsetLeft,behavior:"smooth"});
+  }
+  let bq=false; box.addEventListener("scroll",()=>{ if(!bq){ bq=true; requestAnimationFrame(()=>{ bq=false; step(); }); } },{passive:true});
+  $$("#lb button").forEach(b=>b.addEventListener("click",()=>step(true)));
   dishes.forEach(d=>{ const im=d.querySelector("img"); if(im) im.loading="eager"; });
   const SP=$$("[data-sp]");
   function tick(){
@@ -433,10 +448,7 @@ document.getElementById("copy").addEventListener("click",e=>{
       n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4));
       if(!isPin && r.top<vh*.9 && n.classList.contains("px")) n.classList.add("in"); }
     document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
-    const s=Math.min(dishes.length-1,Math.floor((parseFloat(pin.style.getPropertyValue("--p"))||0)*dishes.length));
-    if(pin.dataset.step!==String(s)){ pin.dataset.step=String(s);
-      dishes.forEach((d,i)=>{ d.classList.toggle("on",i===s); d.classList.toggle("past",i<s); });
-      dots.forEach((d,i)=>d.classList.toggle("on",i<=s)); }
+    step();
   }
   let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
   addEventListener("resize",tick); addEventListener("load",tick); tick();

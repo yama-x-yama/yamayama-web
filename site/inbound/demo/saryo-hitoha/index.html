@@ -242,22 +242,22 @@ button{font:inherit}
   .flow{--p:0}
   .flow-t{translate:calc(var(--p) * -220px) 0}
 
-  /* 品書き：画面に留まり、6品がスクロールで1品ずつ切り替わる */
-  .pin{--p:0;height:calc(100svh + 2100px)}
-  .pin-in{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding-bottom:84px}
+  /* 品書き：6品を横に並べ、品名のタブを押す／左右にスワイプで見る（画面には留めない）。番号と線は見ている品に合わせる */
+  .pin{--p:0}
+  .pin-in{display:flex;flex-direction:column;gap:18px;margin-top:32px}
+  .ptabs{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;margin:0 -24px;padding:0 24px}
+  .ptabs::-webkit-scrollbar{display:none}
+  .ptabs button{flex:none;padding:12px 1px 9px;border:0;border-bottom:1px solid transparent;background:none;font:500 13px/1.5 var(--serif);color:var(--sub);cursor:pointer;transition:color .3s,border-color .3s}
+  .ptabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--moss)}
   .pin-ui{display:flex;align-items:center;gap:12px;font:500 19px/1 var(--lat);letter-spacing:.2em;color:var(--moss)}
   .pin-ui svg{flex:none;width:22px;height:22px;transform-origin:15% 85%;animation:mo-sway 4.6s ease-in-out infinite alternate}
   @keyframes mo-sway{from{transform:rotate(-9deg)}to{transform:rotate(10deg) translateY(-1px)}}
   .pin-bar{flex:1;height:1px;background:var(--line);overflow:clip}
   .pin-bar i{display:block;height:100%;background:var(--moss);transform-origin:left;transform:scaleX(var(--p))}
-  .pin .cards{display:grid;overflow:visible;scroll-snap-type:none;margin:0;padding:0}
-  .pin .card{grid-area:1/1;min-width:0}
-  .pin .card img{max-height:calc(100svh - 320px);clip-path:inset(100% 0 0 0);transition:clip-path 1.3s cubic-bezier(.65,0,.2,1)}
-  .pin .card.on img,.pin .card.past img{clip-path:inset(0)}
-  .pin .card .card-b,.pin .card p{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .7s ease}
-  .pin .card.on .card-b,.pin .card.on p{opacity:1;transform:none;transition:opacity .9s ease .45s,transform 1.1s cubic-bezier(.22,.7,.18,1) .45s}
-  .pin .card.on p{transition-delay:.6s}
-  .pin .hint{display:none}
+  .pin .cards{margin-top:0}
+  .pin .card{opacity:.45;transition:opacity .6s ease}
+  .pin .card.on{opacity:1}
+  .pin .hint{margin-top:-8px}
 
   /* アーチの写真：上から開き、枠の中でゆっくり動く */
   .archimg[data-sp]{--p:0}
@@ -269,7 +269,7 @@ button{font:inherit}
   .busy-row.io .bar-v i{transform:scaleX(0);transition:transform 2s cubic-bezier(.22,.7,.18,1) var(--d,0ms)}
   .busy-row.io.in .bar-v i{transform:scaleX(var(--v))}
 }
-@media (prefers-reduced-motion:no-preference) and (min-width:1000px){.pin-in{padding-bottom:0}}
+@media (prefers-reduced-motion:no-preference) and (min-width:1000px){.ptabs{margin:0 -40px;padding:0 40px}}
 </style>
 </head>
 <body>
@@ -313,7 +313,7 @@ button{font:inherit}
     <section class="sec" id="menu" style="padding-top:0">
       <span class="lat">MENU</span>
       <h2 class="vt"><span data-k="h_menu">品書き</span></h2>
-      <div class="pin" data-sp="pin"><div class="pin-in">
+      <div class="pin"><div class="pin-in">
       <div class="pin-ui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21C3 10 10 3 21 3C21 14 14 21 3 21ZM3 21L14 10" fill="none" stroke="#6b7536" stroke-width="1.2" stroke-linejoin="round"/></svg><b class="pin-n">01</b><span class="pin-bar"><i></i></span><span>06</span></div>
       <div class="cards">
         <article class="card"><img src="img/02-matcha.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m1">抹茶と生菓子</b><span class="pr">¥1,200</span></div><p data-k="m1d">生菓子は毎月かわります</p></article>
@@ -595,12 +595,26 @@ apply(firstLang());
   $(".vt").forEach(v=>{ v.__t=[v,...v.children]; });
   $(".archimg").forEach(a=>{ const h=a.parentElement; h.__t=[...(h.__t||[]),a]; io.observe(h); });
   $(".fade,.rv,.vt,.busy-row").forEach(n=>io.observe(n));
-  /* 品書き：留まっているあいだ、進み具合で品を切り替える */
-  const pin=document.querySelector(".pin"), cards=pin?[...pin.querySelectorAll(".card")]:[], num=pin&&pin.querySelector(".pin-n"); let last=-1;
+  /* 品書き：品名のタブを押すとその品へ横に送る。横スクロールの位置に合わせて、タブ・番号・線を替える */
+  const pin=document.querySelector(".pin"), box=pin&&pin.querySelector(".cards"), cards=pin?[...pin.querySelectorAll(".card")]:[], num=pin&&pin.querySelector(".pin-n"); let last=-1;
+  const ptabs=document.createElement("div");
+  if(pin){ ptabs.className="ptabs"; ptabs.setAttribute("role","tablist");
+    cards.forEach((c,i)=>{ const src=c.querySelector(".card-b b"), b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected","false");
+      b.dataset.k=src.dataset.k; b.textContent=src.textContent;
+      b.addEventListener("click",()=>box.scrollTo({left:Math.min(left(i),box.scrollWidth-box.clientWidth),behavior:"smooth"})); ptabs.appendChild(b); });
+    pin.querySelector(".pin-in").prepend(ptabs);
+    let bq=false; box.addEventListener("scroll",()=>{ if(!bq){ bq=true; requestAnimationFrame(()=>{ bq=false; step(); }); } },{passive:true});
+    $(".lang button").forEach(b=>b.addEventListener("click",()=>{ last=-1; step(); }));
+  }
+  function left(i){ return cards[i].offsetLeft-cards[0].offsetLeft; }
   function step(){ if(!pin) return;
-    const p=parseFloat(pin.style.getPropertyValue("--p"))||0, s=Math.min(cards.length-1,Math.floor(p*cards.length));
+    const x=box.scrollLeft, max=Math.max(1,box.scrollWidth-box.clientWidth); let s=0;
+    if(x>=max-2) s=cards.length-1; else cards.forEach((c,i)=>{ if(Math.abs(left(i)-x)<Math.abs(left(s)-x)) s=i; });
+    pin.style.setProperty("--p",((1+(cards.length-1)*Math.min(1,x/max))/cards.length).toFixed(4));
     if(s===last) return; last=s; pin.dataset.step=String(s);
-    cards.forEach((c,i)=>{ c.classList.toggle("on",i===s); c.classList.toggle("past",i<s); });
+    cards.forEach((c,i)=>{ c.classList.toggle("on",i===s); });
+    [...ptabs.children].forEach((b,i)=>b.setAttribute("aria-selected",String(i===s)));
+    const tb=ptabs.children[s]; ptabs.scrollTo({left:tb.offsetLeft-ptabs.offsetLeft-24,behavior:"smooth"});
     num.textContent=String(s+1).padStart(2,"0"); }
   const SP=$("[data-sp]");
   function tick(){
