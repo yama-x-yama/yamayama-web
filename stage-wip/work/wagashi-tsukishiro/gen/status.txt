@@ -1,0 +1,10 @@
+p1-neri OK (workdir) sid=01a2613c-b9ec-7572-9222-51ebe6998b92
+p2-mizu OK (workdir) sid=01a2613c-b9dd-7d70-88c8-cd3b8040ff1c
+p3-monaka OK (workdir) sid=01a26143-0a37-7083-9d58-50998854817c
+p2b-mizu FAILED sid=01a26146-c45b-7ff2-b287-8a01ed9be6f9
+p4-nama OK (workdir) sid=01a26145-3013-7501-9370-dac795f55df7
+p5-higashi OK (workdir) sid=01a26147-7f8d-7ee1-8720-a1a8d060f536
+s1-pot OK (workdir) sid=01a26149-0e3e-76d0-b473-d4202bf8fc30
+s2-zairyo OK (workdir) sid=01a2614c-20d8-7860-b39f-61b5a22564e4
+s3-plate OK (workdir) sid=01a2614c-734b-7ff2-a1af-fe6bd27084ea
+p2b-mizu OK (workdir) sid=01a26152-d970-7240-b717-c702bf8de51d

@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の美容室「KUON」のデモサイトです。実在の店舗ではありません。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/01-interior.webp" fetchpriority="high">
+<title>KUON</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&amp;family=Roboto+Condensed:wght@700&amp;family=Lato:wght@300;700&amp;display=swap">
+<style>
+/* KUON — 見本：ラムネ 京都 美容室（projects/inbound-web/design/kuon-DESIGN.md）
+   動きのない見本。白地に温かい墨色の文字、写真は白黒、写真の外側に細い線の枠をずらして置く。
+   節の番号と名前は縦書きの細長い欧文（01 | TALK）、PCでは右端に縦のメニュー。余白を大きくとる。
+   「動きなし」ではスクロールしても何も動かない。「動きあり」の層はこの style の最後に足してある。 */
+:root{
+  --ink:#3c3835;--sub:#6e6763;--line:#b8a48e;--thin:#e4dfda;--bg:#fff;
+  --sans:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;
+  --cond:"Roboto Condensed","Noto Sans JP",sans-serif;
+  --lato:"Lato","Noto Sans JP",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/2.5 var(--sans);letter-spacing:.2em;-webkit-font-smoothing:antialiased}
+:lang(en) body,body:lang(en){letter-spacing:.04em;line-height:2}
+:lang(ko) body,body:lang(ko){font-family:var(--sans),"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:.04em;line-height:2.1}
+:lang(zh-Hant) body,body:lang(zh-Hant){font-family:var(--sans),"PingFang TC","Microsoft JhengHei",sans-serif}
+:lang(zh-Hans) body,body:lang(zh-Hans){font-family:var(--sans),"PingFang SC","Microsoft YaHei",sans-serif}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+p,h1,h2,h3{margin:0;font-weight:500}
+[hidden]{display:none!important}
+button{font:inherit}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.page{padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+@media (min-width:1000px){.page{padding:0 120px 0 60px}}
+.w{max-width:1040px;margin-inline:auto}
+
+/* 右の縦メニュー（PC）／上の帯（スマホ） */
+.rail{position:fixed;z-index:30;top:0;right:0;bottom:0;width:80px;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:40px 0 30px;border-left:1px solid var(--thin);background:#fff}
+.rail nav{display:flex;flex-direction:column;gap:22px;writing-mode:vertical-rl;font:700 13px/1 var(--lato);letter-spacing:.18em}
+.rail a{text-decoration:none}
+.rail a:hover{color:var(--line)}
+.rail .lang{flex-direction:column}
+@media (min-width:1000px){.rail{display:flex}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{font:300 30px/1 var(--lato);letter-spacing:.32em;text-decoration:none}
+.lang{display:flex;gap:2px}
+.lang button{padding:4px 7px;border:0;background:none;color:var(--sub);cursor:pointer;font:700 11.5px/1.3 var(--lato);letter-spacing:.06em;white-space:nowrap;border-bottom:1px solid transparent}
+.lang button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+@media (min-width:1000px){.top .lang{display:none}}
+
+/* 最初の画面 */
+.hero{display:grid;gap:40px;padding:30px 0 120px;align-items:center}
+@media (min-width:860px){.hero{grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);gap:70px}}
+.where{font:700 13px/1.6 var(--lato);letter-spacing:.16em;color:var(--sub)}
+.say{margin-top:22px;font-size:16px;line-height:2.5}
+.now{margin-top:30px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;line-height:1.7;letter-spacing:.1em}
+.now b{font:700 12px/1 var(--lato);letter-spacing:.14em;padding:6px 12px;border:1px solid var(--ink)}
+.now[data-s="open"] b{background:var(--ink);color:#fff}
+.frame{position:relative;margin:0 14px 14px 0}
+.frame::after{content:"";position:absolute;inset:14px -14px -14px 14px;border:1px solid var(--line);pointer-events:none}
+.frame img{position:relative;z-index:1;width:100%;aspect-ratio:3/2;object-fit:cover;filter:grayscale(1)}
+
+/* 節 */
+.sec{position:relative;display:grid;gap:30px;padding:90px 0 110px;border-top:1px solid var(--thin)}
+@media (min-width:860px){.sec{grid-template-columns:60px minmax(0,1fr);gap:40px}}
+.num{font:700 22px/1 var(--cond);letter-spacing:.1em;display:flex;align-items:center;gap:12px}
+.num::before{content:attr(data-n);}
+.num i{width:1px;height:18px;background:var(--ink)}
+@media (min-width:860px){.num{writing-mode:vertical-rl;align-items:center;gap:14px}.num i{width:18px;height:1px}}
+.sec h2{font-size:22px;line-height:1.8;letter-spacing:.2em}
+:lang(en) .sec h2,:lang(ko) .sec h2{letter-spacing:.04em}
+.lede{margin-top:18px;max-width:38em;color:var(--sub);font-size:14.5px}
+
+/* ことば */
+.talk{display:grid;gap:22px;margin-top:22px;max-width:40em}
+.heads{margin:46px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:640px}
+.heads li{text-align:center}
+.heads svg{display:block;width:100%;max-width:120px;margin:0 auto;border:1px solid var(--thin)}
+.heads b{display:block;margin-top:10px;font-size:15px;letter-spacing:.1em;line-height:1.5}
+.heads small{display:block;font:700 11px/1.4 var(--cond);letter-spacing:.14em;color:var(--sub)}
+
+/* 料金 */
+.menu{margin:30px 0 0;padding:0;list-style:none;max-width:640px}
+.menu li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--thin)}
+.menu b{font-size:15.5px;letter-spacing:.14em;font-weight:500}
+.menu .t{font:700 13px/1 var(--cond);letter-spacing:.1em;color:var(--sub)}
+.menu .y{font:300 22px/1 var(--lato);letter-spacing:.06em}
+.menu small{grid-column:1/-1;font-size:12.5px;line-height:1.7;color:var(--sub);letter-spacing:.08em}
+.menu small:empty{display:none}
+
+/* 担当 */
+.staff{display:grid;gap:22px;margin-top:30px}
+@media (min-width:760px){.staff{grid-template-columns:repeat(3,1fr)}}
+.person{padding:26px 22px;border:1px solid var(--thin)}
+.person .nm{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.person b{font:300 30px/1 var(--lato);letter-spacing:.1em}
+.person .r{font-size:12.5px;color:var(--sub);letter-spacing:.12em}
+.person p{margin-top:14px;font-size:13.5px;line-height:2.1;letter-spacing:.1em}
+.lg{display:flex;gap:6px;margin-top:14px}
+.lg span{padding:2px 8px;border:1px solid var(--line);font:700 11px/1.5 var(--cond);letter-spacing:.12em}
+
+/* 知っておいていただきたいこと */
+.rules{margin:30px 0 0;padding:0;list-style:none;display:grid;gap:0;max-width:760px;counter-reset:r}
+.rules li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 10px;padding:20px 0;border-bottom:1px solid var(--thin)}
+.rules li::before{counter-increment:r;content:counter(r,decimal-leading-zero);grid-row:1/3;font:700 18px/1.6 var(--cond);color:var(--line)}
+.rules b{font-size:15.5px;letter-spacing:.14em;font-weight:500;line-height:1.8}
+.rules p{font-size:13.5px;line-height:2.1;color:var(--sub);letter-spacing:.08em}
+
+/* 場所 */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:34px 0 0}
+.strip img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
+.rows{margin:34px 0 0;display:grid;grid-template-columns:7em minmax(0,1fr);max-width:760px}
+.rows dt,.rows dd{margin:0;padding:14px 0;border-bottom:1px solid var(--thin);font-size:14px;line-height:2}
+.rows dt{color:var(--sub)}
+.rows dd{letter-spacing:.1em}
+.map{margin-top:34px;width:100%;height:clamp(280px,34vw,420px);background:#f1efed}
+.map iframe{display:block;width:100%;height:100%;border:0;filter:grayscale(1)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:28px}
+.cta a{display:inline-block;padding:12px 32px;border:1px solid var(--ink);text-decoration:none;font:700 13px/1 var(--lato);letter-spacing:.2em;text-transform:uppercase}
+.cta a:hover{background:var(--ink);color:#fff}
+.cta p{font-size:13px;color:var(--sub);letter-spacing:.08em;line-height:1.9}
+
+/* フッター */
+.foot{border-top:1px solid var(--thin);padding:50px 0 calc(48px + env(safe-area-inset-bottom,0px))}
+.foot .logo{font-size:24px}
+.demo{margin-top:22px;max-width:46em;font-size:12px;line-height:2;letter-spacing:.06em;color:var(--sub)}
+.demo b{display:inline-block;margin-right:10px;font:700 11px/1 var(--cond);letter-spacing:.16em;color:var(--ink)}
+/* ―― 動きあり（2026-12-11 追加。設計メモ kuon-DESIGN-motion.md）――
+   「動きなし」は上の指定のまま。ここから下は @media (prefers-reduced-motion:no-preference) の中だけで効く。
+   1 最初の画面：写真が左から開き、ずらした枠線があとから描かれる。スクロールで写真が枠の中をゆっくり動く
+   2 節：区切りの線が左から引かれ、番号と名前（01 | TALK）は画面の左に留まる（PC）
+   3 髪の長さ：図が画面に留まり、スクロールで あご→肩→胸→そのまま と髪が伸びる
+   4 料金・決まり：行の線が1本ずつ引かれる　5 担当：札が上から開く
+   6 大きな英字の帯がゆっくり流れる　7 場所の写真3枚が順に開く　8 進み具合の線（PCは右の縦メニュー） */
+.fig,.cnt,.mq{display:none}
+@media (prefers-reduced-motion:no-preference){
+  :root{--ez:cubic-bezier(.22,.7,.18,1);--io:cubic-bezier(.65,0,.2,1)}
+
+  /* 現れる（ゆっくり） */
+  .rv{opacity:0;transform:translateY(24px);transition:opacity 1.5s ease,transform 1.8s var(--ez)}
+  .rv.in{opacity:1;transform:none}
+
+  /* 1 最初の画面 */
+  .hero .where,.hero .say,.hero .now{animation:k-up 1.8s var(--ez) both}
+  .hero .say{animation-delay:.3s}
+  .hero .now{animation-delay:.6s}
+  @keyframes k-up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  .ph{position:relative;z-index:1;overflow:hidden;overflow:clip;animation:k-open 2.2s var(--io) .2s both}
+  @keyframes k-open{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  .ph img{scale:1.1;translate:0 calc((min(var(--sy,0),900) / 900 - .5) * 34px);animation:k-zoom 3.2s var(--ez) .2s both}
+  @keyframes k-zoom{from{scale:1.28}to{scale:1.1}}
+  .frame::after{translate:calc(min(var(--sy,0),900) * .009px) calc(min(var(--sy,0),900) * .009px);animation:k-line 2s var(--io) 1.5s both}
+  @keyframes k-line{from{clip-path:inset(0 100% 100% 0)}to{clip-path:inset(0 0 0 0)}}
+
+  /* 2 節：線が引かれる。番号と名前は左に留まる */
+  .sec{border-top-color:transparent}
+  .sec::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--thin);transform:scaleX(0);transform-origin:0 50%;transition:transform 2.2s var(--io)}
+  .sec.in::before{transform:none}
+  .sec .num{opacity:0;transition:opacity 1.6s ease .3s}
+  .sec.in .num{opacity:1}
+  .num i{scale:0;transition:scale 1.6s var(--io) .7s}
+  .sec.in .num i{scale:1}
+  @media (min-width:860px){.sec .num{position:sticky;top:44px;align-self:start}}
+
+  /* 3 髪の長さ（画面に留まる）。進み具合 --p は JS が .len に入れる */
+  .len{--p:0;height:calc(100svh + 1700px);margin-top:26px}
+  #talk{padding-bottom:40px}
+  .len-in{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"fig" "heads";align-content:center;gap:30px;padding:16px 0 66px}
+  .fig{display:block;grid-area:fig}
+  .fig svg{display:block;width:100%;max-width:calc(min(48svh,400px) / 1.2);height:auto;margin-inline:auto;overflow:visible}
+  .fig .dr{stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s var(--io)}
+  .len.in .fig .dr{stroke-dashoffset:0}
+  .fig .hr{opacity:0;transition:opacity 2s ease .5s}
+  .len.in .fig .hr{opacity:1}
+  #lenLine{animation:k-dash 5s linear infinite}
+  @keyframes k-dash{to{stroke-dashoffset:-5.6}}
+  #lenCut{stroke-dasharray:1;stroke-dashoffset:1}
+  .cnt{grid-area:fig;justify-self:end;align-self:start;display:flex;align-items:baseline;gap:10px;font:700 13px/1 var(--cond);letter-spacing:.14em;color:var(--sub)}
+  .cnt b{font:300 clamp(44px,6vw,76px)/.9 var(--lato);letter-spacing:.04em;color:var(--ink)}
+  .len .heads{grid-area:heads;position:relative;margin:0;max-width:none;gap:10px}
+  .len .heads::before,.len .heads::after{content:"";position:absolute;left:0;top:-15px;width:100%;height:1px;background:var(--thin)}
+  .len .heads::after{background:var(--ink);transform-origin:0 50%;transform:scaleX(var(--p))}
+  .len .heads li{opacity:.26;transition:opacity 1.1s ease}
+  .len .heads svg{max-width:52px}
+  .len[data-step="0"] .heads li:nth-child(1),.len[data-step="1"] .heads li:nth-child(2),.len[data-step="2"] .heads li:nth-child(3),.len[data-step="3"] .heads li:nth-child(4){opacity:1}
+  @media (min-width:860px){
+    .len-in{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);grid-template-areas:"fig cnt" "fig heads";align-items:center;gap:26px clamp(30px,6vw,84px);padding:0}
+    .cnt{grid-area:cnt;justify-self:start;align-self:end;padding-left:30px}
+    .fig svg{max-width:calc(min(74svh,640px) / 1.2)}
+    .len .heads{grid-template-columns:minmax(0,1fr);gap:0;align-self:start}
+    .len .heads::before,.len .heads::after{top:0;width:1px;height:100%}
+    .len .heads::after{transform-origin:50% 0;transform:scaleY(var(--p))}
+    .len .heads li{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;column-gap:24px;padding:16px 0 16px 30px;border-bottom:1px solid var(--thin);text-align:left}
+    .len .heads li:last-child{border-bottom:0}
+    .len .heads svg{grid-row:1/3;max-width:60px;margin:0}
+    .len .heads b{margin:0;font-size:21px;align-self:end}
+    .len .heads small{align-self:start}
+    .len .heads li > *{transition:translate 1.6s var(--ez)}
+    .len[data-step="0"] .heads li:nth-child(1) > *,.len[data-step="1"] .heads li:nth-child(2) > *,.len[data-step="2"] .heads li:nth-child(3) > *,.len[data-step="3"] .heads li:nth-child(4) > *{translate:12px 0}
+  }
+
+  /* 4 料金・決まり：行の線が1本ずつ引かれる */
+  .menu li,.rules li{border-bottom-color:transparent;background:linear-gradient(var(--thin),var(--thin)) 0 100%/0 1px no-repeat border-box;transition:opacity 1.4s ease,transform 1.7s var(--ez),background-size 2.2s var(--io)}
+  .menu li.in,.rules li.in{background-size:100% 1px}
+  .menu .y{opacity:0;translate:16px 0;transition:opacity 1.4s ease .5s,translate 1.7s var(--ez) .5s}
+  .menu li.in .y{opacity:1;translate:0 0}
+
+  /* 5 担当：札が上から開き、名前の字間がゆっくり詰まる */
+  .person{clip-path:inset(0 0 100% 0);transition:clip-path 2s var(--io)}
+  .person.in{clip-path:inset(0 0 0 0)}
+  .person:nth-child(2){transition-delay:.25s}
+  .person:nth-child(3){transition-delay:.5s}
+  .person .nm b{letter-spacing:.5em;transition:letter-spacing 2.6s var(--ez) .4s}
+  .person.in .nm b{letter-spacing:.1em}
+  .lg span{opacity:0;transition:opacity 1.2s ease 1.3s}
+  .person.in .lg span{opacity:1}
+  .person.in .lg span:nth-child(2){transition-delay:1.55s}
+  .person.in .lg span:nth-child(3){transition-delay:1.8s}
+
+  /* 6 大きな英字の帯：ゆっくり流れ続け、スクロールでも横へ動く。左右の余白 --bl / --br は JS が入れる */
+  .mq{--p:0;display:block;overflow:hidden;overflow:clip;margin:-30px calc(var(--br,0) * -1px) 0 calc(var(--bl,0) * -1px);padding:0 0 46px}
+  .mq p{display:flex;width:max-content;white-space:nowrap;font:300 clamp(84px,15vw,210px)/1.15 var(--lato);letter-spacing:.16em;color:transparent;-webkit-text-stroke:1px var(--line);translate:calc(var(--p) * -14%) 0}
+  .mq span{padding-right:.5em;animation:k-flow 90s linear infinite}
+  @keyframes k-flow{to{transform:translateX(-100%)}}
+
+  /* 7 場所の写真：1枚ずつ上から開き、中の写真がゆっくり動く */
+  .strip{--p:.5}
+  .strip .pc{overflow:hidden;overflow:clip;clip-path:inset(0 0 100% 0);transition:clip-path 2.2s var(--io)}
+  .strip.in .pc{clip-path:inset(0 0 0 0)}
+  .strip.in .pc:nth-child(2){transition-delay:.3s}
+  .strip.in .pc:nth-child(3){transition-delay:.6s}
+  .strip img{scale:1.16;translate:0 calc((var(--p) - .5) * -12%)}
+  .strip .pc:nth-child(2) img{translate:0 calc((var(--p) - .5) * -4%)}
+
+  /* 8 進み具合：PCは右の縦メニューの線といまの節の印、スマホは上端の細い線 */
+  @media (min-width:1000px){
+    .rail::before{content:"";position:absolute;left:-1px;top:0;width:1px;height:100%;background:var(--ink);transform-origin:50% 0;transform:scaleY(var(--pg,0))}
+    .rail nav a{position:relative}
+    .rail nav a::before{content:"";position:absolute;left:50%;top:-16px;width:1px;height:10px;background:var(--ink);scale:1 0;transform-origin:50% 0;transition:scale 1.2s var(--io)}
+    .rail nav a.on::before{scale:1 1}
+  }
+  @media (max-width:999px){
+    body::before{content:"";position:fixed;z-index:40;left:0;top:0;width:100%;height:2px;background:var(--line);transform-origin:0 50%;transform:scaleX(var(--pg,0))}
+  }
+}
+</style>
+</head>
+<body>
+<script src="../motion-switch.js"></script>
+<aside class="rail">
+  <a class="logo" href="#top" style="writing-mode:vertical-rl;font-size:20px">KUON</a>
+  <nav aria-label="Sections"><a href="#talk">TALK</a><a href="#menu">MENU</a><a href="#staff">STAFF</a><a href="#rules">RULES</a><a href="#visit">ACCESS</a></nav>
+  <div class="lang" id="lb2" role="group" aria-label="Language"></div>
+</aside>
+
+<div class="page">
+<div class="w">
+  <header class="top"><a class="logo" href="#top">KUON</a><div class="lang" id="lb" role="group" aria-label="Language"></div></header>
+
+  <section class="hero" id="top">
+    <div>
+      <p class="where" data-k="where">栃木県 宇都宮市 オリオン通り</p>
+      <h1 class="say" data-k="say">宇都宮の商店街にある、椅子が4つの美容室です。髪型は、写真や図を見ながら一緒に決めていきます。</h1>
+      <p class="now" id="now" data-s="shut"><b id="st">営業時間外</b><span data-k="hours_s">10:00–19:00 ／ 火曜・第3水曜休み</span></p>
+    </div>
+    <div class="frame"><div class="ph"><img src="img/01-interior.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"></div></div>
+  </section>
+
+  <section class="sec fade" id="talk">
+    <p class="num" data-n="01"><i></i>TALK</p>
+    <div>
+      <h2 class="rv" data-k="h_talk">日本語が話せなくても大丈夫です</h2>
+      <div class="talk rv"><p data-k="talk_1">英語を話せるスタイリストがいます。中国語と韓国語は、翻訳アプリを使ってご案内します。</p><p data-k="talk_2">いちばん確実なのは、なりたい髪型の写真を見せていただくことです。画面を見せてくだされば、できるかどうかをその場でお答えします。下の図を指差していただいても構いません。</p></div>
+      <div class="len fade" data-sp="pin" data-step="0">
+      <div class="len-in">
+        <div class="fig" aria-hidden="true">
+          <svg viewBox="0 0 100 120"><path class="dr" pathLength="1" d="M4 14V116M2.4 14h3.2M2.4 70h3.2M2.4 94h3.2M2.4 112h3.2" fill="none" stroke="#b8a48e" stroke-width=".3"/><path class="dr" pathLength="1" d="M20 120 Q50 92 80 120" fill="none" stroke="#3c3835" stroke-width=".45"/><g class="hr"><path id="lenHair" d="M27 40 Q29 14 50 14 Q71 14 73 40 L74 70 L26 70Z" fill="#3c3835"/><line id="lenLine" x1="4" y1="70" x2="96" y2="70" stroke="#b8a48e" stroke-width=".4" stroke-dasharray="1.4 1.4"/><path id="lenCut" pathLength="1" d="M30 96 l6 -6 m4 6 l6 -6 m4 6 l6 -6 m4 6 l6 -6" fill="none" stroke="#3c3835" stroke-width=".45"/></g><path class="dr" pathLength="1" d="M50 22a17 22 0 1 1 0 44a17 22 0 1 1 0 -44Z" fill="#fff" stroke="#3c3835" stroke-width=".45"/></svg>
+        </div>
+        <div class="cnt" aria-hidden="true"><b id="lenN">01</b><span>/ 04</span></div>
+      <ul class="heads">
+        <li><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M20 120 Q50 92 80 120" fill="none" stroke="#3c3835" stroke-width="1.5"/><path d="M27 40 Q29 14 50 14 Q71 14 73 40 L74 70 L26 70Z" fill="#3c3835"/><ellipse cx="50" cy="44" rx="17" ry="22" fill="#fff" stroke="#3c3835" stroke-width="1.5"/><line x1="8" y1="70" x2="92" y2="70" stroke="#b8a48e" stroke-dasharray="3 3"/></svg><b data-k="l1">あご</b><small data-k="l1_s">CHIN</small></li>
+        <li><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M20 120 Q50 92 80 120" fill="none" stroke="#3c3835" stroke-width="1.5"/><path d="M27 40 Q29 14 50 14 Q71 14 73 40 L77 94 L23 94Z" fill="#3c3835"/><ellipse cx="50" cy="44" rx="17" ry="22" fill="#fff" stroke="#3c3835" stroke-width="1.5"/><line x1="8" y1="94" x2="92" y2="94" stroke="#b8a48e" stroke-dasharray="3 3"/></svg><b data-k="l2">肩</b><small data-k="l2_s">SHOULDER</small></li>
+        <li><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M20 120 Q50 92 80 120" fill="none" stroke="#3c3835" stroke-width="1.5"/><path d="M27 40 Q29 14 50 14 Q71 14 73 40 L79 112 L21 112Z" fill="#3c3835"/><ellipse cx="50" cy="44" rx="17" ry="22" fill="#fff" stroke="#3c3835" stroke-width="1.5"/><line x1="8" y1="112" x2="92" y2="112" stroke="#b8a48e" stroke-dasharray="3 3"/></svg><b data-k="l3">胸</b><small data-k="l3_s">CHEST</small></li>
+        <li><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M20 120 Q50 92 80 120" fill="none" stroke="#3c3835" stroke-width="1.5"/><path d="M27 40 Q29 14 50 14 Q71 14 73 40 L78 104 L22 104Z" fill="#3c3835" opacity=".35"/><ellipse cx="50" cy="44" rx="17" ry="22" fill="#fff" stroke="#3c3835" stroke-width="1.5"/><path d="M30 96 l6 -6 m4 6 l6 -6 m4 6 l6 -6 m4 6 l6 -6" stroke="#3c3835" stroke-width="1.3"/></svg><b data-k="l4">そのまま</b><small data-k="l4_s">TRIM ONLY</small></li>
+      </ul>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec fade" id="menu">
+    <p class="num" data-n="02"><i></i>MENU</p>
+    <div>
+      <h2 class="rv" data-k="h_menu">料金</h2>
+      <p class="lede rv" data-k="menu_n">税込です。シャンプーとブローが入っています。指名の追加料金はありません。</p>
+      <ul class="menu">
+        <li class="rv"><b data-k="m1">カット</b><span class="t">60<span data-k="min">分</span></span><span class="y">¥5,500</span><small data-k="m1_d">シャンプー・ブローつき</small></li>
+        <li class="rv"><b data-k="m2">前髪だけ</b><span class="t">40<span data-k="min">分</span></span><span class="y">¥4,000</span><small data-k="m2_d">カットと同じ日なら無料</small></li>
+        <li class="rv"><b data-k="m3">カラー</b><span class="t">120<span data-k="min">分</span></span><span class="y">¥9,000</span><small data-k="m3_d">カットとあわせた場合。単品は7,000円</small></li>
+        <li class="rv"><b data-k="m4">パーマ</b><span class="t">90<span data-k="min">分</span></span><span class="y">¥7,500</span><small data-k="m4_d">カットとあわせた場合。単品は5,500円</small></li>
+        <li class="rv"><b data-k="m5">シャンプー・ブローのみ</b><span class="t">20<span data-k="min">分</span></span><span class="y">¥2,000</span><small data-k="m5_d"></small></li>
+        <li class="rv"><b data-k="m6">ヘッドスパ</b><span class="t">30<span data-k="min">分</span></span><span class="y">¥3,500</span><small data-k="m6_d">カットのあとに追加できます</small></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="mq" data-sp aria-hidden="true"><p><span data-k="mq">KUON — HAIR SALON — UTSUNOMIYA — ORION-DORI —</span><span data-k="mq">KUON — HAIR SALON — UTSUNOMIYA — ORION-DORI —</span></p></div>
+
+  <section class="sec fade" id="staff">
+    <p class="num" data-n="03"><i></i>STAFF</p>
+    <div>
+      <h2 class="rv" data-k="h_staff">担当する人</h2>
+      <p class="lede rv" data-k="staff_n">ご予約のときに名前をお伝えください。指名しなくても料金は同じです。</p>
+      <div class="staff">
+        <div class="person fade"><div class="nm"><b data-k="p1">Yui</b><span class="r" data-k="p1_r">店長</span></div><p data-k="p1_n">ショートと、くせ毛を扱いやすくするカットが得意です。</p><div class="lg"><span>JP</span><span>EN</span></div></div>
+        <div class="person fade"><div class="nm"><b data-k="p2">Ren</b><span class="r" data-k="p2_r">スタイリスト</span></div><p data-k="p2_n">ブリーチとカラーが得意です。韓国のサロンで2年働いていました。</p><div class="lg"><span>JP</span><span>EN</span><span>KO</span></div></div>
+        <div class="person fade"><div class="nm"><b data-k="p3">Aoi</b><span class="r" data-k="p3_r">スタイリスト</span></div><p data-k="p3_n">伸ばしかけの髪を、きれいに整えるのが得意です。</p><div class="lg"><span>JP</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec fade" id="rules">
+    <p class="num" data-n="04"><i></i>RULES</p>
+    <div>
+      <h2 class="rv" data-k="h_rules">ご来店の前に</h2>
+      <ul class="rules">
+        <li class="rv"><b data-k="u1">予約をお勧めします</b><p data-k="u1_n">椅子が4つなので、飛び込みだと入れないことがあります。前日までにお電話かメールをいただけると確実です。</p></li>
+        <li class="rv"><b data-k="u2">パーマをご希望の方へ</b><p data-k="u2_n">髪質によっては、パーマがかかりにくいことがあります。ご予約のときにご相談ください。</p></li>
+        <li class="rv"><b data-k="u3">遅れそうなときはご連絡を</b><p data-k="u3_n">15分を過ぎると、内容を短くするか、別の日にお願いすることがあります。</p></li>
+        <li class="rv"><b data-k="u4">取り消しは前日までに</b><p data-k="u4_n">当日のお取り消しは、料金の半額をいただいています。</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec fade" id="visit">
+    <p class="num" data-n="05"><i></i>ACCESS</p>
+    <div>
+      <h2 class="rv" data-k="h_visit">場所と予約</h2>
+      <div class="strip fade" data-sp><span class="pc"><img src="img/03-exterior.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span><span class="pc"><img src="img/02-tools.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></span><span class="pc"><img src="img/01-interior.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" style="object-position:30% 50%"></span></div>
+      <dl class="rows rv">
+        <dt data-k="hours">営業時間</dt><dd data-k="hours_v">10:00〜19:00（最終受付 18:00、カラーは17:00）</dd>
+        <dt data-k="closed">定休日</dt><dd data-k="closed_v">火曜日、第3水曜日</dd>
+        <dt data-k="book">予約</dt><dd data-k="book_v">電話またはメール。英語のメールにも返信します。</dd>
+        <dt data-k="pay">支払い</dt><dd data-k="pay_v">現金・カード・QR決済。交通系ICは使えません。</dd>
+        <dt data-k="kids">お子さま</dt><dd data-k="kids_v">小学生以下は3,000円。ベビーカーのまま入れます。</dd>
+        <dt data-k="access">行き方</dt><dd data-k="access_v">JR宇都宮駅西口から徒歩12分。オリオン通りのアーケードの中です。</dd>
+        <dt data-k="addr">所在地</dt><dd data-k="addr_v">栃木県宇都宮市（架空の住所です）</dd>
+      </dl>
+      <div class="map rv"><iframe title="Map" src="https://www.google.com/maps?q=%E3%82%AA%E3%83%AA%E3%82%AA%E3%83%B3%E9%80%9A%E3%82%8A%20%E5%AE%87%E9%83%BD%E5%AE%AE&amp;z=16&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="cta rv"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%AA%E3%83%AA%E3%82%AA%E3%83%B3%E9%80%9A%E3%82%8A%20%E5%AE%87%E9%83%BD%E5%AE%AE" target="_blank" rel="noopener" data-k="cta_map">Open in maps</a><p data-k="cta_n">ご予約は電話かメールで承ります。</p></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <a class="logo" href="#top">KUON</a>
+    <p class="demo"><b data-k="demo">Sample</b><span data-k="foot">これは yama × yama. が作った多言語ページの見本です。架空の店舗で、実在の美容室とは関係ありません。料金・スタッフ・規則もすべて架空のものです。</span></p>
+  </footer>
+</div>
+</div>
+
+<script>
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={"ja":{"where":"栃木県 宇都宮市 オリオン通り","say":"宇都宮の商店街にある、椅子が4つの美容室です。髪型は、写真や図を見ながら一緒に決めていきます。","h_talk":"日本語が話せなくても大丈夫です","talk_1":"英語を話せるスタイリストがいます。中国語と韓国語は、翻訳アプリを使ってご案内します。","talk_2":"いちばん確実なのは、なりたい髪型の写真を見せていただくことです。画面を見せてくだされば、できるかどうかをその場でお答えします。下の図を指差していただいても構いません。","l1":"あご","l1_s":"CHIN","l2":"肩","l2_s":"SHOULDER","l3":"胸","l3_s":"CHEST","l4":"そのまま","l4_s":"TRIM ONLY","h_menu":"料金","menu_n":"税込です。シャンプーとブローが入っています。指名の追加料金はありません。","m1":"カット","m1_d":"シャンプー・ブローつき","m2":"前髪だけ","m2_d":"カットと同じ日なら無料","m3":"カラー","m3_d":"カットとあわせた場合。単品は7,000円","m4":"パーマ","m4_d":"カットとあわせた場合。単品は5,500円","m5":"シャンプー・ブローのみ","m5_d":"","m6":"ヘッドスパ","m6_d":"カットのあとに追加できます","min":"分","h_staff":"担当する人","staff_n":"ご予約のときに名前をお伝えください。指名しなくても料金は同じです。","p1":"Yui","p1_r":"店長","p1_n":"ショートと、くせ毛を扱いやすくするカットが得意です。","p2":"Ren","p2_r":"スタイリスト","p2_n":"ブリーチとカラーが得意です。韓国のサロンで2年働いていました。","p3":"Aoi","p3_r":"スタイリスト","p3_n":"伸ばしかけの髪を、きれいに整えるのが得意です。","h_rules":"ご来店の前に","u1":"予約をお勧めします","u1_n":"椅子が4つなので、飛び込みだと入れないことがあります。前日までにお電話かメールをいただけると確実です。","u2":"パーマをご希望の方へ","u2_n":"髪質によっては、パーマがかかりにくいことがあります。ご予約のときにご相談ください。","u3":"遅れそうなときはご連絡を","u3_n":"15分を過ぎると、内容を短くするか、別の日にお願いすることがあります。","u4":"取り消しは前日までに","u4_n":"当日のお取り消しは、料金の半額をいただいています。","h_visit":"場所と予約","hours":"営業時間","hours_v":"10:00〜19:00（最終受付 18:00、カラーは17:00）","closed":"定休日","closed_v":"火曜日、第3水曜日","book":"予約","book_v":"電話またはメール。英語のメールにも返信します。","pay":"支払い","pay_v":"現金・カード・QR決済。交通系ICは使えません。","kids":"お子さま","kids_v":"小学生以下は3,000円。ベビーカーのまま入れます。","access":"行き方","access_v":"JR宇都宮駅西口から徒歩12分。オリオン通りのアーケードの中です。","addr":"所在地","addr_v":"栃木県宇都宮市（架空の住所です）","cta_map":"Open in maps","cta_n":"ご予約は電話かメールで承ります。","demo":"Sample","foot":"これは yama × yama. が作った多言語ページの見本です。架空の店舗で、実在の美容室とは関係ありません。料金・スタッフ・規則もすべて架空のものです。","s_open":"営業中","s_shut":"営業時間外","s_rest":"本日は定休日","s_wait":"10:00に開きます","hours_s":"10:00–19:00 ／ 火曜・第3水曜休み","mq":"KUON — HAIR SALON — UTSUNOMIYA — ORION-DORI —"},"en":{"where":"Orion-dori, Utsunomiya, Tochigi","say":"A four-chair salon in an Utsunomiya shopping arcade. We decide your style together, using photos and pictures.","h_talk":"You do not need Japanese to get a haircut here","talk_1":"One of our stylists speaks English. For Chinese and Korean we use a translation app.","talk_2":"The surest way is to show us a photo of the hair you want. Hold up your screen and we will tell you straight away whether we can do it. Pointing at the diagram below works too.","l1":"Chin","l1_s":"あご","l2":"Shoulder","l2_s":"肩","l3":"Chest","l3_s":"胸","l4":"Trim only","l4_s":"そのまま","h_menu":"Prices","menu_n":"Tax included. Shampoo and blow-dry are included. There is no extra charge to request a stylist.","m1":"Cut","m1_d":"With shampoo and blow-dry","m2":"Fringe only","m2_d":"Free on the same day as a cut","m3":"Colour","m3_d":"With a cut. On its own, ¥7,000","m4":"Perm","m4_d":"With a cut. On its own, ¥5,500","m5":"Shampoo and blow-dry","m5_d":"","m6":"Head spa","m6_d":"Can be added after a cut","min":"min","h_staff":"Who will cut your hair","staff_n":"Give us a name when you book. Requesting someone costs no extra.","p1":"Yui","p1_r":"Owner","p1_n":"Good with short cuts, and with cuts that make curly hair easier to manage.","p2":"Ren","p2_r":"Stylist","p2_n":"Does most of our bleaching and colour work. Worked in Korea for two years.","p3":"Aoi","p3_r":"Stylist","p3_n":"Good at keeping hair tidy while you grow it out.","h_rules":"Before you come","u1":"Booking is advisable","u1_n":"With four chairs we cannot always take walk-ins. A call or email the day before makes it certain.","u2":"If you would like a perm","u2_n":"Depending on your hair type, a perm may not take as well as expected. Please ask us when you book.","u3":"Tell us if you will be late","u3_n":"More than fifteen minutes late and we may have to shorten the service or move you to another day.","u4":"Cancel by the day before","u4_n":"Cancelling on the day costs half the price of the service.","h_visit":"Where and how to book","hours":"Hours","hours_v":"10:00–19:00 (last booking 18:00, colour 17:00)","closed":"Closed","closed_v":"Tuesdays and the third Wednesday","book":"Booking","book_v":"Phone or email. We reply to email in English.","pay":"Payment","pay_v":"Cash, card, QR payment. Transit IC cards are not accepted.","kids":"Children","kids_v":"¥3,000 for primary school age and under. Pushchairs can come inside.","access":"Getting here","access_v":"12 minutes on foot from the west exit of JR Utsunomiya Station, inside the Orion-dori arcade.","addr":"Address","addr_v":"Utsunomiya, Tochigi (this address is fictional)","cta_map":"Open in maps","cta_n":"Bookings are taken by phone or email.","demo":"Sample","foot":"This is a sample multilingual page made by yama × yama. The salon is fictional and bears no relation to any real salon. The prices, staff and rules are fictional too.","s_open":"Open now","s_shut":"Closed now","s_rest":"Closed today","s_wait":"Opens at 10:00","hours_s":"10:00–19:00 · Closed Tue & 3rd Wed","mq":"KUON — HAIR SALON — UTSUNOMIYA — ORION-DORI —"},"zh-Hant":{"where":"栃木縣 宇都宮市 Orion通","say":"位於宇都宮商店街、僅有四張座椅的美容室。看著照片與圖示，一起決定髮型。","h_talk":"不會日語也能剪髮","talk_1":"店內有會說英語的設計師。中文與韓語將使用翻譯軟體協助。","talk_2":"最確實的方式是出示想要的髮型照片。只要給我們看畫面，當場就能告訴您是否可行。指著下方的圖示也可以。","l1":"下巴","l1_s":"CHIN","l2":"肩膀","l2_s":"SHOULDER","l3":"胸口","l3_s":"CHEST","l4":"維持長度","l4_s":"TRIM ONLY","h_menu":"價格","menu_n":"含稅，並含洗髮與吹整。指定設計師不另收費。","m1":"剪髮","m1_d":"含洗髮與吹整","m2":"只修瀏海","m2_d":"與剪髮同日免費","m3":"染髮","m3_d":"與剪髮併做之價格。單做為7,000日圓","m4":"燙髮","m4_d":"與剪髮併做之價格。單做為5,500日圓","m5":"只洗髮與吹整","m5_d":"","m6":"頭皮護理","m6_d":"可於剪髮後追加","min":"分鐘","h_staff":"為您服務的設計師","staff_n":"預約時請告知姓名。指定不另收費。","p1":"Yui","p1_r":"店長","p1_n":"擅長短髮，以及讓自然捲更好整理的剪法。","p2":"Ren","p2_r":"設計師","p2_n":"主要負責漂髮與染色。曾於韓國工作兩年。","p3":"Aoi","p3_r":"設計師","p3_n":"擅長替正在留長的頭髮修整造型。","h_rules":"來店之前","u1":"建議事先預約","u1_n":"僅有四張座椅，臨時前來可能無法安排。前一日來電或來信最為確實。","u2":"想燙髮的客人","u2_n":"依髮質不同，燙髮效果可能不如預期，請於預約時先與我們討論。","u3":"可能遲到請聯絡我們","u3_n":"遲到超過15分鐘，可能需縮短服務內容或改約他日。","u4":"取消請於前一日","u4_n":"當日取消將收取服務費用的半額。","h_visit":"位置與預約","hours":"營業時間","hours_v":"10:00〜19:00（最後受理 18:00，染髮 17:00）","closed":"公休日","closed_v":"星期二、每月第3個星期三","book":"預約","book_v":"電話或電子郵件。英文郵件亦可回覆。","pay":"支付","pay_v":"現金・信用卡・QR支付。不可使用交通IC卡。","kids":"兒童","kids_v":"小學以下3,000日圓。可推嬰兒車入內。","access":"交通","access_v":"JR宇都宮站西口步行12分鐘，位於Orion通拱廊商店街內。","addr":"地址","addr_v":"栃木縣宇都宮市（此為虛構地址）","cta_map":"Open in maps","cta_n":"預約請以電話或電子郵件辦理。","demo":"Sample","foot":"這是 yama × yama. 製作的多語言頁面範例。店家為虛構，與任何實際美容室無關。價格、人員與規定亦為虛構。","s_open":"營業中","s_shut":"已打烊","s_rest":"今日公休","s_wait":"10:00 開門","hours_s":"10:00–19:00・週二及第3個週三公休","mq":"KUON — HAIR SALON — UTSUNOMIYA — ORION-DORI —"},"zh-Hans":{"where":"栃木县 宇都宫市 Orion通","say":"位于宇都宫商店街、仅有四张座椅的美容室。看着照片与图示，一起决定发型。","h_talk":"不会日语也能剪发","talk_1":"店内有会说英语的发型师。中文与韩语将使用翻译软件协助。","talk_2":"最确实的方式是出示想要的发型照片。只要给我们看画面，当场就能告诉您是否可行。指着下方的图示也可以。","l1":"下巴","l1_s":"CHIN","l2":"肩膀","l2_s":"SHOULDER","l3":"胸口","l3_s":"CHEST","l4":"维持长度","l4_s":"TRIM ONLY","h_menu":"价格","menu_n":"含税，并含洗发与吹整。指定发型师不另收费。","m1":"剪发","m1_d":"含洗发与吹整","m2":"只修刘海","m2_d":"与剪发同日免费","m3":"染发","m3_d":"与剪发一并进行的价格。单做为7,000日元","m4":"烫发","m4_d":"与剪发一并进行的价格。单做为5,500日元","m5":"只洗发与吹整","m5_d":"","m6":"头皮护理","m6_d":"可于剪发后追加","min":"分钟","h_staff":"为您服务的发型师","staff_n":"预约时请告知姓名。指定不另收费。","p1":"Yui","p1_r":"店长","p1_n":"擅长短发，以及让自然卷更好打理的剪法。","p2":"Ren","p2_r":"发型师","p2_n":"主要负责漂发与染色。曾于韩国工作两年。","p3":"Aoi","p3_r":"发型师","p3_n":"擅长为正在留长的头发修整造型。","h_rules":"到店之前","u1":"建议事先预约","u1_n":"仅有四张座椅，临时前来可能无法安排。前一日来电或来信最为确实。","u2":"想烫发的客人","u2_n":"因发质不同，烫发效果可能不如预期，请在预约时先与我们讨论。","u3":"可能迟到请联络我们","u3_n":"迟到超过15分钟，可能需缩短服务内容或改约他日。","u4":"取消请于前一日","u4_n":"当日取消将收取服务费用的半额。","h_visit":"位置与预约","hours":"营业时间","hours_v":"10:00〜19:00（最后受理 18:00，染发 17:00）","closed":"休息日","closed_v":"星期二、每月第3个星期三","book":"预约","book_v":"电话或电子邮件。英文邮件亦可回复。","pay":"支付","pay_v":"现金・信用卡・QR支付。不可使用交通IC卡。","kids":"儿童","kids_v":"小学以下3,000日元。可推婴儿车入内。","access":"交通","access_v":"JR宇都宫站西口步行12分钟，位于Orion通拱廊商店街内。","addr":"地址","addr_v":"栃木县宇都宫市（此为虚构地址）","cta_map":"Open in maps","cta_n":"预约请以电话或电子邮件办理。","demo":"Sample","foot":"这是 yama × yama. 制作的多语言页面示例。店家为虚构，与任何实际美容室无关。价格、人员与规定也均为虚构。","s_open":"营业中","s_shut":"已打烊","s_rest":"今日休息","s_wait":"10:00 开门","hours_s":"10:00–19:00・周二及第3个周三休息","mq":"KUON — HAIR SALON — UTSUNOMIYA — ORION-DORI —"},"ko":{"where":"도치기현 우쓰노미야시 오리온도리","say":"우쓰노미야 상점가에 있는, 의자가 네 개뿐인 미용실입니다. 사진과 그림을 보면서 함께 헤어스타일을 정합니다.","h_talk":"일본어를 못 하셔도 자르실 수 있습니다","talk_1":"영어를 하는 스타일리스트가 있습니다. 중국어와 한국어는 번역 앱으로 안내해 드립니다.","talk_2":"가장 확실한 방법은 원하시는 머리 사진을 보여 주시는 것입니다. 화면을 보여 주시면 가능한지 그 자리에서 말씀드립니다. 아래 그림을 가리키셔도 됩니다.","l1":"턱","l1_s":"CHIN","l2":"어깨","l2_s":"SHOULDER","l3":"가슴","l3_s":"CHEST","l4":"길이 유지","l4_s":"TRIM ONLY","h_menu":"요금","menu_n":"세금 포함이며 샴푸와 드라이가 들어 있습니다. 지명 추가 요금은 없습니다.","m1":"커트","m1_d":"샴푸·드라이 포함","m2":"앞머리만","m2_d":"커트와 같은 날이면 무료","m3":"염색","m3_d":"커트와 함께 할 때. 단독은 7,000엔","m4":"펌","m4_d":"커트와 함께 할 때. 단독은 5,500엔","m5":"샴푸·드라이만","m5_d":"","m6":"두피 관리","m6_d":"커트 후에 추가하실 수 있습니다","min":"분","h_staff":"담당하는 사람","staff_n":"예약하실 때 이름을 말씀해 주세요. 지명하셔도 요금은 같습니다.","p1":"Yui","p1_r":"점장","p1_n":"쇼트커트와, 곱슬머리를 다루기 쉽게 하는 커트를 잘합니다.","p2":"Ren","p2_r":"스타일리스트","p2_n":"탈색과 염색을 주로 맡고 있습니다. 한국에서 2년 일했습니다.","p3":"Aoi","p3_r":"스타일리스트","p3_n":"기르는 중인 머리를 깔끔하게 다듬는 것을 잘합니다.","h_rules":"오시기 전에","u1":"예약을 권합니다","u1_n":"의자가 네 개뿐이라 바로 오시면 못 받을 때가 있습니다. 전날까지 전화나 메일을 주시면 확실합니다.","u2":"펌을 원하시는 분께","u2_n":"모질에 따라 펌이 잘 나오지 않을 수 있습니다. 예약하실 때 먼저 상의해 주세요.","u3":"늦으실 것 같으면 연락 주세요","u3_n":"15분을 넘기면 시술을 줄이거나 다른 날로 옮겨 드릴 수 있습니다.","u4":"취소는 전날까지","u4_n":"당일 취소는 요금의 절반을 받고 있습니다.","h_visit":"위치와 예약","hours":"영업시간","hours_v":"10:00〜19:00 (마지막 접수 18:00, 염색은 17:00)","closed":"휴무일","closed_v":"화요일, 셋째 수요일","book":"예약","book_v":"전화 또는 이메일. 영어 메일에도 답장합니다.","pay":"결제","pay_v":"현금·카드·QR 결제. 교통 IC 카드는 쓸 수 없습니다.","kids":"어린이","kids_v":"초등학생 이하 3,000엔. 유모차째로 들어오실 수 있습니다.","access":"오시는 길","access_v":"JR 우쓰노미야역 서쪽 출구에서 도보 12분, 오리온도리 아케이드 안입니다.","addr":"주소","addr_v":"도치기현 우쓰노미야시 (가상의 주소입니다)","cta_map":"Open in maps","cta_n":"예약은 전화나 이메일로 받습니다.","demo":"Sample","foot":"yama × yama.가 만든 다국어 페이지 견본입니다. 가상의 가게이며 실제 미용실과는 관계가 없습니다. 요금, 담당자, 규칙도 모두 가상입니다.","s_open":"영업 중","s_shut":"영업 시간 외","s_rest":"오늘은 정기 휴일","s_wait":"10:00에 엽니다","hours_s":"10:00–19:00 · 화요일·셋째 수요일 휴무","mq":"KUON — HAIR SALON — UTSUNOMIYA — ORION-DORI —"}};
+/* 東京時間で、火曜・第3水曜休み・10:00〜19:00 を判定 */
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,d:+p.day,m:(+p.hour)*60+(+p.minute)};
+}
+function state(){
+  const n=now();
+  if(n.wd==="Tue" || (n.wd==="Wed" && n.d>=15 && n.d<=21)) return "rest";
+  if(n.m<600) return "wait";
+  return n.m<1140 ? "open" : "shut";
+}
+function apply(code){
+  const t=T[code]||T.ja;
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  const s=state(); document.getElementById("now").dataset.s=s;
+  document.getElementById("st").textContent=t[{open:"s_open",shut:"s_shut",rest:"s_rest",wait:"s_wait"}[s]];
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); }
+  document.documentElement.lang=code;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem("kuon-lang",code); }catch(e){}
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem("kuon-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+for(const id of ["lb","lb2"]){
+  const lb=document.getElementById(id);
+  for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+}
+apply(firstLang());
+/* 動き（あり）：髪の長さの場面、進み具合の線、流れる帯の幅。「動きを減らす」設定では何もしない */
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const root=document.documentElement, w=document.querySelector(".w"), mq=document.querySelector(".mq");
+  const len=document.querySelector(".len"), hair=document.getElementById("lenHair"), line=document.getElementById("lenLine"), cut=document.getElementById("lenCut"), cnt=document.getElementById("lenN");
+  const secs=[...document.querySelectorAll(".sec")], links=[...document.querySelectorAll(".rail nav a")];
+  const ss=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
+  /* 髪の下端の高さ y（あご70・肩94・胸112）から、髪の形を作る。元の4つの図と同じ形になる */
+  function hairD(y){
+    const k = y<=70 ? 1/30 : y<=94 ? 1/30+(y-70)/24*(4/54-1/30) : 4/54+(y-94)/18*(6/72-4/54), dx=(y-40)*k;
+    return "M27 40 Q29 14 50 14 Q71 14 73 40 L"+(73+dx).toFixed(2)+" "+y.toFixed(2)+" L"+(27-dx).toFixed(2)+" "+y.toFixed(2)+"Z";
+  }
+  window.__measure=function(){
+    const r=w.getBoundingClientRect(), cw=root.clientWidth;
+    mq.style.setProperty("--bl",Math.max(0,r.left).toFixed(1)); mq.style.setProperty("--br",Math.max(0,cw-r.right).toFixed(1));
+  };
+  window.__extraTick=function(){
+    const p=parseFloat(len.style.getPropertyValue("--p"))||0;
+    const a=ss(.1,.3,p), b=ss(.42,.6,p), c=ss(.72,.88,p), y=70+24*a+18*b-8*c;
+    hair.setAttribute("d",hairD(y)); hair.style.opacity=(1-.65*c).toFixed(3);
+    line.setAttribute("y1",y.toFixed(2)); line.setAttribute("y2",y.toFixed(2)); line.style.opacity=(1-c).toFixed(3);
+    cut.style.strokeDashoffset=(1-c).toFixed(3);
+    const k = p<.2 ? 0 : p<.51 ? 1 : p<.8 ? 2 : 3;
+    if(len.dataset.step!==String(k)){ len.dataset.step=k; cnt.textContent="0"+(k+1); }
+    root.style.setProperty("--pg",Math.min(1,scrollY/Math.max(1,root.scrollHeight-innerHeight)).toFixed(4));
+    let cur=-1; secs.forEach((s,i)=>{ if(s.getBoundingClientRect().top<innerHeight*.5) cur=i; });
+    links.forEach((l,i)=>l.classList.toggle("on",i===cur));
+  };
+})();
+/* 動き：data-sp の要素に進み具合 --p（0〜1）を入れる。「動きを減らす」設定では何もしない */
+(function(){
+  const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FD=[...document.querySelectorAll(".fade,.rv")];
+  if(REDUCE){ FD.forEach(n=>n.classList.add("in")); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+  FD.forEach(n=>io.observe(n));
+  const SP=[...document.querySelectorAll("[data-sp]")];
+  function tick(){
+    const vh=innerHeight;
+    for(const n of SP){ const r=n.getBoundingClientRect(); const pin=n.dataset.sp==="pin";
+      let p = pin ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+      n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+    document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
+    if(window.__extraTick) window.__extraTick();
+  }
+  let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
+  addEventListener("resize",()=>{ if(window.__measure) window.__measure(); tick(); });
+  if(window.__measure) window.__measure();
+  tick(); addEventListener("load",()=>{ if(window.__measure) window.__measure(); tick(); });
+})();
+</script>
+</body>
+</html>

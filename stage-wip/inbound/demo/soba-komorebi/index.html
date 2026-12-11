@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空のそば店「そば処 こもれび」のデモサイトです。実在の店ではありません。">
+<meta name="theme-color" content="#f5f4f0">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/hero.webp" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Inter:wght@400;500;600&amp;family=Yuji+Boku&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
+<title>そば処 こもれび</title>
+<style>
+/* 見本：中華そば 七八（shichi-hachi.theday-inc.jp）。生成りの地に2pxの黒い罫、筆文字の屋号と縦の大きな文字、黒枠の写真にはみ出す丸い切り抜き、赤い品書きの面と特大の流れる欧文、黄色い店舗案内。 */
+:root{--bg:#f5f4f0;--red:#ba1c22;--ye:#e7d31b;--sand:#dfdccd;--ink:#000;
+  --gt:"Inter","Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  --sf:"Instrument Serif","Times New Roman",serif;
+  --br:"Yuji Boku","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.75 var(--gt);letter-spacing:.03em;overflow-x:clip}
+html[lang="zh-Hant"] body{--gt:"Inter","PingFang TC","Microsoft JhengHei","Noto Sans TC","Zen Kaku Gothic New",sans-serif}
+html[lang="zh-Hans"] body{--gt:"Inter","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+html[lang="ko"] body{--gt:"Inter","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+html:not([lang="ja"]) body{letter-spacing:.01em}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit}
+.brush{font-family:var(--br);font-weight:400}
+.lab{display:block;font:400 13px/1 var(--gt);letter-spacing:.06em;text-transform:uppercase}
+.h2{font:500 22px/1.65 var(--gt);letter-spacing:.06em}
+html:not([lang="ja"]) .h2{letter-spacing:.02em}
+
+/* 上の帯：営業中の札と、流れる営業時間 */
+.hd{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:24px;height:95px;padding:0 44px}
+.hrs{display:flex;align-items:center;gap:10px;width:calc(50% - 280px);min-width:0}
+.hrs>svg{flex:none;width:17px;height:17px}
+.now{flex:none;padding:4px 8px;background:#000;color:var(--bg);font:500 11px/1.2 var(--gt);letter-spacing:.06em;white-space:nowrap}
+.now[data-s="open"]{background:var(--red)}
+.hrs .bar{flex:none;width:2px;height:22px;background:#000}
+.mq{flex:1;min-width:0;overflow:hidden}
+.mq-in{display:flex}
+.mq-set{display:flex;flex-wrap:wrap;gap:0 1.4em;font:400 12.5px/1.5 var(--gt);letter-spacing:.06em}
+.mq-set .rep,.mq-set+.mq-set{display:none}
+.addr{display:flex;align-items:center;justify-content:flex-end;gap:8px;width:calc(50% - 280px);min-width:0;font:400 12px/1.4 var(--gt);letter-spacing:.06em;text-align:right}
+.addr svg{flex:none;width:13px;height:16px}
+
+/* 画面に固定する枠（四隅に小さな四角） */
+.nv{position:fixed;top:24px;left:0;right:0;z-index:60;width:min(470px,calc(100% - 16px));margin:auto;padding:6px;
+  background:linear-gradient(#000,#000) 6px 0/calc(100% - 12px) 3px no-repeat,linear-gradient(#000,#000) 6px 100%/calc(100% - 12px) 3px no-repeat,linear-gradient(#000,#000) 0 6px/3px calc(100% - 12px) no-repeat,linear-gradient(#000,#000) 100% 6px/3px calc(100% - 12px) no-repeat,linear-gradient(var(--bg),var(--bg)) 3px 3px/calc(100% - 6px) calc(100% - 6px) no-repeat}
+.nv .c{position:absolute;width:9px;height:9px;border:3px solid #000;background:var(--bg)}
+.nv .c::before,.nv .c::after{content:"";position:absolute;width:3px;height:3px;background:#000}
+.c.tl{left:6px;top:6px}.c.tr{right:6px;top:6px}.c.bl{left:6px;bottom:6px}.c.br{right:6px;bottom:6px}
+.c.tl::before{left:-3px;top:-6px}.c.tl::after{left:-6px;top:-3px}
+.c.tr::before{right:-3px;top:-6px}.c.tr::after{right:-6px;top:-3px}
+.c.bl::before{left:-3px;bottom:-6px}.c.bl::after{left:-6px;bottom:-3px}
+.c.br::before{right:-3px;bottom:-6px}.c.br::after{right:-6px;bottom:-3px}
+.nv-m{display:flex;align-items:center;justify-content:space-between;gap:8px;height:34px;padding:0 18px}
+.nv-m>a{padding:8px 0;font:500 12px/1 var(--gt);letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+.lang{display:flex;gap:1px}
+.lang button{padding:4px 7px;border:0;border-radius:2px;background:none;cursor:pointer;font:400 11.5px/1.2 var(--gt);white-space:nowrap}
+.lang button[aria-pressed="true"]{background:#000;color:var(--bg)}
+
+/* 最初の画面 */
+.mv{position:relative;z-index:2;border-bottom:2px solid #000}
+.mv-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:34px 73px 48px}
+.mv-en{font:400 25px/1.1 var(--sf);letter-spacing:.01em;word-spacing:.45em;white-space:nowrap}
+.mv-en.r{text-align:right}
+.logo{display:block;font:400 clamp(60px,7vw,90px)/1.15 var(--br);letter-spacing:.04em;white-space:nowrap;-webkit-text-stroke:.012em #000}
+.mv-grid{display:grid;grid-template-columns:minmax(0,1fr) min(60vw,760px) minmax(0,1fr);align-items:end}
+.vt{display:flex;flex-direction:column;align-items:center}
+.vt .v{writing-mode:vertical-rl;font:400 clamp(70px,9.6vw,124px)/1.02 var(--br);letter-spacing:.02em;white-space:nowrap;-webkit-text-stroke:.014em #000}
+.marks{display:grid;justify-items:center;gap:14px;margin-bottom:26px}
+.marks i{display:grid;place-items:center;width:38px;height:38px;border:1.5px solid var(--red);border-radius:50%;color:var(--red);font:400 20px/1 var(--br);font-style:normal}
+.marks svg{width:22px;height:22px}
+.mv-main{position:relative;grid-column:2}
+.mv-ph{position:relative;aspect-ratio:1/1;border:2px solid #000;border-bottom:0;overflow:hidden;background:#d9d6cc}
+.mv-ph img{width:100%;height:100%;object-fit:cover}
+.pill{position:absolute;left:50%;top:1px;z-index:5;transform:translate(-50%,-50%);padding:3px 22px 4px;border-radius:99px;background:#000;color:var(--bg);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px #000;font:400 19px/1.3 var(--br);letter-spacing:.42em;text-indent:.42em;white-space:nowrap}
+html:not([lang="ja"]) .pill{padding:4px 20px;font:500 12.5px/1.6 var(--gt);letter-spacing:.14em;text-indent:.14em}
+.cut{position:absolute;z-index:4;pointer-events:none}
+.cut img{width:100%;filter:drop-shadow(0 16px 20px rgba(0,0,0,.3))}
+.c-zaru{width:40%;left:-7%;bottom:10%}
+.c-ten{width:35%;right:-8%;top:-8%}
+.c-kake{width:29%;right:-7%;bottom:-13%}
+
+/* 紹介 */
+.about .col{width:min(60vw,760px);margin:0 auto;padding:16px 28px 96px;border-inline:2px solid #000;text-align:center}
+.art{position:relative;width:236px;height:196px;margin:116px auto 16px;font:400 46px/1 var(--br);-webkit-text-stroke:.014em #000}
+.art b{position:absolute;font-weight:400}
+.art b:nth-child(1){left:50%;top:0;margin-left:-.5em}
+.art b:nth-child(2){left:50%;bottom:0;margin-left:-.5em}
+.art b:nth-child(3){left:0;top:50%;margin-top:-.5em;font-size:66px}
+.art b:nth-child(4){right:0;top:50%;margin-top:-.5em;font-size:66px}
+.about p{margin-top:14px;line-height:1.95}
+.about p i{font-style:italic}
+
+/* 品書き（赤い面） */
+.osh{position:relative;background:var(--red);color:var(--bg)}
+.bigmq{overflow:hidden;padding:92px 0 12px}
+.bigmq .mq-in{width:max-content}
+.bigmq .set{display:flex;flex:none}
+.bigmq .it{display:flex;align-items:flex-start;padding-right:.3em;font:400 clamp(58px,8.67vw,124px)/1.08 var(--sf);white-space:nowrap}
+.bigmq .it b{display:flex;align-items:center;margin:.1em 0 0 .06em;font:400 .4em/1 var(--sf)}
+.bigmq .it b i{margin:0 .04em;font:400 .86em/1 var(--br);font-style:normal}
+.osh-hd{display:grid;grid-template-columns:1fr 2fr;border-block:2px solid var(--bg)}
+.osh-hd h2{display:flex;align-items:center;gap:14px;padding:26px 32px;border-right:2px solid var(--bg)}
+.osh-hd h2::before{content:"";flex:none;width:9px;height:9px;border:3px solid var(--bg)}
+.osh-hd p{display:flex;align-items:center;padding:22px 32px;line-height:1.85}
+.tabs{display:none}
+.cat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:2px solid var(--bg)}
+.cc{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:56px 32px}
+.cc+.cc{border-left:2px solid var(--bg)}
+.cat-l{align-items:center;text-align:center}
+.cat-l .no{font:400 64px/1 var(--sf)}
+.cat-l h3{margin-top:10px;font:500 22px/1.5 var(--gt);letter-spacing:.06em}
+.cat-l p{max-width:25em;margin-top:12px;line-height:1.85}
+.cat-c{align-items:center}
+.dishbox{position:relative;width:min(100%,340px);aspect-ratio:1/1}
+.ring{position:absolute;inset:0;width:100%;height:100%}
+.ring text{font:500 13.5px var(--gt);fill:var(--bg)}
+.dish{position:absolute;inset:11%}
+.dish img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 16px rgba(0,0,0,.35))}
+.dish.disc{display:grid;place-items:center;border-radius:50%;background:var(--bg);color:#000;font:400 clamp(70px,9vw,116px)/1 var(--br)}
+.slip{position:absolute;right:-2%;top:-3%;z-index:2;writing-mode:vertical-rl;padding:16px 9px;background:var(--bg);color:var(--red);outline:1.5px solid var(--red);outline-offset:-5px;box-shadow:0 6px 14px rgba(0,0,0,.25);white-space:nowrap}
+.slip b{display:block;font:400 26px/1.25 var(--br);letter-spacing:.08em}
+.slip small{display:block;margin-right:2px;font:500 10.5px/1.4 var(--gt);letter-spacing:.14em}
+.pl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;padding:11px 0;border-bottom:1px solid rgba(245,244,240,.5)}
+.pl li:first-child{border-top:1px solid rgba(245,244,240,.5)}
+.pl b{font:500 15px/1.5 var(--gt);letter-spacing:.04em}
+.pl i{font:500 15px/1.5 var(--gt);font-style:normal;white-space:nowrap}
+.pl span{grid-column:1/-1;font-size:12px;line-height:1.6;opacity:.92}
+.alg{display:grid;grid-template-columns:1fr 2fr}
+.alg-l{padding:60px 32px;border-right:2px solid var(--bg)}
+.alg-l>p{margin-top:10px;line-height:1.85}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.badges li{display:grid;place-items:center;width:76px;height:76px;border:2px solid var(--bg);border-radius:50%;font:500 12px/1.2 var(--gt);text-align:center}
+.alg-l .ask{margin-top:24px}
+.alg dl div{padding:24px 32px;border-bottom:2px solid var(--bg)}
+.alg dl div:last-child{border-bottom:0}
+.alg dt{font:500 15px/1.6 var(--gt);letter-spacing:.04em}
+.alg dd{margin-top:4px;line-height:1.85}
+
+/* 食べ方（3列） */
+.how{position:relative;padding:108px 0 0;border-bottom:2px solid #000;text-align:center}
+.burst{position:absolute;right:8.6%;top:60px;display:grid;place-items:center;width:174px;height:174px}
+.burst svg{position:absolute;inset:0;width:100%;height:100%}
+.burst span{position:relative;font:400 19px/1.15 var(--sf)}
+.how .h2{margin-top:108px}
+.how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:176px;border-top:2px solid #000}
+.how3>li{position:relative;padding:0 30px 60px}
+.how3>li+li{border-left:2px solid #000}
+.how3 .ch{position:absolute;left:50%;top:0;z-index:2;margin-left:-.5em;transform:translateY(-80%);font:400 clamp(96px,11.6vw,150px)/1 var(--br);-webkit-text-stroke:.014em #000}
+.how3 figure{width:min(188px,60%);aspect-ratio:3/4;margin:0 auto;overflow:hidden;background:#d9d6cc}
+.how3 figure img{width:100%;height:100%;object-fit:cover}
+.how3 .n{display:block;margin-top:34px;font:400 26px/1 var(--sf)}
+.how3 h3{margin-top:8px;font:500 16px/1.6 var(--gt);letter-spacing:.06em}
+.how3 p{max-width:30em;margin:10px auto 0;line-height:1.85}
+
+/* 斜めの柄と、湯気の立つ丼 */
+.pat{position:relative;height:clamp(360px,65vw,825px);overflow:clip;border-bottom:2px solid #000}
+.pat-bg{position:absolute;left:50%;top:50%;display:flex;justify-content:center;gap:clamp(18px,3.4vw,52px);width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;transform:rotate(45deg)}
+.pc{flex:none;display:flex;flex-direction:column;align-self:flex-start}
+.ps{display:flex;flex-direction:column;align-items:center;gap:clamp(26px,4.4vw,62px);padding-bottom:clamp(26px,4.4vw,62px)}
+.pi{writing-mode:vertical-rl;white-space:nowrap}
+.pi.a{font:400 clamp(58px,10vw,132px)/1 var(--br);-webkit-text-stroke:.014em #000}
+.pi.b{font:400 clamp(26px,4.2vw,54px)/1 var(--br)}
+.pi.s{font:400 clamp(24px,3.7vw,48px)/1 var(--sf)}
+.pi.m{display:grid;place-items:center;width:clamp(28px,3.6vw,46px);height:clamp(28px,3.6vw,46px);border:1.5px solid var(--red);border-radius:50%;color:var(--red);font:400 clamp(15px,1.9vw,24px)/1 var(--br);writing-mode:horizontal-tb}
+.pat-dish{position:absolute;left:50%;top:50%;width:min(40vw,503px);transform:translate(-50%,-50%)}
+.pat-dish img{width:100%;filter:drop-shadow(0 22px 28px rgba(0,0,0,.32))}
+.steam{display:none}
+
+/* 売り切れじまい */
+.sold{position:relative;isolation:isolate;padding:110px 0 84px;overflow-x:clip;text-align:center}
+.sold::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:-2;height:46%;background:var(--sand)}
+.sold .h2{position:relative;z-index:1;margin-top:92px}
+.win{position:relative;z-index:1;width:min(40vw,503px);margin:150px auto 0}
+.arch{aspect-ratio:3/4;border:2px solid #000;border-radius:999px 999px 0 0;overflow:hidden;background:#d9d6cc}
+.arch img{width:100%;height:100%;object-fit:cover}
+.arc{position:absolute;left:-12%;top:-10.2%;width:124%;height:auto;overflow:visible;pointer-events:none}
+.arc text{font:400 25px var(--gt);letter-spacing:.08em}
+.oval{position:absolute;left:50%;bottom:0;z-index:2;display:grid;place-items:center;width:236px;height:108px;padding:0 30px;border:2px solid #000;border-radius:50%;background:var(--red);color:var(--bg);transform:translate(-50%,50%);font:500 13px/1.35 var(--gt);letter-spacing:.06em;text-align:center;text-decoration:none}
+.sent{position:relative;z-index:1;margin-top:104px;padding:0 24px;font:400 16px/2 var(--gt)}
+.sc{position:absolute;z-index:0;width:var(--w)}
+.sc img{width:100%;aspect-ratio:var(--ar,4/3);object-fit:cover}
+.sc1{--w:16%;left:7.2%;top:250px}
+.sc2{--w:14.5%;right:13.6%;top:46px}
+.sc3{--w:11%;right:0;top:330px;--ar:5/4}
+.sc4{--w:14.5%;left:5.4%;top:54%;--ar:3/4}
+.sc5{--w:15.8%;right:4.4%;top:50%}
+.cloud{position:absolute;z-index:-1;width:var(--w);color:#fff}
+.cl1{--w:15%;left:8%;top:39%}
+.cl2{--w:11%;right:20%;top:44%}
+.cl3{--w:17%;right:3%;top:60%}
+.cl4{--w:10%;left:24%;top:72%}
+.busy{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:8px 36px;width:min(640px,calc(100% - 40px));margin:60px auto 0;padding:28px 34px 30px;border:2px solid #000;background:var(--bg);text-align:left}
+.busy h3{grid-column:1/-1;font:500 16px/1.6 var(--gt);letter-spacing:.06em}
+.bars{display:grid;grid-template-columns:repeat(4,46px);gap:8px;align-items:end}
+.bars li{display:flex;flex-direction:column;justify-content:flex-end;height:124px;font:500 11px/1 var(--gt);letter-spacing:0;text-align:center}
+.bars i{display:block;height:calc(var(--h) * 1px);margin-bottom:8px;background:var(--red);transform-origin:50% 100%}
+
+/* 下の帯 */
+.band{overflow:hidden;padding:13px 0;border-top:2px solid #000;background:var(--sand)}
+.band .mq-in{justify-content:center}
+.band .set{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 26px;padding:0 20px}
+.band .set+.set,.band .rep{display:none}
+.band .jp{font:500 13px/1.6 var(--gt);letter-spacing:.06em}
+.band .en{font:400 20px/1.3 var(--gt);letter-spacing:.02em}
+.band .dot{flex:none;width:15px;height:15px;border-radius:50%;background:var(--red)}
+
+/* 店舗案内（黄色い面） */
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;padding:92px 50px 84px;border-top:2px solid #000;background:var(--ye)}
+.info .nm{font:400 clamp(40px,4.8vw,62px)/1.04 var(--sf)}
+.info .nm .circ{display:inline-grid;place-items:center;width:1.02em;height:1.02em;margin-right:.02em;border:1.5px solid #000;border-radius:50%}
+.info .h2{margin-top:44px}
+.info dl{margin-top:14px;border-top:2px solid #000}
+.info dl div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:13px 0;border-bottom:1px solid rgba(0,0,0,.4)}
+.info dt{font-weight:500}
+.info dd .now{display:inline-block;margin:0 8px 4px 0;vertical-align:middle}
+.info-r{display:flex;flex-direction:column}
+.info-r .logo{align-self:flex-end;margin-bottom:26px;font-size:clamp(54px,6.4vw,84px)}
+.map{height:clamp(280px,33vw,430px);border:2px solid #000;background:#d9d6cc}
+.map iframe{display:block;width:100%;height:100%;border:0}
+.gbtn{display:block;margin-top:14px;padding:14px;border:2px solid #000;font:500 12px/1.6 var(--gt);letter-spacing:.06em;text-align:center;text-decoration:none}
+.info .note{margin-top:8px;font-size:12px}
+.end{padding:46px 24px 112px;text-align:center}
+.end .tag{display:inline-block;margin-bottom:12px;padding:1px 14px;border:1.5px solid #000;border-radius:99px;font-size:12px}
+.end p{max-width:640px;margin-inline:auto;font-size:12px;line-height:1.9}
+
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  /* 流れる帯 */
+  .mq-in{width:max-content}
+  .mq-set{flex:none;flex-wrap:nowrap;padding-right:1.4em;white-space:nowrap}
+  .mq-set .rep{display:inline}
+  .mq-set+.mq-set{display:flex}
+  .hrs .mq-in{animation:mq 36s linear infinite}
+  .bigmq .mq-in{animation:mq 70s linear infinite}
+  .band .mq-in{justify-content:flex-start;animation:mq 60s linear infinite}
+  .band .set{flex:none;flex-wrap:nowrap;justify-content:flex-start;padding:0 26px 0 0;white-space:nowrap}
+  .band .set+.set{display:flex}
+  .band .rep{display:block}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* 最初の画面：屋号は弾んで入り、縦の筆文字は上から現れ、切り抜きはスクロールでずれる */
+  .logo{animation:pop .7s .25s both}
+  @keyframes pop{0%{transform:scale(1.3);opacity:0}60%{transform:scale(1);opacity:1}80%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  .mv-en{animation:fadein 1s .7s both}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .vt .v{animation:drop 1.5s .5s cubic-bezier(.7,0,.2,1) both}
+  .vt-r .v{animation-delay:.75s}
+  @keyframes drop{from{clip-path:inset(0 -10% 100% -10%)}to{clip-path:inset(0 -10% -5% -10%)}}
+  .marks i{animation:pop .5s both}
+  .marks i:nth-child(1){animation-delay:1.5s}.marks i:nth-child(2){animation-delay:1.65s}
+  .mv-ph{animation:unveil 1.3s .2s cubic-bezier(.7,0,.2,1) both}
+  @keyframes unveil{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+  .mv-ph img{animation:zoom 3s .2s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes zoom{from{transform:scale(1.18)}to{transform:none}}
+  .pill{animation:pill .5s 1.2s both}
+  @keyframes pill{0%{opacity:0;scale:1.3}60%{opacity:1;scale:1}80%{scale:1.1}100%{opacity:1;scale:1}}
+  .cut{animation:land .9s cubic-bezier(.3,1.3,.5,1) both}
+  .c-zaru{animation-delay:1s}.c-ten{animation-delay:1.2s}.c-kake{animation-delay:1.4s}
+  @keyframes land{from{opacity:0;translate:0 -60px;rotate:-24deg;scale:.8}to{opacity:1;translate:0 0;rotate:0deg;scale:1}}
+  .c-zaru{transform:translateY(calc(min(var(--sy,0),1600) * -.07px)) rotate(calc(min(var(--sy,0),1600) * .028deg))}
+  .c-ten{transform:translateY(calc(min(var(--sy,0),1600) * .09px)) rotate(calc(min(var(--sy,0),1600) * -.02deg))}
+  .c-kake{transform:translateY(calc(min(var(--sy,0),1600) * -.2px)) rotate(calc(min(var(--sy,0),1600) * .05deg))}
+
+  /* 順に現れる */
+  .js .rv{opacity:0;transform:translateY(30px);transition:opacity .8s ease var(--d,0s),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+  .js .rv.in{opacity:1;transform:none}
+  .js .art b{opacity:0}
+  .js .art.in b{animation:pop .5s both}
+  .js .art.in b:nth-child(2){animation-delay:.12s}.js .art.in b:nth-child(3){animation-delay:.24s}.js .art.in b:nth-child(4){animation-delay:.36s}
+
+  /* 品書き：画面に留まり、スクロールで分類が進む */
+  .pinwrap:not(.nopin){height:calc(100svh + 270vh);margin-top:-84px}
+  .pinwrap:not(.nopin) .pin{position:sticky;top:0;display:flex;flex-direction:column;height:100svh;padding-top:84px;overflow:clip;border-bottom:2px solid var(--bg)}
+  .pinwrap:not(.nopin) .tabs{position:relative;flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:2px solid var(--bg)}
+  .tabs button{padding:12px 6px;border:0;border-left:2px solid var(--bg);background:none;color:var(--bg);cursor:pointer;font:500 12.5px/1.35 var(--gt);letter-spacing:.06em;transition:background .35s,color .35s}
+  .tabs button:first-child{border-left:0}
+  .tabs button[aria-current="true"]{background:var(--bg);color:var(--red)}
+  .tabs .line{position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--ye);transform:scaleX(var(--p,0));transform-origin:0 50%;pointer-events:none}
+  .pinwrap:not(.nopin) .cats{position:relative;flex:1;min-height:0}
+  .pinwrap:not(.nopin) .cat{position:absolute;inset:0;border-bottom:0;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+  .pinwrap:not(.nopin) .cat.on{opacity:1;visibility:visible;transition:opacity .4s ease}
+  .pinwrap.measure:not(.nopin) .cat{inset:0 0 auto 0}
+  .pinwrap:not(.nopin) .cc{padding-block:22px}
+  .pinwrap:not(.nopin) .cat-l>*{opacity:0;transform:translateY(26px);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .pinwrap:not(.nopin) .cat.on .cat-l>*{opacity:1;transform:none}
+  .pinwrap:not(.nopin) .cat.on .cat-l>*:nth-child(2){transition-delay:.07s}
+  .pinwrap:not(.nopin) .cat.on .cat-l>*:nth-child(3){transition-delay:.14s}
+  .pinwrap:not(.nopin) .dish{opacity:0;scale:.5;transition:opacity .4s,scale .7s cubic-bezier(.3,1.5,.5,1)}
+  .pinwrap:not(.nopin) .cat.on .dish{opacity:1;scale:1}
+  .dish img{rotate:calc(var(--p,0) * 320deg)}
+  .pinwrap:not(.nopin) .slip{opacity:0}
+  .pinwrap:not(.nopin) .cat.on .slip{animation:pop .5s .3s both}
+  .pinwrap:not(.nopin) .pl li{opacity:0;transform:translateX(34px);transition:opacity .45s,transform .55s cubic-bezier(.2,.7,.2,1)}
+  .pinwrap:not(.nopin) .cat.on .pl li{opacity:1;transform:none}
+  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(2){transition-delay:.05s}
+  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(3){transition-delay:.1s}
+  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(4){transition-delay:.15s}
+  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(5){transition-delay:.2s}
+  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(6){transition-delay:.25s}
+  .ring{animation:spin 28s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* 食べ方：筆文字が順に弾んで出て、黄色い印は回りつづける */
+  .burst svg{animation:spin 22s linear infinite}
+  .js .how3 .ch{opacity:0}
+  .js .how3 li.in .ch{animation:chpop .6s var(--d,0s) both}
+  @keyframes chpop{0%{opacity:0;scale:1.4}60%{opacity:1;scale:1}80%{scale:1.12}100%{opacity:1;scale:1}}
+  .how3 figure img{transform:scale(1.16) translateY(calc((var(--p,.5) - .5) * 8%))}
+
+  /* 斜めの柄は列ごとに逆向きに流れ、丼の上を湯気がのぼる */
+  .pc{animation:vroll 70s linear infinite;animation-delay:var(--dl,0s)}
+  .pc:nth-child(even){animation-direction:reverse}
+  @keyframes vroll{to{transform:translateY(-50%)}}
+  .pat-dish img{rotate:calc((var(--p,.5) - .5) * 50deg)}
+  .steam{position:absolute;inset:-34% -6% 24%;display:block;pointer-events:none}
+  .steam i{position:absolute;left:var(--x);bottom:0;width:44%;aspect-ratio:1/1.25;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,0));filter:blur(9px);opacity:0;animation:steam 7s linear infinite;animation-delay:var(--dl)}
+  @keyframes steam{0%{opacity:0;transform:translate3d(0,34%,0) scale(.55) rotate(0deg)}22%{opacity:.6}60%{opacity:.34}100%{opacity:0;transform:translate3d(var(--dx,8%),-78%,0) scale(1.3) rotate(46deg)}}
+
+  /* 売り切れじまい：散らした写真の視差、流れる雲、伸びる棒 */
+  .sc{transform:translateY(calc((var(--p,.5) - .5) * var(--k,-140px)))}
+  .sc2{--k:120px}.sc3{--k:-220px}.sc4{--k:160px}.sc5{--k:-90px}
+  .cloud{animation:drift 38s linear infinite;animation-delay:var(--dl,0s)}
+  .cl2,.cl4{animation-name:drift2}
+  @keyframes drift{from{transform:translateX(60vw)}to{transform:translateX(-90vw)}}
+  @keyframes drift2{from{transform:translateX(-60vw)}to{transform:translateX(90vw)}}
+  .arch img{transform:scale(1.14) translateY(calc((var(--p,.5) - .5) * 9%))}
+  .js .bars i{transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .js .busy.in .bars i{transform:none}
+  .js .busy.in .bars li:nth-child(2) i{transition-delay:.12s}
+  .js .busy.in .bars li:nth-child(3) i{transition-delay:.24s}
+  .js .busy.in .bars li:nth-child(4) i{transition-delay:.36s}
+  .oval{transition:background .3s,color .3s}
+  .oval:hover{background:#000}
+  .gbtn{transition:background .3s,color .3s}
+  .gbtn:hover{background:#000;color:var(--ye)}
+
+  @media (max-width:760px){
+    .pinwrap:not(.nopin){margin-top:-64px}
+    .pinwrap:not(.nopin) .pin{padding-top:64px}
+    .pinwrap:not(.nopin) .cat{grid-template-columns:minmax(0,1fr) 122px;grid-template-rows:auto minmax(0,1fr);align-content:start}
+    .pinwrap:not(.nopin) .cat-l{grid-column:1;grid-row:1;align-items:flex-start;padding:12px 6px 10px 20px;text-align:left}
+    .pinwrap:not(.nopin) .cat-l .no{font-size:32px}
+    .pinwrap:not(.nopin) .cat-l h3{margin-top:2px;font-size:18px}
+    .pinwrap:not(.nopin) .cat-l p{margin-top:3px;font-size:11.5px;line-height:1.55}
+    .pinwrap:not(.nopin) .cat-c{grid-column:2;grid-row:1;padding:10px 14px 8px 0;border-left:0}
+    .pinwrap:not(.nopin) .dishbox{width:104px}
+    .pinwrap:not(.nopin) .ring,.pinwrap:not(.nopin) .slip{display:none}
+    .pinwrap:not(.nopin) .dish{inset:0}
+    .pinwrap:not(.nopin) .dish.disc{font-size:52px}
+    .pinwrap:not(.nopin) .cat-r{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding:0 20px 66px;border-top:2px solid var(--bg);border-left:0}
+    .pinwrap:not(.nopin) .pl li{padding:7px 0}
+    .pinwrap:not(.nopin) .pl li:first-child{border-top:0}
+    .pinwrap:not(.nopin) .pl b,.pinwrap:not(.nopin) .pl i{font-size:14px}
+    .pinwrap:not(.nopin) .pl span{font-size:11.5px;line-height:1.5}
+    .tabs button{padding:9px 3px;font-size:10.5px;letter-spacing:0}
+  }
+}
+
+@media (max-width:1100px){
+  .hd{display:block;height:auto;padding:76px 16px 0}
+  .hrs{width:auto}
+  .addr{display:none}
+  .nv{top:10px}
+}
+@media (max-width:760px){
+  .h2{font-size:19px}
+  .nv-m{gap:6px;padding:0 12px}
+  .nv-m>a{font-size:11.5px;letter-spacing:.02em}
+  .lang button{padding:4px 5px;font-size:11px}
+  .mv-h{display:block;padding:30px 16px 42px;text-align:center}
+  .mv-en{display:block;font-size:17px;white-space:normal}
+  .mv-en.l{margin-bottom:8px}
+  .mv-en.r{margin-top:6px;text-align:center}
+  .logo{font-size:clamp(56px,19vw,84px)}
+  .mv-grid{grid-template-columns:12px minmax(0,1fr) 12px}
+  .vt{display:none}
+  .pill{font-size:16px}
+  .c-zaru{width:52%;left:-5%;bottom:-8%}
+  .c-ten{width:27%;right:-4%;top:-10%}
+  .c-kake{display:none}
+  .about .col{width:calc(100% - 24px);padding:96px 16px 64px}
+  .about .lab{margin-top:-18px}
+  .art{width:196px;height:164px;margin-top:60px;font-size:38px}
+  .art b:nth-child(3),.art b:nth-child(4){font-size:54px}
+  .about p br{display:none}
+  .bigmq{padding:56px 0 8px}
+  .osh-hd{grid-template-columns:minmax(0,1fr)}
+  .osh-hd h2{padding:18px 20px;border-right:0;border-bottom:2px solid var(--bg)}
+  .osh-hd p{padding:16px 20px}
+  .cat{grid-template-columns:minmax(0,1fr)}
+  .cc{padding:30px 20px}
+  .cc+.cc{border-left:0}
+  .cat-l{padding-bottom:0}
+  .cat-l .no{font-size:48px}
+  .cat-c{padding-block:30px 8px}
+  .dishbox{width:min(76%,290px)}
+  .cat-r{padding-top:14px}
+  .alg{grid-template-columns:minmax(0,1fr)}
+  .alg-l{padding:40px 20px;border-right:0;border-bottom:2px solid var(--bg)}
+  .badges li{width:70px;height:70px;font-size:11.5px}
+  .alg dl div{padding:20px}
+  .how{padding-top:70px}
+  .burst{right:8px;top:16px;width:100px;height:100px}
+  .burst span{font-size:12px}
+  .how .h2{margin-top:64px}
+  .how3{grid-template-columns:minmax(0,1fr);margin-top:20px;border-top:0}
+  .how3>li{margin-top:92px;padding:0 22px 40px;border-top:2px solid #000}
+  .how3>li+li{border-left:0}
+  .how3 .ch{font-size:104px}
+  .how3 .n{margin-top:24px}
+  .pat-dish{width:min(62vw,300px)}
+  .sold{padding:72px 0 56px}
+  .sold .h2{margin-top:52px}
+  .win{width:min(70vw,340px);margin-top:92px}
+  .arc text{font-size:27px}
+  .oval{width:200px;height:92px;font-size:12.5px}
+  .sc{display:none}
+  .cl1{--w:30%}.cl2{--w:24%}.cl3{--w:34%}.cl4{--w:22%}
+  .sent{margin-top:80px;font-size:14px;line-height:1.95}
+  .sent br{display:none}
+  .busy{grid-template-columns:minmax(0,1fr);gap:14px;padding:22px 20px 24px}
+  .band .en{font-size:16px}
+  .info{grid-template-columns:minmax(0,1fr);gap:40px;padding:60px 20px 52px}
+  .info dl div{grid-template-columns:86px minmax(0,1fr);gap:10px}
+  .info-r .logo{display:none}
+  .end{padding:40px 20px 96px}
+}
+</style>
+</head>
+<body>
+<script src="../motion-switch.js"></script>
+<script>document.documentElement.classList.add("js");</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="rg" d="M200,200 m-178,0 a178,178 0 1,1 356,0 a178,178 0 1,1 -356,0"/>
+  <symbol id="cl" viewBox="0 0 200 92"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M14 78C2 78 0 60 14 57C9 40 34 31 45 43C49 20 85 15 93 38C105 24 133 28 133 46C151 40 170 52 161 65C178 64 181 80 166 82H24C18 82 14 80 14 78ZM57 64C57 51 78 51 78 63C78 71 66 71 66 63M112 66C112 56 128 56 128 66C128 72 119 72 119 66"/></symbol>
+</defs></svg>
+
+<header class="hd">
+  <div class="hrs">
+    <svg viewBox="0 0 18 18" fill="none" stroke="#000" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3.5" width="14" height="12.5" rx="1.5"/><path d="M2 7.5h14M6 1.5v4M12 1.5v4"/></svg>
+    <span class="now"><span class="now-t"></span></span>
+    <span class="bar"></span>
+    <div class="mq"><div class="mq-in">
+      <div class="mq-set"><span data-k="mq1">11:00–15:00（水曜定休）</span><span data-k="mq2">そばがなくなりしだい閉店します</span><span class="rep" data-k="mq1" aria-hidden="true">11:00–15:00（水曜定休）</span><span class="rep" data-k="mq2" aria-hidden="true">そばがなくなりしだい閉店します</span></div>
+      <div class="mq-set" aria-hidden="true"><span data-k="mq1">11:00–15:00（水曜定休）</span><span data-k="mq2">そばがなくなりしだい閉店します</span><span data-k="mq1">11:00–15:00（水曜定休）</span><span data-k="mq2">そばがなくなりしだい閉店します</span></div>
+    </div></div>
+  </div>
+  <div class="addr"><svg viewBox="0 0 14 17" fill="none" stroke="#000" stroke-width="1.5" aria-hidden="true"><path d="M7 16C7 16 12.5 10.6 12.5 6.6A5.5 5.5 0 0 0 1.5 6.6C1.5 10.6 7 16 7 16Z"/><circle cx="7" cy="6.6" r="1.9"/></svg><span data-k="hd_addr">栃木県日光市今市・杉並木のそば</span></div>
+</header>
+
+<div class="nv">
+  <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+  <div class="nv-m"><a href="#oshinagaki" data-k="nav_menu">品書き</a><div class="lang" id="lb" role="group" aria-label="Language"></div><a href="#info" data-k="nav_info">店舗案内</a></div>
+</div>
+
+<main id="top">
+<section class="mv">
+  <h1 class="mv-h"><span class="mv-en l">Teuchi - Soba Komorebi</span><span class="logo" lang="ja">こもれび</span><span class="mv-en r">Imaichi, Nikko</span></h1>
+  <div class="mv-grid">
+    <div class="vt vt-l" aria-hidden="true" lang="ja"><div class="marks"><i>こ</i><i><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3" y="12.5" width="16" height="5" rx=".8"/><path d="M5 12.5c0-2.6 2-2.4 2-5M9 12.5c0-3 2-3 2-6M13 12.5c0-2.6 2-2.4 2-5M17 12.5c0-1.6 1-1.8 1-3.4"/></svg></i></div><span class="v">手打ちそば</span></div>
+    <div class="mv-main">
+      <span class="pill" data-k="pill">そば処</span>
+      <div class="mv-ph"><img src="img/hero.webp" alt="" width="1200" height="1200"></div>
+      <div class="cut c-zaru"><img src="img/mori.webp" alt="" width="900" height="900"></div>
+      <div class="cut c-ten"><img src="img/ten.webp" alt="" width="900" height="900"></div>
+      <div class="cut c-kake"><img src="img/kake.webp" alt="" width="900" height="900"></div>
+    </div>
+    <div class="vt vt-r" aria-hidden="true" lang="ja"><span class="v">二八と十割</span></div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="col">
+    <span class="lab">About</span>
+    <div class="art rv" aria-hidden="true" lang="ja"><b>手</b><b>打</b><b>そ</b><b>ば</b></div>
+    <h2 class="h2 rv" data-kh="ab_h">日光・今市の杉並木のそばで、<br>毎朝、そばを打っています。</h2>
+    <p class="rv" style="--d:.1s" data-kh="ab_p">そば処 こもれびは、手打ちそばの店です。<br>そば粉8割の「二八そば」と、そば粉だけで打つ「十割そば」をお出ししています。<br>ご用意するのは、その朝に打った分だけ。なくなりしだい、店を閉めます。</p>
+  </div>
+</section>
+
+<section class="osh" id="oshinagaki">
+  <div class="bigmq" aria-hidden="true"><div class="mq-in">
+    <div class="set"><span class="it">Oshinagaki<b>(<i lang="ja">冷</i>)</b></span><span class="it">Oshinagaki<b>(<i lang="ja">温</i>)</b></span><span class="it">Oshinagaki<b>(<i lang="ja">天</i>)</b></span><span class="it">Oshinagaki<b>(<i lang="ja">酒</i>)</b></span></div>
+    <div class="set"><span class="it">Oshinagaki<b>(<i lang="ja">冷</i>)</b></span><span class="it">Oshinagaki<b>(<i lang="ja">温</i>)</b></span><span class="it">Oshinagaki<b>(<i lang="ja">天</i>)</b></span><span class="it">Oshinagaki<b>(<i lang="ja">酒</i>)</b></span></div>
+  </div></div>
+  <div class="osh-hd"><h2 class="h2" data-k="os_h">品書き</h2><p data-k="os_note">価格は税込みです。そばは二八そば（そば粉8：小麦粉2）でお出しします。十割そば（そば粉のみ・1日20食）は＋200円、大盛りは＋300円です。</p></div>
+
+  <div class="pinwrap" data-sp="pin">
+    <div class="pin">
+      <div class="tabs" role="group" aria-label="Menu"><button type="button" data-k="c1" aria-current="true">冷たいそば</button><button type="button" data-k="c2">温かいそば</button><button type="button" data-k="c3">天ぷら・ご飯もの</button><button type="button" data-k="c4">飲みもの</button><i class="line"></i></div>
+      <div class="cats">
+        <article class="cat on">
+          <div class="cc cat-l"><span class="no">01</span><h3 data-k="c1">冷たいそば</h3><p data-k="c1_d">ざるに盛った冷たいそばを、つゆにつけて召し上がってください。</p></div>
+          <div class="cc cat-c"><div class="dishbox">
+            <svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><text><textPath href="#rg" textLength="1108" lengthAdjust="spacing">TEUCHI SOBA · KOMOREBI · NIKKO IMAICHI · TEUCHI SOBA · KOMOREBI · NIKKO IMAICHI ·</textPath></text></svg>
+            <div class="dish"><img src="img/mori.webp" alt="" width="900" height="900" loading="lazy"></div>
+            <div class="slip" aria-hidden="true" lang="ja"><b>もりそば</b><small>二八・十割</small></div>
+          </div></div>
+          <ul class="cc cat-r pl">
+            <li><b data-k="m11">もりそば</b><i>¥850</i><span data-k="m11_d">冷たいそばと、つゆ・ねぎ・わさび。</span></li>
+            <li><b data-k="m12">おろしそば</b><i>¥1,050</i><span data-k="m12_d">辛味大根のおろしをのせ、つゆをかけて。</span></li>
+            <li><b data-k="m13">日光ゆばそば（冷）</b><i>¥1,350</i><span data-k="m13_d">日光名物の湯波（ゆば）をのせて。</span></li>
+            <li><b data-k="m14">野菜天せいろ</b><i>¥1,450</i><span data-k="m14_d">もりそばと、季節の野菜の天ぷら5種。</span></li>
+            <li><b data-k="m15">天せいろ</b><i>¥1,750</i><span data-k="m15_d">もりそばと、えび2本・野菜3種の天ぷら。</span></li>
+            <li><b data-k="m16">十割そば（1日20食）</b><i>¥1,050</i><span data-k="m16_d">そば粉だけで打った、香りの強いそば。</span></li>
+          </ul>
+        </article>
+        <article class="cat">
+          <div class="cc cat-l"><span class="no">02</span><h3 data-k="c2">温かいそば</h3><p data-k="c2_d">かつお節のだしを効かせた、温かいつゆのそばです。</p></div>
+          <div class="cc cat-c"><div class="dishbox">
+            <svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><text><textPath href="#rg" textLength="1108" lengthAdjust="spacing">TEUCHI SOBA · KOMOREBI · NIKKO IMAICHI · TEUCHI SOBA · KOMOREBI · NIKKO IMAICHI ·</textPath></text></svg>
+            <div class="dish"><img src="img/kake.webp" alt="" width="900" height="900" loading="lazy"></div>
+            <div class="slip" aria-hidden="true" lang="ja"><b>ゆばそば</b><small>日光の湯波</small></div>
+          </div></div>
+          <ul class="cc cat-r pl">
+            <li><b data-k="m21">かけそば</b><i>¥850</i><span data-k="m21_d">温かいつゆと、ねぎ。</span></li>
+            <li><b data-k="m22">山菜そば</b><i>¥1,150</i><span data-k="m22_d">わらび、ぜんまいなどの山菜。</span></li>
+            <li><b data-k="m23">きのこそば</b><i>¥1,250</i><span data-k="m23_d">舞茸、しめじ、なめこ。</span></li>
+            <li><b data-k="m24">日光ゆばそば（温）</b><i>¥1,350</i><span data-k="m24_d">巻きゆばと、三つ葉。</span></li>
+            <li><b data-k="m25">鴨南蛮</b><i>¥1,650</i><span data-k="m25_d">鴨肉と、焼いた長ねぎ。</span></li>
+            <li><b data-k="m26">天ぷらそば</b><i>¥1,750</i><span data-k="m26_d">えび2本・野菜3種の天ぷらは別皿で。</span></li>
+          </ul>
+        </article>
+        <article class="cat">
+          <div class="cc cat-l"><span class="no">03</span><h3 data-k="c3">天ぷら・ご飯もの</h3><p data-k="c3_d">天ぷらは、ご注文をいただいてから揚げます。</p></div>
+          <div class="cc cat-c"><div class="dishbox">
+            <svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><text><textPath href="#rg" textLength="1108" lengthAdjust="spacing">TEUCHI SOBA · KOMOREBI · NIKKO IMAICHI · TEUCHI SOBA · KOMOREBI · NIKKO IMAICHI ·</textPath></text></svg>
+            <div class="dish"><img src="img/ten.webp" alt="" width="900" height="900" loading="lazy"></div>
+            <div class="slip" aria-hidden="true" lang="ja"><b>天ぷら</b><small>揚げたて</small></div>
+          </div></div>
+          <ul class="cc cat-r pl">
+            <li><b data-k="m31">天ぷら盛り合わせ</b><i>¥950</i><span data-k="m31_d">えび2本、野菜3種。</span></li>
+            <li><b data-k="m32">野菜天ぷら</b><i>¥700</i><span data-k="m32_d">かぼちゃ、なす、ししとうなど5種。</span></li>
+            <li><b data-k="m33">舞茸の天ぷら</b><i>¥650</i><span data-k="m33_d">塩でどうぞ。</span></li>
+            <li><b data-k="m34">そばがき</b><i>¥800</i><span data-k="m34_d">そば粉を練った、もちもちの一品。</span></li>
+            <li><b data-k="m35">小天丼</b><i>¥550</i><span data-k="m35_d">えび1本と野菜2種の、小さな丼。</span></li>
+            <li><b data-k="m36">いなり寿司（2個）</b><i>¥300</i><span data-k="m36_d">甘く煮た油揚げで包んだ寿司。</span></li>
+          </ul>
+        </article>
+        <article class="cat">
+          <div class="cc cat-l"><span class="no">04</span><h3 data-k="c4">飲みもの</h3><p data-k="c4_d">日本酒は、栃木の地酒です。</p></div>
+          <div class="cc cat-c"><div class="dishbox">
+            <svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><text><textPath href="#rg" textLength="1108" lengthAdjust="spacing">TEUCHI SOBA · KOMOREBI · NIKKO IMAICHI · TEUCHI SOBA · KOMOREBI · NIKKO IMAICHI ·</textPath></text></svg>
+            <div class="dish disc" aria-hidden="true" lang="ja">酒</div>
+            <div class="slip" aria-hidden="true" lang="ja"><b>地酒</b><small>栃木の酒</small></div>
+          </div></div>
+          <ul class="cc cat-r pl">
+            <li><b data-k="m41">日本酒（栃木の地酒・1合）</b><i>¥750</i><span data-k="m41_d">冷や、または燗で。</span></li>
+            <li><b data-k="m42">そば焼酎のそば湯割り</b><i>¥600</i><span data-k="m42_d">そば湯で割った、温かい焼酎。</span></li>
+            <li><b data-k="m43">瓶ビール（中瓶）</b><i>¥700</i></li>
+            <li><b data-k="m44">ノンアルコールビール</b><i>¥450</i></li>
+            <li><b data-k="m45">そば茶（温・冷）</b><i>¥300</i><span data-k="m45_d">香ばしい、そばの実のお茶。カフェインはありません。</span></li>
+            <li><b data-k="m46">りんごジュース</b><i>¥400</i></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <div class="alg" id="allergy">
+    <div class="alg-l">
+      <h3 class="h2 rv" data-k="al_h">アレルギーについて</h3>
+      <p class="rv" data-k="al_lead">使っている特定原材料は、そば・小麦・えび・卵です。</p>
+      <ul class="badges rv"><li data-k="al_a1">そば</li><li data-k="al_a2">小麦</li><li data-k="al_a3">えび</li><li data-k="al_a4">卵</li></ul>
+      <p class="ask rv" data-k="al_ask">ご不安な点は、ご注文の前にお尋ねください。</p>
+    </div>
+    <dl>
+      <div class="rv"><dt data-k="al1_t">そばアレルギーの方へ</dt><dd data-k="al1_d">すべての品を同じ厨房で作り、そばと同じ釜・同じ油を使っています。天ぷらやご飯ものを含め、お出しできる品がありません。</dd></div>
+      <div class="rv"><dt data-k="al2_t">小麦</dt><dd data-k="al2_d">二八そばには小麦粉が2割入っています。十割そばも同じ釜でゆで、つゆのしょうゆにも小麦を使うため、小麦を除くことはできません。</dd></div>
+      <div class="rv"><dt data-k="al3_t">えび・卵</dt><dd data-k="al3_d">天ぷらにえびを、衣に卵を使っています。野菜の天ぷらも、えびと同じ油で揚げます。</dd></div>
+      <div class="rv"><dt data-k="al4_t">肉・魚を召し上がらない方へ</dt><dd data-k="al4_d">そばのつゆとだしには、かつお節（魚）を使っています。肉も魚も使わない品は、そばがき、野菜天ぷら、舞茸の天ぷらです（塩でお召し上がりください）。かつお節を使わないつゆのご用意はありません。</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <span class="lab">How to eat</span>
+  <div class="burst" aria-hidden="true"><svg viewBox="0 0 174 174"><polygon fill="#e7d31b" points="87.0,1.0 99.2,18.1 116.4,6.2 122.0,26.4 142.3,21.1 140.6,42.0 161.5,44.0 152.8,63.1 171.7,72.1 157.0,87.0 171.7,101.9 152.8,110.9 161.5,130.0 140.6,132.0 142.3,152.9 122.0,147.6 116.4,167.8 99.2,155.9 87.0,173.0 74.8,155.9 57.6,167.8 52.0,147.6 31.7,152.9 33.4,132.0 12.5,130.0 21.2,110.9 2.3,101.9 17.0,87.0 2.3,72.1 21.2,63.1 12.5,44.0 33.4,42.0 31.7,21.1 52.0,26.4 57.6,6.2 74.8,18.1"/></svg><span>Soba no<br>Tabekata</span></div>
+  <h2 class="h2 rv" data-k="how_h">そばの食べ方</h2>
+  <ol class="how3">
+    <li class="rv" data-sp><span class="ch" aria-hidden="true" lang="ja">香</span><figure><img src="img/tsuyu.webp" alt="" width="800" height="1200" loading="lazy"></figure><span class="n">01</span><h3 data-k="h1_t">まずは、つゆをつけずにひと口</h3><p data-k="h1_d">そばの香りがよく分かります。つゆは濃いめなので、そばの先に少しつけるくらいがちょうどいい加減です。</p></li>
+    <li class="rv" data-sp style="--d:.12s"><span class="ch" aria-hidden="true" lang="ja">音</span><figure><img src="img/hero.webp" alt="" width="1200" height="1200" loading="lazy" style="object-position:38% 30%"></figure><span class="n">02</span><h3 data-k="h2_t">音を立てて、すすってください</h3><p data-k="h2_d">日本では、そばは音を立てて食べるものです。空気といっしょにすすると、香りが広がります。</p></li>
+    <li class="rv" data-sp style="--d:.24s"><span class="ch" aria-hidden="true" lang="ja">湯</span><figure><img src="img/sobayu.webp" alt="" width="800" height="1200" loading="lazy"></figure><span class="n">03</span><h3 data-k="h3_t">最後に、そば湯をどうぞ</h3><p data-k="h3_d">そばをゆでたお湯です。食べ終わるころにお持ちしますので、残ったつゆに注いでお飲みください。</p></li>
+  </ol>
+</section>
+
+<div class="pat" data-sp aria-hidden="true">
+  <div class="pat-bg" lang="ja"><div class="pc" style="--dl:-0s"><div class="ps"><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span></div><div class="ps"><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span></div></div><div class="pc" style="--dl:-9s"><div class="ps"><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span></div><div class="ps"><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span></div></div><div class="pc" style="--dl:-18s"><div class="ps"><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span></div><div class="ps"><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span></div></div><div class="pc" style="--dl:-27s"><div class="ps"><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span></div><div class="ps"><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span></div></div><div class="pc" style="--dl:-36s"><div class="ps"><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span></div><div class="ps"><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span></div></div><div class="pc" style="--dl:-45s"><div class="ps"><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span></div><div class="ps"><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span></div></div><div class="pc" style="--dl:-54s"><div class="ps"><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span></div><div class="ps"><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span></div></div><div class="pc" style="--dl:-63s"><div class="ps"><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span></div><div class="ps"><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span></div></div><div class="pc" style="--dl:-72s"><div class="ps"><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span></div><div class="ps"><span class="pi m">こ</span><span class="pi b">二八と十割</span><span class="pi s">Komorebi</span><span class="pi m">蕎</span><span class="pi a">こもれび</span><span class="pi b">手打ちそば</span><span class="pi s">Teuchi-Soba</span></div></div></div>
+  <div class="pat-dish"><img src="img/kake.webp" alt="" width="900" height="900" loading="lazy"><div class="steam"><i style="--x:4%;--dl:0s;--dx:-10%"></i><i style="--x:30%;--dl:-2.3s;--dx:8%"></i><i style="--x:52%;--dl:-4.6s;--dx:14%"></i><i style="--x:18%;--dl:-5.8s;--dx:2%"></i></div></div>
+</div>
+
+<section class="sold" id="sold" data-sp>
+  <span class="lab">Sold out</span>
+  <h2 class="h2 rv" data-kh="so_h">そばがなくなりしだい、<br>店を閉めます</h2>
+  <svg class="cloud cl1" viewBox="0 0 200 92" aria-hidden="true"><use href="#cl"/></svg>
+  <svg class="cloud cl2" viewBox="0 0 200 92" aria-hidden="true" style="--dl:-12s"><use href="#cl"/></svg>
+  <svg class="cloud cl3" viewBox="0 0 200 92" aria-hidden="true" style="--dl:-22s"><use href="#cl"/></svg>
+  <svg class="cloud cl4" viewBox="0 0 200 92" aria-hidden="true" style="--dl:-30s"><use href="#cl"/></svg>
+  <figure class="sc sc1" aria-hidden="true"><img src="img/sugi.webp" alt="" width="1200" height="800" loading="lazy"></figure>
+  <figure class="sc sc2" aria-hidden="true"><img src="img/hero.webp" alt="" width="1200" height="1200" loading="lazy" style="object-position:30% 70%"></figure>
+  <figure class="sc sc3" aria-hidden="true"><img src="img/tsuyu.webp" alt="" width="800" height="1200" loading="lazy"></figure>
+  <figure class="sc sc4" aria-hidden="true"><img src="img/sobayu.webp" alt="" width="800" height="1200" loading="lazy"></figure>
+  <div class="win">
+    <svg class="arc" viewBox="0 0 620 330" aria-hidden="true"><path id="arcp" fill="none" d="M38 318A272 272 0 0 1 582 318"/><text><textPath id="arct" href="#arcp" startOffset="12%">Made each morning, served until it’s gone.</textPath></text></svg>
+    <div class="arch"><img src="img/uchi.webp" alt="" width="800" height="1200" loading="lazy"></div>
+    <a class="oval" href="#info" data-k="so_btn">営業時間と行き方</a>
+  </div>
+  <p class="sent rv" data-kh="so_p">ご用意するのは、その朝に打った分だけです。<br>平日は14時ごろ、土日・祝日と紅葉の季節（10〜11月）は<br>13時ごろになくなることがあります。</p>
+  <div class="busy rv">
+    <h3 data-k="bz_h">混む時間</h3>
+    <ul class="bars" aria-hidden="true"><li><i style="--h:44"></i>11:00</li><li><i style="--h:100"></i>12:00</li><li><i style="--h:78"></i>13:00</li><li><i style="--h:30"></i>14:00</li></ul>
+    <p data-k="bz_p">12時から13時がいちばん混みます。11時の開店すぐか、13時半すぎが入りやすい時間です。</p>
+  </div>
+</section>
+
+<div class="band" aria-hidden="true"><div class="mq-in">
+  <div class="set"><span class="jp" data-k="mq2">そばがなくなりしだい閉店します</span><span class="en">Open until the soba runs out.</span><i class="dot"></i><span class="jp rep" data-k="mq2">そばがなくなりしだい閉店します</span><span class="en rep">Open until the soba runs out.</span><i class="dot rep"></i></div>
+  <div class="set"><span class="jp" data-k="mq2">そばがなくなりしだい閉店します</span><span class="en">Open until the soba runs out.</span><i class="dot"></i><span class="jp" data-k="mq2">そばがなくなりしだい閉店します</span><span class="en">Open until the soba runs out.</span><i class="dot"></i></div>
+</div></div>
+
+<section class="info" id="info">
+  <div class="info-l">
+    <p class="nm" aria-hidden="true">Teuchi - Soba<br><span class="circ">K</span>omorebi</p>
+    <h2 class="h2 rv" data-k="nav_info">店舗案内</h2>
+    <dl class="rv">
+      <div><dt data-k="i_hours">営業時間</dt><dd><span class="now"><span class="now-t"></span></span><span data-k="i_hours_v">11:00–15:00（ラストオーダー 14:30）。そばがなくなりしだい閉店します。</span></dd></div>
+      <div><dt data-k="i_rest">定休日</dt><dd data-k="i_rest_v">水曜（祝日の場合は営業し、翌日に休みます）</dd></div>
+      <div><dt data-k="i_seat">席</dt><dd data-k="i_seat_v">24席（テーブル16席・座敷8席）。全席禁煙です。</dd></div>
+      <div><dt data-k="i_rsv">ご予約</dt><dd data-k="i_rsv_v">ご予約は受けていません。満席のときは、入口の名簿にお名前を書いてお待ちください。</dd></div>
+      <div><dt data-k="i_pay">お支払い</dt><dd data-k="i_pay_v">現金、交通系ICカード（Suica など）、PayPay。クレジットカードはお使いいただけません。</dd></div>
+      <div><dt data-k="i_train">電車</dt><dd data-k="i_train_v">東武日光線 下今市駅から歩いて8分。JR日光線 今市駅から歩いて10分。浅草からは、東武の特急で下今市駅まで約1時間45分です。</dd></div>
+      <div><dt data-k="i_car">駐車場</dt><dd data-k="i_car_v">店の横に8台（無料）。</dd></div>
+      <div><dt data-k="i_tel">電話</dt><dd data-k="i_tel_v">+81 28X-XXX-XXXX（架空の番号です）</dd></div>
+      <div><dt data-k="i_addr">住所</dt><dd data-k="i_addr_v">栃木県日光市今市（架空の住所です）</dd></div>
+    </dl>
+  </div>
+  <div class="info-r">
+    <span class="logo" aria-hidden="true" lang="ja">こもれび</span>
+    <div class="map rv"><iframe title="Map" src="https://www.google.com/maps?q=%E4%B8%8B%E4%BB%8A%E5%B8%82%E9%A7%85&amp;z=15&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <a class="gbtn" href="https://www.google.com/maps/search/?api=1&amp;query=%E4%B8%8B%E4%BB%8A%E5%B8%82%E9%A7%85" target="_blank" rel="noopener" data-k="map_btn">Google マップで見る</a>
+    <p class="note" data-k="map_note">地図は下今市駅のあたりを示しています。</p>
+  </div>
+</section>
+</main>
+
+<footer class="end">
+  <div><span class="tag" data-k="demo">見本</span></div>
+  <p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「そば処 こもれび」は架空の店で、実在の店とは関係ありません。料金・電話番号・住所もすべて架空です。</p>
+</footer>
+<script>
+const SHOP={key:"soba-komorebi",rest:["Wed"],open:660,close:900};
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={"ja":{"s_open":"営業中","s_shut":"本日は終了しました","s_rest":"本日は定休日です","s_wait":"11:00に開店します","mq1":"11:00–15:00（水曜定休）","mq2":"そばがなくなりしだい閉店します","nav_menu":"品書き","nav_info":"店舗案内","hd_addr":"栃木県日光市今市・杉並木のそば","pill":"そば処","ab_h":"日光・今市の杉並木のそばで、<br>毎朝、そばを打っています。","ab_p":"そば処 こもれびは、手打ちそばの店です。<br>そば粉8割の「二八そば」と、そば粉だけで打つ「十割そば」をお出ししています。<br>ご用意するのは、その朝に打った分だけ。なくなりしだい、店を閉めます。","os_h":"品書き","os_note":"価格は税込みです。そばは二八そば（そば粉8：小麦粉2）でお出しします。十割そば（そば粉のみ・1日20食）は＋200円、大盛りは＋300円です。","c1":"冷たいそば","c1_d":"ざるに盛った冷たいそばを、つゆにつけて召し上がってください。","m11":"もりそば","m11_d":"冷たいそばと、つゆ・ねぎ・わさび。","m12":"おろしそば","m12_d":"辛味大根のおろしをのせ、つゆをかけて。","m13":"日光ゆばそば（冷）","m13_d":"日光名物の湯波（ゆば）をのせて。","m14":"野菜天せいろ","m14_d":"もりそばと、季節の野菜の天ぷら5種。","m15":"天せいろ","m15_d":"もりそばと、えび2本・野菜3種の天ぷら。","m16":"十割そば（1日20食）","m16_d":"そば粉だけで打った、香りの強いそば。","c2":"温かいそば","c2_d":"かつお節のだしを効かせた、温かいつゆのそばです。","m21":"かけそば","m21_d":"温かいつゆと、ねぎ。","m22":"山菜そば","m22_d":"わらび、ぜんまいなどの山菜。","m23":"きのこそば","m23_d":"舞茸、しめじ、なめこ。","m24":"日光ゆばそば（温）","m24_d":"巻きゆばと、三つ葉。","m25":"鴨南蛮","m25_d":"鴨肉と、焼いた長ねぎ。","m26":"天ぷらそば","m26_d":"えび2本・野菜3種の天ぷらは別皿で。","c3":"天ぷら・ご飯もの","c3_d":"天ぷらは、ご注文をいただいてから揚げます。","m31":"天ぷら盛り合わせ","m31_d":"えび2本、野菜3種。","m32":"野菜天ぷら","m32_d":"かぼちゃ、なす、ししとうなど5種。","m33":"舞茸の天ぷら","m33_d":"塩でどうぞ。","m34":"そばがき","m34_d":"そば粉を練った、もちもちの一品。","m35":"小天丼","m35_d":"えび1本と野菜2種の、小さな丼。","m36":"いなり寿司（2個）","m36_d":"甘く煮た油揚げで包んだ寿司。","c4":"飲みもの","c4_d":"日本酒は、栃木の地酒です。","m41":"日本酒（栃木の地酒・1合）","m41_d":"冷や、または燗で。","m42":"そば焼酎のそば湯割り","m42_d":"そば湯で割った、温かい焼酎。","m43":"瓶ビール（中瓶）","m44":"ノンアルコールビール","m45":"そば茶（温・冷）","m45_d":"香ばしい、そばの実のお茶。カフェインはありません。","m46":"りんごジュース","al_h":"アレルギーについて","al_lead":"使っている特定原材料は、そば・小麦・えび・卵です。","al_a1":"そば","al_a2":"小麦","al_a3":"えび","al_a4":"卵","al1_t":"そばアレルギーの方へ","al1_d":"すべての品を同じ厨房で作り、そばと同じ釜・同じ油を使っています。天ぷらやご飯ものを含め、お出しできる品がありません。","al2_t":"小麦","al2_d":"二八そばには小麦粉が2割入っています。十割そばも同じ釜でゆで、つゆのしょうゆにも小麦を使うため、小麦を除くことはできません。","al3_t":"えび・卵","al3_d":"天ぷらにえびを、衣に卵を使っています。野菜の天ぷらも、えびと同じ油で揚げます。","al4_t":"肉・魚を召し上がらない方へ","al4_d":"そばのつゆとだしには、かつお節（魚）を使っています。肉も魚も使わない品は、そばがき、野菜天ぷら、舞茸の天ぷらです（塩でお召し上がりください）。かつお節を使わないつゆのご用意はありません。","al_ask":"ご不安な点は、ご注文の前にお尋ねください。","how_h":"そばの食べ方","h1_t":"まずは、つゆをつけずにひと口","h1_d":"そばの香りがよく分かります。つゆは濃いめなので、そばの先に少しつけるくらいがちょうどいい加減です。","h2_t":"音を立てて、すすってください","h2_d":"日本では、そばは音を立てて食べるものです。空気といっしょにすすると、香りが広がります。","h3_t":"最後に、そば湯をどうぞ","h3_d":"そばをゆでたお湯です。食べ終わるころにお持ちしますので、残ったつゆに注いでお飲みください。","so_h":"そばがなくなりしだい、<br>店を閉めます","so_p":"ご用意するのは、その朝に打った分だけです。<br>平日は14時ごろ、土日・祝日と紅葉の季節（10〜11月）は<br>13時ごろになくなることがあります。","so_btn":"営業時間と行き方","bz_h":"混む時間","bz_p":"12時から13時がいちばん混みます。11時の開店すぐか、13時半すぎが入りやすい時間です。","i_hours":"営業時間","i_hours_v":"11:00–15:00（ラストオーダー 14:30）。そばがなくなりしだい閉店します。","i_rest":"定休日","i_rest_v":"水曜（祝日の場合は営業し、翌日に休みます）","i_seat":"席","i_seat_v":"24席（テーブル16席・座敷8席）。全席禁煙です。","i_rsv":"ご予約","i_rsv_v":"ご予約は受けていません。満席のときは、入口の名簿にお名前を書いてお待ちください。","i_pay":"お支払い","i_pay_v":"現金、交通系ICカード（Suica など）、PayPay。クレジットカードはお使いいただけません。","i_train":"電車","i_train_v":"東武日光線 下今市駅から歩いて8分。JR日光線 今市駅から歩いて10分。浅草からは、東武の特急で下今市駅まで約1時間45分です。","i_car":"駐車場","i_car_v":"店の横に8台（無料）。","i_tel":"電話","i_tel_v":"+81 28X-XXX-XXXX（架空の番号です）","i_addr":"住所","i_addr_v":"栃木県日光市今市（架空の住所です）","map_btn":"Google マップで見る","map_note":"地図は下今市駅のあたりを示しています。","demo":"見本","foot":"これは yama × yama. が作った多言語ページの見本です。「そば処 こもれび」は架空の店で、実在の店とは関係ありません。料金・電話番号・住所もすべて架空です。"},"en":{"s_open":"Open now","s_shut":"Closed for today","s_rest":"Closed today","s_wait":"Opens at 11:00","mq1":"11:00–15:00 (closed Wednesdays)","mq2":"We close as soon as the soba sells out","nav_menu":"Menu","nav_info":"Hours & access","hd_addr":"Imaichi, Nikko — by the cedar avenue","pill":"Handmade soba","ab_h":"Soba made by hand each morning,<br>beside the cedar avenue in Imaichi, Nikko.","ab_p":"Soba Komorebi is a small handmade soba restaurant.<br>We serve <i>ni-hachi</i> soba (80% buckwheat) and <i>juwari</i> soba (100% buckwheat).<br>We make one batch each morning, and close when it is gone.","os_h":"Menu","os_note":"Prices include tax. Soba is served as ni-hachi (8 parts buckwheat to 2 parts wheat). Juwari (100% buckwheat, 20 servings a day) is +¥200. A large portion is +¥300.","c1":"Cold soba","c1_d":"Chilled soba on a bamboo tray, with dipping sauce on the side.","m11":"Mori soba","m11_d":"Chilled soba with dipping sauce, green onion and wasabi.","m12":"Oroshi soba","m12_d":"Topped with grated spicy daikon, sauce poured over.","m13":"Nikko yuba soba (cold)","m13_d":"With yuba (tofu skin), a Nikko specialty.","m14":"Soba with vegetable tempura","m14_d":"Mori soba with five kinds of seasonal vegetable tempura.","m15":"Soba with shrimp tempura","m15_d":"Mori soba with two shrimp and three vegetable tempura.","m16":"Juwari soba (20 a day)","m16_d":"Made with buckwheat flour only, for a deeper aroma.","c2":"Hot soba","c2_d":"Soba in a hot broth made with bonito flakes.","m21":"Kake soba","m21_d":"Soba in hot broth with green onion.","m22":"Sansai soba","m22_d":"With mountain vegetables such as bracken and fern shoots.","m23":"Mushroom soba","m23_d":"Maitake, shimeji and nameko mushrooms.","m24":"Nikko yuba soba (hot)","m24_d":"With rolled yuba and mitsuba leaves.","m25":"Kamo nanban","m25_d":"With duck and grilled leek.","m26":"Tempura soba","m26_d":"Shrimp and vegetable tempura, served on the side.","c3":"Tempura & rice","c3_d":"Tempura is fried to order.","m31":"Assorted tempura","m31_d":"Two shrimp and three vegetables.","m32":"Vegetable tempura","m32_d":"Five kinds, such as pumpkin, eggplant and shishito pepper.","m33":"Maitake mushroom tempura","m33_d":"Best with salt.","m34":"Sobagaki","m34_d":"A soft dumpling of kneaded buckwheat flour.","m35":"Small tempura rice bowl","m35_d":"One shrimp and two vegetables over rice.","m36":"Inari sushi (2 pieces)","m36_d":"Sushi rice in sweet simmered tofu pouches.","c4":"Drinks","c4_d":"Our sake comes from local Tochigi breweries.","m41":"Sake, local Tochigi (180 ml)","m41_d":"Chilled or warm.","m42":"Soba shochu with sobayu","m42_d":"Buckwheat shochu mixed with hot soba water.","m43":"Bottled beer (500 ml)","m44":"Non-alcoholic beer","m45":"Soba tea (hot or iced)","m45_d":"Roasted buckwheat tea. Caffeine-free.","m46":"Apple juice","al_h":"Allergies","al_lead":"Our kitchen uses buckwheat, wheat, shrimp and egg.","al_a1":"Buckwheat","al_a2":"Wheat","al_a3":"Shrimp","al_a4":"Egg","al1_t":"Buckwheat allergy","al1_d":"Everything is prepared in the same kitchen, with the same boiling pot and frying oil as the soba. We are sorry, but there is nothing we can safely serve, including tempura and rice dishes.","al2_t":"Wheat","al2_d":"Ni-hachi soba is 20% wheat flour. Juwari soba is boiled in the same pot, and the soy sauce in our broth contains wheat, so we cannot offer a wheat-free meal.","al3_t":"Shrimp and egg","al3_d":"Our tempura includes shrimp, and the batter contains egg. Vegetable tempura is fried in the same oil as the shrimp.","al4_t":"If you do not eat meat or fish","al4_d":"Our dipping sauce and broth are made with bonito flakes (fish). The dishes with no meat or fish are sobagaki, vegetable tempura and maitake tempura, eaten with salt. We do not have a sauce made without bonito.","al_ask":"If you are unsure, please ask before ordering.","how_h":"How to eat soba","h1_t":"First, a bite without sauce","h1_d":"This is the best way to notice the aroma. The sauce is strong, so after that, dip just the ends of the noodles.","h2_t":"Go ahead and slurp","h2_d":"In Japan, soba is eaten with a slurp. Drawing in air with the noodles brings out the aroma.","h3_t":"Finish with sobayu","h3_d":"Sobayu is the hot water the soba was boiled in. We bring it toward the end of your meal; pour it into your remaining sauce and drink it.","so_h":"We close when<br>the soba is gone","so_p":"We serve only what we make that morning.<br>It can sell out around 2 pm on weekdays, and around 1 pm on weekends,<br>holidays and in the autumn-leaf season (October–November).","so_btn":"Hours & access","bz_h":"Busy hours","bz_p":"The busiest time is noon to 1 pm. It is easier to get a table right at 11:00 or after 1:30 pm.","i_hours":"Hours","i_hours_v":"11:00–15:00 (last order 14:30). We close early when the soba sells out.","i_rest":"Closed","i_rest_v":"Wednesdays (open if it is a public holiday, and closed the next day instead)","i_seat":"Seats","i_seat_v":"24 seats (16 at tables, 8 on tatami). No smoking.","i_rsv":"Reservations","i_rsv_v":"We do not take reservations. When we are full, please write your name on the list at the entrance and wait.","i_pay":"Payment","i_pay_v":"Cash, transit IC cards (Suica etc.) and PayPay. We do not accept credit cards.","i_train":"By train","i_train_v":"8 minutes on foot from Shimo-Imaichi Station (Tobu Nikko Line), or 10 minutes from Imaichi Station (JR Nikko Line). From Asakusa in Tokyo, the Tobu limited express reaches Shimo-Imaichi in about 1 hour 45 minutes.","i_car":"Parking","i_car_v":"8 free spaces next to the restaurant.","i_tel":"Phone","i_tel_v":"+81 28X-XXX-XXXX (not a real number)","i_addr":"Address","i_addr_v":"Imaichi, Nikko, Tochigi (not a real address)","map_btn":"Open in Google Maps","map_note":"The map shows the area around Shimo-Imaichi Station.","demo":"Sample","foot":"This is a sample multilingual page made by yama × yama. “Soba Komorebi” is a fictional restaurant with no connection to any real business. All prices, phone numbers and addresses are fictional."},"zh-Hant":{"s_open":"營業中","s_shut":"今日已打烊","s_rest":"今日公休","s_wait":"11:00 開始營業","mq1":"11:00–15:00（週三公休）","mq2":"蕎麥麵售完即提早打烊","nav_menu":"菜單","nav_info":"店家資訊","hd_addr":"栃木縣日光市今市・杉木林蔭道旁","pill":"手打蕎麥麵","ab_h":"在日光・今市的杉木林蔭道旁，<br>每天早上現打蕎麥麵。","ab_p":"こもれび（Komorebi）是一家手打蕎麥麵店。<br>供應蕎麥粉占八成的「二八蕎麥麵」，以及只用蕎麥粉製作的「十割蕎麥麵」。<br>每天只賣當天早上現打的份量，售完就打烊。","os_h":"菜單","os_note":"價格皆含稅。蕎麥麵預設為二八蕎麥麵（蕎麥粉8：麵粉2）。改為十割蕎麥麵（純蕎麥粉，每日限量20份）加200日圓，大碗加300日圓。","c1":"冷蕎麥麵","c1_d":"盛在竹篩上的冷麵，沾著醬汁享用。","m11":"竹篩蕎麥麵","m11_d":"冷蕎麥麵，附沾醬、蔥花與山葵。","m12":"蘿蔔泥蕎麥麵","m12_d":"鋪上辛辣蘿蔔泥，淋上醬汁享用。","m13":"日光湯波蕎麥麵（冷）","m13_d":"鋪上日光名產湯波（豆皮）。","m14":"蔬菜天婦羅蕎麥麵","m14_d":"竹篩蕎麥麵搭配五種當季蔬菜天婦羅。","m15":"炸蝦天婦羅蕎麥麵","m15_d":"竹篩蕎麥麵搭配炸蝦2尾與蔬菜3種。","m16":"十割蕎麥麵（每日20份）","m16_d":"只用蕎麥粉製作，香氣更濃。","c2":"熱蕎麥麵","c2_d":"以柴魚高湯為底的熱湯蕎麥麵。","m21":"清湯蕎麥麵","m21_d":"熱湯與蔥花。","m22":"山菜蕎麥麵","m22_d":"加入蕨菜、紫萁等山菜。","m23":"綜合菇蕎麥麵","m23_d":"舞菇、鴻喜菇、滑菇。","m24":"日光湯波蕎麥麵（熱）","m24_d":"湯波卷與鴨兒芹。","m25":"鴨肉蔥蕎麥麵","m25_d":"鴨肉與烤大蔥。","m26":"天婦羅蕎麥麵","m26_d":"炸蝦2尾與蔬菜3種，另盤盛裝。","c3":"天婦羅・飯類","c3_d":"天婦羅皆為現點現炸。","m31":"綜合天婦羅","m31_d":"炸蝦2尾、蔬菜3種。","m32":"蔬菜天婦羅","m32_d":"南瓜、茄子、獅子唐青椒等5種。","m33":"舞菇天婦羅","m33_d":"建議沾鹽享用。","m34":"蕎麥糕","m34_d":"以蕎麥粉揉製而成，口感軟糯。","m35":"小碗天丼","m35_d":"炸蝦1尾與蔬菜2種的小碗蓋飯。","m36":"豆皮壽司（2個）","m36_d":"以甜滷豆皮包裹醋飯。","c4":"飲料","c4_d":"日本酒選用栃木在地的酒。","m41":"日本酒（栃木地酒・180ml）","m41_d":"冷飲或溫熱皆可。","m42":"蕎麥燒酎兌蕎麥湯","m42_d":"以熱蕎麥湯調和的燒酎。","m43":"瓶裝啤酒（500ml）","m44":"無酒精啤酒","m45":"蕎麥茶（熱／冰）","m45_d":"香氣濃郁的烘焙蕎麥茶，不含咖啡因。","m46":"蘋果汁","al_h":"關於過敏原","al_lead":"本店使用的過敏原食材為蕎麥、小麥、蝦、蛋。","al_a1":"蕎麥","al_a2":"小麥","al_a3":"蝦","al_a4":"蛋","al1_t":"對蕎麥過敏的顧客","al1_d":"所有餐點皆在同一個廚房製作，並與蕎麥麵共用煮鍋和炸油。包含天婦羅與飯類在內，很抱歉沒有可以提供的餐點。","al2_t":"小麥","al2_d":"二八蕎麥麵含有兩成麵粉。十割蕎麥麵也使用同一個鍋子煮，醬汁所用的醬油亦含小麥，因此無法提供不含小麥的餐點。","al3_t":"蝦・蛋","al3_d":"天婦羅使用蝦，麵衣含蛋。蔬菜天婦羅也與蝦使用同一鍋油油炸。","al4_t":"不吃肉類、魚類的顧客","al4_d":"蕎麥麵的沾醬與高湯皆使用柴魚片（魚類）。不含肉類與魚類的餐點有蕎麥糕、蔬菜天婦羅和舞菇天婦羅（請沾鹽享用）。本店未提供不含柴魚的醬汁。","al_ask":"如有疑慮，請在點餐前詢問店員。","how_h":"蕎麥麵的吃法","h1_t":"第一口，先不沾醬","h1_d":"這樣最能感受蕎麥的香氣。醬汁味道較濃，之後只要讓麵的前端沾一點就好。","h2_t":"可以出聲吸著吃","h2_d":"在日本，吃蕎麥麵發出聲音並不失禮。連同空氣一起吸入，香氣會更明顯。","h3_t":"最後請喝蕎麥湯","h3_d":"蕎麥湯是煮過蕎麥麵的熱湯。用餐快結束時會為您送上，請倒入剩下的沾醬中飲用。","so_h":"蕎麥麵售完，<br>當天就打烊","so_p":"每天只供應當天早上現打的份量。<br>平日約下午2點、週末假日與賞楓季（10～11月）<br>約下午1點就可能售完。","so_btn":"營業時間與交通","bz_h":"尖峰時段","bz_p":"中午12點到下午1點最為擁擠。11點剛開門或下午1點半以後比較容易入座。","i_hours":"營業時間","i_hours_v":"11:00–15:00（最後點餐 14:30）。蕎麥麵售完即提早打烊。","i_rest":"公休日","i_rest_v":"每週三（遇國定假日照常營業，改為隔天休息）","i_seat":"座位","i_seat_v":"共24席（桌位16席、榻榻米座位8席）。全面禁菸。","i_rsv":"訂位","i_rsv_v":"本店不接受訂位。客滿時，請在門口的候位單上寫下姓名後稍候。","i_pay":"付款方式","i_pay_v":"現金、交通IC卡（Suica 等）、PayPay。恕不接受信用卡。","i_train":"電車","i_train_v":"東武日光線「下今市站」步行8分鐘；JR日光線「今市站」步行10分鐘。從東京淺草搭乘東武特急到下今市站約1小時45分鐘。","i_car":"停車場","i_car_v":"店旁有8個免費車位。","i_tel":"電話","i_tel_v":"+81 28X-XXX-XXXX（虛構的號碼）","i_addr":"地址","i_addr_v":"栃木縣日光市今市（虛構的地址）","map_btn":"在 Google 地圖中開啟","map_note":"地圖顯示的是下今市站一帶。","demo":"範例","foot":"這是 yama × yama. 製作的多語言網頁範例。「そば処 こもれび」為虛構的店家，與實際存在的店家無關。價格、電話號碼與地址皆為虛構。"},"zh-Hans":{"s_open":"营业中","s_shut":"今日已打烊","s_rest":"今日休息","s_wait":"11:00 开始营业","mq1":"11:00–15:00（周三休息）","mq2":"荞麦面售完即提前关门","nav_menu":"菜单","nav_info":"店铺信息","hd_addr":"栃木县日光市今市・杉树大道旁","pill":"手打荞麦面","ab_h":"在日光・今市的杉树大道旁，<br>每天早上现打荞麦面。","ab_p":"こもれび（Komorebi）是一家手打荞麦面店。<br>供应荞麦粉占八成的“二八荞麦面”，以及只用荞麦粉制作的“十割荞麦面”。<br>每天只卖当天早上现打的份量，售完就关门。","os_h":"菜单","os_note":"价格均含税。荞麦面默认为二八荞麦面（荞麦粉8：小麦粉2）。换成十割荞麦面（纯荞麦粉，每日限量20份）加200日元，大份加300日元。","c1":"冷荞麦面","c1_d":"盛在竹屉上的冷面，蘸着酱汁享用。","m11":"竹屉荞麦面","m11_d":"冷荞麦面，附蘸汁、葱花和山葵。","m12":"萝卜泥荞麦面","m12_d":"铺上辛辣萝卜泥，浇上酱汁享用。","m13":"日光汤波荞麦面（冷）","m13_d":"铺上日光特产汤波（豆皮）。","m14":"蔬菜天妇罗荞麦面","m14_d":"竹屉荞麦面搭配五种时令蔬菜天妇罗。","m15":"炸虾天妇罗荞麦面","m15_d":"竹屉荞麦面搭配炸虾2只和蔬菜3种。","m16":"十割荞麦面（每日20份）","m16_d":"只用荞麦粉制作，香气更浓。","c2":"热荞麦面","c2_d":"以鲣鱼高汤为底的热汤荞麦面。","m21":"清汤荞麦面","m21_d":"热汤和葱花。","m22":"山菜荞麦面","m22_d":"加入蕨菜、紫萁等山野菜。","m23":"菌菇荞麦面","m23_d":"舞茸、蟹味菇、滑子菇。","m24":"日光汤波荞麦面（热）","m24_d":"汤波卷和鸭儿芹。","m25":"鸭肉葱荞麦面","m25_d":"鸭肉和烤大葱。","m26":"天妇罗荞麦面","m26_d":"炸虾2只和蔬菜3种，另盘盛装。","c3":"天妇罗・饭类","c3_d":"天妇罗均为现点现炸。","m31":"天妇罗拼盘","m31_d":"炸虾2只、蔬菜3种。","m32":"蔬菜天妇罗","m32_d":"南瓜、茄子、小青椒等5种。","m33":"舞茸天妇罗","m33_d":"建议蘸盐享用。","m34":"荞麦糕","m34_d":"用荞麦粉揉制而成，口感软糯。","m35":"小份天妇罗盖饭","m35_d":"炸虾1只和蔬菜2种的小份盖饭。","m36":"豆皮寿司（2个）","m36_d":"用甜煮油豆腐包裹醋饭。","c4":"饮品","c4_d":"日本酒选用栃木本地的酒。","m41":"日本酒（栃木地酒・180ml）","m41_d":"冷饮或温热均可。","m42":"荞麦烧酒兑荞麦汤","m42_d":"用热荞麦汤调和的烧酒。","m43":"瓶装啤酒（500ml）","m44":"无酒精啤酒","m45":"荞麦茶（热／冰）","m45_d":"香气浓郁的烘焙荞麦茶，不含咖啡因。","m46":"苹果汁","al_h":"关于过敏原","al_lead":"本店使用的过敏原食材为荞麦、小麦、虾、鸡蛋。","al_a1":"荞麦","al_a2":"小麦","al_a3":"虾","al_a4":"鸡蛋","al1_t":"对荞麦过敏的顾客","al1_d":"所有餐点都在同一个厨房制作，并与荞麦面共用煮锅和炸油。包括天妇罗和饭类在内，很抱歉没有可以提供的餐点。","al2_t":"小麦","al2_d":"二八荞麦面含有两成小麦粉。十割荞麦面也用同一口锅煮，酱汁所用的酱油也含小麦，因此无法提供不含小麦的餐点。","al3_t":"虾・鸡蛋","al3_d":"天妇罗使用虾，面衣含鸡蛋。蔬菜天妇罗也和虾用同一锅油炸制。","al4_t":"不吃肉类、鱼类的顾客","al4_d":"荞麦面的蘸汁和高汤均使用鲣鱼片（鱼类）。不含肉类和鱼类的餐点有荞麦糕、蔬菜天妇罗和舞茸天妇罗（请蘸盐享用）。本店没有不含鲣鱼的酱汁。","al_ask":"如有疑虑，请在点餐前询问店员。","how_h":"荞麦面的吃法","h1_t":"第一口，先不蘸酱","h1_d":"这样最能感受荞麦的香气。蘸汁味道较浓，之后只要让面的前端蘸一点就好。","h2_t":"可以出声吸着吃","h2_d":"在日本，吃荞麦面发出声音并不失礼。连同空气一起吸入，香气会更明显。","h3_t":"最后请喝荞麦汤","h3_d":"荞麦汤是煮过荞麦面的热汤。用餐快结束时会为您送上，请倒入剩下的蘸汁中饮用。","so_h":"荞麦面售完，<br>当天就关门","so_p":"每天只供应当天早上现打的份量。<br>工作日约下午2点、周末节假日和红叶季（10～11月）<br>约下午1点就可能售完。","so_btn":"营业时间与交通","bz_h":"高峰时段","bz_p":"中午12点到下午1点最为拥挤。11点刚开门或下午1点半以后比较容易入座。","i_hours":"营业时间","i_hours_v":"11:00–15:00（最后点餐 14:30）。荞麦面售完即提前关门。","i_rest":"休息日","i_rest_v":"每周三（遇节假日照常营业，改为次日休息）","i_seat":"座位","i_seat_v":"共24席（桌位16席、榻榻米座位8席）。全面禁烟。","i_rsv":"预约","i_rsv_v":"本店不接受预约。客满时，请在门口的候位单上写下姓名后稍候。","i_pay":"支付方式","i_pay_v":"现金、交通IC卡（Suica 等）、PayPay。不支持信用卡。","i_train":"电车","i_train_v":"东武日光线“下今市站”步行8分钟；JR日光线“今市站”步行10分钟。从东京浅草乘坐东武特急到下今市站约1小时45分钟。","i_car":"停车场","i_car_v":"店旁有8个免费车位。","i_tel":"电话","i_tel_v":"+81 28X-XXX-XXXX（虚构的号码）","i_addr":"地址","i_addr_v":"栃木县日光市今市（虚构的地址）","map_btn":"在 Google 地图中打开","map_note":"地图显示的是下今市站一带。","demo":"示例","foot":"这是 yama × yama. 制作的多语言网页示例。“そば処 こもれび”是虚构的店铺，与实际存在的店铺无关。价格、电话号码和地址均为虚构。"},"ko":{"s_open":"영업 중","s_shut":"오늘 영업 종료","s_rest":"오늘은 정기 휴무","s_wait":"11:00에 문을 엽니다","mq1":"11:00–15:00 (수요일 휴무)","mq2":"소바가 다 떨어지면 일찍 문을 닫습니다","nav_menu":"메뉴","nav_info":"매장 안내","hd_addr":"도치기현 닛코시 이마이치 · 삼나무 가로수길 옆","pill":"수타 소바","ab_h":"닛코 이마이치의 삼나무 가로수길 옆에서<br>매일 아침 손으로 소바를 만듭니다.","ab_p":"소바도코로 고모레비는 수타 소바 전문점입니다.<br>메밀가루 80%의 ‘니하치 소바’와 메밀가루만으로 만드는 ‘주와리 소바’를 준비하고 있습니다.<br>그날 아침에 만든 만큼만 판매하며, 다 떨어지면 문을 닫습니다.","os_h":"메뉴","os_note":"가격은 세금 포함입니다. 소바는 니하치 소바(메밀가루 8 : 밀가루 2)로 나옵니다. 주와리 소바(메밀가루 100%, 하루 20그릇 한정)는 +200엔, 곱빼기는 +300엔입니다.","c1":"차가운 소바","c1_d":"대나무 채반에 담은 차가운 소바를 쯔유에 찍어 드세요.","m11":"모리 소바","m11_d":"차가운 소바와 쯔유, 파, 와사비.","m12":"오로시 소바","m12_d":"매콤한 무즙을 올리고 쯔유를 부어 드세요.","m13":"닛코 유바 소바 (냉)","m13_d":"닛코 명물 유바(두부껍질)를 올렸습니다.","m14":"야채 튀김 소바","m14_d":"모리 소바와 제철 야채 튀김 5종.","m15":"새우 튀김 소바","m15_d":"모리 소바와 새우 2마리, 야채 3종 튀김.","m16":"주와리 소바 (하루 20그릇)","m16_d":"메밀가루만으로 만들어 향이 진합니다.","c2":"따뜻한 소바","c2_d":"가쓰오부시 육수로 맛을 낸 따뜻한 국물 소바입니다.","m21":"가케 소바","m21_d":"따뜻한 국물과 파.","m22":"산채 소바","m22_d":"고사리, 고비 등 산나물을 올렸습니다.","m23":"버섯 소바","m23_d":"잎새버섯, 만가닥버섯, 나메코버섯.","m24":"닛코 유바 소바 (온)","m24_d":"말이 유바와 파드득나물.","m25":"가모난반","m25_d":"오리고기와 구운 대파.","m26":"덴푸라 소바","m26_d":"새우 2마리와 야채 3종 튀김이 따로 나옵니다.","c3":"튀김 · 밥","c3_d":"튀김은 주문을 받은 뒤에 튀깁니다.","m31":"모둠 튀김","m31_d":"새우 2마리, 야채 3종.","m32":"야채 튀김","m32_d":"단호박, 가지, 꽈리고추 등 5종.","m33":"잎새버섯 튀김","m33_d":"소금에 찍어 드세요.","m34":"소바가키","m34_d":"메밀가루를 반죽해 만든 쫀득한 요리.","m35":"미니 덴동","m35_d":"새우 1마리와 야채 2종을 올린 작은 덮밥.","m36":"유부초밥 (2개)","m36_d":"달콤하게 조린 유부로 감싼 초밥.","c4":"음료","c4_d":"니혼슈는 도치기 지역의 술입니다.","m41":"니혼슈 (도치기 지역 술, 180ml)","m41_d":"차갑게 또는 따뜻하게.","m42":"소바 소주 소바유 와리","m42_d":"따뜻한 소바유를 섞은 소주.","m43":"병맥주 (500ml)","m44":"무알코올 맥주","m45":"소바차 (따뜻하게 / 차갑게)","m45_d":"구수한 볶은 메밀차. 카페인이 없습니다.","m46":"사과 주스","al_h":"알레르기 안내","al_lead":"저희 가게에서는 메밀, 밀, 새우, 달걀을 사용합니다.","al_a1":"메밀","al_a2":"밀","al_a3":"새우","al_a4":"달걀","al1_t":"메밀 알레르기가 있으신 분","al1_d":"모든 메뉴를 같은 주방에서 만들고, 소바와 같은 솥과 기름을 사용합니다. 튀김과 밥 메뉴를 포함해 드실 수 있는 메뉴가 없습니다. 양해 부탁드립니다.","al2_t":"밀","al2_d":"니하치 소바에는 밀가루가 20% 들어갑니다. 주와리 소바도 같은 솥에서 삶고, 쯔유의 간장에도 밀이 들어가므로 밀을 뺀 메뉴는 제공할 수 없습니다.","al3_t":"새우 · 달걀","al3_d":"튀김에는 새우를, 튀김옷에는 달걀을 사용합니다. 야채 튀김도 새우와 같은 기름으로 튀깁니다.","al4_t":"고기·생선을 드시지 않는 분","al4_d":"소바 쯔유와 육수에는 가쓰오부시(생선)를 사용합니다. 고기와 생선을 쓰지 않는 메뉴는 소바가키, 야채 튀김, 잎새버섯 튀김입니다(소금에 찍어 드세요). 가쓰오부시를 쓰지 않은 쯔유는 준비되어 있지 않습니다.","al_ask":"궁금한 점은 주문 전에 말씀해 주세요.","how_h":"소바 먹는 법","h1_t":"먼저 쯔유 없이 한 입","h1_d":"메밀 향을 가장 잘 느낄 수 있습니다. 쯔유는 진하니, 그다음부터는 면 끝에만 살짝 찍어 드세요.","h2_t":"소리 내어 후루룩 드세요","h2_d":"일본에서는 소바를 소리 내어 먹습니다. 공기와 함께 후루룩 먹으면 향이 더 잘 퍼집니다.","h3_t":"마지막에는 소바유를","h3_d":"소바유는 소바를 삶은 물입니다. 식사가 끝날 즈음 가져다 드리니, 남은 쯔유에 부어 드세요.","so_h":"소바가 다 떨어지면<br>문을 닫습니다","so_p":"그날 아침에 만든 만큼만 판매합니다.<br>평일은 오후 2시쯤, 주말·공휴일과 단풍철(10~11월)에는<br>오후 1시쯤 다 떨어질 수 있습니다.","so_btn":"영업시간 · 오시는 길","bz_h":"붐비는 시간","bz_p":"12시부터 1시 사이가 가장 붐빕니다. 11시 오픈 직후나 1시 반 이후가 비교적 한가합니다.","i_hours":"영업시간","i_hours_v":"11:00–15:00 (라스트 오더 14:30). 소바가 다 떨어지면 일찍 문을 닫습니다.","i_rest":"정기 휴무","i_rest_v":"수요일 (공휴일인 경우 영업하고 다음 날 쉽니다)","i_seat":"좌석","i_seat_v":"24석 (테이블 16석, 좌식 8석). 전 좌석 금연입니다.","i_rsv":"예약","i_rsv_v":"예약은 받지 않습니다. 만석일 때는 입구의 대기 명단에 이름을 적고 기다려 주세요.","i_pay":"결제","i_pay_v":"현금, 교통계 IC카드(Suica 등), PayPay. 신용카드는 사용하실 수 없습니다.","i_train":"전철","i_train_v":"도부 닛코선 시모이마이치역에서 도보 8분, JR 닛코선 이마이치역에서 도보 10분. 도쿄 아사쿠사에서 도부 특급으로 시모이마이치역까지 약 1시간 45분입니다.","i_car":"주차","i_car_v":"가게 옆에 8대 (무료).","i_tel":"전화","i_tel_v":"+81 28X-XXX-XXXX (가상의 번호입니다)","i_addr":"주소","i_addr_v":"도치기현 닛코시 이마이치 (가상의 주소입니다)","map_btn":"Google 지도에서 보기","map_note":"지도는 시모이마이치역 주변을 표시하고 있습니다.","demo":"견본","foot":"이 페이지는 yama × yama.가 만든 다국어 페이지 견본입니다. ‘소바도코로 고모레비’는 가상의 가게이며, 실제 가게와는 관계가 없습니다. 요금, 전화번호, 주소도 모두 가상입니다."}};
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",month:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,mo:+p.month,m:(+p.hour)*60+(+p.minute)};
+}
+function state(){
+  const n=now();
+  if(SHOP.rest.includes(n.wd)) return "rest";
+  if(n.m<SHOP.open) return "wait";
+  return n.m<SHOP.close ? "open" : "shut";
+}
+function apply(code){
+  if(!T[code]) code="ja";
+  const t=T[code];
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  document.querySelectorAll("[data-kh]").forEach(n=>{ const v=t[n.dataset.kh]; if(v!=null) n.innerHTML=v; });
+  document.querySelectorAll("[data-k-aria]").forEach(n=>{ const v=t[n.dataset.kAria]; if(v!=null) n.setAttribute("aria-label",v); });
+  const s=state(); document.querySelectorAll(".now").forEach(n=>{ n.dataset.s=s; n.querySelector(".now-t").textContent=t[{open:"s_open",shut:"s_shut",rest:"s_rest",wait:"s_wait"}[s]]; });
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  if(fr){ const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); } }
+  document.documentElement.lang=code;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem(SHOP.key+"-lang",code); }catch(e){}
+  if(window.onLang) window.onLang(code);
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem(SHOP.key+"-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+const lb=document.getElementById("lb");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* スクロール連動：data-sp の要素に、画面内の進み具合 --p（0〜1）を入れる。pin は留める章。 */
+const SP=[...document.querySelectorAll("[data-sp]")];
+let RV=[...document.querySelectorAll(".rv")];
+const PW=document.querySelector(".pinwrap"), CATS=[...document.querySelectorAll(".cat")], TABS=[...document.querySelectorAll(".tabs button")];
+const ARC=document.getElementById("arct"), SOLD=document.getElementById("sold");
+let cur=0;
+function tick(){
+  const vh=innerHeight;
+  for(const n of SP){ const r=n.getBoundingClientRect(); const mode=n.dataset.sp;
+    let p = mode==="pin" ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+    n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+  document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
+  /* 画面に入ったものを順に出す */
+  if(RV.length){ RV=RV.filter(n=>{ const r=n.getBoundingClientRect(); if(r.top<vh*.92 && r.bottom>-200){ n.classList.add("in"); return false; } return r.bottom>-200 ? true : (n.classList.add("in"),false); }); }
+  if(REDUCE) return;
+  /* 品書き：進み具合から、いま見せる分類を決める */
+  if(PW){ const pinned=!PW.classList.contains("nopin"); const p=parseFloat(PW.style.getPropertyValue("--p"))||0;
+    const i=pinned ? Math.min(CATS.length-1,Math.floor(p*CATS.length)) : -1;
+    if(i!==cur){ cur=i; CATS.forEach((c,j)=>c.classList.toggle("on",i<0||j===i)); TABS.forEach((b,j)=>b.setAttribute("aria-current",String(j===i))); } }
+  /* 弧に沿った欧文を、スクロールで動かす */
+  if(ARC&&SOLD){ const p=parseFloat(SOLD.style.getPropertyValue("--p"))||0; ARC.setAttribute("startOffset",(2+p*30).toFixed(2)+"%"); }
+}
+/* 品書きが画面の高さに収まらないとき（小さい画面・長い言語）は、留めずに縦に並べる */
+function fit(){
+  if(REDUCE||!PW) return;
+  PW.classList.remove("nopin"); PW.classList.add("measure");
+  const h=PW.querySelector(".cats").clientHeight;
+  const over=CATS.some(c=>c.offsetHeight>h+1);
+  PW.classList.remove("measure"); PW.classList.toggle("nopin",over);
+  cur=-2; tick();
+}
+window.onLang=()=>{ fit(); };
+apply(firstLang());
+if(!REDUCE){
+  let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
+  let rt=0; addEventListener("resize",()=>{ tick(); clearTimeout(rt); rt=setTimeout(fit,150); });
+  addEventListener("load",fit);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+  TABS.forEach((b,j)=>b.addEventListener("click",()=>{ if(PW.classList.contains("nopin")){ CATS[j].scrollIntoView({behavior:"smooth",block:"start"}); return; }
+    const r=PW.getBoundingClientRect(); scrollTo({top:scrollY+r.top+(r.height-innerHeight)*((j+.1)/CATS.length),behavior:"smooth"}); }));
+}else{
+  addEventListener("scroll",tick,{passive:true}); addEventListener("resize",tick);
+}
+tick();
+</script>
+</body>
+</html>

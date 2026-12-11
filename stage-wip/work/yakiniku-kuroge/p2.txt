@@ -1,0 +1,26 @@
+<<<<
+clip-path:circle(calc(64px + var(--g) * var(--g) * 118vmax) at 50% calc(100% + 70px - var(--g) * (50% + 70px)))}
+====
+clip-path:circle(calc(96px + var(--g) * var(--g) * 118vmax) at 50% calc(100% + 34px - var(--g) * (50% + 34px)))}
+>>>>
+<<<<
+  .glow{animation:flick 3.4s ease-in-out infinite}
+====
+  .glow{animation:glow 3.4s ease-in-out infinite}
+  @keyframes glow{0%,100%{opacity:.6;transform:scale(1)}22%{opacity:.95;transform:scale(1.05)}41%{opacity:.7;transform:scale(.98)}63%{opacity:1;transform:scale(1.07)}80%{opacity:.75;transform:scale(1.01)}}
+>>>>
+<<<<
+.glow{position:absolute;left:-10%;right:-10%;bottom:-34%;height:70%;
+====
+.glow{position:absolute;left:-10%;right:-10%;bottom:-24%;height:70%;
+>>>>
+<<<<
+.side{position:fixed;left:clamp(40px,8.6vw,110px);top:calc(50% - 40px);z-index:5;
+====
+.side{position:fixed;left:clamp(40px,8.6vw,110px);top:calc(50% - 40px);
+>>>>
+<<<<
+  .cut .tx{grid-column:3;grid-row:1;align-self:center;max-width:340px;
+====
+  .cut .tx{grid-column:3;grid-row:1;align-self:center;max-width:360px;
+>>>>

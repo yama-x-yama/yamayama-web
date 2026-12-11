@@ -1,0 +1,92 @@
+<script>
+const SHOP={key:"soba-komorebi",rest:["Wed"],open:660,close:900};
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T=/*__T__*/;
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",month:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,mo:+p.month,m:(+p.hour)*60+(+p.minute)};
+}
+function state(){
+  const n=now();
+  if(SHOP.rest.includes(n.wd)) return "rest";
+  if(n.m<SHOP.open) return "wait";
+  return n.m<SHOP.close ? "open" : "shut";
+}
+function apply(code){
+  if(!T[code]) code="ja";
+  const t=T[code];
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  document.querySelectorAll("[data-kh]").forEach(n=>{ const v=t[n.dataset.kh]; if(v!=null) n.innerHTML=v; });
+  document.querySelectorAll("[data-k-aria]").forEach(n=>{ const v=t[n.dataset.kAria]; if(v!=null) n.setAttribute("aria-label",v); });
+  const s=state(); document.querySelectorAll(".now").forEach(n=>{ n.dataset.s=s; n.querySelector(".now-t").textContent=t[{open:"s_open",shut:"s_shut",rest:"s_rest",wait:"s_wait"}[s]]; });
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  if(fr){ const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); } }
+  document.documentElement.lang=code;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem(SHOP.key+"-lang",code); }catch(e){}
+  if(window.onLang) window.onLang(code);
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem(SHOP.key+"-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+const lb=document.getElementById("lb");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* スクロール連動：data-sp の要素に、画面内の進み具合 --p（0〜1）を入れる。pin は留める章。 */
+const SP=[...document.querySelectorAll("[data-sp]")];
+let RV=[...document.querySelectorAll(".rv")];
+const PW=document.querySelector(".pinwrap"), CATS=[...document.querySelectorAll(".cat")], TABS=[...document.querySelectorAll(".tabs button")];
+const ARC=document.getElementById("arct"), SOLD=document.getElementById("sold");
+let cur=0;
+function tick(){
+  const vh=innerHeight;
+  for(const n of SP){ const r=n.getBoundingClientRect(); const mode=n.dataset.sp;
+    let p = mode==="pin" ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+    n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+  document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
+  /* 画面に入ったものを順に出す */
+  if(RV.length){ RV=RV.filter(n=>{ const r=n.getBoundingClientRect(); if(r.top<vh*.92 && r.bottom>-200){ n.classList.add("in"); return false; } return r.bottom>-200 ? true : (n.classList.add("in"),false); }); }
+  if(REDUCE) return;
+  /* 品書き：進み具合から、いま見せる分類を決める */
+  if(PW){ const pinned=!PW.classList.contains("nopin"); const p=parseFloat(PW.style.getPropertyValue("--p"))||0;
+    const i=pinned ? Math.min(CATS.length-1,Math.floor(p*CATS.length)) : -1;
+    if(i!==cur){ cur=i; CATS.forEach((c,j)=>c.classList.toggle("on",i<0||j===i)); TABS.forEach((b,j)=>b.setAttribute("aria-current",String(j===i))); } }
+  /* 弧に沿った欧文を、スクロールで動かす */
+  if(ARC&&SOLD){ const p=parseFloat(SOLD.style.getPropertyValue("--p"))||0; ARC.setAttribute("startOffset",(2+p*30).toFixed(2)+"%"); }
+}
+/* 品書きが画面の高さに収まらないとき（小さい画面・長い言語）は、留めずに縦に並べる */
+function fit(){
+  if(REDUCE||!PW) return;
+  PW.classList.remove("nopin"); PW.classList.add("measure");
+  const h=PW.querySelector(".cats").clientHeight;
+  const over=CATS.some(c=>c.offsetHeight>h+1);
+  PW.classList.remove("measure"); PW.classList.toggle("nopin",over);
+  cur=-2; tick();
+}
+window.onLang=()=>{ fit(); };
+apply(firstLang());
+if(!REDUCE){
+  let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
+  let rt=0; addEventListener("resize",()=>{ tick(); clearTimeout(rt); rt=setTimeout(fit,150); });
+  addEventListener("load",fit);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+  TABS.forEach((b,j)=>b.addEventListener("click",()=>{ if(PW.classList.contains("nopin")){ CATS[j].scrollIntoView({behavior:"smooth",block:"start"}); return; }
+    const r=PW.getBoundingClientRect(); scrollTo({top:scrollY+r.top+(r.height-innerHeight)*((j+.1)/CATS.length),behavior:"smooth"}); }));
+}else{
+  addEventListener("scroll",tick,{passive:true}); addEventListener("resize",tick);
+}
+tick();
+</script>
+</body>
+</html>
