@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の観光ガイド「にっこう歩き旅」のデモサイトです。実在の店ではありません。">
+<meta name="theme-color" content="#204637">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600&amp;family=Fraunces:wght@300;400;600&amp;family=Noto+Serif+KR:wght@500;900&amp;family=Noto+Serif+SC:wght@500;900&amp;family=Noto+Serif+TC:wght@500;900&amp;family=Shippori+Antique&amp;family=Shippori+Mincho+B1:wght@800&amp;display=swap">
+<title>にっこう歩き旅</title>
+<style>
+/* 見本：常陸国ロングトレイル（hlt.pref.ibaraki.jp）。生成りの紙の地に深い緑の太い明朝、青い山並みの層、四字を2×2に組んだ章題、生成りの札と緑の見返し、歩く区間の珊瑚色、画面に残る背景。 */
+:root{--paper:#ece3d1;--card:#fffbed;--btn:#fff8df;--gr:#204637;--ink:#37322e;--co:#e95a47;--gy:#858585;--rule:#a29891;
+  --m1:#c9dfe6;--m2:#a5c8d8;--m3:#7fafc9;--m4:#5c93b6;
+  --jp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mn:var(--jp);--bd:"Shippori Antique","Hiragino Mincho ProN","Yu Mincho",serif;--en:"Fraunces",Georgia,serif;--cb:"Cabin",system-ui,sans-serif;--hw:800;--bw:400}
+html[lang="zh-Hant"]{--mn:"Noto Serif TC","PingFang TC",serif;--bd:"Noto Serif TC","PingFang TC",serif;--hw:900;--bw:500}
+html[lang="zh-Hans"]{--mn:"Noto Serif SC","PingFang SC",serif;--bd:"Noto Serif SC","PingFang SC",serif;--hw:900;--bw:500}
+html[lang="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
+html[lang="ko"]{--mn:"Noto Serif KR","Apple SD Gothic Neo",serif;--bd:"Noto Serif KR","Apple SD Gothic Neo",serif;--hw:900;--bw:500}
+html[lang="en"]{--mn:"Fraunces",Georgia,serif;--bd:"Cabin",system-ui,sans-serif;--hw:400;--bw:400}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--bw) 16px/1.8 var(--bd);letter-spacing:.03em;overflow-x:clip}
+html.h body{letter-spacing:.005em}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+i,em{font-style:normal}
+.w{width:min(1165px,100% - 100px);margin-inline:auto}
+
+/* 右上：言語と、縦書きの「ご予約」 */
+.lang{position:fixed;top:14px;right:12px;z-index:40;display:flex;align-items:center;padding:3px 8px;background:rgba(255,251,237,.94);border-radius:4px}
+.lang button{border:0;background:none;padding:7px 3px;cursor:pointer;font:400 15px/1.2 var(--en),system-ui,sans-serif;color:#8a8a8a;white-space:nowrap}
+.lang button+button::before{content:"/";margin-right:6px;color:#b5b0a4;font-weight:400}
+.lang button[aria-pressed="true"]{color:var(--gr);font-weight:600}
+.vbtn{position:fixed;right:12px;top:74px;z-index:39;display:grid;justify-items:center;gap:10px;width:34px;padding:11px 0 13px;background:rgba(255,251,237,.94);border-radius:4px;text-decoration:none;color:var(--gr)}
+.vbtn i{display:flex;gap:6px}
+.vbtn i b{width:2px;height:30px;background:var(--gr)}
+.vbtn span{writing-mode:vertical-rl;font:var(--bw) 15px/1 var(--bd);letter-spacing:.14em}
+.vbtn:hover i b:nth-child(2){transform:translateY(5px)}
+.vbtn:hover i b:nth-child(3){transform:translateY(10px)}
+.mbtn{display:none}
+
+/* 最初の画面：屋号と山並み */
+.hero{position:relative}
+.tag{position:absolute;top:60px;left:60px;z-index:5;font:var(--hw) 18px/1.65 var(--mn);letter-spacing:.12em;color:var(--gr)}
+.tag span{display:block}
+html.h .tag{letter-spacing:.02em}
+.sky{position:relative;z-index:3;padding:clamp(170px,27svh,220px) 24px 0;text-align:center}
+.brand{display:inline-grid;grid-template-columns:auto auto;align-items:center;column-gap:clamp(12px,2vw,26px);color:var(--gr);text-align:left;font-weight:400}
+.brand .a,.brand .b{font:800 clamp(60px,10vw,132px)/1.08 var(--jp);letter-spacing:.02em;white-space:nowrap}
+.brand .b{grid-column:1/-1;justify-self:end;margin-top:-.04em;padding-left:1.5em}
+.brand .rom{display:block;padding:8px 4px 7px;border-block:4px double var(--gr);font:400 clamp(12px,1.55vw,20px)/1.2 var(--en),var(--mn);letter-spacing:.1em;white-space:nowrap;text-align:center}
+.mt{position:relative;margin-top:-64px;overflow:clip;--s:1}
+.rg{position:absolute;left:0;right:0;top:calc(var(--t) * var(--s));bottom:-160px;background:linear-gradient(180deg,var(--c) 0,var(--c2,var(--c)) 420px)}
+.rg svg{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:calc(var(--rh) * var(--s));fill:var(--c);display:block}
+.r1{--t:150px;--rh:150px;--c:var(--m1);--c2:#d5e6ea}
+.r2{--t:270px;--rh:160px;--c:var(--m2);--c2:#b4d1de}
+.r3{--t:420px;--rh:180px;--c:var(--m3);--c2:#8ebad1}
+.r4{--t:610px;--rh:190px;--c:var(--m4);--c2:#6a9ebf}
+.r5{--t:900px;--rh:200px;--c:var(--gr);--c2:var(--gr)}
+.mt-in{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start;padding-top:calc(300px * var(--s));min-height:calc(900px * var(--s))}
+.vcopy{writing-mode:vertical-rl;margin-left:60px;font:var(--hw) 19px/2.2 var(--mn);letter-spacing:.16em;color:var(--ink);white-space:nowrap}
+.vcopy span{display:block}
+html.h .vcopy{writing-mode:horizontal-tb;white-space:normal;max-width:470px;margin-left:0;line-height:1.7;letter-spacing:.005em}
+html.h .vcopy span{display:inline}
+.next{justify-self:end;margin-top:170px;width:min(400px,100%);padding:22px 26px 18px;background:var(--card);border-radius:4px;box-shadow:0 12px 40px rgba(32,70,55,.14)}
+.next h2{display:flex;align-items:center;gap:10px;font:var(--hw) 17px/1.5 var(--mn);color:var(--gr);letter-spacing:.06em}
+.next h2::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--co);flex:none}
+.next ul{margin-top:10px;border-top:1px solid var(--rule)}
+.next li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(162,152,145,.5);font-size:14px;line-height:1.5}
+.next li b{font:400 18px/1.3 var(--en),var(--bd);color:var(--gr);white-space:nowrap;letter-spacing:0}
+.next p{margin-top:10px;font-size:12px;line-height:1.6;color:#6b645d}
+.hero-ph{position:relative;z-index:2;margin-top:70px;margin-bottom:150px;border-radius:4px;overflow:hidden;aspect-ratio:16/9;background:#1a3a2e}
+.hero-ph img{width:100%;height:100%;object-fit:cover}
+.edge{position:absolute;left:0;bottom:-1px;z-index:1;width:100%;height:90px;fill:var(--paper);display:block}
+
+/* 章題：四字を2×2に組む */
+.hd{text-align:center;margin-bottom:64px}
+.h4{font:var(--hw) 40px/1.35 var(--mn);letter-spacing:.04em}
+.h4.q{display:inline-grid;grid-template-columns:repeat(2,1.06em);justify-items:center}
+.h4 i{display:inline-block}
+html.h .h4{letter-spacing:0;line-height:1.2}
+.h-en{margin-top:16px;font:400 19px/1.27 var(--en);letter-spacing:.03em}
+html[lang="en"] .h-en{display:none}
+.h-l{margin-top:22px;font-size:20px;line-height:1.8}
+
+/* 紹介 */
+.about{position:relative;padding:120px 0 150px;overflow:clip}
+.ab{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,440px) minmax(0,1fr);gap:0 64px;align-items:start}
+.vh{writing-mode:vertical-rl;font:var(--hw) 35px/1.75 var(--mn);letter-spacing:.15em;white-space:nowrap}
+.vh span{display:block}
+html.h .vh{writing-mode:horizontal-tb;white-space:normal;letter-spacing:0;line-height:1.3}
+.ab-tx p{font-size:18px;line-height:2.22;letter-spacing:.1em}
+html.h .ab-tx p{line-height:1.9;letter-spacing:.005em}
+.ab-tx p+p{margin-top:1.3em}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:44px}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:22px;min-width:214px;min-height:60px;padding:10px 22px;border-radius:4px;background:var(--gr);color:var(--card);text-decoration:none;font-size:16px;line-height:1.4;letter-spacing:.06em}
+.btn::after{content:"";width:9px;height:9px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);flex:none}
+.btn:hover::after{transform:translateX(5px) rotate(45deg)}
+.btn.line{background:var(--btn);color:var(--gr)}
+.ab-ph{margin-top:70px}
+.ab-ph img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px}
+.topo{position:absolute;z-index:0;fill:none;stroke:var(--gr);stroke-width:1.1;opacity:.22;pointer-events:none}
+.topo path{stroke-dasharray:1;stroke-dashoffset:0}
+.about .topo{width:640px;right:-190px;top:-40px}
+
+/* 道中風景：縦長の札が横に並ぶ */
+.scenes{padding:30px 0 130px}
+.belt{overflow-x:auto;scrollbar-width:thin;padding-bottom:14px}
+.row{display:flex;width:max-content;padding-left:30px}
+.row li{position:relative;flex:0 0 clamp(190px,21vw,269px);margin-right:clamp(26px,4.6vw,60px)}
+.row figure{aspect-ratio:269/498;border:10px solid var(--card);border-radius:30px;overflow:hidden;background:#cfc5ae;box-shadow:0 14px 34px rgba(55,50,46,.16)}
+.row img{width:100%;height:100%;object-fit:cover}
+.row p{position:absolute;left:10px;right:10px;bottom:10px;padding:60px 12px 20px;border-radius:0 0 20px 20px;background:linear-gradient(180deg,transparent,rgba(20,30,26,.72));color:#fff;font-size:15px;line-height:1.7;text-align:center}
+.row .dup{display:none}
+
+/* 行程案内：留めない並び（動きなしの形） */
+.route{position:relative}
+.route .pin{position:relative;padding:20px 0 130px}
+.route .topo{width:760px;left:-260px;top:-60px;opacity:.2}
+.route .topo.t2{left:auto;right:-300px;top:auto;bottom:-40px;width:820px}
+.rt-card{position:relative;z-index:2;width:min(1165px,100% - 100px);margin-inline:auto;padding:54px 56px 40px;background:var(--card);border-radius:4px}
+.rt-hd{margin-bottom:30px;text-align:center}
+.rt-nav,.rt-count{display:none}
+.stops>li{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:8px 36px;align-items:center;padding:24px 0;border-top:1px solid var(--rule)}
+.stops figure{aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:#cfc5ae}
+.stops img{width:100%;height:100%;object-fit:cover}
+.tx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:baseline}
+.tx .t{font:300 32px/1 var(--en);color:var(--gr);letter-spacing:0}
+.tx h3{font:var(--hw) 26px/1.5 var(--mn)}
+.tx .tg{display:inline-block;margin-left:12px;padding:1px 10px;border:1px solid var(--gr);border-radius:99px;font:var(--bw) 12px/1.6 var(--bd);color:var(--gr);vertical-align:middle;white-space:nowrap}
+.tx .d,.tx .nx{grid-column:1/-1}
+.tx .nx{font-size:13px;color:var(--co)}
+.tx .nx::before{content:"↓ ";font-family:var(--cb)}
+.rt-total{padding-top:18px;border-top:1px solid var(--ink);font-size:14px;color:var(--gr)}
+
+/* 旅程一覧：画面に残る山並みと、生成りの札 */
+.courses{position:relative}
+.bk{position:absolute;inset:0;z-index:0;overflow:clip;background:linear-gradient(180deg,#d5e6ea 0,var(--m1) 30%,var(--m2) 70%,var(--m3) 100%)}
+.bk .topo{stroke:#fff;opacity:.5;width:700px;right:-160px;top:-120px}
+.bk .b{position:absolute;left:0;right:0;bottom:0;height:var(--bh);background:var(--c)}
+.bk .b svg{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:150px;fill:var(--c);display:block}
+.bk .b1{--bh:26%;--c:var(--m3)}.bk .b2{--bh:15%;--c:var(--m4)}.bk .b3{--bh:5%;--c:var(--gr)}
+.co-in{position:relative;z-index:1;padding:120px 0 150px}
+.card{position:relative;display:grid;grid-template-columns:375px minmax(0,1fr);gap:26px 40px;margin-top:45px;padding:34px 40px 40px;background:var(--card);border-radius:4px;box-shadow:0 14px 40px rgba(32,70,55,.16)}
+.rib{position:absolute;left:20px;top:-12px;display:grid;align-content:center;justify-items:center;gap:4px;width:66px;height:108px;background:var(--gr);color:var(--card)}
+.rib small{font:400 12px/1 var(--cb);letter-spacing:.06em}
+.rib b{font:300 36px/1 var(--en)}
+.card>h3{grid-column:1/-1;min-height:66px;padding:8px 86px 0 76px;font:var(--hw) 26px/1.6 var(--mn)}
+.ring{position:absolute;right:38px;top:34px;display:grid;place-content:center;justify-items:center;width:64px;height:64px;color:var(--gr)}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:3}
+.ring .bg{stroke:rgba(32,70,55,.2)}
+.ring .fg{stroke:var(--gr);stroke-dasharray:var(--v) 100}
+.ring b{font:400 21px/1 var(--en);letter-spacing:0}
+.ring small{margin-top:2px;font:var(--bw) 10px/1.1 var(--bd);letter-spacing:0}
+.card figure img{width:100%;aspect-ratio:375/234;object-fit:cover;border-radius:2px}
+.c-tx>p{line-height:1.8}
+.tl{display:flex;align-items:flex-start;margin-top:22px;padding-top:26px}
+.tl .st{flex:0 0 auto;display:grid;justify-items:center;gap:8px;width:70px}
+.tl .st i{position:relative;z-index:1;width:18px;height:18px;border-radius:50%;border:2px solid var(--gr);background:var(--card)}
+.tl .st:first-child i,.tl .st:last-child i{background:var(--gr)}
+.tl .st b{font:var(--bw) 13px/1.45 var(--bd);color:var(--gr);text-align:center;letter-spacing:0}
+.tl .sg{position:relative;flex:1 1 0;min-width:30px;height:18px;margin-inline:-22px}
+.tl .sg::before{content:"";position:absolute;left:0;right:0;top:8px;border-top:2px dotted var(--co)}
+.tl .sg.bus::before{border-top:2px solid #b9b3a8}
+.tl .sg em{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);font-size:12px;line-height:1.2;color:var(--co);white-space:nowrap;letter-spacing:0}
+.tl .sg.bus em{color:var(--gy)}
+.spec{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.spec>div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;padding:13px 0;border-top:1px solid var(--rule)}
+.spec dt{font-size:13px;line-height:1.9;color:var(--gr)}
+.spec dd{font-size:15.5px;line-height:1.65}
+.spec .nxt{grid-column:1/-1;align-items:center;padding:14px 18px;border:0;background:var(--btn);border-radius:4px}
+.spec .nxt dt{display:flex;align-items:center;gap:8px}
+.spec .nxt dt::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--co);flex:none}
+.spec .nxt b{font:400 20px/1.3 var(--en),var(--bd);color:var(--gr);letter-spacing:0}
+.lv{display:inline-flex;gap:4px;margin-right:10px;vertical-align:.05em}
+.lv i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--co)}
+.lv[data-lv="1"] i:nth-child(-n+1),.lv[data-lv="2"] i:nth-child(-n+2),.lv[data-lv="3"] i{background:var(--co)}
+
+/* 料金内訳：深い緑の帯 */
+.incl{position:relative;padding:110px 0 120px;background:var(--gr);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.box{padding:34px 38px 36px;background:var(--btn);color:var(--ink);border-radius:4px}
+.box h3{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--ink);font:var(--hw) 22px/1.5 var(--mn);color:var(--gr)}
+.box h3::before{content:"";width:16px;height:16px;border-radius:50%;border:3px solid var(--gr);flex:none}
+.box.no h3::before{border:0;border-radius:0;background:linear-gradient(45deg,transparent 43%,var(--co) 43%,var(--co) 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--co) 43%,var(--co) 57%,transparent 57%)}
+.box li{padding:13px 0;border-bottom:1px solid rgba(162,152,145,.6)}
+.box li b{display:block;font-weight:var(--bw);font-size:16.5px}
+.box li span{display:block;font-size:13.5px;line-height:1.7;color:#5d564f}
+.incl .note{margin-top:22px;font-size:12px;text-align:center}
+
+/* 参加案内・予約方法・集合場所：罫で区切った段 */
+.join{padding:120px 0 60px}
+.rows{border-top:1px solid var(--ink)}
+.rows>div{display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;padding:26px 40px;border-bottom:1px solid var(--rule)}
+.rows dt{position:relative;padding-left:16px;font:var(--hw) 20px/1.8 var(--mn)}
+.rows dt::before{content:"";position:absolute;left:0;top:.33em;width:3px;height:24px;background:var(--gr)}
+.rows dd{line-height:1.85}
+.book{padding:60px 0 60px}
+.panel{padding:70px 60px 64px;background:var(--card);border-radius:4px}
+.panel .rows>div{padding-inline:20px}
+.tel{font:400 24px/1.5 var(--en),var(--bd);letter-spacing:.02em;color:var(--gr)}
+.acc{padding:60px 0 150px}
+.ac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px;align-items:start}
+.acc .rows>div{grid-template-columns:150px minmax(0,1fr);gap:20px;padding:20px 8px}
+.acc .rows dt{font-size:17px}
+.acc .rows dt::before{height:20px}
+.acc .rows dd{font-size:15px}
+.map{height:clamp(320px,40vw,560px);overflow:hidden;border-radius:4px;background:#d9d2c0}
+.map iframe{width:100%;height:100%;border:0}
+
+/* フッター */
+.foot{position:relative;overflow:clip;padding:0 0 110px;background:var(--gr);color:var(--card)}
+.fm{position:relative;overflow:clip;height:clamp(420px,56vw,640px);background:linear-gradient(180deg,var(--paper) 0,#dfe3d6 40%,var(--m1) 100%)}
+.fm .b{position:absolute;left:0;right:0;bottom:0;height:var(--bh);background:var(--c)}
+.fm .b svg{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:150px;fill:var(--c);display:block}
+.fm .b1{--bh:34%;--c:var(--m2)}.fm .b2{--bh:21%;--c:var(--m3)}.fm .b3{--bh:10%;--c:var(--m4)}.fm .b4{--bh:0%;--c:var(--gr)}
+.fv{position:absolute;left:50%;top:70px;z-index:2;transform:translateX(-50%);writing-mode:vertical-rl;font:800 28px/1.5 var(--jp);letter-spacing:.14em;color:var(--gr);white-space:nowrap}
+.fcard{position:relative;z-index:2;margin-top:40px;padding:38px 40px 40px;background:var(--paper);color:var(--ink);border-radius:4px;text-align:center}
+.fcard .tagd{display:inline-block;padding:1px 16px;border:1.5px solid var(--gr);border-radius:99px;font-size:12px;color:var(--gr);margin-bottom:12px}
+.fcard p{max-width:680px;margin-inline:auto;font-size:13px;line-height:1.9}
+
+/* 幕開け（動きありのときだけ出す） */
+.op{display:none}
+
+@media (prefers-reduced-motion:no-preference){
+  .vbtn i b{transition:transform .4s cubic-bezier(.4,.4,0,1)}
+  .btn::after{transition:transform .3s}
+  .mbtn{transition:opacity .4s,visibility .4s}
+  /* 幕開け：4枚の面が四方へ開く */
+  .op{display:block;position:fixed;inset:0;z-index:100;pointer-events:none;overflow:clip}
+  .op i{position:absolute;inset:0;animation:1.25s cubic-bezier(.4,.4,0,1) both}
+  .op .o1{background:var(--m4);animation-name:opU;animation-delay:.95s}
+  .op .o2{background:var(--m2);animation-name:opL;animation-delay:.85s}
+  .op .o3{background:var(--m1);animation-name:opR;animation-delay:.75s}
+  .op .o4{background:var(--paper);animation-name:opD;animation-delay:.65s}
+  @keyframes opU{to{transform:translateY(-101%)}}
+  @keyframes opL{to{transform:translateX(-101%)}}
+  @keyframes opR{to{transform:translateX(101%)}}
+  @keyframes opD{to{transform:translateY(101%)}}
+  .op p{position:absolute;left:50%;top:50%;z-index:2;translate:-50% -50%;writing-mode:vertical-rl;font:var(--hw) 28px/1.7 var(--mn);letter-spacing:.14em;color:var(--gr);white-space:nowrap;animation:opT 1.3s ease both}
+  .op p span{display:block}
+  html.h .op p{writing-mode:horizontal-tb;letter-spacing:.01em;text-align:center}
+  @keyframes opT{0%{opacity:0}35%{opacity:1}60%{opacity:1}100%{opacity:0}}
+
+  /* 最初の画面：屋号と山並みが順に現れ、スクロールで層がずれる */
+  .brand .a,.brand .b,.brand .rom,.tag{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
+  .tag{animation-delay:1.5s}.brand .a{animation-delay:1.55s}.brand .rom{animation-delay:1.8s}.brand .b{animation-delay:1.7s}
+  @keyframes rise{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
+  .rg{animation:ridge 1.5s cubic-bezier(.14,.25,.25,1) both;transform:translateY(calc(min(var(--sy,0),1700) * var(--k,0) * 1px))}
+  .r1{--k:.2;animation-delay:1.3s}.r2{--k:.14;animation-delay:1.45s}.r3{--k:.08;animation-delay:1.6s}.r4{--k:.03;animation-delay:1.75s}.r5{animation-delay:1.9s}
+  @keyframes ridge{from{opacity:0;translate:0 70px}to{opacity:1;translate:0 0}}
+  .vcopy span,.next{animation:fade 1s cubic-bezier(.4,.4,0,1) both}
+  .vcopy span:nth-child(1){animation-delay:2.3s}.vcopy span:nth-child(2){animation-delay:2.45s}.vcopy span:nth-child(3){animation-delay:2.6s}.vcopy span:nth-child(4){animation-delay:2.75s}.vcopy span:nth-child(5){animation-delay:2.9s}.next{animation-delay:3.1s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .next h2::before,.spec .nxt dt::before{animation:blink 1.8s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .hero-ph img{transform:scale(calc(1.16 - var(--p,0) * .16))}
+
+  /* 順に現れる */
+  .rv{opacity:0;translate:0 28px;transition:opacity 1s cubic-bezier(.4,.4,0,1),translate 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+  .rv.in{opacity:1;translate:0 0}
+  .hd.rv,.vh.rv{opacity:1;translate:0 0}
+  .hd .h4 i{opacity:0;transition:opacity 1s cubic-bezier(.4,.4,0,1);transition-delay:calc(var(--i,0) * .1s + .1s)}
+  .hd.in .h4 i{opacity:1}
+  html.h .hd .h4{opacity:0;transition:opacity 1s cubic-bezier(.4,.4,0,1) .1s}
+  html.h .hd.in .h4{opacity:1}
+  .hd .h-en,.hd .h-l{opacity:0;transition:opacity 1s cubic-bezier(.4,.4,0,1) .55s}
+  .hd .h-l{transition-delay:.7s}
+  .hd.in .h-en,.hd.in .h-l{opacity:1}
+  .vh.rv span{opacity:0;transition:opacity 1.1s cubic-bezier(.4,.4,0,1)}
+  .vh.rv span:nth-child(2){transition-delay:.25s}.vh.rv span:nth-child(3){transition-delay:.5s}
+  .vh.rv.in span{opacity:1}
+  .ab-ph img{transform:translateY(calc((var(--p,.5) - .5) * -70px))}
+
+  /* 等高線がスクロールで描かれる */
+  .topo path{stroke-dashoffset:calc(1 - clamp(0,calc(var(--p,0) * 2.4 - .25),1))}
+  .route .topo path{stroke-dashoffset:calc(1 - clamp(0,calc(var(--p,0) * 1.15),1))}
+
+  /* 流れる帯 */
+  .belt{overflow:clip;padding-bottom:0}
+  .row{padding-left:0;animation:roll 80s linear infinite}
+  .row .dup{display:block}
+  .belt:hover .row{animation-play-state:paused}
+  @keyframes roll{to{transform:translateX(-50%)}}
+  .row li:nth-child(odd){margin-top:44px}
+
+  /* 行程案内：画面に留めて、道の線が進み、地点ごとに写真が切り替わる */
+  .route{height:540vh}
+  .route .pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;padding:58px 0 74px;overflow:clip}
+  .rt-card{display:grid;grid-template-columns:minmax(0,33fr) minmax(0,67fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0 56px;height:100%;max-height:700px;padding:40px 56px 34px}
+  .rt-hd{grid-column:1;grid-row:1;margin:0;text-align:left}
+  .rt-hd .h4{font-size:34px}
+  .rt-hd .h-en{margin-top:10px;font-size:16px}
+  .rt-hd .h-l{margin-top:10px;font-size:15px;line-height:1.7}
+  .rt-nav{display:block;grid-column:1;grid-row:2;align-self:center;position:relative;--lh:clamp(48px,8.4svh,70px);padding-left:36px}
+  .rt-nav::before,.rt-nav .fill{content:"";position:absolute;left:8px;top:11px;width:2px;height:calc(var(--lh) * 4)}
+  .rt-nav::before{background:rgba(32,70,55,.18)}
+  .rt-nav .fill{background:var(--co);transform-origin:50% 0;transform:scaleY(var(--f,0))}
+  .rt-nav .wk{position:absolute;left:1px;top:calc(11px + var(--lh) * 4 * var(--f,0));z-index:2;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--co);box-shadow:0 0 0 5px rgba(233,90,71,.22);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 9px rgba(233,90,71,.08)}}
+  .rt-nav li{position:relative;height:var(--lh)}
+  .rt-nav li::before{content:"";position:absolute;left:-33px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--gr);background:var(--card);transition:background .4s}
+  .rt-nav li.on::before{background:var(--gr)}
+  .rt-nav b{display:block;font:var(--hw) 17px/1.45 var(--mn);color:rgba(55,50,46,.42);transition:color .4s}
+  .rt-nav li.on b{color:var(--gr)}
+  .rt-nav em{display:block;font-size:12px;line-height:1.5;color:var(--co);letter-spacing:0}
+  .rt-total{grid-column:1;grid-row:3;font-size:13px;line-height:1.6}
+  .rt-count{display:block;position:absolute;right:56px;bottom:30px;font:300 15px/1 var(--en);color:var(--gr);letter-spacing:.06em}
+  .rt-count b{font-weight:400;font-size:22px}
+  .stops{grid-column:2;grid-row:1/-1;display:grid;min-height:0}
+  .stops>li{grid-area:1/1;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 150px;gap:20px;align-items:stretch;padding:0;border:0;min-height:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s .7s}
+  .stops>li.on{opacity:1;visibility:visible;transition:opacity .7s ease}
+  .stops figure{aspect-ratio:auto;min-height:0}
+  .stops img{scale:1.12;transition:scale 7s ease-out}
+  .stops>li.on img{scale:1}
+  .tx{align-content:start;translate:0 18px;transition:translate .8s cubic-bezier(.2,.7,.2,1)}
+  .stops>li.on .tx{translate:0 0}
+  .tx .nx{display:none}
+
+  /* 旅程一覧：背景を留める。時間の輪が描かれ、歩く区間を点が進む */
+  .bk{position:sticky;inset:auto;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh}
+  .bk .b1{transform:translateY(calc((var(--p,0) - .5) * 90px))}
+  .bk .b2{transform:translateY(calc((var(--p,0) - .5) * 50px))}
+  .ring .fg{stroke-dasharray:0 100;transition:stroke-dasharray 1.6s cubic-bezier(.4,.4,0,1) .5s}
+  .card.in .ring .fg{stroke-dasharray:var(--v) 100}
+  .tl .sg:not(.bus)::after{content:"";position:absolute;top:4px;left:0;width:9px;height:9px;border-radius:50%;background:var(--co);animation:go 2.6s linear infinite}
+  @keyframes go{0%{left:16px;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 25px);opacity:0}}
+  .card figure{overflow:hidden;border-radius:2px}
+  .card figure img{transition:scale 1.6s cubic-bezier(.2,.7,.2,1);scale:1.12}
+  .card.in figure img{scale:1}
+  .box.rv:nth-child(2){--d:.15s}
+
+  /* フッターの山並み */
+  .fm .b1{transform:translateY(calc((1 - var(--p,1)) * 120px))}
+  .fm .b2{transform:translateY(calc((1 - var(--p,1)) * 80px))}
+  .fm .b3{transform:translateY(calc((1 - var(--p,1)) * 40px))}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+
+@media (min-width:861px){
+  html.h .vcopy{font-size:21px}
+  html.h .h4{font-size:44px}
+  html.h .ab{grid-template-columns:minmax(0,1fr) minmax(0,400px)}
+  html.h .vh{grid-column:1/-1;margin-bottom:44px;font-size:40px}
+  html.h .ab-ph{margin-top:0}
+}
+@media (max-width:1080px) and (min-width:861px){
+  .ab{grid-template-columns:auto minmax(0,1fr) minmax(0,300px);gap:0 40px}
+  .card{grid-template-columns:300px minmax(0,1fr)}
+  .rows>div{grid-template-columns:200px minmax(0,1fr);gap:26px;padding-inline:20px}
+}
+@media (max-width:860px){
+  .w{width:calc(100% - 40px)}
+  .lang{top:8px;right:8px;padding:2px 6px}
+  .lang button{padding:7px 2px;font-size:13.5px}
+  .lang button+button::before{margin-right:4px}
+  .vbtn{display:none}
+  .mbtn{display:flex;position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:38;align-items:center;height:42px;padding:0 20px;border-radius:99px;background:var(--gr);color:var(--card);text-decoration:none;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.25);opacity:0;visibility:hidden;border:1.5px solid rgba(255,251,237,.6)}
+  .mbtn.on{opacity:1;visibility:visible}
+  .tag{top:16px;left:20px;font-size:13px;letter-spacing:.08em;max-width:44%}
+  html.h .tag{font-size:12px;letter-spacing:0}
+  .sky{padding-top:clamp(120px,19svh,150px)}
+  .brand{grid-template-columns:auto;justify-items:start}
+  .brand .a,.brand .b{font-size:clamp(58px,17.5vw,84px)}
+  .brand .b{justify-self:end;padding-left:1.1em}
+  .brand .rom{grid-row:3;justify-self:center;margin-top:16px;font-size:12px}
+  .mt{margin-top:-20px;--s:.6}
+  .mt-in{grid-template-columns:minmax(0,1fr);gap:34px;padding-top:150px;min-height:0}
+  .vcopy{margin:0 auto;font-size:16px;line-height:2.1;letter-spacing:.14em}
+  html.h .vcopy{font-size:18px;margin:0}
+  .next{justify-self:stretch;width:auto;margin-top:0;padding:18px 18px 14px}
+  .hero-ph{margin-top:50px;margin-bottom:100px;aspect-ratio:4/3}
+  .edge{height:50px}
+  .hd{margin-bottom:40px}
+  .h4{font-size:32px}
+  .h-en{font-size:16px;margin-top:12px}
+  .h-l{font-size:16px;margin-top:14px}
+  .about{padding:70px 0 90px}
+  .ab{grid-template-columns:minmax(0,1fr);gap:40px 0}
+  .vh{margin-inline:auto;font-size:27px}
+  html.h .vh{margin-inline:0}
+  .ab-tx p{font-size:16px;line-height:2.05;letter-spacing:.06em}
+  .btns{margin-top:30px}
+  .btn{flex:1 1 150px;min-width:0;padding:10px 16px;font-size:15px}
+  .ab-ph{margin-top:0}
+  .ab-ph img{aspect-ratio:4/3}
+  .about .topo{width:420px;right:-200px;top:-60px}
+  .scenes{padding:10px 0 80px}
+  .row{padding-left:20px}
+  .row figure{border-width:7px;border-radius:24px}
+  .row p{left:7px;right:7px;bottom:7px;padding:50px 8px 16px;border-radius:0 0 17px 17px;font-size:12.5px}
+  .route .pin{padding:10px 0 80px}
+  .rt-card{width:calc(100% - 40px);padding:30px 20px 22px}
+  .stops>li{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 0}
+  .tx{gap:4px 12px}
+  .tx .t{font-size:24px}
+  .tx h3{font-size:20px}
+  .tx .d{font-size:14.5px;line-height:1.75}
+  .rt-total{font-size:13px}
+  .co-in{padding:80px 0 100px}
+  .card{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:40px;padding:24px 20px 24px}
+  .rib{left:14px;width:54px;height:86px}
+  .rib small{font-size:10px}
+  .rib b{font-size:30px}
+  .card>h3{min-height:70px;padding:2px 0 0 64px;font-size:20px;line-height:1.5;display:flex;align-items:center}
+  .ring{position:relative;right:auto;top:auto;justify-self:start;width:60px;height:60px}
+  .tl{flex-direction:column;align-items:stretch;margin-top:16px;padding-top:0}
+  .tl .st{display:flex;align-items:center;gap:12px;width:auto}
+  .tl .st b{text-align:left;font-size:14px}
+  .tl .sg{flex:none;height:30px;min-height:30px;margin:0 0 0 8px;border-left:2px dotted var(--co)}
+  .tl .sg.bus{border-left:2px solid #b9b3a8}
+  .tl .sg::before{display:none}
+  .tl .sg em{position:static;display:block;transform:none;margin-left:22px;line-height:30px}
+  .spec{grid-template-columns:minmax(0,1fr)}
+  .spec>div{grid-template-columns:96px minmax(0,1fr);gap:10px;padding:11px 0}
+  .spec dd{font-size:14.5px}
+  .spec .nxt{grid-template-columns:minmax(0,1fr);gap:2px;padding:12px 14px}
+  .incl{padding:80px 0 84px}
+  .two{grid-template-columns:minmax(0,1fr);gap:16px}
+  .box{padding:24px 20px 22px}
+  .box h3{font-size:19px}
+  .join{padding:80px 0 40px}
+  .rows>div{grid-template-columns:minmax(0,1fr);gap:6px;padding:20px 4px}
+  .rows dt{font-size:18px}
+  .rows dd{font-size:15px}
+  .book{padding:40px 0}
+  .panel{padding:44px 20px 30px}
+  .panel .rows>div{padding-inline:0}
+  .tel{font-size:20px}
+  .acc{padding:50px 0 90px}
+  .ac{grid-template-columns:minmax(0,1fr);gap:30px}
+  .acc .rows>div{grid-template-columns:minmax(0,1fr);gap:2px;padding:16px 4px}
+  .foot{padding-bottom:120px}
+  .fv{top:44px;font-size:22px}
+  .fcard{margin-top:26px;padding:26px 18px 28px}
+}
+@media (max-width:860px) and (prefers-reduced-motion:no-preference){
+  .row li:nth-child(odd){margin-top:28px}
+  .route{height:480vh}
+  .route .pin{padding:54px 0 68px;align-items:stretch}
+  .rt-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:0;height:100%;max-height:none;padding:16px 18px 14px}
+  .rt-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+  .rt-hd .h4{font-size:21px}
+  .rt-hd .h4.q{display:block;letter-spacing:.08em}
+  .rt-hd .h-en{display:none}
+  .rt-hd .h-l{flex:1 1 100%;margin-top:0;font-size:12.5px;line-height:1.5}
+  .rt-nav{grid-row:2;padding:0;margin:16px 0 12px;align-self:auto}
+  .rt-nav::before,.rt-nav .fill{left:10%;top:6px;width:80%;height:2px}
+  .rt-nav .fill{transform-origin:0 50%;transform:scaleX(var(--f,0))}
+  .rt-nav .wk{left:calc(10% + 80% * var(--f,0));top:7px;margin:-8px 0 0 -8px}
+  .rt-nav ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .rt-nav li{height:auto;padding-top:20px;text-align:center}
+  .rt-nav li::before{left:50%;top:0;margin-left:-8px}
+  .rt-nav b{font-size:10.5px;line-height:1.3;letter-spacing:0}
+  .rt-nav em{display:none}
+  .rt-total,.rt-count{display:none}
+  .stops{grid-column:1;grid-row:3}
+  .stops>li{grid-template-rows:minmax(0,1fr) auto;gap:12px}
+  .tx{min-height:158px}
+  .tx .d{font-size:13.5px;line-height:1.65}
+  .tl .sg:not(.bus)::after{top:0;left:-5.5px;animation-name:goV}
+  @keyframes goV{0%{top:0;opacity:0}20%{opacity:1}80%{opacity:1}100%{top:calc(100% - 9px);opacity:0}}
+}
+/* 高さの低い画面：留める「行程案内」の中身を詰める（動きありのときだけ） */
+@media (min-width:861px) and (max-height:760px) and (prefers-reduced-motion:no-preference){
+  .rt-card{padding:30px 48px 26px}
+  .rt-hd .h4{font-size:28px}
+  .rt-hd .h4.q{display:block;letter-spacing:.1em}
+  .rt-hd .h-en{display:none}
+  .rt-nav{--lh:clamp(40px,7.4svh,56px)}
+  .rt-nav b{font-size:16px;line-height:1.35}
+  .rt-nav em{font-size:11px;line-height:1.3}
+  .stops>li{grid-template-rows:minmax(0,1fr) 124px;gap:16px}
+  .rt-count{bottom:22px;right:48px}
+}
+@media (min-width:861px) and (max-height:560px) and (prefers-reduced-motion:no-preference){
+  .rt-hd .h-l,.rt-total{display:none}
+}
+@media (max-width:860px) and (max-height:640px) and (prefers-reduced-motion:no-preference){
+  .route .pin{padding:50px 0 62px}
+  .rt-hd .h-l{display:none}
+  .rt-nav{margin:12px 0 10px}
+  .tx{min-height:136px}
+  .tx .d{font-size:13px;line-height:1.55}
+}
+@media (max-width:860px) and (max-height:470px) and (prefers-reduced-motion:no-preference){
+  .stops figure{display:none}
+  .stops>li{grid-template-rows:auto}
+}
+@media (max-width:360px){
+  .tag{top:50px;max-width:none}
+}
+</style>
+</head>
+<body>
+<script src="../motion-switch.js"></script>
+<div class="op" id="op" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i><p><span data-k="tag1">日光を歩く、</span><span data-k="tag2">少人数のガイドツアー。</span></p></div>
+<div class="lang" id="lb" role="group" aria-label="Language"></div>
+<a class="vbtn" href="#book"><i aria-hidden="true"><b></b><b></b><b></b></i><span data-k="menu">ご予約</span></a>
+<a class="mbtn" id="mb" href="#book" data-k="menu">ご予約</a>
+
+<main id="top">
+<section class="hero">
+  <p class="tag"><span data-k="tag1">日光を歩く、</span><span data-k="tag2">少人数のガイドツアー。</span></p>
+  <div class="sky">
+    <h1 class="brand" aria-label="にっこう歩き旅 Nikko Aruki-tabi"><span class="a" lang="ja">にっこう</span><span class="rom" data-k="brand_sub">NIKKO ARUKI-TABI</span><span class="b" lang="ja">歩き旅</span></h1>
+  </div>
+  <div class="mt">
+    <div class="rg r1" aria-hidden="true"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 150.0C8 147.9 30 140.3 45 137.7C60 135.1 75 135.6 90 134.5C105 133.3 120 131.6 135 130.9C150 130.3 165 130.6 180 130.4C195 130.3 210 129.8 225 130.1C240 130.4 255 132.3 270 132.0C285 131.7 300 130.6 315 128.2C330 125.8 345 118.6 360 117.7C375 116.8 390 122.7 405 122.8C420 122.9 435 119.7 450 118.3C465 116.9 480 115.7 495 114.5C510 113.3 525 111.7 540 111.2C555 110.8 570 113.0 585 111.8C600 110.5 615 106.5 630 103.7C645 100.8 660 98.8 675 94.9C690 90.9 705 81.9 720 80.0C735 78.1 750 83.0 765 83.3C780 83.5 795 79.8 810 81.4C825 83.0 840 90.6 855 92.9C870 95.1 885 94.3 900 95.0C915 95.8 930 96.8 945 97.5C960 98.2 975 97.9 990 99.2C1005 100.6 1020 103.7 1035 105.7C1050 107.7 1065 109.5 1080 111.0C1095 112.5 1110 112.5 1125 114.9C1140 117.3 1155 124.1 1170 125.5C1185 127.0 1200 124.2 1215 123.6C1230 123.0 1245 122.4 1260 122.0C1275 121.6 1290 121.0 1305 121.2C1320 121.4 1335 121.2 1350 123.2C1365 125.2 1380 129.9 1395 133.2C1410 136.6 1432 141.6 1440 143.3L1440 200Z"/></svg></div>
+    <div class="rg r2" aria-hidden="true"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 139.9C8 139.6 30 137.5 45 138.4C60 139.4 75 143.8 90 145.6C105 147.4 120 148.8 135 149.2C150 149.5 165 145.8 180 147.6C195 149.4 210 158.6 225 160.0C240 161.4 255 158.5 270 156.1C285 153.8 300 147.5 315 145.9C330 144.2 345 148.0 360 146.0C375 144.0 390 137.4 405 133.9C420 130.4 435 129.0 450 125.1C465 121.1 480 114.2 495 110.2C510 106.2 525 103.4 540 101.2C555 98.9 570 97.4 585 96.6C600 95.8 615 101.0 630 96.5C645 92.0 660 75.7 675 69.6C690 63.5 705 58.5 720 60.0C735 61.5 750 73.3 765 78.7C780 84.1 795 90.5 810 92.3C825 94.2 840 89.1 855 89.8C870 90.6 885 96.2 900 96.9C915 97.6 930 95.6 945 93.8C960 91.9 975 87.1 990 85.8C1005 84.5 1020 85.5 1035 86.0C1050 86.5 1065 86.8 1080 88.8C1095 90.8 1110 94.0 1125 98.0C1140 102.0 1155 108.4 1170 113.1C1185 117.8 1200 122.9 1215 126.0C1230 129.2 1245 129.6 1260 132.1C1275 134.6 1290 140.6 1305 141.0C1320 141.4 1335 135.3 1350 134.6C1365 133.9 1380 136.2 1395 136.8C1410 137.3 1432 137.8 1440 138.0L1440 200Z"/></svg></div>
+    <div class="rg r3" aria-hidden="true"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 109.3C8 107.3 30 95.8 45 97.0C60 98.2 75 118.5 90 116.6C105 114.8 120 92.3 135 85.9C150 79.5 165 79.2 180 78.1C195 77.1 210 83.7 225 79.6C240 75.5 255 55.6 270 53.4C285 51.1 300 66.6 315 66.1C330 65.5 345 51.3 360 50.0C375 48.7 390 58.0 405 58.3C420 58.7 435 51.4 450 52.4C465 53.3 480 61.8 495 64.1C510 66.5 525 64.4 540 66.5C555 68.6 570 71.0 585 76.7C600 82.3 615 97.8 630 100.7C645 103.6 660 92.5 675 94.0C690 95.4 705 106.5 720 109.4C735 112.3 750 109.9 765 111.3C780 112.6 795 117.7 810 117.4C825 117.1 840 110.6 855 109.6C870 108.5 885 113.5 900 111.2C915 108.9 930 100.0 945 95.7C960 91.3 975 84.1 990 85.1C1005 86.1 1020 101.4 1035 101.6C1050 101.9 1065 87.2 1080 86.6C1095 86.1 1110 94.1 1125 98.3C1140 102.5 1155 106.4 1170 111.8C1185 117.3 1200 127.8 1215 130.9C1230 134.0 1245 130.3 1260 130.5C1275 130.7 1290 132.6 1305 132.3C1320 131.9 1335 122.0 1350 128.4C1365 134.8 1380 162.2 1395 170.8C1410 179.4 1432 178.5 1440 180.0L1440 200Z"/></svg></div>
+    <div class="rg r4" aria-hidden="true"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 87.7C8 88.1 30 93.0 45 90.1C60 87.2 75 75.1 90 70.1C105 65.2 120 62.0 135 60.5C150 59.0 165 62.7 180 61.2C195 59.7 210 53.4 225 51.5C240 49.7 255 46.1 270 50.0C285 53.9 300 71.7 315 75.1C330 78.5 345 71.4 360 70.4C375 69.4 390 66.3 405 69.0C420 71.8 435 78.4 450 86.8C465 95.3 480 114.1 495 119.9C510 125.7 525 122.3 540 121.5C555 120.6 570 112.9 585 114.8C600 116.7 615 127.6 630 132.9C645 138.1 660 137.9 675 146.2C690 154.4 705 175.1 720 182.4C735 189.8 750 190.7 765 190.0C780 189.3 795 182.5 810 178.4C825 174.3 840 167.1 855 165.3C870 163.5 885 168.4 900 167.5C915 166.6 930 160.0 945 160.2C960 160.3 975 168.2 990 168.5C1005 168.9 1020 168.6 1035 162.3C1050 156.0 1065 136.8 1080 130.7C1095 124.7 1110 125.6 1125 126.0C1140 126.3 1155 132.6 1170 132.7C1185 132.8 1200 132.9 1215 126.7C1230 120.5 1245 103.6 1260 95.3C1275 87.0 1290 78.5 1305 77.1C1320 75.7 1335 84.8 1350 86.8C1365 88.7 1380 85.9 1395 88.7C1410 91.4 1432 100.9 1440 103.3L1440 200Z"/></svg></div>
+    <div class="rg r5" aria-hidden="true"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 199.6C4 199.2 15 198.6 22 196.9C30 195.2 38 189.0 45 189.3C52 189.7 60 197.7 68 199.1C75 200.5 82 199.0 90 197.8C98 196.5 105 194.1 112 191.5C120 188.9 128 184.3 135 182.4C142 180.6 150 179.7 158 180.3C165 181.0 172 184.8 180 186.5C188 188.2 195 189.5 202 190.7C210 191.9 218 194.1 225 193.5C232 192.9 240 188.9 248 186.9C255 184.9 262 181.2 270 181.5C278 181.7 285 187.5 292 188.5C300 189.4 308 186.5 315 187.4C322 188.2 330 191.3 338 193.4C345 195.5 352 202.1 360 200.0C368 197.9 375 184.9 382 180.9C390 177.0 398 177.4 405 176.3C412 175.2 420 175.4 428 174.3C435 173.1 442 170.4 450 169.2C458 168.1 465 169.0 472 167.4C480 165.8 488 163.1 495 159.9C502 156.6 510 150.8 518 147.7C525 144.6 532 143.5 540 141.2C548 138.9 555 134.4 562 133.9C570 133.3 578 138.2 585 137.9C592 137.6 600 136.1 608 132.0C615 127.8 622 117.3 630 112.9C638 108.6 645 107.5 652 105.8C660 104.2 668 103.5 675 102.9C682 102.3 690 102.0 698 102.3C705 102.6 712 104.6 720 104.7C728 104.9 735 103.3 742 103.4C750 103.5 758 104.6 765 105.2C772 105.7 780 106.1 788 106.7C795 107.2 802 108.7 810 108.6C818 108.4 825 105.8 832 105.7C840 105.7 848 106.8 855 108.2C862 109.6 870 110.3 878 114.0C885 117.6 892 126.7 900 130.0C908 133.3 915 133.7 922 133.7C930 133.8 938 130.9 945 130.2C952 129.5 960 131.5 968 129.6C975 127.6 982 119.6 990 118.5C998 117.4 1005 123.0 1012 122.7C1020 122.3 1028 119.3 1035 116.3C1042 113.3 1050 108.3 1058 104.7C1065 101.0 1072 95.8 1080 94.6C1088 93.3 1095 97.4 1102 96.9C1110 96.5 1118 92.5 1125 91.7C1132 91.0 1140 92.4 1148 92.6C1155 92.8 1162 92.9 1170 92.6C1178 92.4 1185 91.4 1192 90.9C1200 90.5 1208 88.8 1215 90.0C1222 91.2 1230 95.5 1238 97.8C1245 100.1 1252 103.1 1260 103.8C1268 104.5 1275 101.9 1282 101.9C1290 101.9 1298 102.9 1305 103.8C1312 104.6 1320 105.7 1328 106.9C1335 108.1 1342 107.6 1350 110.8C1358 113.9 1365 120.7 1372 125.8C1380 131.0 1388 138.8 1395 141.7C1402 144.7 1410 141.6 1418 143.7C1425 145.7 1436 152.2 1440 153.9L1440 200Z"/></svg></div>
+    <div class="w mt-in">
+      <p class="vcopy"><span data-k="vc1">東武日光駅の前から歩きはじめる、</span>
+        <span data-k="vc2">一回六名までのガイドツアーです。</span>
+        <span data-k="vc3">社寺と神橋、憾満ヶ淵と門前町、</span>
+        <span data-k="vc4">奥日光の湿原と滝を、</span>
+        <span data-k="vc5">日本語と英語でご案内します。</span></p>
+      <div class="next">
+        <h2 data-k="nx_h">次に参加できる日</h2>
+        <ul>
+          <li><span data-k="nx_a">社寺と神橋</span><b data-next="a"></b></li>
+          <li><span data-k="nx_b">憾満ヶ淵と町歩き</span><b data-next="b"></b></li>
+          <li><span data-k="nx_c">奥日光の湿原</span><b data-next="c"></b></li>
+        </ul>
+        <p data-k="nx_note">ご予約は2日前の18:00まで（奥日光は3日前まで）</p>
+      </div>
+    </div>
+    <figure class="w hero-ph" data-sp><img src="img/n1-shinkyo.webp" alt="" width="1536" height="1024"></figure>
+    <svg class="edge" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200L0 166.6C8 166.0 30 162.5 45 163.1C60 163.6 75 169.4 90 170.0C105 170.6 120 170.2 135 166.9C150 163.6 165 153.7 180 150.4C195 147.0 210 147.2 225 146.7C240 146.2 255 149.6 270 147.1C285 144.7 300 135.1 315 131.9C330 128.6 345 129.3 360 127.8C375 126.2 390 123.1 405 122.4C420 121.6 435 124.8 450 123.4C465 122.1 480 118.9 495 114.3C510 109.7 525 98.8 540 95.8C555 92.8 570 97.6 585 96.1C600 94.6 615 89.1 630 86.9C645 84.6 660 84.7 675 82.7C690 80.7 705 75.3 720 74.9C735 74.5 750 80.7 765 80.2C780 79.7 795 76.2 810 71.9C825 67.6 840 58.1 855 54.5C870 50.8 885 50.0 900 50.0C915 50.0 930 51.9 945 54.7C960 57.5 975 65.7 990 66.7C1005 67.7 1020 61.3 1035 60.7C1050 60.1 1065 60.9 1080 63.2C1095 65.5 1110 70.1 1125 74.6C1140 79.1 1155 87.3 1170 90.2C1185 93.1 1200 89.3 1215 92.2C1230 95.1 1245 103.9 1260 107.6C1275 111.4 1290 112.9 1305 114.7C1320 116.6 1335 116.6 1350 118.8C1365 121.1 1380 127.2 1395 128.3C1410 129.3 1432 125.6 1440 125.1L1440 200Z"/></svg>
+  </div>
+</section>
+
+<section class="about" id="about" data-sp>
+  <svg class="topo" viewBox="0 0 600 600" aria-hidden="true"><path pathLength="1" d="M333 300.0C332 302.9 334 305.2 335 308.4C335 311.5 336 315.4 336 318.8C335 322.1 333 325.8 330 328.6C328 331.5 324 333.9 320 335.9C316 337.9 312 339.6 307 340.5C303 341.4 297 341.7 293 341.2C288 340.7 283 339.3 279 337.5C275 335.7 271 333.3 268 330.7C264 328.0 261 325.0 259 321.7C257 318.4 255 314.5 255 310.9C255 307.2 256 303.3 257 300.0C258 296.7 260 293.7 262 290.8C263 287.9 265 285.2 267 282.5C269 279.8 271 276.9 273 274.6C276 272.4 279 270.6 283 268.8C286 267.1 290 265.9 294 264.2C298 262.5 302 259.9 307 258.5C312 257.0 319 254.9 325 255.5C330 256.2 337 258.8 340 262.4C343 266.0 343 272.6 343 277.4C342 282.2 338 287.4 337 291.2C335 294.9 333 297.1 333 300.0Z"/><path pathLength="1" d="M362 300.0C363 305.3 367 310.3 368 316.3C369 322.3 370 329.7 368 335.9C366 342.1 362 348.5 357 353.7C352 359.0 345 363.6 338 367.4C330 371.1 322 374.4 313 376.0C305 377.6 295 378.0 287 377.0C278 375.9 269 373.1 261 369.8C253 366.6 246 362.3 239 357.4C233 352.6 227 346.8 223 340.6C219 334.4 217 326.8 217 320.0C216 313.3 219 306.2 221 300.0C223 293.8 226 288.4 229 282.9C232 277.4 234 272.0 237 266.9C241 261.9 245 256.7 250 252.6C255 248.4 261 245.5 268 242.0C274 238.5 280 235.5 288 231.7C296 227.8 304 221.8 314 219.0C324 216.2 338 212.8 347 214.9C357 216.9 368 223.7 373 231.2C377 238.8 377 251.4 375 260.3C374 269.1 367 277.7 365 284.3C363 291.0 362 294.7 362 300.0Z"/><path pathLength="1" d="M394 300.0C395 307.8 402 316.0 403 324.9C405 333.8 405 344.4 401 353.4C398 362.4 391 371.3 383 379.0C376 386.6 366 393.7 355 399.2C345 404.6 332 409.5 320 411.7C307 413.9 293 414.0 280 412.4C268 410.8 255 406.8 243 402.1C232 397.4 220 391.5 211 384.4C202 377.3 193 368.6 187 359.3C182 350.1 180 338.8 180 328.9C180 319.0 184 309.0 187 300.0C189 291.0 193 283.1 196 275.0C200 266.9 202 258.6 207 251.3C213 243.9 219 236.8 227 230.8C234 224.8 244 220.8 253 215.1C262 209.5 270 203.3 282 196.8C293 190.3 307 180.1 322 176.2C336 172.3 357 169.2 370 173.6C384 178.0 397 190.6 403 202.6C408 214.6 405 233.0 403 245.5C401 258.1 393 268.8 392 277.9C390 287.0 392 292.2 394 300.0Z"/><path pathLength="1" d="M428 300.0C431 310.4 439 322.0 440 333.8C442 345.7 440 359.3 435 371.1C430 382.9 421 394.3 410 404.4C400 414.4 387 424.2 373 431.4C359 438.5 342 444.7 326 447.4C309 450.1 291 449.7 274 447.5C257 445.4 240 440.5 225 434.5C210 428.5 194 421.1 182 411.6C170 402.1 159 390.1 153 377.7C146 365.3 145 350.3 145 337.3C145 324.4 150 311.7 153 300.0C156 288.3 159 277.7 163 267.0C167 256.2 171 245.1 178 235.6C185 226.0 195 217.6 204 209.6C214 201.6 226 196.0 237 187.6C249 179.1 260 168.3 275 158.7C291 149.2 310 134.6 330 130.3C349 126.0 376 125.2 393 133.0C410 140.8 424 160.6 430 177.3C435 193.9 429 217.1 428 232.8C426 248.5 418 260.3 418 271.5C418 282.7 424 289.6 428 300.0Z"/><path pathLength="1" d="M464 300.0C470 313.1 478 328.2 479 343.0C479 357.8 475 374.3 469 388.8C462 403.4 450 417.6 438 430.1C425 442.7 409 455.2 391 464.0C374 472.8 353 479.8 332 482.9C312 486.0 289 485.1 268 482.5C247 479.9 226 474.6 207 467.3C188 460.0 168 450.9 153 438.9C139 426.9 126 411.0 119 395.4C112 379.9 112 361.3 112 345.4C112 329.5 116 314.4 119 300.0C122 285.6 124 272.1 129 258.8C134 245.5 140 231.8 148 220.2C157 208.5 170 199.1 183 188.8C195 178.5 207 170.4 221 158.4C235 146.4 248 129.4 268 116.7C287 104.0 314 85.9 338 82.3C363 78.6 395 82.5 414 94.7C433 107.0 447 134.5 453 155.6C458 176.7 450 203.2 449 221.3C448 239.5 444 251.6 447 264.7C449 277.8 459 286.9 464 300.0Z"/><path pathLength="1" d="M503 300.0C510 315.8 518 334.6 517 352.3C517 370.1 511 389.3 502 406.6C494 423.9 481 441.3 465 456.3C450 471.4 431 486.5 410 496.8C388 507.1 363 514.6 338 518.1C314 521.5 287 520.5 262 517.6C237 514.7 211 509.3 188 500.6C165 492.0 142 480.7 125 465.9C108 451.2 94 431.2 87 412.4C79 393.6 80 371.8 79 353.1C79 334.4 83 317.1 85 300.0C88 282.9 89 266.4 95 250.6C101 234.8 109 219.0 120 205.3C131 191.6 147 181.4 161 168.2C175 155.1 187 142.9 203 126.6C220 110.3 236 86.0 260 70.5C284 55.0 318 35.1 347 33.4C376 31.7 413 42.8 434 60.1C454 77.5 466 112.5 472 137.6C478 162.6 469 190.6 470 210.5C471 230.5 471 242.5 477 257.4C483 272.3 497 284.2 503 300.0Z"/></svg>
+  <div class="w ab">
+    <h2 class="vh rv"><span data-k="ab_v1">杉木立の参道から、</span>
+      <span data-k="ab_v2">湿原の木道まで。</span>
+      <span data-k="ab_v3">歩いてめぐる日光。</span></h2>
+    <div class="ab-tx">
+      <p class="rv" data-k="ab1">にっこう歩き旅は、日光に住むガイドが一人でご案内する、歩くツアーです。1回6名までの少人数で、東武日光駅の前から出発します。</p>
+      <p class="rv" data-k="ab2">コースは3つあります。世界遺産の社寺と神橋をめぐる半日、憾満ヶ淵と門前町を歩く午後、戦場ヶ原から湯滝へ抜ける奥日光の1日です。</p>
+      <p class="rv" data-k="ab3">ご案内は日本語と英語です。歩く速さは、参加される方に合わせます。</p>
+      <div class="btns rv"><a class="btn" href="#courses" data-k="go_course">コースを見る</a><a class="btn line" href="#book" data-k="go_book">ご予約について</a></div>
+    </div>
+    <figure class="ab-ph rv"><img src="img/n2-sugi.webp" alt="" loading="lazy" width="1392" height="928"></figure>
+  </div>
+</section>
+
+<section class="scenes" id="scenes">
+  <header class="hd rv"><h2 class="h4" data-k="h_sc">道中風景</h2><p class="h-en">SCENES</p><p class="h-l" data-k="h_sc_l">歩く道で出会う景色。</p></header>
+  <div class="belt">
+    <ul class="row">
+      <li><figure><img src="img/n1-shinkyo.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:38% 50%"></figure><p data-k="g1">#神橋 #大谷川</p></li>
+      <li><figure><img src="img/n2-sugi.webp" alt="" loading="lazy" width="1392" height="928"></figure><p data-k="g2">#杉並木 #表参道</p></li>
+      <li><figure><img src="img/n3-gate.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:44% 50%"></figure><p data-k="g3">#東照宮 #彫刻</p></li>
+      <li><figure><img src="img/n4-lantern.webp" alt="" loading="lazy" width="1392" height="928" style="object-position:22% 50%"></figure><p data-k="g4">#石灯籠 #二荒山神社</p></li>
+      <li><figure><img src="img/n5-town.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:72% 50%"></figure><p data-k="g5">#門前町 #坂道</p></li>
+      <li><figure><img src="img/n6-jizo.webp" alt="" loading="lazy" width="1280" height="853" style="object-position:20% 50%"></figure><p data-k="g6">#憾満ヶ淵 #並び地蔵</p></li>
+      <li><figure><img src="img/n7-marsh.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:80% 50%"></figure><p data-k="g7">#戦場ヶ原 #木道</p></li>
+      <li><figure><img src="img/n8-falls.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:40% 50%"></figure><p data-k="g8">#湯滝 #奥日光</p></li>
+      <li class="dup" aria-hidden="true"><figure><img src="img/n1-shinkyo.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:38% 50%"></figure><p data-k="g1">#神橋 #大谷川</p></li>
+      <li class="dup" aria-hidden="true"><figure><img src="img/n2-sugi.webp" alt="" loading="lazy" width="1392" height="928"></figure><p data-k="g2">#杉並木 #表参道</p></li>
+      <li class="dup" aria-hidden="true"><figure><img src="img/n3-gate.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:44% 50%"></figure><p data-k="g3">#東照宮 #彫刻</p></li>
+      <li class="dup" aria-hidden="true"><figure><img src="img/n4-lantern.webp" alt="" loading="lazy" width="1392" height="928" style="object-position:22% 50%"></figure><p data-k="g4">#石灯籠 #二荒山神社</p></li>
+      <li class="dup" aria-hidden="true"><figure><img src="img/n5-town.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:72% 50%"></figure><p data-k="g5">#門前町 #坂道</p></li>
+      <li class="dup" aria-hidden="true"><figure><img src="img/n6-jizo.webp" alt="" loading="lazy" width="1280" height="853" style="object-position:20% 50%"></figure><p data-k="g6">#憾満ヶ淵 #並び地蔵</p></li>
+      <li class="dup" aria-hidden="true"><figure><img src="img/n7-marsh.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:80% 50%"></figure><p data-k="g7">#戦場ヶ原 #木道</p></li>
+      <li class="dup" aria-hidden="true"><figure><img src="img/n8-falls.webp" alt="" loading="lazy" width="1536" height="1024" style="object-position:40% 50%"></figure><p data-k="g8">#湯滝 #奥日光</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="route" id="route" data-sp="pin">
+  <div class="pin">
+    <svg class="topo" viewBox="0 0 600 600" aria-hidden="true"><path pathLength="1" d="M352 300.0C351 303.9 348 308.0 345 310.7C341 313.5 336 315.3 332 316.7C328 318.0 323 317.7 320 319.0C317 320.4 316 321.9 314 324.7C311 327.6 310 332.8 306 336.1C303 339.5 297 343.7 292 344.7C287 345.7 281 344.3 277 342.2C272 340.0 269 335.3 266 331.8C264 328.3 262 324.5 260 321.0C258 317.5 256 314.5 254 311.0C253 307.5 252 303.6 252 300.0C253 296.4 254 292.6 257 289.5C259 286.4 262 283.8 265 281.4C267 278.9 270 276.8 273 274.8C276 272.8 280 270.9 283 269.5C286 268.1 290 267.2 294 266.4C298 265.7 302 265.2 306 264.9C310 264.6 315 264.1 320 264.5C324 265.0 330 265.8 334 267.6C339 269.5 343 272.5 346 275.8C349 279.1 351 283.4 352 287.5C353 291.5 353 296.1 352 300.0Z"/><path pathLength="1" d="M396 300.0C393 307.1 387 314.5 380 319.4C374 324.3 363 326.8 356 329.4C349 332.0 342 331.7 337 335.0C332 338.2 331 343.0 327 349.2C323 355.4 320 366.0 313 372.0C306 377.9 294 384.1 285 385.0C276 385.8 265 381.5 257 377.0C249 372.5 244 364.1 239 357.8C234 351.5 230 345.4 226 339.3C221 333.1 216 327.3 214 320.8C211 314.2 210 306.7 211 300.0C212 293.3 216 286.5 220 280.8C224 275.0 230 270.2 235 265.5C240 260.9 245 256.6 250 252.8C256 249.1 262 245.7 268 243.1C275 240.5 282 238.9 289 237.3C296 235.7 304 234.3 312 233.5C320 232.7 329 231.4 338 232.3C347 233.2 357 235.0 365 238.7C373 242.5 381 248.4 386 254.7C391 261.0 395 269.1 397 276.6C399 284.2 399 292.9 396 300.0Z"/><path pathLength="1" d="M439 300.0C434 310.2 423 320.4 413 327.2C402 333.9 387 336.6 377 340.6C367 344.7 360 345.3 354 351.4C349 357.5 349 367.3 343 377.3C337 387.3 330 403.2 319 411.2C309 419.2 291 425.4 278 425.1C265 424.9 250 416.8 239 409.7C228 402.7 220 391.6 212 382.9C204 374.3 197 366.6 190 357.9C184 349.2 176 340.4 172 330.7C169 321.1 168 309.7 170 300.0C173 290.3 179 280.6 185 272.3C190 263.9 198 256.7 205 249.8C212 242.9 219 236.3 227 230.8C235 225.4 244 220.7 254 216.9C263 213.0 273 210.6 284 207.9C294 205.3 305 202.4 317 200.9C329 199.4 343 197.4 356 198.8C369 200.2 384 203.5 396 209.3C407 215.1 418 224.1 426 233.5C434 242.9 440 254.7 442 265.8C444 276.9 444 289.8 439 300.0Z"/><path pathLength="1" d="M479 300.0C471 313.2 455 325.5 441 333.9C427 342.4 408 344.9 396 350.8C385 356.8 379 359.8 374 369.6C368 379.4 369 395.7 361 409.5C353 423.4 342 443.6 327 452.7C312 461.7 289 465.9 271 463.8C254 461.8 236 449.7 222 440.4C208 431.1 197 418.4 186 407.9C175 397.3 163 388.2 154 377.0C145 365.8 135 353.5 131 340.7C127 327.9 128 312.8 131 300.0C135 287.2 143 275.0 150 264.0C158 253.0 166 243.2 175 234.1C184 224.9 193 216.1 204 209.0C215 201.8 227 196.1 239 190.9C252 185.8 265 182.0 279 178.0C293 174.0 307 169.2 323 166.9C340 164.6 358 162.0 376 164.1C393 166.2 412 171.5 427 179.5C442 187.5 457 199.6 467 212.2C477 224.8 485 240.4 487 255.0C489 269.6 487 286.8 479 300.0Z"/><path pathLength="1" d="M516 300.0C505 315.9 482 329.6 465 339.7C448 349.8 427 352.2 415 360.7C404 369.2 401 376.3 396 390.5C390 404.7 391 428.3 381 445.7C371 463.1 354 485.9 334 494.9C315 504.0 286 504.4 265 500.2C243 496.0 223 480.6 206 469.5C188 458.3 174 445.4 159 433.3C144 421.1 128 410.5 116 396.7C105 382.9 94 366.6 90 350.5C87 334.4 90 315.8 94 300.0C98 284.2 108 269.4 116 255.8C125 242.2 134 229.7 145 218.3C156 206.9 168 196.2 181 187.3C194 178.5 210 171.8 225 165.1C240 158.5 256 152.9 273 147.2C291 141.6 309 134.4 330 131.3C350 128.2 374 125.6 395 128.6C417 131.6 440 139.2 459 149.5C478 159.9 495 174.9 507 190.7C519 206.5 530 226.2 531 244.4C532 262.6 527 284.1 516 300.0Z"/><path pathLength="1" d="M548 300.0C533 318.4 504 332.7 485 344.5C466 356.3 445 359.3 435 371.0C424 382.8 427 396.0 421 415.0C416 434.0 416 464.8 403 485.1C390 505.3 365 528.4 341 536.5C317 544.6 284 540.3 259 533.9C234 527.5 211 510.3 190 497.9C169 485.5 150 473.2 131 459.6C113 446.1 92 433.4 78 416.7C65 400.1 54 379.5 51 360.0C47 340.5 52 318.7 58 300.0C63 281.3 73 263.9 83 247.7C92 231.4 103 216.2 115 202.6C128 189.0 143 176.7 159 166.1C174 155.6 192 147.8 211 139.3C229 130.8 247 122.6 268 115.0C289 107.5 311 97.9 336 94.1C361 90.4 390 88.3 416 92.4C441 96.6 469 106.5 491 119.2C513 132.0 535 149.9 548 169.1C562 188.2 574 212.3 574 234.1C573 256.0 563 281.6 548 300.0Z"/><path pathLength="1" d="M575 300.0C556 320.7 522 334.8 502 348.6C482 362.4 466 367.0 457 382.8C449 398.6 457 419.4 452 443.4C446 467.4 443 504.5 426 526.6C409 548.7 377 569.6 348 576.0C320 582.4 283 573.3 254 565.1C224 556.8 199 539.5 174 526.5C149 513.5 124 502.1 102 487.2C80 472.2 55 456.4 40 436.8C26 417.1 16 391.9 13 369.1C10 346.3 16 321.6 22 300.0C28 278.4 38 258.3 49 239.5C59 220.7 71 202.7 86 187.0C100 171.4 118 157.8 137 145.4C155 133.1 175 123.8 196 113.1C217 102.4 237 90.8 262 81.2C286 71.6 314 59.9 343 55.6C372 51.4 406 50.4 436 55.8C466 61.3 498 73.3 523 88.5C549 103.8 575 124.6 590 147.3C605 169.9 616 199.0 614 224.5C611 249.9 594 279.3 575 300.0Z"/></svg>
+    <svg class="topo t2" viewBox="0 0 600 600" aria-hidden="true"><path pathLength="1" d="M344 300.0C344 303.6 346 307.2 347 311.2C347 315.2 347 320.1 346 324.0C344 327.9 341 332.1 337 334.6C333 337.1 327 338.8 322 339.3C317 339.7 311 338.6 307 337.2C302 335.8 298 332.8 295 330.7C291 328.5 289 326.0 286 324.4C283 322.9 281 322.5 277 321.6C273 320.7 268 320.7 264 319.1C260 317.4 254 314.9 251 311.7C248 308.5 247 304.0 246 300.0C246 296.0 247 291.6 249 287.6C250 283.7 252 279.6 255 276.2C258 272.9 262 269.5 266 267.7C270 265.9 276 265.4 281 265.7C286 265.9 291 268.1 295 269.0C299 269.8 301 270.8 305 270.8C309 270.9 313 269.3 317 269.4C321 269.4 327 269.3 331 270.9C335 272.5 338 275.9 340 279.1C342 282.2 341 286.4 342 289.9C343 293.4 343 296.4 344 300.0Z"/><path pathLength="1" d="M383 300.0C385 306.7 389 314.0 390 321.6C390 329.2 390 338.5 387 345.6C383 352.8 376 360.1 368 364.5C360 368.9 349 371.5 340 371.9C331 372.3 320 369.8 312 367.0C303 364.2 297 358.6 290 355.0C284 351.4 281 347.5 275 345.4C269 343.3 263 343.5 255 342.2C248 340.8 237 340.6 229 337.2C221 333.9 212 328.4 208 322.2C203 316.0 201 307.6 200 300.0C200 292.4 202 284.3 204 276.9C207 269.5 210 261.5 215 255.4C221 249.3 229 243.3 237 240.4C245 237.6 257 237.8 266 238.4C275 238.9 283 242.8 290 243.8C297 244.7 303 244.7 310 244.1C317 243.5 325 240.0 333 240.2C341 240.3 352 241.4 358 245.0C365 248.6 369 255.7 373 261.8C376 267.8 375 275.1 377 281.4C379 287.8 381 293.3 383 300.0Z"/><path pathLength="1" d="M424 300.0C428 309.9 435 321.3 435 332.6C436 343.9 434 357.5 428 367.7C422 377.9 411 388.0 399 393.8C387 399.7 371 402.8 357 402.9C344 402.9 328 398.5 317 394.3C305 390.0 295 382.0 286 377.5C277 372.9 272 369.0 263 366.9C254 364.8 243 366.5 232 364.8C220 363.0 204 361.9 193 356.6C181 351.3 170 342.3 164 332.8C157 323.4 155 311.1 154 300.0C154 288.9 155 277.0 159 266.0C162 255.1 167 243.1 176 234.5C184 225.9 197 218.1 210 214.6C222 211.1 239 212.8 252 213.6C265 214.3 275 218.9 286 219.2C296 219.4 304 216.9 315 215.2C326 213.5 339 208.4 351 209.1C362 209.8 376 213.4 385 219.4C394 225.5 399 236.6 403 245.5C408 254.4 408 264.0 412 273.1C415 282.2 420 290.1 424 300.0Z"/><path pathLength="1" d="M468 300.0C474 313.2 483 329.1 483 344.0C483 359.0 479 376.8 471 389.9C462 402.9 446 415.4 429 422.4C413 429.4 391 432.3 373 431.8C355 431.2 336 424.4 321 418.9C306 413.4 294 403.6 283 398.8C271 394.0 263 391.4 250 389.9C237 388.3 221 391.7 205 389.5C189 387.3 169 384.5 154 376.8C140 369.1 127 356.2 120 343.4C112 330.6 110 314.7 109 300.0C108 285.3 108 269.3 113 255.0C118 240.6 125 224.5 136 213.8C148 203.1 167 194.6 185 190.8C202 187.0 223 190.5 239 191.0C255 191.5 268 195.2 281 193.9C295 192.7 306 186.4 320 183.5C335 180.7 354 174.9 369 176.8C384 178.7 400 186.2 411 195.0C422 203.9 427 218.6 432 230.2C438 241.8 441 253.0 447 264.6C453 276.3 462 286.8 468 300.0Z"/><path pathLength="1" d="M515 300.0C523 316.7 533 337.2 532 355.9C532 374.5 525 396.3 512 411.9C500 427.6 479 442.1 458 449.8C438 457.5 410 459.7 388 458.3C366 456.8 343 447.3 325 440.9C307 434.5 294 424.2 279 419.9C264 415.6 253 415.7 236 415.1C219 414.5 197 419.2 177 416.3C157 413.3 132 407.7 115 397.3C99 386.9 85 370.1 76 353.8C68 337.6 64 318.4 62 300.0C61 281.6 60 261.4 66 243.7C72 226.0 83 206.3 99 193.9C115 181.5 141 173.4 162 169.4C184 165.4 208 170.4 228 170.0C247 169.5 260 170.3 277 166.8C293 163.3 308 152.8 326 149.1C345 145.4 369 140.6 387 144.4C405 148.3 423 160.5 435 172.3C447 184.1 452 201.6 460 215.5C469 229.4 475 241.7 484 255.8C493 269.8 507 283.3 515 300.0Z"/><path pathLength="1" d="M565 300.0C575 320.3 584 345.7 582 368.0C580 390.2 570 415.7 554 433.7C538 451.7 511 467.7 486 475.8C460 483.8 428 484.6 401 482.1C375 479.6 349 467.6 328 460.9C307 454.1 293 444.6 275 441.6C257 438.7 242 442.4 220 442.9C199 443.4 171 448.8 147 444.6C123 440.5 95 431.3 76 417.9C57 404.5 44 383.9 33 364.2C23 344.6 17 322.0 15 300.0C12 278.0 11 253.1 19 232.3C27 211.5 43 188.8 63 175.2C84 161.6 117 154.9 142 150.6C168 146.2 195 151.6 216 149.3C238 147.0 252 143.0 271 136.9C291 130.8 311 116.5 333 112.5C355 108.5 383 106.6 404 113.1C425 119.6 443 136.7 457 151.4C471 166.0 477 185.1 488 200.9C499 216.7 510 229.7 523 246.2C536 262.8 555 279.7 565 300.0Z"/><path pathLength="1" d="M617 300.0C628 324.0 637 354.3 633 380.1C629 406.0 614 435.0 594 454.9C574 474.9 541 491.9 511 499.9C481 508.0 443 506.5 413 503.1C383 499.6 355 485.7 331 479.3C308 473.0 292 466.2 271 465.2C250 464.3 229 472.2 203 473.7C177 475.2 144 480.0 116 474.0C89 468.1 59 454.7 38 438.1C17 421.6 2 397.7 -10 374.6C-22 351.6 -32 325.6 -35 300.0C-38 274.4 -39 244.5 -28 220.9C-18 197.3 6 172.8 31 158.3C57 143.8 96 139.0 124 133.9C153 128.8 181 132.8 204 127.7C228 122.7 243 112.5 266 103.6C288 94.8 314 78.1 339 74.7C365 71.4 397 74.2 420 83.8C443 93.3 461 115.1 477 132.1C493 149.1 502 168.6 517 185.9C531 203.2 549 216.9 566 236.0C583 255.0 606 276.0 617 300.0Z"/></svg>
+    <div class="rt-card">
+      <header class="hd rt-hd rv"><h2 class="h4" data-k="h_rt">行程案内</h2><p class="h-en">ROUTE</p><p class="h-l" data-k="h_rt_l">社寺と神橋をめぐる半日の道順。</p></header>
+      <div class="rt-nav" aria-hidden="true">
+        <i class="fill"></i><i class="wk"></i>
+        <ol>
+          <li class="on cur"><b data-k="s_sta">東武日光駅</b><em data-min="25" data-walk></em></li>
+          <li><b data-k="s_shin">神橋</b><em data-min="10" data-walk></em></li>
+          <li><b data-k="s_rin">輪王寺</b><em data-min="8" data-walk></em></li>
+          <li><b data-k="s_tosho">東照宮</b><em data-min="5" data-walk></em></li>
+          <li><b data-k="s_futa">二荒山神社</b><em data-k="r_end">12:30ごろ解散</em></li>
+        </ol>
+      </div>
+      <ol class="stops">
+        <li class="on">
+          <figure><img src="img/n5-town.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+          <div class="tx"><p class="t">9:00</p><h3><span data-k="r1">東武日光駅</span><span class="tg" data-k="r_meet">集合</span></h3><p class="d" data-k="r1_d">駅前広場に集まり、門前町のゆるい上り坂を歩きます。湯波や羊羹の店が並ぶ通りです。</p><p class="nx" data-min="25" data-walk></p></div>
+        </li>
+        <li>
+          <figure><img src="img/n1-shinkyo.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+          <div class="tx"><p class="t">9:25</p><h3 data-k="r2">神橋</h3><p class="d" data-k="r2_d">大谷川にかかる朱塗りの橋で、ここから先が社寺の境内です。橋のたもとから眺めます。</p><p class="nx" data-min="10" data-walk></p></div>
+        </li>
+        <li>
+          <figure><img src="img/n2-sugi.webp" alt="" loading="lazy" width="1392" height="928"></figure>
+          <div class="tx"><p class="t">9:45</p><h3 data-k="r3">輪王寺・表参道</h3><p class="d" data-k="r3_d">石段を上がって輪王寺の前を通り、杉木立の表参道を東照宮へ向かいます。</p><p class="nx" data-min="8" data-walk></p></div>
+        </li>
+        <li>
+          <figure><img src="img/n3-gate.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+          <div class="tx"><p class="t">10:10</p><h3 data-k="r4">日光東照宮</h3><p class="d" data-k="r4_d">陽明門、眠り猫、三猿などを約80分かけて見てまわります。拝観料は各自でお支払いください。</p><p class="nx" data-min="5" data-walk></p></div>
+        </li>
+        <li>
+          <figure><img src="img/n4-lantern.webp" alt="" loading="lazy" width="1392" height="928"></figure>
+          <div class="tx"><p class="t">11:40</p><h3><span data-k="r5">二荒山神社</span><span class="tg" data-k="r_end">12:30ごろ解散</span></h3><p class="d" data-k="r5_d">石灯籠の並ぶ上新道を通って二荒山神社へ。解散のあと、バス停までご案内します。</p></div>
+        </li>
+      </ol>
+      <p class="rt-total" data-k="rt_total">歩く距離 約4.5km／所要 約3時間30分</p>
+      <p class="rt-count" aria-hidden="true"><b>01</b> / 05</p>
+    </div>
+  </div>
+</section>
+
+<section class="courses" id="courses" data-sp>
+  <div class="bk" aria-hidden="true">
+    <svg class="topo" viewBox="0 0 600 600"><path pathLength="1" d="M347 300.0C346 303.7 344 306.8 344 310.5C343 314.3 344 318.5 343 322.5C341 326.4 340 331.6 336 334.4C333 337.2 327 339.1 322 339.0C317 339.0 310 336.1 306 334.2C302 332.3 299 329.2 295 327.7C292 326.2 289 326.0 286 325.5C282 324.9 278 325.4 274 324.5C270 323.6 266 322.3 262 320.1C258 318.0 255 315.0 252 311.6C249 308.2 246 304.1 245 300.0C244 295.9 244 290.8 245 286.8C247 282.8 251 278.7 254 276.0C258 273.3 264 271.7 269 270.6C274 269.5 279 269.5 283 269.4C287 269.2 291 269.4 295 269.4C298 269.5 302 269.6 305 269.8C309 269.9 313 269.8 317 270.2C321 270.5 326 270.5 330 271.8C334 273.0 339 274.9 342 277.6C346 280.4 348 284.6 348 288.4C349 292.1 347 296.3 347 300.0Z"/><path pathLength="1" d="M385 300.0C384 306.9 384 312.8 383 320.1C383 327.3 385 336.1 383 343.5C380 351.0 376 360.4 368 364.8C361 369.3 349 371.0 339 370.2C329 369.5 319 363.6 311 360.4C303 357.1 297 352.7 291 350.8C285 349.0 280 349.7 273 349.1C266 348.5 258 349.1 250 347.3C242 345.5 234 342.5 227 338.3C220 334.0 214 328.4 208 322.0C203 315.7 198 307.8 196 300.0C194 292.2 195 282.8 198 275.4C201 268.1 209 260.9 217 256.1C224 251.3 235 248.7 244 246.7C252 244.6 261 244.4 269 243.8C276 243.3 283 243.3 290 243.2C297 243.0 303 243.1 310 243.0C317 242.9 324 242.3 332 242.8C340 243.3 349 243.2 357 245.7C365 248.2 375 252.4 380 257.9C385 263.4 388 271.7 388 278.7C389 285.7 386 293.1 385 300.0Z"/><path pathLength="1" d="M423 300.0C423 310.1 425 319.3 426 330.3C426 341.3 429 355.2 425 365.9C421 376.6 412 389.2 400 394.5C388 399.9 369 400.0 355 398.2C340 396.4 326 387.9 315 383.9C303 379.9 296 375.9 287 374.3C278 372.7 269 374.8 259 374.3C248 373.8 236 373.9 225 371.1C214 368.2 202 363.3 192 357.0C182 350.6 171 342.4 163 332.9C156 323.4 148 311.4 146 300.0C144 288.6 146 274.7 152 264.3C157 253.8 170 244.1 181 237.4C192 230.7 207 227.1 220 224.1C232 221.0 244 220.3 255 219.1C266 217.9 275 217.7 285 217.1C295 216.5 304 216.1 315 215.5C325 215.0 336 213.3 348 213.8C360 214.3 375 214.4 386 218.5C398 222.6 410 230.0 417 238.5C423 247.0 425 259.4 426 269.6C427 279.9 423 289.9 423 300.0Z"/><path pathLength="1" d="M462 300.0C464 313.4 470 326.5 472 341.3C473 356.2 476 375.6 469 389.2C462 402.7 446 417.0 429 422.5C413 428.1 387 425.4 368 422.6C350 419.8 333 409.7 319 405.7C304 401.8 295 399.6 283 398.8C270 398.0 258 401.5 244 401.0C230 400.5 214 399.7 199 395.6C184 391.5 169 384.9 155 376.3C141 367.8 127 356.9 117 344.2C107 331.4 97 315.1 95 300.0C93 284.9 98 266.8 107 253.4C115 240.1 133 228.2 148 219.7C163 211.2 181 206.7 197 202.6C213 198.4 227 196.8 241 194.9C255 193.0 268 192.3 281 191.0C294 189.6 306 188.2 320 186.9C334 185.6 349 182.3 365 182.9C381 183.5 401 184.3 416 190.5C430 196.6 445 208.0 452 219.8C460 231.6 460 247.7 462 261.1C463 274.4 461 286.6 462 300.0Z"/><path pathLength="1" d="M504 300.0C508 316.7 520 334.5 521 353.3C523 372.0 524 396.8 514 412.5C503 428.3 479 442.7 456 447.9C434 453.1 402 447.3 380 443.8C358 440.3 339 430.3 322 427.1C305 424.0 294 424.6 278 424.9C262 425.2 246 429.7 228 429.0C211 428.3 191 426.3 172 420.8C154 415.4 134 407.3 117 396.5C100 385.7 80 372.0 68 355.9C56 339.8 45 318.8 44 300.0C44 281.2 52 259.3 64 243.2C76 227.0 98 213.4 116 203.1C135 192.9 156 187.2 175 181.9C194 176.5 211 174.0 228 171.2C245 168.3 260 167.0 276 164.6C292 162.2 307 159.1 325 156.7C343 154.3 363 149.2 383 150.2C404 151.1 428 153.7 445 162.4C462 171.0 477 187.2 485 202.3C494 217.4 493 236.6 496 252.9C499 269.2 499 283.3 504 300.0Z"/><path pathLength="1" d="M549 300.0C557 320.2 573 343.5 574 366.1C576 388.6 572 417.9 557 435.2C541 452.5 507 465.5 480 470.0C452 474.6 416 466.0 390 462.5C365 459.0 346 450.7 326 449.1C307 447.4 292 451.3 273 452.8C254 454.2 233 458.8 212 457.8C191 456.9 167 453.5 145 446.8C122 440.1 98 430.7 77 417.6C56 404.5 31 387.6 18 368.0C4 348.4 -7 322.4 -6 300.0C-5 277.6 8 252.2 24 233.5C39 214.7 65 199.4 87 187.5C108 175.6 133 168.5 154 161.8C175 155.2 196 151.8 215 147.8C235 143.7 252 141.5 272 137.6C291 133.7 309 128.1 331 124.5C353 120.8 379 114.1 403 115.8C427 117.5 456 123.2 474 134.9C493 146.6 507 167.8 516 186.1C525 204.4 524 225.8 529 244.8C535 263.8 542 279.8 549 300.0Z"/></svg>
+    <div class="b b1"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 94.7C8 94.5 30 95.0 45 93.8C60 92.6 75 89.3 90 87.4C105 85.5 120 86.7 135 82.2C150 77.6 165 61.8 180 60.0C195 58.2 210 66.7 225 71.4C240 76.0 255 84.6 270 88.1C285 91.5 300 92.6 315 92.1C330 91.6 345 83.0 360 84.9C375 86.8 390 99.4 405 103.5C420 107.6 435 106.5 450 109.5C465 112.4 480 114.8 495 121.0C510 127.2 525 140.4 540 146.6C555 152.8 570 154.8 585 158.3C600 161.8 615 166.5 630 167.7C645 169.0 660 163.7 675 165.8C690 167.8 705 181.1 720 180.0C735 178.9 750 163.4 765 159.5C780 155.5 795 157.6 810 156.3C825 155.0 840 152.3 855 151.8C870 151.3 885 155.6 900 153.3C915 151.0 930 144.5 945 137.9C960 131.2 975 118.3 990 113.4C1005 108.5 1020 112.2 1035 108.4C1050 104.6 1065 91.7 1080 90.7C1095 89.6 1110 99.7 1125 101.9C1140 104.2 1155 104.1 1170 104.1C1185 104.0 1200 101.0 1215 101.5C1230 102.1 1245 107.2 1260 107.6C1275 107.9 1290 104.9 1305 103.8C1320 102.6 1335 102.7 1350 100.4C1365 98.0 1380 94.3 1395 89.5C1410 84.6 1432 74.3 1440 71.3L1440 200Z"/></svg></div>
+    <div class="b b2"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 93.4C8 95.9 30 104.2 45 108.9C60 113.5 75 119.0 90 121.5C105 124.1 120 126.2 135 124.2C150 122.2 165 110.2 180 109.5C195 108.7 210 113.9 225 119.8C240 125.7 255 138.2 270 144.8C285 151.4 300 158.7 315 159.4C330 160.1 345 149.5 360 148.9C375 148.2 390 151.1 405 155.6C420 160.0 435 170.9 450 175.7C465 180.4 480 182.6 495 184.0C510 185.5 525 186.5 540 184.5C555 182.6 570 175.8 585 172.4C600 169.0 615 163.5 630 164.1C645 164.7 660 174.9 675 176.2C690 177.4 705 173.6 720 171.8C735 170.0 750 163.7 765 165.3C780 167.0 795 177.4 810 181.5C825 185.6 840 188.8 855 190.0C870 191.2 885 189.9 900 188.9C915 188.0 930 186.1 945 184.1C960 182.1 975 180.1 990 177.0C1005 173.8 1020 165.3 1035 165.2C1050 165.1 1065 179.9 1080 176.4C1095 172.9 1110 154.0 1125 144.1C1140 134.1 1155 122.5 1170 116.8C1185 111.1 1200 113.7 1215 109.8C1230 105.9 1245 95.3 1260 93.4C1275 91.5 1290 99.0 1305 98.2C1320 97.5 1335 94.6 1350 88.9C1365 83.1 1380 68.5 1395 63.7C1410 58.9 1432 60.6 1440 60.0L1440 200Z"/></svg></div>
+    <div class="b b3"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 184.7C4 185.0 15 187.5 22 186.2C30 184.9 38 178.9 45 177.0C52 175.2 60 178.9 68 174.8C75 170.8 82 156.6 90 153.0C98 149.4 105 152.6 112 153.2C120 153.9 128 156.4 135 156.9C142 157.3 150 156.1 158 155.7C165 155.4 172 153.2 180 154.9C188 156.6 195 164.3 202 165.9C210 167.5 218 164.2 225 164.5C232 164.8 240 169.4 248 167.6C255 165.7 262 157.8 270 153.4C278 149.1 285 144.9 292 141.6C300 138.3 308 133.7 315 133.6C322 133.5 330 140.3 338 141.0C345 141.7 352 135.1 360 137.9C368 140.7 375 153.6 382 157.7C390 161.9 398 163.0 405 162.9C412 162.7 420 155.5 428 156.8C435 158.0 442 170.4 450 170.3C458 170.3 465 157.8 472 156.5C480 155.1 488 160.5 495 162.1C502 163.8 510 167.5 518 166.6C525 165.7 532 154.9 540 156.9C548 159.0 555 174.8 562 178.7C570 182.5 578 181.2 585 180.2C592 179.2 600 173.5 608 172.6C615 171.7 622 174.5 630 174.8C638 175.0 645 174.5 652 174.0C660 173.6 668 172.2 675 172.2C682 172.2 690 171.7 698 174.0C705 176.3 712 181.6 720 186.0C728 190.3 735 198.4 742 200.0C750 201.6 758 199.1 765 195.5C772 192.0 780 181.4 788 178.7C795 176.0 802 178.2 810 179.2C818 180.2 825 181.1 832 184.5C840 187.9 848 199.0 855 199.4C862 199.9 870 188.7 878 187.2C885 185.8 892 191.0 900 190.9C908 190.7 915 190.8 922 186.1C930 181.4 938 168.9 945 162.7C952 156.5 960 153.4 968 149.1C975 144.7 982 141.8 990 136.7C998 131.5 1005 121.9 1012 118.1C1020 114.2 1028 112.3 1035 113.3C1042 114.3 1050 123.7 1058 124.3C1065 124.9 1072 119.0 1080 116.8C1088 114.7 1095 112.0 1102 111.4C1110 110.7 1118 112.5 1125 113.0C1132 113.5 1140 113.6 1148 114.3C1155 115.0 1162 118.7 1170 117.2C1178 115.6 1185 108.7 1192 105.1C1200 101.5 1208 97.8 1215 95.5C1222 93.3 1230 92.7 1238 91.8C1245 90.9 1252 88.6 1260 90.0C1268 91.4 1275 97.5 1282 100.3C1290 103.0 1298 105.5 1305 106.7C1312 108.0 1320 105.6 1328 107.9C1335 110.1 1342 119.0 1350 120.4C1358 121.7 1365 117.9 1372 116.1C1380 114.2 1388 109.2 1395 109.4C1402 109.6 1410 113.8 1418 117.3C1425 120.7 1436 127.8 1440 130.0L1440 200Z"/></svg></div>
+  </div>
+  <div class="co-in">
+    <header class="hd rv"><h2 class="h4" data-k="h_co">旅程一覧</h2><p class="h-en">COURSES</p><p class="h-l" data-k="h_co_l">3つのコースと料金。</p></header>
+    <div class="w">
+      <article class="card rv" id="c1">
+        <div class="rib" aria-hidden="true"><small>COURSE</small><b>1</b></div>
+        <h3 data-k="c1">社寺と神橋をめぐる半日</h3>
+        <div class="ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="30"/><circle class="fg" cx="32" cy="32" r="30" pathLength="100" style="--v:44"/></svg><b>3.5</b><small data-k="hrs">時間</small></div>
+        <figure><img src="img/n3-gate.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+        <div class="c-tx">
+          <p data-k="c1_d">神橋から輪王寺、東照宮、二荒山神社まで、世界遺産の社寺を午前のうちに歩きます。はじめて日光へ来る方におすすめです。</p>
+          <ol class="tl">
+            <li class="st"><i></i><b data-k="s_sta">東武日光駅</b></li><li class="sg"><em data-min="25"></em></li>
+            <li class="st"><i></i><b data-k="s_shin">神橋</b></li><li class="sg"><em data-min="10"></em></li>
+            <li class="st"><i></i><b data-k="s_rin">輪王寺</b></li><li class="sg"><em data-min="8"></em></li>
+            <li class="st"><i></i><b data-k="s_tosho">東照宮</b></li><li class="sg"><em data-min="5"></em></li>
+            <li class="st"><i></i><b data-k="s_futa">二荒山神社</b></li>
+          </ol>
+        </div>
+        <dl class="spec">
+          <div><dt data-k="l_time">所要時間</dt><dd data-k="c1_time">約3時間30分（9:00〜12:30）</dd></div>
+          <div><dt data-k="l_dist">歩く距離</dt><dd data-k="c1_dist">約4.5km</dd></div>
+          <div><dt data-k="l_lv">きつさ</dt><dd><span class="lv" data-lv="1" aria-hidden="true"><i></i><i></i><i></i></span><span data-k="c1_lv">やさしい（石段と坂があります）</span></dd></div>
+          <div><dt data-k="l_run">催行日</dt><dd data-k="c1_run">通年・水曜休み</dd></div>
+          <div><dt data-k="l_fee">料金（1人）</dt><dd data-k="c1_fee">¥6,500（小学生 ¥3,300）</dd></div>
+          <div><dt data-k="l_pv">貸切（1組）</dt><dd data-k="c1_pv">¥30,000（6名まで）</dd></div>
+          <div class="nxt"><dt data-k="l_next">次に参加できる日</dt><dd><b data-next="a"></b></dd></div>
+        </dl>
+      </article>
+
+      <article class="card rv" id="c2">
+        <div class="rib" aria-hidden="true"><small>COURSE</small><b>2</b></div>
+        <h3 data-k="c2">憾満ヶ淵と町歩き</h3>
+        <div class="ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="30"/><circle class="fg" cx="32" cy="32" r="30" pathLength="100" style="--v:37.5"/></svg><b>3</b><small data-k="hrs">時間</small></div>
+        <figure><img src="img/n6-jizo.webp" alt="" loading="lazy" width="1280" height="853"></figure>
+        <div class="c-tx">
+          <p data-k="c2_d">門前町の裏道を抜け、大谷川に沿って憾満ヶ淵へ。苔むした並び地蔵の前を歩きます。帰りは路線バスで駅へ戻ります。</p>
+          <ol class="tl">
+            <li class="st"><i></i><b data-k="s_sta">東武日光駅</b></li><li class="sg"><em data-min="25"></em></li>
+            <li class="st"><i></i><b data-k="s_shin">神橋</b></li><li class="sg"><em data-min="30"></em></li>
+            <li class="st"><i></i><b data-k="s_kan">憾満ヶ淵</b></li><li class="sg"><em data-min="15"></em></li>
+            <li class="st"><i></i><b data-k="s_nishi">西町</b></li><li class="sg bus"><em data-min="10" data-bus></em></li>
+            <li class="st"><i></i><b data-k="s_sta">東武日光駅</b></li>
+          </ol>
+        </div>
+        <dl class="spec">
+          <div><dt data-k="l_time">所要時間</dt><dd data-k="c2_time">約3時間（13:30〜16:30）</dd></div>
+          <div><dt data-k="l_dist">歩く距離</dt><dd data-k="c2_dist">約5km</dd></div>
+          <div><dt data-k="l_lv">きつさ</dt><dd><span class="lv" data-lv="1" aria-hidden="true"><i></i><i></i><i></i></span><span data-k="c2_lv">やさしい（ほぼ平らな道です）</span></dd></div>
+          <div><dt data-k="l_run">催行日</dt><dd data-k="c2_run">通年・水曜休み</dd></div>
+          <div><dt data-k="l_fee">料金（1人）</dt><dd data-k="c2_fee">¥5,500（小学生 ¥2,800）</dd></div>
+          <div><dt data-k="l_pv">貸切（1組）</dt><dd data-k="c2_pv">¥25,000（6名まで）</dd></div>
+          <div class="nxt"><dt data-k="l_next">次に参加できる日</dt><dd><b data-next="b"></b></dd></div>
+        </dl>
+      </article>
+
+      <article class="card rv" id="c3">
+        <div class="rib" aria-hidden="true"><small>COURSE</small><b>3</b></div>
+        <h3 data-k="c3">奥日光の湿原ハイキング</h3>
+        <div class="ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="30"/><circle class="fg" cx="32" cy="32" r="30" pathLength="100" style="--v:100"/></svg><b>8</b><small data-k="hrs">時間</small></div>
+        <figure><img src="img/n7-marsh.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+        <div class="c-tx">
+          <p data-k="c3_d">バスで標高1,400mの戦場ヶ原へ上がり、木道を歩いて湯滝、湯ノ湖、湯元温泉へ抜けます。昼食は泉門池のほとりでとります。</p>
+          <ol class="tl">
+            <li class="st"><i></i><b data-k="s_sta">東武日光駅</b></li><li class="sg bus"><em data-min="65" data-bus></em></li>
+            <li class="st"><i></i><b data-k="s_aka">赤沼</b></li><li class="sg"><em data-min="100"></em></li>
+            <li class="st"><i></i><b data-k="s_izu">泉門池</b></li><li class="sg"><em data-min="50"></em></li>
+            <li class="st"><i></i><b data-k="s_yu">湯滝</b></li><li class="sg"><em data-min="60"></em></li>
+            <li class="st"><i></i><b data-k="s_moto">湯元温泉</b></li><li class="sg bus"><em data-min="85" data-bus></em></li>
+            <li class="st"><i></i><b data-k="s_sta">東武日光駅</b></li>
+          </ol>
+        </div>
+        <dl class="spec">
+          <div><dt data-k="l_time">所要時間</dt><dd data-k="c3_time">約8時間（8:30〜16:30）。歩くのは約3時間30分</dd></div>
+          <div><dt data-k="l_dist">歩く距離</dt><dd data-k="c3_dist">約8km</dd></div>
+          <div><dt data-k="l_lv">きつさ</dt><dd><span class="lv" data-lv="2" aria-hidden="true"><i></i><i></i><i></i></span><span data-k="c3_lv">ふつう（木道と山道。湯滝の横に長い階段があります）</span></dd></div>
+          <div><dt data-k="l_run">催行日</dt><dd data-k="c3_run">5月〜11月上旬の土・日・月曜</dd></div>
+          <div><dt data-k="l_fee">料金（1人）</dt><dd data-k="c3_fee">¥12,000（小学生 ¥6,000）</dd></div>
+          <div><dt data-k="l_pv">貸切（1組）</dt><dd data-k="c3_pv">¥54,000（6名まで）</dd></div>
+          <div class="nxt"><dt data-k="l_next">次に参加できる日</dt><dd><b data-next="c"></b></dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="incl" id="included">
+  <header class="hd rv"><h2 class="h4" data-k="h_in">料金内訳</h2><p class="h-en">WHAT’S INCLUDED</p><p class="h-l" data-k="h_in_l">料金に含まれるもの、含まれないもの。</p></header>
+  <div class="w two">
+    <div class="box rv"><h3 data-k="in_h">含まれるもの</h3>
+      <ul><li><b data-k="in1">ガイド料（日本語・英語）</b></li><li><b data-k="in2">傷害保険</b></li><li><b data-k="in3">道順と見どころの資料（5か国語）</b></li><li><b data-k="in4">温かいお茶（奥日光コース）</b></li></ul>
+    </div>
+    <div class="box no rv"><h3 data-k="out_h">含まれないもの</h3>
+      <ul>
+        <li><b data-k="out1">拝観料</b><span data-k="out1_d">東照宮は大人 ¥1,600、小・中学生 ¥550 が目安です。窓口でお支払いください。</span></li>
+        <li><b data-k="out2">バス代</b><span data-k="out2_d">憾満ヶ淵コースは帰りの片道 ¥350 ほど、奥日光コースは往復 ¥3,500 ほどです。</span></li>
+        <li><b data-k="out3">昼食と飲み物</b><span data-k="out3_d">奥日光コースはお弁当をお持ちください。朝、駅前で買えます。</span></li>
+        <li><b data-k="out4">集合場所までの交通費</b></li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" data-k="in_note">料金は税込みです。</p>
+</section>
+
+<section class="join" id="join">
+  <header class="hd rv"><h2 class="h4" data-k="h_jo">参加案内</h2><p class="h-en">BEFORE YOU JOIN</p><p class="h-l" data-k="h_jo_l">言語、人数、服装のこと。</p></header>
+  <div class="w">
+    <dl class="rows">
+      <div class="rv"><dt data-k="j1">案内の言語</dt><dd data-k="j1_d">日本語と英語でご案内します。中国語（繁体字・簡体字）と韓国語は、見どころをまとめた資料をお渡しします。</dd></div>
+      <div class="rv"><dt data-k="j2">人数</dt><dd data-k="j2_d">1回6名まで。2名から催行します。お一人でお申し込みの場合、ほかにお申し込みがないときは、2日前までにご連絡します。</dd></div>
+      <div class="rv"><dt data-k="j3">お子さま</dt><dd data-k="j3_d">社寺と神橋、憾満ヶ淵のコースは小学生から、奥日光のコースは小学3年生からご参加いただけます。小さなお子さま連れの方は、貸切でご相談ください。</dd></div>
+      <div class="rv"><dt data-k="j4">車いす・ベビーカー</dt><dd data-k="j4_d">社寺には石段と砂利道が多く、通常のコースではご案内できません。貸切では、段差の少ない道順に変えてご案内します。奥日光の木道は幅が狭く階段もあるため、ご利用いただけません。</dd></div>
+      <div class="rv"><dt data-k="j5">雨の日</dt><dd data-k="j5_d">小雨のときは歩きます。大雨や大雪の警報が出たときは中止し、前日の18:00までにメールでお知らせします。その場合、料金はいただきません。</dd></div>
+      <div class="rv"><dt data-k="j6">服装と持ちもの</dt><dd data-k="j6_d">歩きやすい靴、飲み物、雨具（傘よりレインウェア）をお持ちください。東照宮には靴を脱いで上がる建物があります。奥日光は町より5〜6℃低く、夏でも長袖の上着が要ります。靴は、底のしっかりした運動靴かトレッキングシューズを。12月から3月は、町でも朝は氷点下になります。</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="w panel">
+    <header class="hd rv"><h2 class="h4" data-k="h_bk">予約方法</h2><p class="h-en">BOOKING</p><p class="h-l" data-k="h_bk_l">ご予約からお支払いまで。</p></header>
+    <dl class="rows">
+      <div class="rv"><dt data-k="b1">ご予約</dt><dd data-k="b1_d">メールまたはお電話で承ります。ご希望日の3か月前から、2日前の18:00まで（奥日光コースは3日前の18:00まで）。お名前、人数、コース、日にちをお知らせください。</dd></div>
+      <div class="rv"><dt data-k="b2">お支払い</dt><dd data-k="b2_d">当日、集合のときにお支払いください。現金、クレジットカード（Visa・Mastercard・JCB・American Express）、PayPay が使えます。</dd></div>
+      <div class="rv"><dt data-k="b3">キャンセル料</dt><dd data-k="b3_d">3日前まで無料、2日前と前日は50%、当日は100%です。天候で中止にしたときは、いただきません。</dd></div>
+      <div class="rv"><dt data-k="b4">お問い合わせ</dt><dd data-k="b4_d">電話の受付は9:00〜18:00（水曜休み）。案内中は出られないことがあります。折り返しご連絡します。メールは翌日までにお返事します。</dd></div>
+      <div class="rv"><dt data-k="b5">電話</dt><dd class="tel" data-k="b5_d">+81 288-XX-XXXX（架空の番号です）</dd></div>
+      <div class="rv"><dt data-k="b6">メール</dt><dd class="tel" data-k="b6_d">hello@nikko-aruki.example（架空のアドレスです）</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="acc" id="access">
+  <header class="hd rv"><h2 class="h4" data-k="h_ac">集合場所</h2><p class="h-en">MEETING POINT</p><p class="h-l" data-k="h_ac_l">東武日光駅の前に集まります。</p></header>
+  <div class="w ac">
+    <dl class="rows rv">
+      <div><dt data-k="a1">集合場所</dt><dd data-k="a1_d">東武日光駅の駅前広場。改札を出てすぐです。緑の小旗を持ったガイドがお待ちしています。</dd></div>
+      <div><dt data-k="a2">集合時刻</dt><dd data-k="a2_d">社寺と神橋 9:00／憾満ヶ淵と町歩き 13:30／奥日光 8:30。10分前までにお越しください。</dd></div>
+      <div><dt data-k="a3">JR日光駅から</dt><dd data-k="a3_d">歩いて約3分</dd></div>
+      <div><dt data-k="a4">東京から</dt><dd data-k="a4_d">浅草駅から東武鉄道の特急で約1時間50分。新宿駅からは、JRと東武鉄道の直通特急で約2時間です。</dd></div>
+      <div><dt data-k="a5">車</dt><dd data-k="a5_d">駅のまわりに有料の駐車場があります。</dd></div>
+      <div><dt data-k="a6">事務所</dt><dd data-k="a6_d">栃木県日光市（架空の住所です）。店舗はありません。</dd></div>
+    </dl>
+    <div class="map rv"><iframe title="Map" src="https://www.google.com/maps?q=%E6%9D%B1%E6%AD%A6%E6%97%A5%E5%85%89%E9%A7%85&amp;z=15&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot" data-sp>
+  <div class="fm" aria-hidden="true">
+    <p class="fv" lang="ja">にっこう歩き旅</p>
+    <div class="b b1"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 141.2C8 138.9 30 132.1 45 127.3C60 122.6 75 116.3 90 112.7C105 109.1 120 108.9 135 105.9C150 102.8 165 97.2 180 94.3C195 91.4 210 89.9 225 88.6C240 87.3 255 88.7 270 86.7C285 84.7 300 80.4 315 76.6C330 72.8 345 65.7 360 63.9C375 62.1 390 66.6 405 65.9C420 65.3 435 59.1 450 60.0C465 60.9 480 67.9 495 71.3C510 74.8 525 78.3 540 80.8C555 83.2 570 85.2 585 86.1C600 87.0 615 86.6 630 86.1C645 85.5 660 85.6 675 82.8C690 79.9 705 69.5 720 68.9C735 68.2 750 73.9 765 78.7C780 83.4 795 93.6 810 97.4C825 101.1 840 99.0 855 101.1C870 103.2 885 107.3 900 109.8C915 112.3 930 113.3 945 116.1C960 119.0 975 126.4 990 127.0C1005 127.5 1020 120.3 1035 119.6C1050 118.9 1065 121.0 1080 122.6C1095 124.2 1110 127.4 1125 129.1C1140 130.8 1155 129.8 1170 132.7C1185 135.6 1200 142.4 1215 146.5C1230 150.5 1245 154.2 1260 157.0C1275 159.7 1290 161.4 1305 163.0C1320 164.7 1335 165.9 1350 167.0C1365 168.1 1380 169.3 1395 169.8C1410 170.3 1432 170.0 1440 170.0L1440 200Z"/></svg></div>
+    <div class="b b2"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 159.9C8 162.3 30 172.4 45 173.9C60 175.4 75 167.8 90 168.8C105 169.9 120 177.3 135 180.0C150 182.7 165 186.1 180 185.0C195 183.9 210 173.9 225 173.1C240 172.4 255 180.6 270 180.5C285 180.5 300 173.6 315 172.7C330 171.9 345 178.0 360 175.7C375 173.4 390 163.9 405 159.1C420 154.3 435 153.1 450 146.9C465 140.6 480 128.9 495 121.4C510 113.9 525 106.6 540 101.9C555 97.3 570 95.0 585 93.4C600 91.9 615 92.8 630 92.6C645 92.4 660 94.7 675 92.4C690 90.0 705 81.0 720 78.3C735 75.6 750 77.6 765 76.3C780 75.0 795 72.0 810 70.5C825 69.0 840 69.9 855 67.3C870 64.8 885 54.9 900 55.0C915 55.1 930 65.6 945 67.7C960 69.9 975 67.6 990 67.8C1005 68.0 1020 67.3 1035 69.1C1050 70.8 1065 75.7 1080 78.2C1095 80.7 1110 85.3 1125 84.1C1140 82.9 1155 69.9 1170 70.9C1185 72.0 1200 86.3 1215 90.6C1230 94.9 1245 97.7 1260 97.0C1275 96.3 1290 88.6 1305 86.6C1320 84.6 1335 86.1 1350 84.9C1365 83.7 1380 78.4 1395 79.2C1410 80.0 1432 88.0 1440 89.8L1440 200Z"/></svg></div>
+    <div class="b b3"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 145.5C8 144.6 30 147.4 45 140.0C60 132.6 75 103.3 90 101.2C105 99.1 120 124.3 135 127.2C150 130.0 165 116.1 180 118.3C195 120.5 210 131.7 225 140.3C240 148.9 255 166.4 270 170.1C285 173.8 300 158.2 315 162.3C330 166.5 345 190.6 360 195.0C375 199.4 390 197.4 405 188.5C420 179.6 435 151.6 450 141.4C465 131.2 480 125.6 495 127.3C510 129.1 525 150.8 540 151.6C555 152.4 570 135.3 585 132.1C600 128.9 615 137.6 630 132.3C645 127.1 660 108.1 675 100.5C690 92.8 705 87.9 720 86.5C735 85.1 750 92.0 765 92.1C780 92.1 795 81.3 810 86.8C825 92.2 840 113.8 855 124.7C870 135.6 885 146.5 900 152.2C915 157.8 930 159.6 945 158.7C960 157.8 975 146.8 990 146.7C1005 146.7 1020 154.4 1035 158.4C1050 162.3 1065 167.4 1080 170.5C1095 173.5 1110 178.0 1125 176.6C1140 175.1 1155 166.6 1170 161.9C1185 157.2 1200 158.5 1215 148.2C1230 137.9 1245 111.1 1260 100.2C1275 89.4 1290 90.6 1305 83.1C1320 75.6 1335 55.4 1350 55.0C1365 54.6 1380 78.5 1395 81.0C1410 83.4 1432 71.5 1440 69.6L1440 200Z"/></svg></div>
+    <div class="b b4"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200L0 126.0C4 126.9 15 127.7 22 131.1C30 134.6 38 144.2 45 146.7C52 149.2 60 147.1 68 146.1C75 145.2 82 142.5 90 141.0C98 139.4 105 136.5 112 136.8C120 137.0 128 144.6 135 142.7C142 140.7 150 128.0 158 125.0C165 122.0 172 124.3 180 124.9C188 125.5 195 126.5 202 128.5C210 130.4 218 133.5 225 136.5C232 139.4 240 144.7 248 146.1C255 147.6 262 142.8 270 145.1C278 147.4 285 156.9 292 159.7C300 162.5 308 161.1 315 161.9C322 162.7 330 160.9 338 164.6C345 168.3 352 181.2 360 184.1C368 187.0 375 182.7 382 181.9C390 181.2 398 178.6 405 179.5C412 180.4 420 185.6 428 187.1C435 188.7 442 189.8 450 188.8C458 187.8 465 180.8 472 180.9C480 181.0 488 186.3 495 189.5C502 192.7 510 198.5 518 200.0C525 201.5 532 201.3 540 198.5C548 195.7 555 186.1 562 183.3C570 180.6 578 180.5 585 181.9C592 183.3 600 191.4 608 191.7C615 192.0 622 185.2 630 183.7C638 182.3 645 183.6 652 182.9C660 182.3 668 179.0 675 179.8C682 180.6 690 186.1 698 187.8C705 189.4 712 190.1 720 189.8C728 189.5 735 184.3 742 185.9C750 187.5 758 198.5 765 199.2C772 199.9 780 193.6 788 190.4C795 187.1 802 183.4 810 179.8C818 176.3 825 172.3 832 169.1C840 165.9 848 162.8 855 160.8C862 158.8 870 156.4 878 157.0C885 157.6 892 163.8 900 164.4C908 165.1 915 161.3 922 160.9C930 160.5 938 163.0 945 162.0C952 161.0 960 155.1 968 154.7C975 154.3 982 159.7 990 159.4C998 159.1 1005 153.3 1012 153.1C1020 152.9 1028 156.5 1035 158.3C1042 160.0 1050 164.5 1058 163.7C1065 162.8 1072 152.4 1080 153.3C1088 154.3 1095 166.2 1102 169.3C1110 172.5 1118 171.9 1125 172.2C1132 172.5 1140 172.1 1148 171.2C1155 170.3 1162 167.1 1170 166.9C1178 166.7 1185 169.8 1192 170.2C1200 170.7 1208 172.2 1215 169.7C1222 167.2 1230 158.0 1238 155.1C1245 152.2 1252 151.2 1260 152.1C1268 153.0 1275 159.9 1282 160.5C1290 161.1 1298 159.9 1305 155.8C1312 151.8 1320 139.8 1328 136.1C1335 132.5 1342 136.3 1350 134.1C1358 132.0 1365 125.1 1372 123.4C1380 121.7 1388 127.2 1395 124.0C1402 120.8 1410 109.9 1418 104.3C1425 98.6 1436 92.4 1440 90.0L1440 200Z"/></svg></div>
+  </div>
+  <div class="w fcard">
+    <div><span class="tagd" data-k="demo">見本</span></div>
+    <p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「にっこう歩き旅」は架空の店で、実在の店とは関係ありません。料金・電話番号・住所もすべて架空です。</p>
+  </div>
+</footer>
+
+<script>
+const KEY="tour-nikko-aruki";
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={"ja":{"tag1":"日光を歩く、","tag2":"少人数のガイドツアー。","brand_sub":"NIKKO ARUKI-TABI","menu":"ご予約","vc1":"東武日光駅の前から歩きはじめる、","vc2":"一回六名までのガイドツアーです。","vc3":"社寺と神橋、憾満ヶ淵と門前町、","vc4":"奥日光の湿原と滝を、","vc5":"日本語と英語でご案内します。","nx_h":"次に参加できる日","nx_a":"社寺と神橋","nx_b":"憾満ヶ淵と町歩き","nx_c":"奥日光の湿原","nx_from":"{d}から","nx_note":"ご予約は2日前の18:00まで（奥日光は3日前まで）","ab_v1":"杉木立の参道から、","ab_v2":"湿原の木道まで。","ab_v3":"歩いてめぐる日光。","ab1":"にっこう歩き旅は、日光に住むガイドが一人でご案内する、歩くツアーです。1回6名までの少人数で、東武日光駅の前から出発します。","ab2":"コースは3つあります。世界遺産の社寺と神橋をめぐる半日、憾満ヶ淵と門前町を歩く午後、戦場ヶ原から湯滝へ抜ける奥日光の1日です。","ab3":"ご案内は日本語と英語です。歩く速さは、参加される方に合わせます。","go_course":"コースを見る","go_book":"ご予約について","h_sc":"道中風景","h_sc_l":"歩く道で出会う景色。","g1":"#神橋 #大谷川","g2":"#杉並木 #表参道","g3":"#東照宮 #彫刻","g4":"#石灯籠 #二荒山神社","g5":"#門前町 #坂道","g6":"#憾満ヶ淵 #並び地蔵","g7":"#戦場ヶ原 #木道","g8":"#湯滝 #奥日光","h_rt":"行程案内","h_rt_l":"社寺と神橋をめぐる半日の道順。","r_meet":"集合","r_end":"12:30ごろ解散","r1":"東武日光駅","r1_d":"駅前広場に集まり、門前町のゆるい上り坂を歩きます。湯波や羊羹の店が並ぶ通りです。","r2":"神橋","r2_d":"大谷川にかかる朱塗りの橋で、ここから先が社寺の境内です。橋のたもとから眺めます。","r3":"輪王寺・表参道","r3_d":"石段を上がって輪王寺の前を通り、杉木立の表参道を東照宮へ向かいます。","r4":"日光東照宮","r4_d":"陽明門、眠り猫、三猿などを約80分かけて見てまわります。拝観料は各自でお支払いください。","r5":"二荒山神社","r5_d":"石灯籠の並ぶ上新道を通って二荒山神社へ。解散のあと、バス停までご案内します。","rt_total":"歩く距離 約4.5km／所要 約3時間30分","walk":"歩き {n}分","min":"{n}分","bus":"バス {n}分","h_co":"旅程一覧","h_co_l":"3つのコースと料金。","l_time":"所要時間","l_dist":"歩く距離","l_lv":"きつさ","l_fee":"料金（1人）","l_pv":"貸切（1組）","l_run":"催行日","l_next":"次に参加できる日","hrs":"時間","c1":"社寺と神橋をめぐる半日","c1_d":"神橋から輪王寺、東照宮、二荒山神社まで、世界遺産の社寺を午前のうちに歩きます。はじめて日光へ来る方におすすめです。","c1_time":"約3時間30分（9:00〜12:30）","c1_dist":"約4.5km","c1_lv":"やさしい（石段と坂があります）","c1_fee":"¥6,500（小学生 ¥3,300）","c1_pv":"¥30,000（6名まで）","c1_run":"通年・水曜休み","c2":"憾満ヶ淵と町歩き","c2_d":"門前町の裏道を抜け、大谷川に沿って憾満ヶ淵へ。苔むした並び地蔵の前を歩きます。帰りは路線バスで駅へ戻ります。","c2_time":"約3時間（13:30〜16:30）","c2_dist":"約5km","c2_lv":"やさしい（ほぼ平らな道です）","c2_fee":"¥5,500（小学生 ¥2,800）","c2_pv":"¥25,000（6名まで）","c2_run":"通年・水曜休み","c3":"奥日光の湿原ハイキング","c3_d":"バスで標高1,400mの戦場ヶ原へ上がり、木道を歩いて湯滝、湯ノ湖、湯元温泉へ抜けます。昼食は泉門池のほとりでとります。","c3_time":"約8時間（8:30〜16:30）。歩くのは約3時間30分","c3_dist":"約8km","c3_lv":"ふつう（木道と山道。湯滝の横に長い階段があります）","c3_fee":"¥12,000（小学生 ¥6,000）","c3_pv":"¥54,000（6名まで）","c3_run":"5月〜11月上旬の土・日・月曜","s_sta":"東武日光駅","s_shin":"神橋","s_rin":"輪王寺","s_tosho":"東照宮","s_futa":"二荒山神社","s_kan":"憾満ヶ淵","s_nishi":"西町","s_aka":"赤沼","s_izu":"泉門池","s_yu":"湯滝","s_moto":"湯元温泉","h_in":"料金内訳","h_in_l":"料金に含まれるもの、含まれないもの。","in_h":"含まれるもの","out_h":"含まれないもの","in1":"ガイド料（日本語・英語）","in2":"傷害保険","in3":"道順と見どころの資料（5か国語）","in4":"温かいお茶（奥日光コース）","out1":"拝観料","out1_d":"東照宮は大人 ¥1,600、小・中学生 ¥550 が目安です。窓口でお支払いください。","out2":"バス代","out2_d":"憾満ヶ淵コースは帰りの片道 ¥350 ほど、奥日光コースは往復 ¥3,500 ほどです。","out3":"昼食と飲み物","out3_d":"奥日光コースはお弁当をお持ちください。朝、駅前で買えます。","out4":"集合場所までの交通費","in_note":"料金は税込みです。","h_jo":"参加案内","h_jo_l":"言語、人数、服装のこと。","j1":"案内の言語","j1_d":"日本語と英語でご案内します。中国語（繁体字・簡体字）と韓国語は、見どころをまとめた資料をお渡しします。","j2":"人数","j2_d":"1回6名まで。2名から催行します。お一人でお申し込みの場合、ほかにお申し込みがないときは、2日前までにご連絡します。","j3":"お子さま","j3_d":"社寺と神橋、憾満ヶ淵のコースは小学生から、奥日光のコースは小学3年生からご参加いただけます。小さなお子さま連れの方は、貸切でご相談ください。","j4":"車いす・ベビーカー","j4_d":"社寺には石段と砂利道が多く、通常のコースではご案内できません。貸切では、段差の少ない道順に変えてご案内します。奥日光の木道は幅が狭く階段もあるため、ご利用いただけません。","j5":"雨の日","j5_d":"小雨のときは歩きます。大雨や大雪の警報が出たときは中止し、前日の18:00までにメールでお知らせします。その場合、料金はいただきません。","j6":"服装と持ちもの","j6_d":"歩きやすい靴、飲み物、雨具（傘よりレインウェア）をお持ちください。東照宮には靴を脱いで上がる建物があります。奥日光は町より5〜6℃低く、夏でも長袖の上着が要ります。靴は、底のしっかりした運動靴かトレッキングシューズを。12月から3月は、町でも朝は氷点下になります。","h_bk":"予約方法","h_bk_l":"ご予約からお支払いまで。","b1":"ご予約","b1_d":"メールまたはお電話で承ります。ご希望日の3か月前から、2日前の18:00まで（奥日光コースは3日前の18:00まで）。お名前、人数、コース、日にちをお知らせください。","b2":"お支払い","b2_d":"当日、集合のときにお支払いください。現金、クレジットカード（Visa・Mastercard・JCB・American Express）、PayPay が使えます。","b3":"キャンセル料","b3_d":"3日前まで無料、2日前と前日は50%、当日は100%です。天候で中止にしたときは、いただきません。","b4":"お問い合わせ","b4_d":"電話の受付は9:00〜18:00（水曜休み）。案内中は出られないことがあります。折り返しご連絡します。メールは翌日までにお返事します。","b5":"電話","b5_d":"+81 288-XX-XXXX（架空の番号です）","b6":"メール","b6_d":"hello@nikko-aruki.example（架空のアドレスです）","h_ac":"集合場所","h_ac_l":"東武日光駅の前に集まります。","a1":"集合場所","a1_d":"東武日光駅の駅前広場。改札を出てすぐです。緑の小旗を持ったガイドがお待ちしています。","a2":"集合時刻","a2_d":"社寺と神橋 9:00／憾満ヶ淵と町歩き 13:30／奥日光 8:30。10分前までにお越しください。","a3":"JR日光駅から","a3_d":"歩いて約3分","a4":"東京から","a4_d":"浅草駅から東武鉄道の特急で約1時間50分。新宿駅からは、JRと東武鉄道の直通特急で約2時間です。","a5":"車","a5_d":"駅のまわりに有料の駐車場があります。","a6":"事務所","a6_d":"栃木県日光市（架空の住所です）。店舗はありません。","demo":"見本","foot":"これは yama × yama. が作った多言語ページの見本です。「にっこう歩き旅」は架空の店で、実在の店とは関係ありません。料金・電話番号・住所もすべて架空です。"},"en":{"tag1":"Small-group walking tours","tag2":"in Nikko, Japan.","brand_sub":"NIKKO WALKING TOURS","menu":"Book","vc1":"We set out on foot from Tobu-Nikko Station,","vc2":"with no more than six guests per tour.","vc3":"Shrines and the Shinkyo Bridge, Kanmangafuchi and the old town,","vc4":"the marshland and waterfalls of Oku-Nikko:","vc5":"all guided in English and Japanese.","nx_h":"Next available dates","nx_a":"Shrines & Shinkyo","nx_b":"Kanmangafuchi & Town","nx_c":"Oku-Nikko Marsh","nx_from":"From {d}","nx_note":"Book by 6 pm two days before (three days for Oku-Nikko)","ab_v1":"From cedar-lined shrine paths","ab_v2":"to marshland boardwalks:","ab_v3":"Nikko, on foot.","ab1":"Nikko Aruki-tabi is a walking tour service run by one guide who lives in Nikko. Groups are small, six guests at most, and every tour starts in front of Tobu-Nikko Station.","ab2":"There are three courses: a half day around the World Heritage shrines and the Shinkyo Bridge, an afternoon walk to Kanmangafuchi and through the old town, and a full day in Oku-Nikko from Senjogahara to Yudaki Falls.","ab3":"Tours are guided in English and Japanese, at a pace that suits the group.","go_course":"See the courses","go_book":"How to book","h_sc":"Along the Way","h_sc_l":"Scenes from the routes we walk.","g1":"#Shinkyo #DaiyaRiver","g2":"#CedarAvenue #Omotesando","g3":"#Toshogu #Carvings","g4":"#StoneLanterns #Futarasan","g5":"#OldTown #Slope","g6":"#Kanmangafuchi #Jizo","g7":"#Senjogahara #Boardwalk","g8":"#YudakiFalls #OkuNikko","h_rt":"The Route","h_rt_l":"The half-day walk around the shrines and Shinkyo.","r_meet":"Meet","r_end":"Ends around 12:30","r1":"Tobu-Nikko Station","r1_d":"We meet in the station square and walk up the gentle slope of the old town, past shops selling yuba and yokan.","r2":"Shinkyo Bridge","r2_d":"A vermilion bridge over the Daiya River. The shrine precincts begin here. We view it from the riverside.","r3":"Rinnoji & Omotesando","r3_d":"Up the stone steps, past Rinnoji Temple, then along the cedar-lined Omotesando toward Toshogu.","r4":"Nikko Toshogu","r4_d":"About 80 minutes inside: Yomeimon Gate, the Sleeping Cat, the Three Wise Monkeys. Please pay your own admission.","r5":"Futarasan Shrine","r5_d":"Along Kamishinmichi, a path lined with stone lanterns, to Futarasan Shrine. After the tour ends, we show you to the bus stop.","rt_total":"Walking distance approx. 4.5 km / about 3 hr 30 min","walk":"{n} min walk","min":"{n} min","bus":"Bus {n} min","h_co":"Courses","h_co_l":"Three courses and their prices.","l_time":"Duration","l_dist":"Distance","l_lv":"Difficulty","l_fee":"Price (per person)","l_pv":"Private tour (per group)","l_run":"Tour days","l_next":"Next available","hrs":"hrs","c1":"Shrines & Shinkyo Half Day","c1_d":"From the Shinkyo Bridge to Rinnoji, Toshogu and Futarasan Shrine: the World Heritage sites in one morning. A good choice for a first visit to Nikko.","c1_time":"About 3 hr 30 min (9:00–12:30)","c1_dist":"About 4.5 km","c1_lv":"Easy (some stone steps and slopes)","c1_fee":"¥6,500 (ages 6–12: ¥3,300)","c1_pv":"¥30,000 (up to 6 guests)","c1_run":"All year, except Wednesdays","c2":"Kanmangafuchi & Town Walk","c2_d":"Through the back streets of the old town and along the Daiya River to Kanmangafuchi, where a row of moss-covered Jizo statues lines the path. We return to the station by local bus.","c2_time":"About 3 hr (13:30–16:30)","c2_dist":"About 5 km","c2_lv":"Easy (mostly flat)","c2_fee":"¥5,500 (ages 6–12: ¥2,800)","c2_pv":"¥25,000 (up to 6 guests)","c2_run":"All year, except Wednesdays","c3":"Oku-Nikko Marsh Hike","c3_d":"We take the bus up to Senjogahara at 1,400 m and walk the boardwalk to Yudaki Falls, Lake Yunoko and Yumoto Onsen. Lunch is by Izumiyado Pond.","c3_time":"About 8 hr (8:30–16:30), of which about 3 hr 30 min walking","c3_dist":"About 8 km","c3_lv":"Moderate (boardwalk and trail, with a long stairway beside Yudaki Falls)","c3_fee":"¥12,000 (ages 8–12: ¥6,000)","c3_pv":"¥54,000 (up to 6 guests)","c3_run":"Sat, Sun & Mon, May to early November","s_sta":"Tobu-Nikko Sta.","s_shin":"Shinkyo","s_rin":"Rinnoji","s_tosho":"Toshogu","s_futa":"Futarasan Shrine","s_kan":"Kanmangafuchi","s_nishi":"Nishimachi","s_aka":"Akanuma","s_izu":"Izumiyado Pond","s_yu":"Yudaki Falls","s_moto":"Yumoto Onsen","h_in":"What’s Included","h_in_l":"What the price covers, and what it doesn’t.","in_h":"Included","out_h":"Not included","in1":"Guide fee (English or Japanese)","in2":"Accident insurance","in3":"Route map and notes (in 5 languages)","in4":"Hot tea (Oku-Nikko course)","out1":"Admission fees","out1_d":"Toshogu is about ¥1,600 for adults and ¥550 for ages 6–15. Please pay at the gate.","out2":"Bus fares","out2_d":"About ¥350 one way on the Kanmangafuchi course; about ¥3,500 round trip on the Oku-Nikko course.","out3":"Lunch and drinks","out3_d":"Please bring a packed lunch for the Oku-Nikko course. You can buy one near the station in the morning.","out4":"Travel to the meeting point","in_note":"Prices include tax.","h_jo":"Before You Join","h_jo_l":"Languages, group size and what to wear.","j1":"Languages","j1_d":"Tours are guided in English and Japanese. For Chinese (Traditional and Simplified) and Korean speakers, we provide printed notes on the sights.","j2":"Group size","j2_d":"Up to six guests per tour, with a minimum of two. If you book alone and no one else has joined, we will contact you at least two days before.","j3":"Children","j3_d":"The Shrines and Kanmangafuchi courses are open to children aged 6 and over; the Oku-Nikko course to those aged 8 and over. With younger children, please ask about a private tour.","j4":"Wheelchairs & strollers","j4_d":"The shrine grounds have many stone steps and gravel paths, so our regular courses are not accessible. On a private tour we can change the route to avoid most steps. The Oku-Nikko boardwalk is narrow and has stairs, and cannot be used.","j5":"Rain","j5_d":"We walk in light rain. If a heavy rain or snow warning is issued, the tour is cancelled and we will email you by 6 pm the day before. You will not be charged.","j6":"What to wear and bring","j6_d":"Comfortable walking shoes, a drink and rain gear (a rain jacket rather than an umbrella). At Toshogu you take off your shoes to enter some buildings. Oku-Nikko is 5–6°C cooler than the town, so bring a long-sleeved layer even in summer, and wear trail shoes or sturdy sneakers. From December to March, mornings in town are below freezing.","h_bk":"Booking","h_bk_l":"From booking to payment.","b1":"Booking","b1_d":"By email or phone, from three months ahead until 6 pm two days before the tour (three days before for Oku-Nikko). Please tell us your name, group size, course and date.","b2":"Payment","b2_d":"Pay on the day when we meet. We accept cash, credit cards (Visa, Mastercard, JCB, American Express) and PayPay.","b3":"Cancellation","b3_d":"Free up to three days before; 50% two days before and the day before; 100% on the day. No charge if we cancel because of weather.","b4":"Enquiries","b4_d":"Phone: 9:00–18:00, closed Wednesdays. We may not be able to answer during a tour, but we will call you back. Emails are answered by the next day.","b5":"Phone","b5_d":"+81 288-XX-XXXX (not a real number)","b6":"Email","b6_d":"hello@nikko-aruki.example (not a real address)","h_ac":"Meeting Point","h_ac_l":"We meet in front of Tobu-Nikko Station.","a1":"Meeting point","a1_d":"The square in front of Tobu-Nikko Station, just outside the ticket gates. Look for the guide holding a small green flag.","a2":"Meeting time","a2_d":"Shrines & Shinkyo 9:00 / Kanmangafuchi & Town 13:30 / Oku-Nikko 8:30. Please arrive 10 minutes early.","a3":"From JR Nikko Station","a3_d":"About 3 minutes on foot","a4":"From Tokyo","a4_d":"About 1 hr 50 min by Tobu limited express from Asakusa Station, or about 2 hr by the JR–Tobu direct limited express from Shinjuku Station.","a5":"By car","a5_d":"There are paid car parks around the station.","a6":"Office","a6_d":"Nikko, Tochigi (not a real address). We have no shop or counter.","demo":"Sample","foot":"This is a sample multilingual page made by yama × yama. “Nikko Aruki-tabi” is a fictional business and has no connection to any real one. The prices, phone number and address are all fictional."},"zh-Hant":{"tag1":"漫步日光的","tag2":"小團導覽行程。","brand_sub":"日光徒步導覽","menu":"預約","vc1":"從東武日光站前徒步出發，","vc2":"每團最多六位的導覽行程。","vc3":"社寺與神橋、憾滿之淵與門前町、","vc4":"奧日光的濕原與瀑布，","vc5":"以日語和英語為您導覽。","nx_h":"最近可參加的日期","nx_a":"社寺與神橋","nx_b":"憾滿之淵與老街","nx_c":"奧日光濕原","nx_from":"{d}起","nx_note":"請於兩天前18:00前預約（奧日光為三天前）","ab_v1":"從杉林參道，","ab_v2":"到濕原木棧道。","ab_v3":"用雙腳走訪日光。","ab1":"Nikko Aruki-tabi（にっこう歩き旅）是由住在日光的導遊一人帶領的徒步導覽。每團最多6位，從東武日光站前出發。","ab2":"共有三條路線：走訪世界遺產社寺與神橋的半日行程、漫步憾滿之淵與門前町的午後行程，以及從戰場之原走到湯瀑布的奧日光一日行程。","ab3":"以日語和英語導覽，步調會配合參加的旅客。","go_course":"查看路線","go_book":"預約方式","h_sc":"沿途風景","h_sc_l":"一路上會遇見的景色。","g1":"#神橋 #大谷川","g2":"#杉木林道 #表參道","g3":"#東照宮 #雕刻","g4":"#石燈籠 #二荒山神社","g5":"#門前町 #坡道","g6":"#憾滿之淵 #並排地藏","g7":"#戰場之原 #木棧道","g8":"#湯瀑布 #奧日光","h_rt":"行程路線","h_rt_l":"社寺與神橋半日行程的路線。","r_meet":"集合","r_end":"12:30左右解散","r1":"東武日光站","r1_d":"在站前廣場集合，沿著門前町的緩坡往上走。這條街上有許多賣豆皮和羊羹的店。","r2":"神橋","r2_d":"橫跨大谷川的朱紅色橋，過了這裡就是社寺的範圍。我們在橋邊欣賞。","r3":"輪王寺・表參道","r3_d":"走上石階，經過輪王寺前，沿著杉林間的表參道前往東照宮。","r4":"日光東照宮","r4_d":"用約80分鐘參觀陽明門、眠貓、三猿等。門票請各自購買。","r5":"二荒山神社","r5_d":"走過石燈籠並列的上新道，前往二荒山神社。解散後會帶您到公車站。","rt_total":"步行距離約4.5公里／全程約3小時30分鐘","walk":"步行{n}分鐘","min":"{n}分鐘","bus":"公車{n}分鐘","h_co":"行程一覽","h_co_l":"三條路線與費用。","l_time":"所需時間","l_dist":"步行距離","l_lv":"難易度","l_fee":"費用（每人）","l_pv":"包團（每組）","l_run":"出團日","l_next":"最近可參加的日期","hrs":"小時","c1":"社寺與神橋半日行程","c1_d":"從神橋到輪王寺、東照宮、二荒山神社，一個上午走訪世界遺產的社寺。推薦給第一次來日光的旅客。","c1_time":"約3小時30分鐘（9:00～12:30）","c1_dist":"約4.5公里","c1_lv":"輕鬆（有石階和坡道）","c1_fee":"¥6,500（小學生 ¥3,300）","c1_pv":"¥30,000（最多6位）","c1_run":"全年・週三休息","c2":"憾滿之淵與老街散步","c2_d":"穿過門前町的巷弄，沿著大谷川走到憾滿之淵，從長滿青苔的並排地藏前走過。回程搭公車回車站。","c2_time":"約3小時（13:30～16:30）","c2_dist":"約5公里","c2_lv":"輕鬆（幾乎都是平路）","c2_fee":"¥5,500（小學生 ¥2,800）","c2_pv":"¥25,000（最多6位）","c2_run":"全年・週三休息","c3":"奧日光濕原健行","c3_d":"搭公車上到海拔1,400公尺的戰場之原，沿木棧道走到湯瀑布、湯之湖、湯元溫泉。午餐在泉門池畔享用。","c3_time":"約8小時（8:30～16:30），其中步行約3小時30分鐘","c3_dist":"約8公里","c3_lv":"普通（木棧道與山路，湯瀑布旁有一段長階梯）","c3_fee":"¥12,000（小學生 ¥6,000）","c3_pv":"¥54,000（最多6位）","c3_run":"5月～11月上旬的週六、週日、週一","s_sta":"東武日光站","s_shin":"神橋","s_rin":"輪王寺","s_tosho":"東照宮","s_futa":"二荒山神社","s_kan":"憾滿之淵","s_nishi":"西町","s_aka":"赤沼","s_izu":"泉門池","s_yu":"湯瀑布","s_moto":"湯元溫泉","h_in":"費用說明","h_in_l":"費用包含與不包含的項目。","in_h":"包含","out_h":"不包含","in1":"導覽費（日語・英語）","in2":"傷害保險","in3":"路線與景點資料（5種語言）","in4":"熱茶（奧日光路線）","out1":"參拜門票","out1_d":"東照宮成人約 ¥1,600、中小學生約 ¥550，請在售票處購買。","out2":"公車費","out2_d":"憾滿之淵路線回程單程約 ¥350，奧日光路線來回約 ¥3,500。","out3":"午餐與飲料","out3_d":"奧日光路線請自備便當，早上可在車站前購買。","out4":"到集合地點的交通費","in_note":"費用皆含稅。","h_jo":"參加須知","h_jo_l":"語言、人數與服裝。","j1":"導覽語言","j1_d":"以日語和英語導覽。中文（繁體・簡體）與韓語的旅客，我們會提供景點說明資料。","j2":"人數","j2_d":"每團最多6位，2位以上成行。若您一人報名且沒有其他旅客參加，我們會在兩天前與您聯絡。","j3":"兒童","j3_d":"社寺與神橋、憾滿之淵路線，小學生以上可參加；奧日光路線為小學三年級以上。帶年幼孩童同行，歡迎洽詢包團。","j4":"輪椅・嬰兒車","j4_d":"社寺內石階和碎石路很多，一般行程無法使用輪椅或嬰兒車。包團時可改走階梯較少的路線。奧日光的木棧道較窄且有階梯，無法使用。","j5":"下雨時","j5_d":"小雨照常出發。若發布大雨或大雪警報則取消，並在前一天18:00前以電子郵件通知，不收取費用。","j6":"服裝與攜帶物品","j6_d":"請穿好走的鞋，並攜帶飲料和雨具（雨衣比雨傘方便）。東照宮有需要脫鞋進入的建築。奧日光比市區低5～6℃，夏天也需要長袖外套，並請穿鞋底厚實的運動鞋或登山鞋。12月到3月，市區早晨也在零度以下。","h_bk":"預約方式","h_bk_l":"從預約到付款。","b1":"預約","b1_d":"請以電子郵件或電話預約。受理時間為出發日三個月前起，至兩天前的18:00為止（奧日光路線為三天前的18:00）。請告知姓名、人數、路線與日期。","b2":"付款","b2_d":"當天集合時付款。可使用現金、信用卡（Visa、Mastercard、JCB、American Express）、PayPay。","b3":"取消費用","b3_d":"三天前免費，兩天前與前一天收50%，當天收100%。因天候取消時不收費。","b4":"洽詢","b4_d":"電話受理時間為9:00～18:00（週三休息）。導覽中可能無法接聽，之後會回電。電子郵件會在隔天前回覆。","b5":"電話","b5_d":"+81 288-XX-XXXX（此為虛構號碼）","b6":"電子郵件","b6_d":"hello@nikko-aruki.example（此為虛構信箱）","h_ac":"集合地點","h_ac_l":"在東武日光站前集合。","a1":"集合地點","a1_d":"東武日光站的站前廣場，出剪票口即到。導遊會拿著綠色小旗等候。","a2":"集合時間","a2_d":"社寺與神橋 9:00／憾滿之淵與老街 13:30／奧日光 8:30。請提前10分鐘抵達。","a3":"從JR日光站","a3_d":"步行約3分鐘","a4":"從東京","a4_d":"從淺草站搭東武鐵道特急約1小時50分鐘。從新宿站搭JR與東武鐵道直通特急約2小時。","a5":"開車","a5_d":"車站周邊有收費停車場。","a6":"辦公室","a6_d":"栃木縣日光市（此為虛構地址）。沒有店面。","demo":"範例","foot":"這是 yama × yama. 製作的多語言頁面範例。「にっこう歩き旅」是虛構的店家，與實際存在的店家無關。費用、電話號碼與地址也都是虛構的。"},"zh-Hans":{"tag1":"漫步日光的","tag2":"小团导览行程。","brand_sub":"日光徒步导览","menu":"预约","vc1":"从东武日光站前步行出发，","vc2":"每团最多六位的导览行程。","vc3":"社寺与神桥、憾满之渊与门前町、","vc4":"奥日光的湿原与瀑布，","vc5":"以日语和英语为您讲解。","nx_h":"最近可参加的日期","nx_a":"社寺与神桥","nx_b":"憾满之渊与老街","nx_c":"奥日光湿原","nx_from":"{d}起","nx_note":"请在两天前18:00前预约（奥日光为三天前）","ab_v1":"从杉林参道，","ab_v2":"到湿原木栈道。","ab_v3":"用双脚走遍日光。","ab1":"Nikko Aruki-tabi（にっこう歩き旅）是由住在日光的导游一人带领的徒步导览。每团最多6位，从东武日光站前出发。","ab2":"共有三条路线：游览世界遗产社寺与神桥的半日行程、漫步憾满之渊与门前町的午后行程，以及从战场之原走到汤瀑布的奥日光一日行程。","ab3":"以日语和英语讲解，步速会配合参加的游客。","go_course":"查看路线","go_book":"预约方式","h_sc":"沿途风景","h_sc_l":"一路上会遇见的景色。","g1":"#神桥 #大谷川","g2":"#杉树林道 #表参道","g3":"#东照宫 #雕刻","g4":"#石灯笼 #二荒山神社","g5":"#门前町 #坡道","g6":"#憾满之渊 #并排地藏","g7":"#战场之原 #木栈道","g8":"#汤瀑布 #奥日光","h_rt":"行程路线","h_rt_l":"社寺与神桥半日行程的路线。","r_meet":"集合","r_end":"12:30左右解散","r1":"东武日光站","r1_d":"在站前广场集合，沿着门前町的缓坡往上走。这条街上有不少卖豆皮和羊羹的店。","r2":"神桥","r2_d":"横跨大谷川的朱红色桥，过了这里就是社寺的范围。我们在桥边观赏。","r3":"轮王寺・表参道","r3_d":"走上石阶，经过轮王寺前，沿着杉林间的表参道前往东照宫。","r4":"日光东照宫","r4_d":"用约80分钟参观阳明门、眠猫、三猿等。门票请各自购买。","r5":"二荒山神社","r5_d":"走过石灯笼成排的上新道，前往二荒山神社。解散后会带您到巴士站。","rt_total":"步行距离约4.5公里／全程约3小时30分钟","walk":"步行{n}分钟","min":"{n}分钟","bus":"巴士{n}分钟","h_co":"行程一览","h_co_l":"三条路线与费用。","l_time":"所需时间","l_dist":"步行距离","l_lv":"难度","l_fee":"费用（每人）","l_pv":"包团（每组）","l_run":"出团日","l_next":"最近可参加的日期","hrs":"小时","c1":"社寺与神桥半日行程","c1_d":"从神桥到轮王寺、东照宫、二荒山神社，一个上午走遍世界遗产的社寺。推荐给第一次来日光的游客。","c1_time":"约3小时30分钟（9:00～12:30）","c1_dist":"约4.5公里","c1_lv":"轻松（有石阶和坡道）","c1_fee":"¥6,500（小学生 ¥3,300）","c1_pv":"¥30,000（最多6位）","c1_run":"全年・周三休息","c2":"憾满之渊与老街漫步","c2_d":"穿过门前町的小巷，沿着大谷川走到憾满之渊，从长满青苔的并排地藏前走过。回程乘巴士返回车站。","c2_time":"约3小时（13:30～16:30）","c2_dist":"约5公里","c2_lv":"轻松（基本是平路）","c2_fee":"¥5,500（小学生 ¥2,800）","c2_pv":"¥25,000（最多6位）","c2_run":"全年・周三休息","c3":"奥日光湿原徒步","c3_d":"乘巴士上到海拔1,400米的战场之原，沿木栈道走到汤瀑布、汤之湖、汤元温泉。午餐在泉门池畔享用。","c3_time":"约8小时（8:30～16:30），其中步行约3小时30分钟","c3_dist":"约8公里","c3_lv":"中等（木栈道与山路，汤瀑布旁有一段长台阶）","c3_fee":"¥12,000（小学生 ¥6,000）","c3_pv":"¥54,000（最多6位）","c3_run":"5月～11月上旬的周六、周日、周一","s_sta":"东武日光站","s_shin":"神桥","s_rin":"轮王寺","s_tosho":"东照宫","s_futa":"二荒山神社","s_kan":"憾满之渊","s_nishi":"西町","s_aka":"赤沼","s_izu":"泉门池","s_yu":"汤瀑布","s_moto":"汤元温泉","h_in":"费用说明","h_in_l":"费用包含与不包含的项目。","in_h":"包含","out_h":"不包含","in1":"导览费（日语・英语）","in2":"意外伤害保险","in3":"路线与景点资料（5种语言）","in4":"热茶（奥日光路线）","out1":"参拜门票","out1_d":"东照宫成人约 ¥1,600，中小学生约 ¥550，请在售票处购买。","out2":"巴士费","out2_d":"憾满之渊路线回程单程约 ¥350，奥日光路线往返约 ¥3,500。","out3":"午餐与饮料","out3_d":"奥日光路线请自备便当，早上可在车站前购买。","out4":"前往集合地点的交通费","in_note":"费用均含税。","h_jo":"参加须知","h_jo_l":"语言、人数与着装。","j1":"讲解语言","j1_d":"以日语和英语讲解。对使用中文（繁体・简体）和韩语的游客，我们提供景点说明资料。","j2":"人数","j2_d":"每团最多6位，2位起成行。如果您一人报名且没有其他游客参加，我们会在两天前与您联系。","j3":"儿童","j3_d":"社寺与神桥、憾满之渊路线，小学生及以上可参加；奥日光路线为小学三年级及以上。带年幼儿童同行，欢迎咨询包团。","j4":"轮椅・婴儿车","j4_d":"社寺内石阶和碎石路很多，常规行程无法使用轮椅或婴儿车。包团时可改走台阶较少的路线。奥日光的木栈道较窄且有台阶，无法使用。","j5":"下雨时","j5_d":"小雨照常出发。如发布大雨或大雪警报则取消，并在前一天18:00前以电子邮件通知，不收取费用。","j6":"着装与携带物品","j6_d":"请穿便于行走的鞋，并携带饮料和雨具（雨衣比雨伞方便）。东照宫有需要脱鞋进入的建筑。奥日光比市区低5～6℃，夏天也需要长袖外套，并请穿鞋底厚实的运动鞋或徒步鞋。12月到次年3月，市区早晨也在零度以下。","h_bk":"预约方式","h_bk_l":"从预约到付款。","b1":"预约","b1_d":"请通过电子邮件或电话预约。受理时间为出发日三个月前起，至两天前的18:00（奥日光路线为三天前的18:00）。请告知姓名、人数、路线和日期。","b2":"付款","b2_d":"当天集合时付款。可使用现金、信用卡（Visa、Mastercard、JCB、American Express）、PayPay。","b3":"取消费用","b3_d":"三天前免费，两天前和前一天收取50%，当天收取100%。因天气原因取消时不收费。","b4":"咨询","b4_d":"电话受理时间为9:00～18:00（周三休息）。带团时可能无法接听，之后会回电。电子邮件会在次日内回复。","b5":"电话","b5_d":"+81 288-XX-XXXX（此为虚构号码）","b6":"电子邮件","b6_d":"hello@nikko-aruki.example（此为虚构邮箱）","h_ac":"集合地点","h_ac_l":"在东武日光站前集合。","a1":"集合地点","a1_d":"东武日光站的站前广场，出检票口即到。导游会拿着绿色小旗等候。","a2":"集合时间","a2_d":"社寺与神桥 9:00／憾满之渊与老街 13:30／奥日光 8:30。请提前10分钟到达。","a3":"从JR日光站","a3_d":"步行约3分钟","a4":"从东京","a4_d":"从浅草站乘东武铁道特急约1小时50分钟。从新宿站乘JR与东武铁道直通特急约2小时。","a5":"自驾","a5_d":"车站周边有收费停车场。","a6":"办公室","a6_d":"栃木县日光市（此为虚构地址）。没有门店。","demo":"示例","foot":"这是 yama × yama. 制作的多语言页面示例。“にっこう歩き旅”是虚构的店铺，与实际存在的店铺无关。费用、电话号码和地址也都是虚构的。"},"ko":{"tag1":"닛코를 걷는","tag2":"소규모 가이드 투어.","brand_sub":"닛코 워킹 투어","menu":"예약","vc1":"도부닛코역 앞에서 걸어서 출발하는,","vc2":"한 번에 여섯 분까지의 가이드 투어입니다.","vc3":"신사와 사찰, 신쿄 다리, 간만가후치와 몬젠마치,","vc4":"오쿠닛코의 습원과 폭포를","vc5":"일본어와 영어로 안내해 드립니다.","nx_h":"다음 참가 가능일","nx_a":"신사·사찰과 신쿄","nx_b":"간만가후치와 마을 산책","nx_c":"오쿠닛코 습원","nx_from":"{d}부터","nx_note":"예약은 2일 전 18:00까지 (오쿠닛코는 3일 전까지)","ab_v1":"삼나무 참배길에서","ab_v2":"습원의 나무 데크길까지,","ab_v3":"걸어서 만나는 닛코.","ab1":"닛코 아루키타비(にっこう歩き旅)는 닛코에 사는 가이드 한 명이 안내하는 워킹 투어입니다. 한 번에 6명까지의 소규모로, 도부닛코역 앞에서 출발합니다.","ab2":"코스는 세 가지입니다. 세계유산인 신사·사찰과 신쿄 다리를 도는 반나절, 간만가후치와 몬젠마치를 걷는 오후, 센조가하라에서 유다키 폭포까지 걷는 오쿠닛코 하루 코스입니다.","ab3":"안내는 일본어와 영어로 합니다. 걷는 속도는 참가하시는 분들께 맞춥니다.","go_course":"코스 보기","go_book":"예약 안내","h_sc":"길 위의 풍경","h_sc_l":"걷는 길에서 만나는 풍경.","g1":"#신쿄 #다이야강","g2":"#삼나무길 #오모테산도","g3":"#도쇼구 #조각","g4":"#석등 #후타라산신사","g5":"#몬젠마치 #언덕길","g6":"#간만가후치 #지장보살","g7":"#센조가하라 #데크길","g8":"#유다키폭포 #오쿠닛코","h_rt":"걷는 길 안내","h_rt_l":"신사·사찰과 신쿄를 도는 반나절 코스의 순서.","r_meet":"집합","r_end":"12:30쯤 해산","r1":"도부닛코역","r1_d":"역 앞 광장에 모여 몬젠마치의 완만한 오르막길을 걷습니다. 유바와 양갱 가게가 늘어선 거리입니다.","r2":"신쿄","r2_d":"다이야강에 놓인 붉은 다리로, 여기서부터 신사와 사찰의 경내입니다. 다리 옆에서 바라봅니다.","r3":"린노지·오모테산도","r3_d":"돌계단을 올라 린노지 앞을 지나, 삼나무가 늘어선 오모테산도를 따라 도쇼구로 향합니다.","r4":"닛코 도쇼구","r4_d":"요메이몬, 잠자는 고양이, 세 원숭이 등을 약 80분 동안 둘러봅니다. 입장료는 각자 내 주세요.","r5":"후타라산 신사","r5_d":"석등이 늘어선 가미신미치를 지나 후타라산 신사로 갑니다. 해산한 뒤 버스 정류장까지 안내해 드립니다.","rt_total":"걷는 거리 약 4.5km / 소요 약 3시간 30분","walk":"도보 {n}분","min":"{n}분","bus":"버스 {n}분","h_co":"코스 안내","h_co_l":"세 가지 코스와 요금.","l_time":"소요 시간","l_dist":"걷는 거리","l_lv":"난이도","l_fee":"요금 (1인)","l_pv":"단독 투어 (1팀)","l_run":"운영일","l_next":"다음 참가 가능일","hrs":"시간","c1":"신사·사찰과 신쿄 반나절","c1_d":"신쿄에서 린노지, 도쇼구, 후타라산 신사까지, 세계유산인 신사와 사찰을 오전 중에 걷습니다. 닛코가 처음이신 분께 추천합니다.","c1_time":"약 3시간 30분 (9:00~12:30)","c1_dist":"약 4.5km","c1_lv":"쉬움 (돌계단과 언덕이 있습니다)","c1_fee":"¥6,500 (초등학생 ¥3,300)","c1_pv":"¥30,000 (6명까지)","c1_run":"연중 (수요일 휴무)","c2":"간만가후치와 마을 산책","c2_d":"몬젠마치의 뒷골목을 지나 다이야강을 따라 간만가후치로 갑니다. 이끼 낀 지장보살이 늘어선 길을 걷습니다. 돌아올 때는 노선버스로 역까지 갑니다.","c2_time":"약 3시간 (13:30~16:30)","c2_dist":"약 5km","c2_lv":"쉬움 (거의 평탄한 길입니다)","c2_fee":"¥5,500 (초등학생 ¥2,800)","c2_pv":"¥25,000 (6명까지)","c2_run":"연중 (수요일 휴무)","c3":"오쿠닛코 습원 하이킹","c3_d":"버스로 해발 1,400m의 센조가하라까지 올라가, 나무 데크길을 따라 유다키 폭포, 유노코 호수, 유모토 온천까지 걷습니다. 점심은 이즈미야도 연못가에서 먹습니다.","c3_time":"약 8시간 (8:30~16:30), 걷는 시간은 약 3시간 30분","c3_dist":"약 8km","c3_lv":"보통 (데크길과 산길, 유다키 폭포 옆에 긴 계단이 있습니다)","c3_fee":"¥12,000 (초등학생 ¥6,000)","c3_pv":"¥54,000 (6명까지)","c3_run":"5월~11월 초순의 토·일·월요일","s_sta":"도부닛코역","s_shin":"신쿄","s_rin":"린노지","s_tosho":"도쇼구","s_futa":"후타라산 신사","s_kan":"간만가후치","s_nishi":"니시마치","s_aka":"아카누마","s_izu":"이즈미야도 연못","s_yu":"유다키 폭포","s_moto":"유모토 온천","h_in":"요금 안내","h_in_l":"요금에 포함되는 것과 포함되지 않는 것.","in_h":"포함","out_h":"불포함","in1":"가이드 요금 (일본어·영어)","in2":"상해 보험","in3":"코스와 볼거리 자료 (5개 언어)","in4":"따뜻한 차 (오쿠닛코 코스)","out1":"입장료","out1_d":"도쇼구는 어른 ¥1,600, 초·중학생 ¥550 정도입니다. 매표소에서 내 주세요.","out2":"버스 요금","out2_d":"간만가후치 코스는 돌아올 때 편도 ¥350 정도, 오쿠닛코 코스는 왕복 ¥3,500 정도입니다.","out3":"점심과 음료","out3_d":"오쿠닛코 코스는 도시락을 준비해 주세요. 아침에 역 앞에서 살 수 있습니다.","out4":"집합 장소까지의 교통비","in_note":"요금은 세금 포함입니다.","h_jo":"참가 안내","h_jo_l":"언어, 인원, 복장에 대하여.","j1":"안내 언어","j1_d":"일본어와 영어로 안내합니다. 중국어(번체·간체)와 한국어는 볼거리를 정리한 자료를 드립니다.","j2":"인원","j2_d":"한 번에 6명까지이며, 2명부터 진행합니다. 혼자 신청하셨는데 다른 신청이 없을 때는 2일 전까지 연락드립니다.","j3":"어린이","j3_d":"신사·사찰과 신쿄, 간만가후치 코스는 초등학생부터, 오쿠닛코 코스는 초등학교 3학년부터 참가하실 수 있습니다. 어린 자녀와 함께라면 단독 투어로 문의해 주세요.","j4":"휠체어·유모차","j4_d":"신사와 사찰에는 돌계단과 자갈길이 많아 일반 코스로는 안내해 드리기 어렵습니다. 단독 투어에서는 계단이 적은 길로 바꿔 안내합니다. 오쿠닛코의 데크길은 폭이 좁고 계단이 있어 이용하실 수 없습니다.","j5":"비 오는 날","j5_d":"가랑비에는 진행합니다. 호우나 대설 경보가 내려지면 취소하고, 전날 18:00까지 이메일로 알려 드립니다. 이 경우 요금은 받지 않습니다.","j6":"복장과 준비물","j6_d":"걷기 편한 신발, 마실 것, 비옷(우산보다 비옷이 편합니다)을 준비해 주세요. 도쇼구에는 신발을 벗고 들어가는 건물이 있습니다. 오쿠닛코는 시내보다 5~6℃ 낮아 여름에도 긴소매 겉옷이 필요합니다. 신발은 밑창이 튼튼한 운동화나 트레킹화를 신어 주세요. 12월부터 3월까지는 시내도 아침에 영하로 내려갑니다.","h_bk":"예약 방법","h_bk_l":"예약부터 결제까지.","b1":"예약","b1_d":"이메일 또는 전화로 받습니다. 희망일 3개월 전부터 2일 전 18:00까지입니다 (오쿠닛코 코스는 3일 전 18:00까지). 성함, 인원, 코스, 날짜를 알려 주세요.","b2":"결제","b2_d":"당일 집합할 때 결제해 주세요. 현금, 신용카드(Visa, Mastercard, JCB, American Express), PayPay를 쓰실 수 있습니다.","b3":"취소 수수료","b3_d":"3일 전까지 무료, 2일 전과 전날은 50%, 당일은 100%입니다. 날씨 때문에 취소할 때는 받지 않습니다.","b4":"문의","b4_d":"전화는 9:00~18:00에 받습니다 (수요일 휴무). 안내 중에는 받지 못할 수 있습니다. 다시 연락드리겠습니다. 이메일은 다음 날까지 답장드립니다.","b5":"전화","b5_d":"+81 288-XX-XXXX (가상의 번호입니다)","b6":"이메일","b6_d":"hello@nikko-aruki.example (가상의 주소입니다)","h_ac":"집합 장소","h_ac_l":"도부닛코역 앞에 모입니다.","a1":"집합 장소","a1_d":"도부닛코역 앞 광장. 개찰구를 나오면 바로입니다. 초록색 작은 깃발을 든 가이드가 기다립니다.","a2":"집합 시간","a2_d":"신사·사찰과 신쿄 9:00 / 간만가후치와 마을 산책 13:30 / 오쿠닛코 8:30. 10분 전까지 와 주세요.","a3":"JR 닛코역에서","a3_d":"걸어서 약 3분","a4":"도쿄에서","a4_d":"아사쿠사역에서 도부철도 특급으로 약 1시간 50분. 신주쿠역에서는 JR·도부철도 직통 특급으로 약 2시간입니다.","a5":"자동차","a5_d":"역 주변에 유료 주차장이 있습니다.","a6":"사무실","a6_d":"도치기현 닛코시 (가상의 주소입니다). 매장은 없습니다.","demo":"견본","foot":"이 페이지는 yama × yama.가 만든 다국어 페이지 견본입니다. ‘にっこう歩き旅’는 가상의 가게이며, 실제 가게와는 관계가 없습니다. 요금·전화번호·주소도 모두 가상입니다."}};
+/* 催行日：days＝催行する曜日（0＝日曜）、cut＝予約の締め切り（何日前の18:00まで）、from／to＝催行する季節（月・日） */
+const TOURS={a:{days:[0,1,2,4,5,6],cut:2},b:{days:[0,1,2,4,5,6],cut:2},c:{days:[6,0,1],cut:3,from:[5,1],to:[11,10]}};
+const LOC={ja:"ja-JP",en:"en-US","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko-KR"};
+function tokyo(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {y:+p.year,mo:+p.month,d:+p.day,m:(+p.hour)*60+(+p.minute)};
+}
+/* いま予約して間に合う、いちばん早い催行日（東京の日付で数える） */
+function nextDate(t){
+  const n=tokyo(), DAY=864e5, today=Date.UTC(n.y,n.mo-1,n.d), md=(mo,d)=>mo*100+d;
+  const inSeason=(mo,d)=>!t.from||(md(mo,d)>=md(t.from[0],t.from[1])&&md(mo,d)<=md(t.to[0],t.to[1]));
+  const first=today+(t.cut+(n.m>=1080?1:0))*DAY;
+  for(let i=0;i<420;i++){ const d=new Date(first+i*DAY);
+    if(t.days.includes(d.getUTCDay())&&inSeason(d.getUTCMonth()+1,d.getUTCDate())) return {date:d,off:!inSeason(n.mo,n.d)}; }
+  return null;
+}
+function nextText(id,code,t){
+  const r=nextDate(TOURS[id]); if(!r) return "";
+  const f=o=>new Intl.DateTimeFormat(LOC[code]||"en-US",{timeZone:"UTC",...o}).format(r.date);
+  /* 中国語は「12月13日（週日）」の形にそろえる */
+  const s=code.startsWith("zh") ? f({month:"long",day:"numeric"})+"（"+f({weekday:"short"})+"）" : f({month:code==="en"?"short":"long",day:"numeric",weekday:"short"});
+  return r.off ? t.nx_from.replace("{d}",s) : s;
+}
+function apply(code){
+  const t=T[code]||T.ja, root=document.documentElement;
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  document.querySelectorAll("[data-kh]").forEach(n=>{ const v=t[n.dataset.kh]; if(v!=null) n.innerHTML=v; });
+  document.querySelectorAll("[data-k-aria]").forEach(n=>{ const v=t[n.dataset.kAria]; if(v!=null) n.setAttribute("aria-label",v); });
+  document.querySelectorAll("[data-min]").forEach(n=>{ n.textContent=t["bus" in n.dataset?"bus":"walk" in n.dataset?"walk":"min"].replace("{n}",n.dataset.min); });
+  document.querySelectorAll("[data-next]").forEach(n=>{ n.textContent=nextText(n.dataset.next,code,t); });
+  /* 章題：日本語と中国語は四字を2×2に組む。英語と韓国語は横1行 */
+  const grid=code==="ja"||code.startsWith("zh");
+  document.querySelectorAll(".h4").forEach(h=>{ const s=[...h.textContent]; h.classList.toggle("q",grid&&s.length===4);
+    if(grid){ h.textContent=""; s.forEach((c,i)=>{ const e=document.createElement("i"); e.textContent=c; e.style.setProperty("--i",i); h.appendChild(e); }); } });
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  if(fr){ const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); } }
+  root.lang=code;
+  root.classList.toggle("h",code==="en"||code==="ko");
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem(KEY+"-lang",code); }catch(e){}
+  if(window.onLang) window.onLang(code);
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem(KEY+"-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+const lb=document.getElementById("lb");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+apply(firstLang());
+
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+document.querySelectorAll(".rv").forEach(n=>io.observe(n));
+
+/* スクロール連動：data-sp の要素に、進み具合 --p（0〜1）を入れる。pin は画面に留める節 */
+const SP=[...document.querySelectorAll("[data-sp]")];
+const route=document.getElementById("route"), stops=[...route.querySelectorAll(".stops>li")], navs=[...route.querySelectorAll(".rt-nav li")], cnt=route.querySelector(".rt-count b");
+let cur=0;
+function setStop(i){
+  if(i===cur) return; cur=i;
+  stops.forEach((n,j)=>n.classList.toggle("on",j===i));
+  navs.forEach((n,j)=>{ n.classList.toggle("on",j<=i); n.classList.toggle("cur",j===i); });
+  cnt.textContent=String(i+1).padStart(2,"0");
+}
+function tick(){
+  const vh=innerHeight;
+  for(const n of SP){ const r=n.getBoundingClientRect(), pin=n.dataset.sp==="pin";
+    let p = pin ? (-r.top)/(r.height-vh) : (vh-r.top)/(vh+r.height);
+    p=Math.max(0,Math.min(1,p)); n.style.setProperty("--p",p.toFixed(4));
+    if(n===route){ const N=stops.length; /* 地点の切り替えと、道の線の伸び（各地点の区間のまん中で、線がその地点に届く） */
+      setStop(Math.min(N-1,Math.floor(p*N)));
+      n.style.setProperty("--f",Math.max(0,Math.min(1,(p*N-.5)/(N-1))).toFixed(4)); }
+  }
+  document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
+}
+if(!REDUCE){
+  let q=false;
+  addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
+  addEventListener("resize",tick);
+  tick();
+}
+/* 幕開けの面は、開き終わったら取り除く */
+const op=document.getElementById("op");
+if(op){ if(REDUCE) op.remove(); else setTimeout(()=>op.remove(),3200); }
+/* スマホ：最初の画面を過ぎたら、右下に「ご予約」を出す。予約の章まで来たら消す */
+const mb=document.getElementById("mb"), bk=document.getElementById("book");
+addEventListener("scroll",()=>{ mb.classList.toggle("on",scrollY>innerHeight*.9&&bk.getBoundingClientRect().top>innerHeight*.6); },{passive:true});
+</script>
+</body>
+</html>
