@@ -194,6 +194,28 @@ html[lang="en"] .step .ph.none span,html[lang="ko"] .step .ph.none span{writing-
   .dock b{font-size:15px;letter-spacing:.2em}
 }
 @media (prefers-reduced-motion:reduce){.flow{height:auto}}
+.ctabs{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .flow{height:auto}
+  .flow .pin{position:static;height:auto;display:block;overflow:visible;padding:96px 0 92px}
+  .flow .ttl{position:static;padding-inline:8vw;margin-bottom:26px;flex-wrap:wrap;row-gap:8px}
+  .ctabs{display:flex;gap:4px;margin:0 0 30px;padding:0 8vw;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #2a2a2a}
+  .ctabs::-webkit-scrollbar{display:none}
+  .ctab{flex:0 0 auto;display:flex;align-items:baseline;gap:8px;margin:0 0 -1px;padding:12px 14px 13px;border:0;border-bottom:1px solid transparent;background:none;color:#8d8d8d;font:500 13px/1.4 var(--mn);letter-spacing:.12em;white-space:nowrap;cursor:pointer;transition:color .3s,border-color .3s}
+  .ctab:first-child{padding-left:0}
+  .ctab i{font:300 15px/1 var(--big);font-style:normal;color:#6f6a5c;letter-spacing:0;transition:color .3s}
+  .ctab:hover{color:#d8d8d8}
+  .ctab[aria-selected="true"]{color:#fff;border-bottom-color:var(--gold)}
+  .ctab[aria-selected="true"] i{color:var(--gold)}
+  .ctab:focus-visible{outline:1px solid var(--gold);outline-offset:-1px}
+  .rail{width:auto;transform:none;will-change:auto;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:8vw;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:6px}
+  .rail::-webkit-scrollbar{display:none}
+  .step{scroll-snap-align:start;opacity:.45;transition:opacity .5s ease}
+  .step.cur{opacity:1}
+  .step .ph img{transition:transform .9s cubic-bezier(.2,.7,.2,1);transform:scale(1.12)}
+  .step.cur .ph img{transform:scale(1)}
+  .prog{bottom:52px}
+}
 </style>
 </head>
 <body>
@@ -241,9 +263,10 @@ html[lang="en"] .step .ph.none span,html[lang="ko"] .step .ph.none span{writing-
   </div></div>
 </div>
 
-<section class="flow" data-sp="pin" aria-label="Course">
+<section class="flow" aria-label="Course">
   <div class="pin">
     <div class="ttl"><b>The course</b><span data-k="fl_h">おまかせの流れ・約二時間</span></div>
+    <div class="ctabs" role="tablist" aria-label="Course"><button type="button" class="ctab" role="tab" aria-selected="true"><i>01</i><span data-k="f1"></span></button><button type="button" class="ctab" role="tab" aria-selected="false"><i>02</i><span data-k="f2"></span></button><button type="button" class="ctab" role="tab" aria-selected="false"><i>03</i><span data-k="f3"></span></button><button type="button" class="ctab" role="tab" aria-selected="false"><i>04</i><span data-k="f4"></span></button><button type="button" class="ctab" role="tab" aria-selected="false"><i>05</i><span data-k="f5"></span></button></div>
     <ol class="rail">
       <li class="step"><div class="ph"><img src="img/s6-kani.webp" alt="" loading="lazy" width="1536" height="1024"></div><span class="n">01</span><h3 data-k="f1">先付とつまみ</h3><p data-k="f1_d">香箱がに、白えびの昆布締めなど五品。冬は蟹、夏は岩牡蠣が入ります。</p></li>
       <li class="step"><div class="ph"><img src="img/s5-sake.webp" alt="" loading="lazy" width="1536" height="1024"></div><span class="n">02</span><h3 data-k="f2">お酒</h3><p data-k="f2_d">石川の地酒を中心に十二種。錫の片口で、一合からお出しします。お茶もご用意しています。</p></li>
@@ -360,6 +383,42 @@ function tick(){
 }
 if(!REDUCE){ let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true}); addEventListener("resize",tick); }
 tick();
+
+/* おまかせの流れ：タブを押す／横にスワイプして、5つの段を行き来する（動きありのときだけ） */
+(()=>{
+  const f=document.querySelector(".flow"); if(!f||REDUCE) return;
+  const rail=f.querySelector(".rail"), steps=[...rail.children], tabs=[...f.querySelectorAll(".ctab")], row=f.querySelector(".ctabs");
+  const pad=()=>parseFloat(getComputedStyle(rail).paddingLeft)||0;
+  const pos=i=>rail.scrollLeft+steps[i].getBoundingClientRect().left-rail.getBoundingClientRect().left-pad();
+  let cur=-1, lock=null, lockT=0;
+  function mark(i){
+    if(i===cur) return; cur=i;
+    steps.forEach((s,k)=>s.classList.toggle("cur",k===i));
+    tabs.forEach((t,k)=>{ t.setAttribute("aria-selected",String(k===i)); t.tabIndex=k===i?0:-1; });
+    const t=tabs[i], l=t.offsetLeft-row.offsetLeft, r=l+t.offsetWidth;
+    if(l<row.scrollLeft+24||r>row.scrollLeft+row.clientWidth-24) row.scrollTo({left:Math.max(0,l-(row.clientWidth-t.offsetWidth)/2),behavior:"smooth"});
+  }
+  function sync(){
+    const max=rail.scrollWidth-rail.clientWidth, x=rail.scrollLeft;
+    f.style.setProperty("--p",max>0?Math.min(1,Math.max(0,x/max)).toFixed(4):"0");
+    if(lock!=null){ mark(lock); return; }
+    let best=0,d=Infinity;
+    if(max>0&&x>=max-2) best=steps.length-1;
+    else steps.forEach((s,k)=>{ const dd=Math.abs(pos(k)-x); if(dd<d){ d=dd; best=k; } });
+    mark(best);
+  }
+  function unlock(){ lock=null; clearTimeout(lockT); }
+  function go(i){ i=Math.max(0,Math.min(steps.length-1,i)); lock=i; clearTimeout(lockT); lockT=setTimeout(()=>{ unlock(); sync(); },900); rail.scrollTo({left:Math.min(pos(i),rail.scrollWidth-rail.clientWidth),behavior:"smooth"}); mark(i); }
+  tabs.forEach((t,k)=>{
+    t.addEventListener("click",()=>go(k));
+    t.addEventListener("keydown",e=>{ const m={ArrowRight:1,ArrowLeft:-1}[e.key]; if(m){ e.preventDefault(); go(cur+m); tabs[cur].focus(); } });
+  });
+  let q=false; rail.addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; sync(); }); } },{passive:true});
+  rail.addEventListener("scrollend",()=>{ if(lock!=null){ unlock(); sync(); } });
+  ["pointerdown","touchstart","wheel"].forEach(ev=>rail.addEventListener(ev,unlock,{passive:true}));
+  addEventListener("resize",sync);
+  sync();
+})();
 
 /* 左の章が切り替わると、右の写真も入れ替える */
 const imgs=[...document.querySelectorAll("#frame img")];
