@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&amp;family=EB+Garamond:ital,wght@0,500;1,500&amp;display=swap">
 <style>
 /* 湯波茶屋 すぎもと — 見本：佐嘉平川屋（projects/inbound-web/design/sugimoto-DESIGN.md）
-   動きは控えめ。最初の画面は豆乳の湯気のような白い霧がゆっくり流れるだけで、ほかは動かない。
+   「動きなし」は、最初の画面の霧も止まった静かな紙面。「動きあり」の層は <style> の最後と、最後の <script> にある。
    生成りの地に黒に近い文字、黒の帯。書体は教科書体（見本は教科書ICA → Klee One）と、縦に置く欧文の EB Garamond。
    「動きを減らす」設定では霧も止める。 */
 :root{
@@ -152,14 +152,112 @@ button{font:inherit}
 .demo{margin-top:18px;font-size:12.5px;line-height:1.95;max-width:46em}
 .demo b{display:inline-block;margin-right:8px;padding:0 8px;border:1px solid #888;font-weight:600}
 
-/* 動き（控えめ：霧だけ） */
+/* 動きの層のための部品。「動きなし」では出さない（元の見た目のまま） */
+.mq,.lift,.pin-ui{display:none}
+
+/* 動き（「動きあり」の層。projects/inbound-web/design/sugimoto-DESIGN-motion.md）
+   落ち着いた食事処なので、ゆっくり・深く。霧／屋号が湯気から現れる／写真が上から開いて枠の中でゆっくり動く／
+   湯波を引き上げる線／流れる品名の帯／お品書きが画面に留まり一品ずつ／表・札・行が順に出る。 */
+@property --o{syntax:"<number>";inherits:false;initial-value:0}
 @media (prefers-reduced-motion:no-preference){
+  html{--sy:0}
   .mist i{animation:drift 26s ease-in-out infinite alternate}
   .mist i:nth-child(2){animation-duration:32s;animation-delay:-8s}
   .mist i:nth-child(3){animation-duration:38s;animation-delay:-14s}
   .mist i:nth-child(4){animation-duration:30s;animation-delay:-4s}
   .mist i:nth-child(5){animation-duration:34s;animation-delay:-20s}
   @keyframes drift{from{transform:translate(-6vw,2vh) scale(1)}to{transform:translate(8vw,-4vh) scale(1.15)}}
+
+  /* 最初の画面：湯気の中から屋号が現れ、下の札が順に出る。スクロールで霧が寄り、文字は上へ薄れる */
+  .mist{scale:calc(1 + min(var(--sy),900) / 2600);translate:0 calc(min(var(--sy),900) * -.08px)}
+  .hero-in{translate:0 calc(min(var(--sy),900) * -.22px);opacity:calc(1 - min(var(--sy),900) / 640)}
+  .hero h1{animation:steam 2.6s cubic-bezier(.22,.7,.18,1) .2s both}
+  .hero .tl{animation:steam 2.4s cubic-bezier(.22,.7,.18,1) .9s both}
+  .hero .lat{animation:steam 2s cubic-bezier(.22,.7,.18,1) 1.5s both}
+  .quick{animation:qin 1.2s ease 1.7s both}
+  .quick div{animation:tag 1.1s cubic-bezier(.22,.7,.18,1) both}
+  .quick div:nth-child(1){animation-delay:1.9s}
+  .quick div:nth-child(2){animation-delay:2.15s}
+  .quick div:nth-child(3){animation-delay:2.4s}
+  @keyframes steam{from{opacity:0;filter:blur(16px);transform:translateY(14px)}to{opacity:1;filter:blur(0);transform:none}}
+  @keyframes qin{from{opacity:0}to{opacity:1}}
+  @keyframes tag{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  /* 順に現れる（印はJSが動きありのときだけ付ける） */
+  .rv{opacity:0;translate:0 18px;transition:opacity 1.3s cubic-bezier(.22,.7,.18,1) var(--d,0s),translate 1.3s cubic-bezier(.22,.7,.18,1) var(--d,0s)}
+  .rv.in{opacity:1;translate:none}
+  tr.rv{translate:none}
+  /* 見出し：ひし形が回りながら出て、文字が書かれるように開く */
+  .hv .dia{scale:0;rotate:-135deg;transition:scale 1.1s cubic-bezier(.22,.7,.18,1),rotate 1.4s cubic-bezier(.22,.7,.18,1)}
+  .hv.in .dia{scale:1;rotate:0deg}
+  .hv h2{clip-path:inset(0 100% 0 0);transition:clip-path 1.5s cubic-bezier(.65,0,.2,1) .25s}
+  .hv .en{opacity:0;transition:opacity 1.4s ease .9s}
+  .hv.in h2{clip-path:inset(-10%)}
+  .hv.in .en{opacity:1}
+  @media (min-width:860px){.head.v.hv h2{clip-path:inset(0 0 100% 0)}.head.v.hv.in h2{clip-path:inset(-10%)}}
+  :lang(en) .head.v.hv h2,:lang(ko) .head.v.hv h2{clip-path:inset(0 0 100% 0)}
+  :lang(en) .head.v.hv.in h2,:lang(ko) .head.v.hv.in h2{clip-path:inset(-10%)}
+
+  /* 写真：上からゆっくり開き、枠の中でスクロールに合わせて上下に動く（枠の大きさは変えない） */
+  img.px{--k:calc((var(--p,.5) - .5) * 6.9%);scale:1.16;translate:0 calc((var(--p,.5) - .5) * 8%);
+    clip-path:inset(calc(6.9% - var(--k)) 6.9% calc(6.9% + var(--k) + (1 - var(--o)) * 86.2%) 6.9%);transition:--o 1.9s cubic-bezier(.65,0,.2,1)}
+  img.px.in{--o:1}
+
+  /* 湯波を引き上げる線：スクロールで、豆乳の面 → 引き上げた膜 → 竿 → 湯気 の順に描かれる */
+  .lift{display:block;--p:0;margin:64px auto 0;width:min(620px,100%)}
+  .lift svg{display:block;width:100%;height:auto;overflow:visible}
+  .lift path{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1;vector-effect:non-scaling-stroke}
+  .lift .l1{stroke:var(--ink-2);stroke-dashoffset:calc(1 - clamp(0,(var(--p) - .12) * 5,1))}
+  .lift .l2{stroke-dashoffset:calc(1 - clamp(0,(var(--p) - .26) * 4.2,1))}
+  .lift .l3{stroke:var(--ink);stroke-width:2;stroke-dashoffset:calc(1 - clamp(0,(var(--p) - .44) * 8,1))}
+  .lift .l4{stroke:var(--ink-2);stroke-width:.9;stroke-dashoffset:calc(1 - clamp(0,(var(--p) - .5) * 5,1));opacity:.7}
+  .lift .l2{translate:0 calc((1 - clamp(0,(var(--p) - .26) * 4.2,1)) * 10px)}
+  .lift + .duo{margin-top:44px}
+  #about,#visit{overflow-x:clip}
+
+  /* 流れる帯：品名がゆっくり流れ、スクロールでも少し進む */
+  .mq{display:block;overflow:clip;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+  .mq-t{display:inline-flex;animation:mq 64s linear infinite;translate:calc(min(var(--sy),4000) * -.07px) 0}
+  .mq-g{display:inline-flex;align-items:center}
+  .mq b{font-size:clamp(22px,2.6vw,30px);font-weight:600;letter-spacing:.2em;line-height:1.6}
+  :lang(en) .mq b,:lang(ko) .mq b{letter-spacing:.06em}
+  .mq i{flex:none;width:9px;height:9px;margin:0 clamp(26px,4vw,54px);background:var(--gold);rotate:45deg}
+  @keyframes mq{to{transform:translateX(-25%)}}
+
+  /* お品書き：画面に留まり、スクロールで一品ずつ。次の写真が下から開いて前の写真を覆う */
+  .pin{--p:0;height:calc(100svh + 2000px)}
+  .pin-in{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;padding:18px 0 62px}
+  .pin .head{margin-bottom:14px}
+  .pin .lede{margin:0 0 12px}
+  .pin .menu{display:block;position:relative;flex:1;min-height:0;counter-reset:d}
+  .pin .dish{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;counter-increment:d;pointer-events:none}
+  .pin .dish.on{pointer-events:auto}
+  .pin .dish::before{content:"0" counter(d) " / 04";font:italic 500 17px/1.6 var(--gar);letter-spacing:.14em;color:#b08c58}
+  .pin .dish img{height:auto;aspect-ratio:4/3;max-height:max(120px,calc(100svh - 470px));clip-path:inset(100% 0 0 0);scale:1.06;transition:clip-path 1.4s cubic-bezier(.65,0,.2,1),scale 2.4s cubic-bezier(.22,.7,.18,1)}
+  .pin .dish.on img,.pin .dish.past img{clip-path:inset(0);scale:1}
+  .pin .dish::before,.pin .dish > :not(img){opacity:0;translate:0 14px;transition:opacity .35s ease,translate .35s ease}
+  .pin .dish.on::before,.pin .dish.on > :not(img){opacity:1;translate:none;transition:opacity 1s cubic-bezier(.22,.7,.18,1) .45s,translate 1s cubic-bezier(.22,.7,.18,1) .45s}
+  .pin .dish.on > p{opacity:.88;transition-delay:.6s}
+  .pin .dish.on > .tags{transition-delay:.75s}
+  .pin-ui{display:flex;align-items:center;gap:14px;margin-top:12px}
+  .pin-ui i{flex:none;width:9px;height:9px;rotate:45deg;border:1px solid #b08c58;transition:background .6s ease}
+  .pin-ui i.on{background:#b08c58}
+  .pin-ui span{position:relative;flex:1;height:1px;background:rgba(255,255,255,.22)}
+  .pin-ui span::after{content:"";position:absolute;inset:0;background:#b08c58;transform-origin:0 50%;transform:scaleX(var(--p))}
+  @media (min-width:1000px){.pin-in{padding:84px 0 62px}}
+  @media (min-width:760px){
+    .pin .head{margin-bottom:22px}
+    .pin .lede{margin:0 0 20px}
+    .pin .dish{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:clamp(32px,5vw,64px);align-items:start}
+    .pin .dish img{grid-column:1;grid-row:1/-1;align-self:center;max-height:max(160px,calc(100svh - 330px))}
+    .pin .dish::before{grid-column:2;grid-row:2;font-size:20px}
+    .pin .dish .row{grid-column:2;grid-row:3}
+    .pin .dish > p{grid-column:2;grid-row:4}
+    .pin .dish .tags{grid-column:2;grid-row:5}
+    .pin .dish h3{font-size:clamp(24px,2.6vw,32px)}
+    .pin .dish .p{font-size:26px}
+    .pin .dish > p{font-size:15.5px}
+  }
 }
 </style>
 </head>
@@ -188,14 +286,18 @@ button{font:inherit}
     <p data-k="about">湯波は豆乳を温めたときに表面にできる膜です。日光では何枚も巻いて厚みを出すのが特徴で、京都の湯葉より食べごたえがあります。大豆だけで作るので、肉や魚は使いません。</p>
     <img src="img/04-raw-yuba.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async">
   </div>
+  <div class="lift" data-sp aria-hidden="true"><svg viewBox="0 0 620 170" role="presentation"><path class="l1" pathLength="1" d="M4 146 C 60 140, 100 152, 156 146 S 250 140, 310 146 S 410 152, 464 146 S 560 140, 616 146"/><path class="l2" pathLength="1" d="M150 146 C 210 142, 262 96, 310 34 C 358 96, 410 142, 470 146"/><path class="l3" pathLength="1" d="M258 34 L 362 34"/><path class="l4" pathLength="1" d="M286 22 C 278 12, 294 6, 286 -6 M310 20 C 302 8, 318 0, 310 -14 M334 22 C 326 12, 342 6, 334 -6"/></svg></div>
   <div class="duo">
     <figure><img src="img/02-interior.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><figcaption data-k="cap_in">店内。テーブル16席と座敷8席</figcaption></figure>
     <figure><img src="img/07-exterior-front.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption data-k="cap_out">表参道に面した入口</figcaption></figure>
   </div>
 </section>
 
+<div class="mq" aria-hidden="true"><div class="mq-t"><span class="mq-g"><b data-k="soba">湯波そば</b><i></i><b data-k="don">湯波丼</b><i></i><b data-k="sashi">湯波刺し</b><i></i><b data-k="kori">天然氷のかき氷</b><i></i></span><span class="mq-g"><b data-k="soba">湯波そば</b><i></i><b data-k="don">湯波丼</b><i></i><b data-k="sashi">湯波刺し</b><i></i><b data-k="kori">天然氷のかき氷</b><i></i></span><span class="mq-g"><b data-k="soba">湯波そば</b><i></i><b data-k="don">湯波丼</b><i></i><b data-k="sashi">湯波刺し</b><i></i><b data-k="kori">天然氷のかき氷</b><i></i></span><span class="mq-g"><b data-k="soba">湯波そば</b><i></i><b data-k="don">湯波丼</b><i></i><b data-k="sashi">湯波刺し</b><i></i><b data-k="kori">天然氷のかき氷</b><i></i></span></div></div>
+
 <section class="band" id="menu">
   <div class="w sec">
+   <div class="pin" data-sp="pin"><div class="pin-in">
     <div class="head"><span class="dia"><span>2</span></span><div><h2 data-k="h_menu">お品書き</h2><span class="en">Menu</span></div></div>
     <p class="lede" data-k="menu_lede">税込価格です。食材はその日の仕入れで変わることがあります。</p>
     <div class="menu">
@@ -204,6 +306,8 @@ button{font:inherit}
       <article class="dish"><img src="img/04-raw-yuba.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="row"><h3 data-k="sashi">湯波刺し</h3><span class="p">¥900</span></div><p data-k="sashi_n">引きたての生湯波。わさび醤油で。</p><div class="tags"><span data-k="t_veg">ベジタリアン可</span><span data-k="t_raw">生もの</span></div></article>
       <article class="dish"><img src="img/05-kakigori.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="row"><h3 data-k="kori">天然氷のかき氷</h3><span class="p">¥1,200</span></div><p data-k="kori_n">日光の蔵元の天然氷に、抹茶蜜と小豆。</p><div class="tags"><span data-k="t_veg">ベジタリアン可</span></div></article>
     </div>
+    <div class="pin-ui" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+   </div></div>
   </div>
 </section>
 
@@ -305,6 +409,38 @@ document.getElementById("copy").addEventListener("click",e=>{
   const b=e.currentTarget, done=()=>{ b.textContent=(T[cur]||T.ja).copied; setTimeout(()=>b.textContent=(T[cur]||T.ja).cta_copy,1600); };
   if(navigator.clipboard) navigator.clipboard.writeText(document.getElementById("telno").textContent).then(done).catch(()=>{});
 });
+
+/* 動き：「動きを減らす／動きなし」では何もしない（印を付けないので、何も隠れない） */
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const $$=(q,r)=>[...(r||document).querySelectorAll(q)];
+  /* 順に現れる */
+  const groups=[".about > p",".duo figcaption","#diet .lede",".tbl thead tr,.tbl tbody tr","#diet .key",".note",".pay > div","#pay .key",".rows > *",".tel",".map"];
+  const RV=[];
+  for(const g of groups) $$(g).forEach((n,i)=>{ n.classList.add("rv"); n.style.setProperty("--d",(g===".rows > *" ? (i>>1)*.11 : i*.11).toFixed(2)+"s"); RV.push(n); });
+  $$(".head").forEach(n=>{ n.classList.add("hv"); RV.push(n); });
+  $$(".about > img,.duo img,.visit > img").forEach(n=>{ n.classList.add("px"); n.setAttribute("data-sp",""); });  /* 自分を clip-path で閉じているので、開く合図は下の tick で位置から出す */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -10% 0px"});
+  RV.forEach(n=>io.observe(n));
+  /* スクロールの進み具合：data-sp に --p（0〜1）、html に --sy */
+  const pin=document.querySelector(".pin"), dishes=$$(".dish",pin), dots=$$(".pin-ui i",pin);
+  dishes.forEach(d=>{ const im=d.querySelector("img"); if(im) im.loading="eager"; });
+  const SP=$$("[data-sp]");
+  function tick(){
+    const vh=innerHeight;
+    for(const n of SP){ const r=n.getBoundingClientRect(); const isPin=n.dataset.sp==="pin";
+      const p=isPin ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+      n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4));
+      if(!isPin && r.top<vh*.9 && n.classList.contains("px")) n.classList.add("in"); }
+    document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
+    const s=Math.min(dishes.length-1,Math.floor((parseFloat(pin.style.getPropertyValue("--p"))||0)*dishes.length));
+    if(pin.dataset.step!==String(s)){ pin.dataset.step=String(s);
+      dishes.forEach((d,i)=>{ d.classList.toggle("on",i===s); d.classList.toggle("past",i<s); });
+      dots.forEach((d,i)=>d.classList.toggle("on",i<=s)); }
+  }
+  let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
+  addEventListener("resize",tick); addEventListener("load",tick); tick();
+})();
 </script>
 </body>
 </html>
