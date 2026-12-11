@@ -210,6 +210,29 @@ html[lang="en"] .area .en{display:none}
   .acc dl div{grid-template-columns:92px 1fr}
   .totop{width:56px;height:56px;right:10px;bottom:10px}
 }
+/* 泊まる・食べる・遊ぶ：動きあり版は、留めずに「タブ＋横送り」で見せる */
+.atabs{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .areas{height:auto}
+  .areas .pin{position:relative;height:auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .areas .pin::-webkit-scrollbar{display:none}
+  .area{position:relative;inset:auto;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+  .a2,.a3{clip-path:none}
+  .atabs{display:flex;gap:8px;position:absolute;z-index:6;top:70px;left:clamp(24px,7vw,110px)}
+  .area{padding-top:140px}
+  .atabs button{appearance:none;margin:0;height:44px;padding:0 20px;border:2px solid #fff;border-radius:999px;background:transparent;color:#fff;font:700 15px/1 var(--bd);letter-spacing:.08em;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s}
+  .atabs button[aria-selected=true]{background:#fff;color:var(--k2)}
+  .atabs button:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+  .dots{top:auto;bottom:22px;right:50%;transform:translateX(50%);grid-auto-flow:column}
+  .dots i{transition:background .25s,scale .25s}
+  .dots i.on{background:#fff;scale:1.25}
+  @media (max-width:860px){
+    .atabs{top:62px;left:22px}
+    .area{padding-top:122px}
+    .atabs button{padding:0 16px;font-size:14px}
+    .dots{right:50%;bottom:10px}
+  }
+}
 </style>
 </head>
 <body>
@@ -254,7 +277,8 @@ html[lang="en"] .area .en{display:none}
   </div>
 </section>
 
-<section class="areas" id="areas" data-sp="pin">
+<section class="areas" id="areas" data-sp>
+  <div class="atabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-k="s_h">泊まる</button><button type="button" role="tab" aria-selected="false" data-k="e_h">食べる</button><button type="button" role="tab" aria-selected="false" data-k="p_h">遊ぶ</button></div>
   <div class="pin">
     <div class="area a1">
       <div><span class="no">01</span><span class="en">Stay</span><h2 data-k="s_h">泊まる</h2>
@@ -271,8 +295,8 @@ html[lang="en"] .area .en{display:none}
         <ul><li><b data-k="p1">カヌー（60分・1艇）</b><i>¥2,200</i><span data-k="p1_d">2名乗り。ライフジャケットつき。朝6:00からの朝もやの時間がおすすめです。</span></li><li><b data-k="p2">星空の広場</b><i data-k="free">無料</i><span data-k="p2_d">21:00に場内の明かりを落とします。晴れた夜は天の川が見えます。</span></li><li><b data-k="p3">近くの温泉</b><i>¥700</i><span data-k="p3_d">車で10分の日帰り温泉。受付で割引券をお渡しします。</span></li></ul></div>
       <figure style="--r:4deg"><img src="img/c5-canoe.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
     </div>
-    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
 
 <section class="rent" id="rent">
@@ -410,6 +434,26 @@ function tick(){
 }
 if(!REDUCE){ let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true}); addEventListener("resize",tick); }
 tick();
+if(!REDUCE){
+  /* タブ＋横送り：タブを押すとそのパネルへ横に送り、横スクロールの位置に合わせて選択中のタブを変える */
+  function hTabs(tabs,box,items,on){
+    let cur=-1,lock=0;
+    const max=()=>Math.max(0,box.scrollWidth-box.clientWidth);
+    const left=i=>Math.min(items[i].offsetLeft-items[0].offsetLeft,max());
+    function set(i){ if(i!==cur){ cur=i; tabs.forEach((t,j)=>{ t.setAttribute("aria-selected",String(j===i)); t.tabIndex=j===i?0:-1; }); } }
+    function sync(){ const x=box.scrollLeft, m=max(); if(on) on(m?Math.min(1,x/m):0,cur);
+      if(Date.now()<lock) return;
+      let b=0,d=1e9; items.forEach((_,i)=>{ const v=Math.abs(left(i)-x); if(v<d-1){ d=v; b=i; } });
+      if(m&&x>=m-2) b=items.length-1; set(b); }
+    function go(i){ i=Math.max(0,Math.min(items.length-1,i)); set(i); lock=Date.now()+700; box.scrollTo({left:left(i),behavior:"smooth"}); }
+    tabs.forEach((t,i)=>{ t.addEventListener("click",()=>go(i));
+      t.addEventListener("keydown",e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(d){ e.preventDefault(); const j=Math.max(0,Math.min(tabs.length-1,i+d)); go(j); tabs[j].focus(); } }); });
+    box.addEventListener("scroll",sync,{passive:true}); addEventListener("resize",sync);
+    set(0); sync(); return go;
+  }
+  const ar=document.getElementById("areas"), box=ar.querySelector(".pin"), n=box.children.length, dots=[...ar.querySelectorAll(".dots i")];
+  hTabs([...ar.querySelectorAll(".atabs button")],box,[...box.children],p=>{ const k=Math.round(p*(n-1)); dots.forEach((d,j)=>d.classList.toggle("on",j===k)); });
+}
 
 document.querySelectorAll(".pola").forEach(n=>io.observe(n));
 const tt=document.getElementById("tt");
