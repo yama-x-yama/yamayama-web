@@ -205,6 +205,71 @@ button{font:inherit}
 .dock .wide{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;height:50px;padding:0 18px 0 22px;border:1px solid var(--moss);border-radius:99px;background:var(--paper);text-decoration:none;font:500 13.5px/1.3 var(--serif)}
 .dock .wide::after{content:"";width:28px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 8'%3E%3Cpath d='M0 7H26L20 1' fill='none' stroke='%236b7536' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat}
 @media (min-width:1000px){.dock{display:none}}
+
+/* ───── 動きあり（2026-12-11 追加）。すべて「動きを減らす」設定でない時だけ。設計：hitoha-DESIGN-motion.md ───── */
+.pin-ui{display:none}
+@media (prefers-reduced-motion:no-preference){
+  /* 最初の画面：写真がのれんのように上から開き、屋号が1字ずつ下りてくる。スクロールで写真がゆっくり寄る */
+  .arch{animation:mo-drop 2.2s cubic-bezier(.65,0,.2,1) both}
+  .arch img{animation:mo-zoom 3.6s cubic-bezier(.22,.7,.18,1) both;scale:calc(1 + min(var(--sy,0),900) * .00014)}
+  .hero .nm small{animation:mo-vdown 1.5s cubic-bezier(.65,0,.2,1) 1.1s both}
+  .hero .nm b{animation:mo-vdown 2.2s cubic-bezier(.65,0,.2,1) 1.5s both}
+  .tags > span{animation:mo-up 1.4s cubic-bezier(.22,.7,.18,1) 2.2s both}
+  .tags > span + span{animation-delay:2.5s}
+  .hero .rings{animation:mo-ring 9s linear infinite}
+  @keyframes mo-drop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+  @keyframes mo-zoom{from{transform:scale(1.16)}to{transform:none}}
+  @keyframes mo-vdown{from{clip-path:inset(-12px -12px 100% -12px);opacity:.3}to{clip-path:inset(-12px);opacity:1}}
+  @keyframes mo-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes mo-ring{to{background-position:36px 50%}}
+  /* PC：列の両側の輪が、スクロールで上下逆向きに流れる */
+  .col::before{background-position:50% calc(var(--sy,0) * -.14px)}
+  .col::after{background-position:50% calc(var(--sy,0) * .14px)}
+
+  /* 順に現れる */
+  .rv{opacity:0;transform:translateY(20px);transition:opacity 1.3s cubic-bezier(.22,.7,.18,1) var(--d,0ms),transform 1.5s cubic-bezier(.22,.7,.18,1) var(--d,0ms)}
+  .rv.in{opacity:1;transform:none}
+  .lat.rv{transform:none;letter-spacing:.7em;padding-left:.7em;transition:opacity 1.6s ease,letter-spacing 2.2s cubic-bezier(.22,.7,.18,1),padding-left 2.2s cubic-bezier(.22,.7,.18,1)}
+  .lat.rv.in{letter-spacing:.32em;padding-left:.32em}
+  /* 縦書きの言葉：1行ずつ、上から下へ書かれるように現れる（英語・韓国語は左から右へ） */
+  .vt .vl{clip-path:inset(-.4em -.4em 100% -.4em);opacity:.2;transition:clip-path 1.7s cubic-bezier(.65,0,.2,1) var(--d,0ms),opacity 1.2s ease var(--d,0ms)}
+  :lang(en) .vt .vl,:lang(ko) .vt .vl{clip-path:inset(-.4em 100% -.4em -.4em)}
+  .vt .vl.in,:lang(en) .vt .vl.in,:lang(ko) .vt .vl.in{clip-path:inset(-.4em);opacity:1}
+  .vt.io::before{opacity:0;rotate:-90deg;transition:opacity 1s ease,rotate 1.8s cubic-bezier(.22,.7,.18,1)}
+  .vt.io.in::before{opacity:1;rotate:0deg}
+
+  /* 流れる写真：流れ続けながら、スクロールでも横へ進む */
+  .flow{--p:0}
+  .flow-t{translate:calc(var(--p) * -220px) 0}
+
+  /* 品書き：画面に留まり、6品がスクロールで1品ずつ切り替わる */
+  .pin{--p:0;height:calc(100svh + 2100px)}
+  .pin-in{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding-bottom:84px}
+  .pin-ui{display:flex;align-items:center;gap:12px;font:500 19px/1 var(--lat);letter-spacing:.2em;color:var(--moss)}
+  .pin-ui svg{flex:none;width:22px;height:22px;transform-origin:15% 85%;animation:mo-sway 4.6s ease-in-out infinite alternate}
+  @keyframes mo-sway{from{transform:rotate(-9deg)}to{transform:rotate(10deg) translateY(-1px)}}
+  .pin-bar{flex:1;height:1px;background:var(--line);overflow:clip}
+  .pin-bar i{display:block;height:100%;background:var(--moss);transform-origin:left;transform:scaleX(var(--p))}
+  .pin .cards{display:grid;overflow:visible;scroll-snap-type:none;margin:0;padding:0}
+  .pin .card{grid-area:1/1;min-width:0}
+  .pin .card img{max-height:calc(100svh - 320px);clip-path:inset(100% 0 0 0);transition:clip-path 1.3s cubic-bezier(.65,0,.2,1)}
+  .pin .card.on img,.pin .card.past img{clip-path:inset(0)}
+  .pin .card .card-b,.pin .card p{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .7s ease}
+  .pin .card.on .card-b,.pin .card.on p{opacity:1;transform:none;transition:opacity .9s ease .45s,transform 1.1s cubic-bezier(.22,.7,.18,1) .45s}
+  .pin .card.on p{transition-delay:.6s}
+  .pin .hint{display:none}
+
+  /* アーチの写真：上から開き、枠の中でゆっくり動く */
+  .archimg[data-sp]{--p:0}
+  .archimg.io{clip-path:inset(0 0 100% 0);transition:clip-path 2.2s cubic-bezier(.65,0,.2,1)}
+  .archimg.io.in{clip-path:inset(0)}
+  .archimg[data-sp] img{scale:1.14;translate:0 calc((var(--p) - .5) * -10%)}
+
+  /* 混み具合：棒が左から伸びる */
+  .busy-row.io .bar-v i{transform:scaleX(0);transition:transform 2s cubic-bezier(.22,.7,.18,1) var(--d,0ms)}
+  .busy-row.io.in .bar-v i{transform:scaleX(var(--v))}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:1000px){.pin-in{padding-bottom:0}}
 </style>
 </head>
 <body>
@@ -237,7 +302,7 @@ button{font:inherit}
     <section class="sec" id="about">
       <span class="lat">ABOUT</span>
       <h2 class="vt"><span data-k="it1">庭を眺めながら、</span><span data-k="it2">抹茶と甘味を。</span></h2>
-      <div class="flow" aria-hidden="true"><div class="flow-t">
+      <div class="flow" aria-hidden="true" data-sp><div class="flow-t">
         <img src="img/02-matcha.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/03-anmitsu.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/05-warabi.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/04-zenzai.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/06-shiruko.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/07-latte.webp" alt="" width="1448" height="1086" decoding="async">
         <img src="img/02-matcha.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/03-anmitsu.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/05-warabi.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/04-zenzai.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/06-shiruko.webp" alt="" width="1448" height="1086" decoding="async"><img src="img/07-latte.webp" alt="" width="1448" height="1086" decoding="async">
       </div></div>
@@ -248,6 +313,8 @@ button{font:inherit}
     <section class="sec" id="menu" style="padding-top:0">
       <span class="lat">MENU</span>
       <h2 class="vt"><span data-k="h_menu">品書き</span></h2>
+      <div class="pin" data-sp="pin"><div class="pin-in">
+      <div class="pin-ui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21C3 10 10 3 21 3C21 14 14 21 3 21ZM3 21L14 10" fill="none" stroke="#6b7536" stroke-width="1.2" stroke-linejoin="round"/></svg><b class="pin-n">01</b><span class="pin-bar"><i></i></span><span>06</span></div>
       <div class="cards">
         <article class="card"><img src="img/02-matcha.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m1">抹茶と生菓子</b><span class="pr">¥1,200</span></div><p data-k="m1d">生菓子は毎月かわります</p></article>
         <article class="card"><img src="img/03-anmitsu.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m2">クリームあんみつ</b><span class="pr">¥1,050</span></div><p data-k="m2d">寒天・白玉・粒あん・黒蜜</p></article>
@@ -257,6 +324,7 @@ button{font:inherit}
         <article class="card"><img src="img/07-latte.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"><div class="card-b"><b data-k="m6">抹茶ラテ</b><span class="pr">¥750</span></div><p data-k="m6d">冷たいもの・温かいもの</p></article>
       </div>
       <p class="hint" data-k="hint">← 横にスクロールできます</p>
+      </div></div>
       <div class="list">
         <div><h3><span data-k="c1">甘味</span><small>SWEETS</small></h3>
           <ul>
@@ -282,14 +350,14 @@ button{font:inherit}
 
       <div class="month">
         <p class="k">THIS MONTH</p>
-        <div class="archimg"><img src="img/02-matcha.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async" style="object-position:40% 50%"></div>
+        <div class="archimg" data-sp><img src="img/02-matcha.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async" style="object-position:40% 50%"></div>
         <h3><span data-k="mo1">十一月の生菓子</span><br><span data-k="mo2">「紅葉」</span></h3>
         <p class="txt" style="margin-top:0" data-k="mo_b">白あんを紅色に染めて、葉のかたちに。抹茶とあわせて ¥1,200。</p>
       </div>
     </section>
 
     <section class="sec" id="inside" style="padding-top:0">
-      <div class="biglat"><span class="lat">INSIDE</span><div class="archimg"><img src="img/08-zashiki.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div></div>
+      <div class="biglat"><span class="lat">INSIDE</span><div class="archimg" data-sp><img src="img/08-zashiki.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div></div>
       <h2 class="vt"><span data-k="h_in">店内</span></h2>
       <p class="txt" data-k="in_b">庭に面した座敷が8席、椅子席が14席。椅子席は靴のままで大丈夫です。ご滞在は90分までです。</p>
       <p class="cap" data-k="cap_in">座敷は靴を脱いでお上がりください。</p>
@@ -308,7 +376,7 @@ button{font:inherit}
     </section>
 
     <section class="sec" id="access" style="padding-top:0">
-      <div class="biglat"><span class="lat">ACCESS</span><div class="archimg"><img src="img/09-exterior.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div></div>
+      <div class="biglat"><span class="lat">ACCESS</span><div class="archimg" data-sp><img src="img/09-exterior.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div></div>
       <h2 class="vt"><span data-k="h_acc">お店の場所</span></h2>
       <p class="cap" data-k="cap_ext">江ノ電の線路沿い、紺ののれんが目印です。</p>
       <dl class="rows">
@@ -510,6 +578,43 @@ for(const id of ["lb","lb2"]){
   for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
 }
 apply(firstLang());
+
+/* 動き：data-sp の要素に進み具合 --p（0〜1）を入れる。「動きを減らす」設定では何もしない */
+(function(){
+  const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(REDUCE){ document.querySelectorAll(".fade,.rv").forEach(n=>n.classList.add("in")); return; }
+  const $=s=>[...document.querySelectorAll(s)];
+  /* 現れ方の印を付ける（HTMLには書かない。「動きなし」では何も付かない） */
+  $(".lat,.txt,.pill,.list h3,.mnote,.month .k,.month h3,.cap,.howto,.rows,.map,.acc h3,.foot-card").forEach(n=>n.classList.add("rv"));
+  for(const g of $(".list ul,.acc ul,.faq")) [...g.children].forEach((n,i)=>{ n.classList.add("rv"); n.style.setProperty("--d",(i*110)+"ms"); });
+  $(".vt").forEach(v=>{ v.classList.add("io"); [...v.children].forEach((n,i)=>{ n.classList.add("vl"); n.style.setProperty("--d",(i*650)+"ms"); }); });
+  $(".archimg").forEach(n=>n.classList.add("io"));
+  $(".busy-row").forEach((n,i)=>{ n.classList.add("io"); n.style.setProperty("--d",(i*180)+"ms"); });
+  /* 切り抜いて隠している要素（.vl・.archimg）は自分では見張らず、親が画面に入ったら .in を付ける */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ (e.target.__t||[e.target]).forEach(n=>n.classList.add("in")); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+  $(".vt").forEach(v=>{ v.__t=[v,...v.children]; });
+  $(".archimg").forEach(a=>{ const h=a.parentElement; h.__t=[...(h.__t||[]),a]; io.observe(h); });
+  $(".fade,.rv,.vt,.busy-row").forEach(n=>io.observe(n));
+  /* 品書き：留まっているあいだ、進み具合で品を切り替える */
+  const pin=document.querySelector(".pin"), cards=pin?[...pin.querySelectorAll(".card")]:[], num=pin&&pin.querySelector(".pin-n"); let last=-1;
+  function step(){ if(!pin) return;
+    const p=parseFloat(pin.style.getPropertyValue("--p"))||0, s=Math.min(cards.length-1,Math.floor(p*cards.length));
+    if(s===last) return; last=s; pin.dataset.step=String(s);
+    cards.forEach((c,i)=>{ c.classList.toggle("on",i===s); c.classList.toggle("past",i<s); });
+    num.textContent=String(s+1).padStart(2,"0"); }
+  const SP=$("[data-sp]");
+  function tick(){
+    const vh=innerHeight;
+    for(const n of SP){ const r=n.getBoundingClientRect(); const isPin=n.dataset.sp==="pin";
+      let p = isPin ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+      n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+    document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
+    step();
+  }
+  let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
+  addEventListener("resize",tick);
+  tick(); addEventListener("load",tick);
+})();
 </script>
 </body>
 </html>

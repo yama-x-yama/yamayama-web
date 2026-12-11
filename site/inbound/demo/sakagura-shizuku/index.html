@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の酒蔵「雫酒造」のデモサイトです。実在の店ではありません。">
+<meta name="theme-color" content="#1679d9">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/s1-sky.webp" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&amp;family=Jost:wght@500&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap">
+<title>雫酒造 Shizuku Shuzo</title>
+<style>
+/* 見本：AFURI BREWING（afuribrewing.com）。白い地・黒い文字・上に太い罫のある札を4列の格子に置く。最初の画面は空と山の写真が留まり、白い波が上がって白い地に変わる。 */
+:root{--ink:#1d1d1d;--line:#bfbfbf;--bed:#d3d4d7;--blue:#1679d9;--m:44px;--g:38px;
+  --jp:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  --en:"Inter","Helvetica Neue",Arial,sans-serif;--lg:"Jost","Inter",sans-serif;--ez:cubic-bezier(.77,0,.175,1)}
+html[lang="zh-Hant"]{--jp:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+html[lang="zh-Hans"]{--jp:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+html[lang="ko"]{--jp:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:80px}
+body{margin:0;background:#fff;color:var(--ink);font:500 14px/1.85 var(--en),var(--jp);overflow-x:clip;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,dt,ul,ol,figure{margin:0;padding:0;font-weight:inherit}
+ul,ol{list-style:none}
+.w{width:min(100% - var(--m)*2,1480px);margin-inline:auto}
+.lab{font:500 14px/1.3 var(--en);letter-spacing:.01em}
+.nt{font-size:12.5px;line-height:1.75}
+.tl u{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em;font-weight:700}
+
+/* ヘッダー */
+.hd{position:fixed;inset:0 0 auto 0;z-index:50;height:72px;padding:0 var(--m);display:flex;align-items:center;gap:14px;color:#fff}
+.hd.on{background:#fff;color:var(--ink)}
+.mark{display:block;width:22px;height:28px;flex:none}
+.mark svg{width:100%;height:100%;display:block}
+.hd-logo{font:500 17px/1 var(--lg);letter-spacing:.06em;text-decoration:none;white-space:nowrap;visibility:hidden}
+.hd.on .hd-logo{visibility:visible}
+.gn{margin-left:auto;display:flex;align-items:center}
+.gn a{padding:6px 14px;font:500 14px/1.3 var(--en),var(--jp);text-decoration:none;white-space:nowrap;position:relative}
+.gn a+a::before{content:"";position:absolute;left:0;top:50%;height:12px;margin-top:-6px;border-left:1px solid currentColor;opacity:.6}
+.gn a:hover{text-decoration:underline;text-underline-offset:.3em}
+.lang{display:flex;align-items:center;margin-left:18px}
+.lang button{height:34px;padding:0 8px;border:0;background:none;color:inherit;cursor:pointer;font:700 12.5px/1 var(--en),var(--jp);white-space:nowrap;opacity:.72}
+.lang button[aria-pressed="true"]{opacity:1;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.35em}
+.lang button:focus-visible,.hd a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* 最初の画面（動きなしの形。動きありは下の no-preference の中で留める） */
+.fv{position:relative}
+.fv-stage{position:relative}
+.fv-bg{position:absolute;inset:0 0 auto 0;height:min(100svh,860px);min-height:560px;overflow:hidden;background:#1668c0}
+.fv-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.fv-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,20,60,.18),transparent 26%,transparent 60%,rgba(0,0,0,.28))}
+.fv-top{position:relative;height:min(100svh,860px);min-height:560px;color:#fff}
+.fv-frame{position:absolute;left:50%;top:50%;width:min(69vw,calc(min(100svh,860px)*.72*1.528));aspect-ratio:874/572;transform:translate(-50%,-50%);overflow:hidden;background:#cfe6f5}
+.fv-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fv-frame img+img{display:none}
+.fv-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,36,84,.5),rgba(0,36,84,0) 46%)}
+.fv-lead{position:absolute;left:var(--m);top:34%;z-index:2;max-width:min(430px,calc(100% - var(--m)*2));text-shadow:0 1px 14px rgba(0,30,70,.35)}
+.fv-lead .tl{font:500 21px/1.55 var(--en),var(--jp)}
+.now{display:flex;align-items:center;gap:8px;margin-top:16px;font:700 13px/1.4 var(--en),var(--jp)}
+.now i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.55;flex:none}
+.now[data-s="open"] i{opacity:1;box-shadow:0 0 0 4px rgba(255,255,255,.3)}
+.fv-logo{position:absolute;left:var(--m);bottom:44px;z-index:2;display:grid;gap:12px}
+.fv-logo .l1{font:500 clamp(35px,6.45vw,104px)/.9 var(--lg);letter-spacing:.045em;white-space:nowrap}
+.fv-logo .l2{font:500 clamp(15px,1.7vw,22px)/1.3 var(--en),var(--jp);letter-spacing:.08em}
+.scr{position:absolute;right:var(--m);bottom:44px;z-index:2;display:flex;align-items:center;gap:10px;padding-top:10px;border-top:2px solid #fff;min-width:130px;justify-content:space-between;font:700 12px/1 var(--en);text-decoration:none;overflow:hidden}
+.scr i{width:13px;height:13px;border:1.5px solid #fff;border-radius:50%;position:relative}
+.scr i::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#fff}
+.fv-next{display:none}
+.wave{position:relative}
+.wv,.wave-fill{display:none}
+.fv-next2{padding:84px var(--m) 0;display:grid;grid-template-columns:minmax(0,1fr) 48.3%;column-gap:var(--g);align-items:start}
+.copy{font:500 31.6px/1.25 var(--en),var(--jp);max-width:560px}
+.strip{background:var(--ink);overflow-x:auto;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip-row{display:flex;width:max-content}
+.strip figure{flex:none;width:208px;height:min(186px,23svh)}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip .dup{display:none}
+
+/* 節と札 */
+.sec{padding:110px 0 0}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--g);row-gap:56px}
+.row+.row{margin-top:64px}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:1/-1}
+.head{border-top:1px solid var(--line);padding-top:22px;margin-bottom:56px;align-items:start}
+.sh h2{font:700 30px/1.3 var(--en),var(--jp);margin-top:8px}
+.head .ld{grid-column:2/span 2;font-size:15px;line-height:1.9;padding-top:4px}
+.cd{position:relative;padding-top:15px}
+.cd::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--ink)}
+.cd h3{font:700 20px/1.4 var(--en),var(--jp)}
+.cd-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cd h3+p,.cd-h+p{margin-top:10px}
+.tag{display:inline-block;padding:5px 8px;border:1px solid var(--ink);font:700 11px/1.2 var(--en),var(--jp);white-space:nowrap}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:10px 0 12px;font:700 14px/1.2 var(--en),var(--jp)}
+.big b{font:500 44px/1 var(--en);letter-spacing:-.01em}
+.ph{overflow:hidden;background:#e9e9e9}
+.ph img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/2}
+.stack{display:grid;gap:44px;align-content:start}
+
+/* 仕込みの時期 */
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:20px 0 6px}
+.months i{height:8px;border-radius:5px;background:var(--line)}
+.months i.on{background:var(--ink)}
+.mnum{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font:500 11px/1 var(--en);text-align:center;color:#6b6b6b;margin-bottom:18px}
+.li li{position:relative;padding:11px 0 11px 18px;border-bottom:1px solid var(--line)}
+.li li::before{content:"";position:absolute;left:2px;top:1.6em;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.li+.nt{margin-top:14px}
+
+/* 酒ができるまで（動きなしは4枚の札） */
+.mk{padding:110px 0 0}
+.mk-head{border-top:1px solid var(--line);padding-top:22px;margin-bottom:56px}
+.mk-head h2{font:700 30px/1.3 var(--en),var(--jp);margin-top:8px}
+.mk-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--g);row-gap:56px}
+.mk-step{display:flex;flex-direction:column;align-items:flex-start}
+.mk-t{display:contents}
+.mk-step .no{order:1;font:500 24px/1 var(--en)}
+.mk-step .no small{font-size:12px;color:#6b6b6b;margin-left:6px}
+.mk-step h3{order:2;margin-top:8px}
+.mk-step figure{order:3;width:100%;margin:16px 0 14px;overflow:hidden;background:#e9e9e9}
+.mk-step figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.mk-step p{order:4;margin:0}
+.mk-step .tag{order:5;margin-top:14px;white-space:normal}
+.rail{display:none}
+
+/* 試飲 */
+.pl li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:15px 0 16px}
+.pl li+li{border-top:1px solid var(--line)}
+.pl li:first-child{border-top:2px solid var(--ink)}
+.pl b{font:700 18px/1.5 var(--en),var(--jp)}
+.pl i{font:700 18px/1.5 var(--en),var(--jp);font-style:normal;white-space:nowrap}
+.pl span{grid-column:1/-1}
+.warn{margin-top:22px;padding:14px 16px;border:1px solid var(--ink);font-weight:700;font-size:13px;line-height:1.75}
+
+/* きまり */
+.rn{font:500 24px/1 var(--en);display:block;margin-bottom:10px}
+
+/* 直売所 */
+.pc .sub{font-size:12px;line-height:1.5;font-weight:700;margin-top:6px;min-height:3em}
+.pimg{position:relative;aspect-ratio:600/780;overflow:hidden;background:var(--bed);margin:14px 0 12px}
+.pimg img{width:400%;max-width:none;height:100%;margin-left:calc(var(--i)*-100%)}
+.pimg .tag{position:absolute;left:12px;top:12px;z-index:1;background:#fff;border:0;padding:6px 8px}
+.mt{display:flex;flex-wrap:wrap;gap:6px 14px;font:700 12px/1.3 var(--en),var(--jp);margin-bottom:12px}
+.mt div{display:flex;align-items:center;gap:6px}
+.bar{display:flex;gap:2px}
+.bar i{width:6px;height:10px;border-radius:5px;background:var(--line)}
+.bar i.on{background:var(--ink)}
+.pr{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font:700 12px/1.6 var(--en),var(--jp)}
+.pr b{font:700 17px/1.4 var(--en);margin-right:4px}
+.pr span+b{margin-left:14px}
+
+.pimg .cut{display:block;height:100%}
+/* 営業時間と行き方 */
+.info{border-top:2px solid var(--ink)}
+.info div{display:grid;grid-template-columns:128px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.info dt{font-weight:700}
+.now2{margin:0 0 18px;color:var(--ink)}
+.now2 i{background:var(--line);opacity:1}
+.now2[data-s="open"] i{background:var(--blue);box-shadow:0 0 0 4px rgba(22,121,217,.22)}
+.map{height:clamp(320px,36vw,520px);overflow:hidden;background:#e6ecef}
+.map iframe{width:100%;height:100%;border:0}
+
+/* 最後の写真 */
+.bt{position:relative;margin:120px var(--m) 0;height:min(100svh,820px);min-height:480px;color:#fff}
+.bt-bg{position:absolute;inset:0;overflow:hidden;background:#1668c0}
+.bt-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.bt-copy{position:relative;padding:54px 52px 40px;max-width:720px;text-shadow:0 1px 14px rgba(0,30,70,.35)}
+.bt-copy .tl{font:500 21px/1.6 var(--en),var(--jp)}
+.bt-copy .tel{margin-top:18px;font:700 22px/1.4 var(--en),var(--jp)}
+
+/* フッター */
+.ft{padding:110px 0 110px}
+.ft-nav{display:flex;flex-wrap:wrap;gap:4px 0;border-top:1px solid var(--line);padding-top:20px}
+.ft-nav a{padding:4px 14px;font:500 14px/1.3 var(--en),var(--jp);text-decoration:none;position:relative}
+.ft-nav a:first-child{padding-left:0}
+.ft-nav a+a::before{content:"";position:absolute;left:0;top:50%;height:12px;margin-top:-6px;border-left:1px solid var(--ink)}
+.ft-logo{margin:70px 0 28px;font:500 clamp(30px,4.2vw,60px)/1 var(--lg);letter-spacing:.045em}
+.ft-demo{max-width:660px;font-size:12.5px;line-height:1.85}
+.ft-demo .tag{margin-bottom:10px}
+
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .hd{transition:background-color .35s,color .35s}
+  /* 最初の画面：留めて、スクロールで進める */
+  .fv{height:320svh}
+  .fv-stage{position:sticky;top:0;height:100svh;overflow:clip;
+    --f:clamp(0,calc((var(--p,0) - .03)*5.2),1);
+    --l:clamp(0,calc((var(--p,0) - .2)*10),1);
+    --n:clamp(0,calc((var(--p,0) - .26)*8),1);
+    --u:clamp(0,calc((var(--p,0) - .4)*3.34),1);
+    --w:clamp(0,calc((var(--p,0) - .44)*3.85),1);
+    --wy:calc((1 - var(--w))*(100svh + 190px));
+    --nt:17svh;--rise:50svh;
+    --cy:calc(var(--nt) + (1 - var(--u))*var(--rise))}
+  .fv-bg{inset:0;height:auto;min-height:0}
+  .fv-bg img{animation:bgz 2.6s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes bgz{from{transform:scale(1.14)}to{transform:none}}
+  .fv-top{position:absolute;inset:0;height:auto;min-height:0}
+  .fv-frame{width:min(69vw,calc(72svh*1.528));--e:calc(100% - var(--f)*114%);
+    -webkit-mask-image:linear-gradient(#000 var(--e),transparent calc(var(--e) + 14%));mask-image:linear-gradient(#000 var(--e),transparent calc(var(--e) + 14%));
+    animation:frin 1.5s .25s var(--ez) both;opacity:clamp(0,calc((1 - var(--f))*20),1)}
+  @keyframes frin{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+  .fv-frame img+img{display:block}
+  .fv-frame img{animation:xf 18s linear infinite both}
+  .fv-frame img:nth-child(2){animation-delay:6s}
+  .fv-frame img:nth-child(3){animation-delay:12s}
+  @keyframes xf{0%{opacity:0;transform:scale(1.08)}7%{opacity:1}33%{opacity:1}40%{opacity:0;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+  .fv-lead{opacity:calc(1 - var(--l))}
+  .fv-lead>*{animation:up 1.1s 1s cubic-bezier(.2,.7,.2,1) both}
+  .fv-lead>.now{animation-delay:1.25s}
+  .fv-logo{opacity:calc(1 - var(--f)*1.6);transform:translateY(calc(var(--f)*-30px))}
+  .fv-logo .l1,.fv-logo .l2{animation:up 1.2s .6s cubic-bezier(.2,.7,.2,1) both}
+  .fv-logo .l2{animation-delay:.8s}
+  @keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  .scr{opacity:calc(1 - var(--f)*2)}
+  .scr span{animation:sd 1.6s .4s infinite}
+  @keyframes sd{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.895,.03,.685,.22)}30%{transform:translateY(160%)}31%{transform:translateY(-160%);animation-timing-function:cubic-bezier(.165,.84,.44,1)}100%{transform:translateY(0)}}
+  .scr i::after{animation:dot 1.6s .4s infinite var(--ez)}
+  @keyframes dot{50%{transform:translateY(3px)}}
+  .fv-next{display:block;position:absolute;left:var(--m);right:var(--m);top:0;z-index:2;color:#fff;opacity:var(--n);transform:translateY(var(--cy));text-shadow:0 1px 14px rgba(0,30,70,.35)}
+  .fv-next .copy{max-width:min(560px,calc(51.7% - var(--g)))}
+  .wave{position:absolute;inset:0;z-index:3;transform:translateY(var(--wy))}
+  .wv{display:block;position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:clamp(64px,9vw,120px);fill:#fff;animation:wv 7s linear infinite}
+  .wv1{opacity:.5;height:clamp(90px,12.5vw,170px);animation-duration:11s;animation-direction:reverse}
+  @keyframes wv{to{transform:translateX(-50%)}}
+  .wave-fill{display:block;position:absolute;inset:0 0 -2px 0;background:#fff}
+  .wave-clip{position:absolute;inset:-34px 0 0 0;overflow:clip}
+  .fv-next2{position:absolute;left:0;right:0;top:34px;padding-top:0;transform:translateY(calc(var(--cy) - var(--wy)))}
+  .fv-next2 .strip{margin-top:7svh;overflow:hidden}
+  .strip .dup{display:block}
+  .strip-row{animation:roll 38s linear infinite}
+  @keyframes roll{to{transform:translateX(-50%)}}
+  .tour{position:relative;z-index:5;padding-top:56px}
+
+  /* 現れ方 */
+  .tl u{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;padding-bottom:.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size 1s var(--ez) var(--ud,.5s)}
+  .tl.in u,.fv-next2 .tl u{background-size:100% 1.5px}
+  .tl u+u{--ud:.75s}
+  .fv-lead .tl u{--ud:1.7s}
+  .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease var(--d,0s),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+  .rv.in{opacity:1;transform:none}
+  .cd.rv{opacity:1;transform:none}
+  .cd.rv::before{transform:scaleX(0);transform-origin:0 50%;transition:transform 1s var(--ez) var(--d,0s)}
+  .cd.rv.in::before{transform:none}
+  .cd.rv>*{opacity:0;transform:translateY(18px);transition:opacity .7s ease calc(var(--d,0s) + .25s),transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--d,0s) + .25s)}
+  .cd.rv.in>*{opacity:1;transform:none}
+  .head.rv{opacity:1;transform:none;border-top-color:transparent;position:relative}
+  .head.rv::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--line);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.2s var(--ez)}
+  .head.rv.in::before{transform:none}
+  .head.rv>*{opacity:0;transform:translateY(18px);transition:opacity .7s ease .2s,transform .8s cubic-bezier(.2,.8,.2,1) .2s}
+  .head.rv.in>*{opacity:1;transform:none}
+  .ph.rv{opacity:1;transform:none;clip-path:inset(0 0 100% 0);transition:clip-path 1.2s var(--ez)}
+  .ph.rv.in{clip-path:inset(0)}
+  .ph.rv img{transform:scale(1.12);transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
+  .ph.rv.in img{transform:none}
+  .pc.rv .pimg img{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s var(--ez) calc(var(--d,0s) + .3s)}
+  .pc.rv.in .pimg img{clip-path:inset(0)}
+  .rv .bar i.on,.rv .months i.on{background:var(--line);transition:background-color .25s calc(var(--d,0s) + .6s + var(--n,0)*.07s)}
+  .rv.in .bar i.on,.rv.in .months i.on{background:var(--ink)}
+  .bar i:nth-child(2),.months i:nth-child(2){--n:1}.bar i:nth-child(3),.months i:nth-child(3){--n:2}.bar i:nth-child(4),.months i:nth-child(4){--n:3}.bar i:nth-child(5),.months i:nth-child(5){--n:4}
+  .months i:nth-child(6){--n:5}.months i:nth-child(7){--n:6}.months i:nth-child(8){--n:7}.months i:nth-child(9){--n:8}.months i:nth-child(10){--n:9}.months i:nth-child(11){--n:10}.months i:nth-child(12){--n:11}
+  .now[data-s="open"] i{animation:pulse 2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
+
+  /* 酒ができるまで：留めて、4つの工程を進める */
+  .mk{height:440svh;padding:0}
+  .mk-pin{position:sticky;top:0;height:100svh;overflow:clip}
+  .mk-in{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:96px 0 44px}
+  .mk-head{margin-bottom:26px}
+  .mk-list{position:relative;display:block}
+  .mk-step{position:absolute;inset:0 46px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--g);padding-top:0;pointer-events:none;
+    --t:calc(var(--p,0)*4 - var(--i));
+    --e:clamp(0,calc((var(--t) + .12)*9),1);--x:clamp(0,calc((.9 - var(--t))*9),1);
+    --r:clamp(0,calc((var(--t) + .24)*5),1)}
+  .mk-step::before{display:none}
+  .mk-step:first-child{--e:1;--r:1}
+  .mk-step:nth-child(4){--x:1}
+  .mk-t{display:flex;flex-direction:column;align-items:flex-start;align-self:end;padding-bottom:40px;opacity:min(var(--e),var(--x));transform:translateY(calc((1 - var(--e))*26px))}
+  .mk-step .no{font-size:clamp(56px,7vw,96px);letter-spacing:-.02em}
+  .mk-step .no small{font-size:14px}
+  .mk-step h3{font-size:26px;margin-top:18px}
+  .mk-step p{margin-top:12px}
+  .mk-step figure{grid-column:2/-1;grid-row:1;margin:0;height:100%;clip-path:inset(calc((1 - var(--r))*100%) 0 0 0)}
+  .mk-step figure img{height:100%;aspect-ratio:auto;transform:scale(calc(1.16 - clamp(0,calc(var(--t) + .24),1.24)*.1))}
+  .rail{display:block;position:absolute;right:9px;top:0;bottom:0;width:1px;background:var(--line)}
+  .rail i{position:absolute;inset:0;background:var(--ink);transform-origin:50% 0;transform:scaleY(var(--p,0))}
+  .rail b{position:absolute;right:-4px;width:9px;height:1px;background:var(--ink);top:calc(var(--k)*25%)}
+  .drop{position:absolute;left:-9px;top:calc(var(--p,0)*100%);width:19px;height:26px;margin-top:-26px;fill:var(--blue);animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-5px) scaleY(1.06)}}
+
+  /* 最後の写真：言葉が留まる */
+  .bt-bg img{transform:translateY(calc((var(--p,.5) - .5)*-9%)) scale(1.2)}
+  .bt-copy{position:sticky;top:19svh}
+}
+
+@media (max-width:860px){
+  :root{--m:20px;--g:16px}
+  .hd{height:56px}
+  .gn{display:none}
+  .lang{margin-left:auto;margin-right:-8px}
+  .hd-logo{font-size:14px}
+  .fv-frame{width:calc(100% - var(--m)*2);aspect-ratio:4/5;max-height:50svh;top:53%}
+  .fv-lead{top:76px}
+  .fv-lead .tl{font-size:17px}
+  .fv-lead br,.copy br,.bt-copy br{display:none}
+  .now{margin-top:10px}
+  .fv-logo{bottom:76px;gap:8px}
+  .scr{display:none}
+  .fv-next2{padding-top:56px;grid-template-columns:minmax(0,1fr);row-gap:24px}
+  .copy{font-size:23px;line-height:1.35}
+  .strip figure{width:132px;height:112px}
+  .sec,.mk{padding-top:80px}
+  .row{row-gap:40px}
+  .row+.row{margin-top:44px}
+  .row>*{grid-column:1/-1}
+  .row.r4>*{grid-column:span 2}
+  .head{margin-bottom:36px}
+  .head .ld{grid-column:1/-1;font-size:14px}
+  .sh h2,.mk-head h2{font-size:25px}
+  .big b{font-size:34px}
+  .stack{gap:36px}
+  .mk-head{margin-bottom:36px}
+  .mk-list{grid-template-columns:minmax(0,1fr);row-gap:44px}
+  .pc{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:16px;align-content:start}
+  .pc .cd-h,.pc .sub{grid-column:1/-1}
+  .pc .sub{min-height:0;margin-bottom:12px}
+  .pc .pimg{grid-row:span 3;margin:0;aspect-ratio:auto;background:none;overflow:visible}
+  .pimg .tag{position:static;display:block;padding:8px 0 0;background:none;white-space:normal}
+  .pimg .cut{display:block;overflow:hidden;aspect-ratio:600/780;background:var(--bed)}
+  .info div{grid-template-columns:92px 1fr}
+  .bt{margin-top:80px;height:84svh}
+  .bt-copy{padding:30px 24px}
+  .bt-copy .tl{font-size:18px}
+  .ft{padding:80px 0 120px}
+  .ft-logo{margin-top:50px}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:860px){
+  .fv-stage{--nt:13svh;--rise:44svh}
+  .fv-next .copy{max-width:100%}
+  .fv-next2 .strip{margin-top:0}
+  .fv-next2{padding-top:0}
+  .mk{padding:0}
+  .mk-in{padding:66px 0 76px}
+  .mk-head{margin-bottom:14px}
+  .mk-head h2{font-size:22px;margin-top:2px}
+  .mk-step{inset:0;display:flex;flex-direction:column;justify-content:flex-start}
+  .mk-step figure{order:-1;flex:none;height:30svh;margin:14px 0 14px}
+  .mk-t{align-self:stretch;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:baseline;padding:0}
+  .mk-step .no{font-size:34px}
+  .mk-step .no small{display:none}
+  .mk-step h3{font-size:20px;margin:0}
+  .mk-step p,.mk-step .tag{grid-column:1/-1}
+  .mk-step p{margin-top:8px;font-size:13.5px;line-height:1.75}
+  .mk-step .tag{justify-self:start;margin-top:10px}
+  .rail{left:0;right:0;top:0;bottom:auto;width:auto;height:1px}
+  .rail i{transform-origin:0 50%;transform:scaleX(var(--p,0))}
+  .rail b{top:-4px;right:auto;left:calc(var(--k)*25%);width:1px;height:9px}
+  .drop{left:calc(var(--p,0)*100%);top:auto;bottom:3px;margin:0 0 0 -9px;width:15px;height:21px}
+}
+</style>
+</head>
+<body>
+<script src="../motion-switch.js"></script>
+<header class="hd" id="hd">
+  <a class="mark" href="#top" aria-label="Shizuku Shuzo"><svg viewBox="0 0 22 28" aria-hidden="true"><path d="M11 1.6C11 1.6 2 12.3 2 18.2a9 9 0 0 0 18 0C20 12.3 11 1.6 11 1.6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 18.6a4.6 4.6 0 0 0 4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></a>
+  <a class="hd-logo" href="#top" tabindex="-1" aria-hidden="true">SHIZUKU SHUZO</a>
+  <nav class="gn" aria-label="Menu"><a href="#tour" data-k="n1">蔵見学</a><a href="#taste" data-k="n2">試飲</a><a href="#shop" data-k="n3">直売所</a><a href="#access" data-k="n4">行き方</a></nav>
+  <div class="lang" id="lb" role="group" aria-label="Language"></div>
+</header>
+
+<main id="top">
+<div class="fv" id="fv" data-sp="pin">
+  <div class="fv-stage">
+    <div class="fv-bg"><img src="img/s1-sky.webp" alt="" width="1536" height="1024"></div>
+    <div class="fv-top" id="fvtop">
+      <div class="fv-frame"><img src="img/s2-bottle.webp" alt="" width="1536" height="1024"><img src="img/s4-steam.webp" alt="" width="1536" height="1024"><img src="img/s7-shizuku.webp" alt="" width="1536" height="1024"></div>
+      <div class="fv-lead"><p class="tl" data-kh="lead">栃木・氏家の小さな酒蔵です。<br><u>蔵見学</u>と<u>直売所</u>をやっています。</p><p class="now"><i></i><span class="now-t"></span></p></div>
+      <h1 class="fv-logo"><span class="l1">SHIZUKU SHUZO</span><span class="l2" data-k="name_sub">雫酒造</span></h1>
+      <a class="scr" href="#tour"><span>SCROLL DOWN</span><i></i></a>
+    </div>
+    <div class="fv-next" aria-hidden="true"><p class="copy tl" data-kh="copy"><u>冬</u>に仕込む。<br><u>家族</u>でつくる。<br>氏家の地酒です。</p></div>
+    <div class="wave">
+      <svg class="wv wv1" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C120 20 240 20 360 60S600 100 720 60 960 20 1080 60 1320 100 1440 60V110H0Z"/></svg>
+      <svg class="wv" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C120 20 240 20 360 60S600 100 720 60 960 20 1080 60 1320 100 1440 60V110H0Z"/></svg>
+      <div class="wave-fill"></div>
+      <div class="wave-clip">
+        <div class="fv-next2" id="next2">
+          <h2 class="copy tl" data-kh="copy"><u>冬</u>に仕込む。<br><u>家族</u>でつくる。<br>氏家の地酒です。</h2>
+          <div class="strip" aria-hidden="true"><div class="strip-row">
+            <figure><img src="img/s4-steam.webp" alt="" width="1536" height="1024"></figure><figure><img src="img/s3-kura.webp" alt="" width="1536" height="1024"></figure><figure><img src="img/s5-koji.webp" alt="" width="1536" height="1024"></figure><figure><img src="img/s6-moromi.webp" alt="" width="1536" height="1024"></figure><figure><img src="img/s7-shizuku.webp" alt="" width="1536" height="1024"></figure><figure><img src="img/s2-bottle.webp" alt="" width="1536" height="1024"></figure>
+            <figure class="dup"><img src="img/s4-steam.webp" alt="" width="1536" height="1024"></figure><figure class="dup"><img src="img/s3-kura.webp" alt="" width="1536" height="1024"></figure><figure class="dup"><img src="img/s5-koji.webp" alt="" width="1536" height="1024"></figure><figure class="dup"><img src="img/s6-moromi.webp" alt="" width="1536" height="1024"></figure><figure class="dup"><img src="img/s7-shizuku.webp" alt="" width="1536" height="1024"></figure><figure class="dup"><img src="img/s2-bottle.webp" alt="" width="1536" height="1024"></figure>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="sec tour" id="tour">
+  <div class="w">
+    <div class="row head rv"><div class="sh"><p class="lab">TOUR</p><h2 data-k="t_h">蔵見学</h2></div><p class="ld" data-k="t_lead">蔵の者がご案内します。仕込み蔵、麹室の前、貯蔵タンクを回り、最後に直売所で試飲をします。</p></div>
+    <div class="row r4">
+      <div class="cd rv"><p class="lab" data-k="t1_l">所要時間</p><p class="big"><span data-k="t1_p">約</span><b>40</b><span data-k="t1_u">分</span></p><p class="nt" data-k="t1_n">見学30分と、試飲10分</p></div>
+      <div class="cd rv" style="--d:.08s"><p class="lab" data-k="t2_l">料金</p><p class="big"><b>¥1,000</b><span data-k="t2_u">（1名）</span></p><p class="nt" data-k="t2_n">3種の試飲つき。20歳未満の方は無料です（試飲はできません）。</p></div>
+      <div class="cd rv" style="--d:.16s"><p class="lab" data-k="t3_l">1回の人数</p><p class="big"><span data-k="t3_p"></span><b>8</b><span data-k="t3_u">名まで</span></p><p class="nt" data-k="t3_n">9名以上の場合はご相談ください。</p></div>
+      <div class="cd rv" style="--d:.24s"><p class="lab" data-k="t4_l">開始時刻</p><p class="big"><b>10:30</b><span>／</span><b>14:00</b></p><p class="nt" data-k="t4_n">水曜と年末年始はお休みです。</p></div>
+    </div>
+    <div class="row">
+      <figure class="c3 ph rv"><img src="img/s3-kura.webp" alt="" width="1536" height="1024" loading="lazy"></figure>
+      <div class="stack">
+        <div class="cd rv"><h3 data-k="rs_h">ご予約</h3><p data-k="rs_d">前日の17:00までに、お電話でご予約ください。希望の日と時刻、人数をお知らせください。かんたんな英語なら通じます。</p></div>
+        <div class="cd rv" style="--d:.1s"><h3 data-k="en_h">英語などのご案内</h3><p data-k="en_d">ご案内は日本語です。英語・中国語・韓国語の説明の紙をお渡しします。英語は、スマートフォンで聞ける音声案内もあります。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="w">
+    <div class="row head rv"><div class="sh"><p class="lab">SEASON</p><h2 data-k="se_h">仕込みの時期</h2></div><p class="ld" data-k="se_lead">酒をつくるのは、寒い11月から3月までです。時期によって、見学で見られるものが変わります。</p></div>
+    <div class="row">
+      <div class="cd c2 rv"><div class="cd-h"><h3 data-k="w_h">冬（11月〜3月）</h3><span class="tag" data-k="w_tag">仕込みの時期</span></div>
+        <div class="months" role="img" data-k-aria="w_h" aria-label="冬（11月〜3月）"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i></div><div class="mnum" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+        <ul class="li"><li data-k="w1">蒸した米から上がる湯気（10:30の回）</li><li data-k="w2">タンクの中で泡を立てるもろみ</li><li data-k="w3">しぼりたての酒（12月下旬から）</li></ul><p class="nt" data-k="w_n">作業は日によって変わります。麹室の中には入れません。</p></div>
+      <div class="cd c2 rv" style="--d:.1s"><div class="cd-h"><h3 data-k="o_h">春〜秋（4月〜10月）</h3><span class="tag" data-k="o_tag">仕込みはお休み</span></div>
+        <div class="months" role="img" data-k-aria="o_h" aria-label="春〜秋（4月〜10月）"><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="mnum" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+        <ul class="li"><li data-k="o1">仕込みに使う道具と、空のタンクの中</li><li data-k="o2">酒を寝かせている貯蔵庫</li><li data-k="o3">瓶詰めとラベル貼り（作業のある日）</li></ul><p class="nt" data-k="o_n">蔵の中は夏でも涼しく、15℃ほどです。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="mk" id="make" data-sp="pin">
+  <div class="mk-pin"><div class="w mk-in">
+    <div class="mk-head"><p class="lab">HOW SAKE IS MADE</p><h2 data-k="m_h">酒ができるまで</h2></div>
+    <ol class="mk-list">
+      <li class="mk-step cd" style="--i:0"><div class="mk-t"><span class="no">01<small>/ 04</small></span><h3 data-k="m1">米を洗い、蒸す</h3><p data-k="m1_d">磨いた米を洗って水を吸わせ、甑（こしき）という大きな蒸し器で蒸します。朝いちばんの仕事です。</p><span class="tag" data-k="m1_t">冬の10:30の回で見られます</span></div><figure><img src="img/s4-steam.webp" alt="" width="1536" height="1024" loading="lazy"></figure></li>
+      <li class="mk-step cd" style="--i:1"><div class="mk-t"><span class="no">02<small>/ 04</small></span><h3 data-k="m2">麹をつくる</h3><p data-k="m2_d">蒸した米に麹菌をふり、暖かい麹室（こうじむろ）で2日かけて麹にします。麹は、米のでんぷんを糖に変えます。</p><span class="tag" data-k="m2_t">麹室は窓の外から見ます</span></div><figure><img src="img/s5-koji.webp" alt="" width="1536" height="1024" loading="lazy"></figure></li>
+      <li class="mk-step cd" style="--i:2"><div class="mk-t"><span class="no">03<small>/ 04</small></span><h3 data-k="m3">もろみを仕込む</h3><p data-k="m3_d">麹、蒸した米、水、酵母をタンクに入れます。3回に分けて量を増やし、3〜4週間かけて発酵させます。</p><span class="tag" data-k="m3_t">冬の見学で見られます</span></div><figure><img src="img/s6-moromi.webp" alt="" width="1536" height="1024" loading="lazy"></figure></li>
+      <li class="mk-step cd" style="--i:3"><div class="mk-t"><span class="no">04<small>/ 04</small></span><h3 data-k="m4">しぼる</h3><p data-k="m4_d">発酵が終わったもろみをしぼり、酒と酒粕に分けます。布の袋からしたたる雫だけを集めた酒も、少しだけつくります。</p><span class="tag" data-k="m4_t">12月下旬から3月まで</span></div><figure><img src="img/s7-shizuku.webp" alt="" width="1536" height="1024" loading="lazy"></figure></li>
+      <li class="rail" aria-hidden="true"><i></i><b style="--k:0"></b><b style="--k:1"></b><b style="--k:2"></b><b style="--k:3"></b><b style="--k:4"></b><svg class="drop" viewBox="0 0 19 26"><path d="M9.5 0C9.5 0 0 11.2 0 16.5a9.5 9.5 0 0 0 19 0C19 11.2 9.5 0 9.5 0z"/></svg></li>
+    </ol>
+  </div></div>
+</section>
+
+<section class="sec" id="taste">
+  <div class="w">
+    <div class="row head rv"><div class="sh"><p class="lab">TASTING</p><h2 data-k="ta_h">試飲</h2></div><p class="ld" data-k="ta_lead">直売所のカウンターで、その時期の酒を飲みくらべできます。試飲だけなら予約はいりません。</p></div>
+    <div class="row">
+      <figure class="c2 ph rv"><img src="img/s2-bottle.webp" alt="" width="1536" height="1024" loading="lazy"></figure>
+      <div class="c2 rv" style="--d:.1s">
+        <ul class="pl">
+          <li><b data-k="ta1">飲みくらべ 3種</b><i>¥500</i><span data-k="ta1_d">5〜6種類から選べます。1杯は約30mlです。</span></li>
+          <li><b data-k="ta2">甘酒（ノンアルコール）</b><i>¥200</i><span data-k="ta2_d">米と米麹だけでつくり、砂糖は入れていません。温かいものと冷たいものがあります。</span></li>
+          <li><b data-k="ta3">仕込み水</b><i data-k="free">無料</i><span data-k="ta3_d">酒づくりに使っている井戸の水です。</span></li>
+        </ul>
+        <p class="warn" data-k="ta_w">20歳未満の方と、車・バイク・自転車を運転する方は、お酒を試飲できません。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="rules">
+  <div class="w">
+    <div class="row head rv"><div class="sh c2"><p class="lab">RULES</p><h2 data-k="ru_h">見学のきまり</h2></div></div>
+    <ol class="row">
+      <li class="cd rv"><span class="rn">1</span><h3 data-k="r1">当日は納豆を食べないでください</h3><p data-k="r1_d">納豆菌はとても強く、麹に移ると酒づくりができなくなります。朝食の納豆はお控えください。</p></li>
+      <li class="cd rv" style="--d:.08s"><span class="rn">2</span><h3 data-k="r2">香水はお控えください</h3><p data-k="r2_d">香りの強い整髪料やハンドクリームもご遠慮ください。酒の香りが分からなくなります。</p></li>
+      <li class="cd rv" style="--d:.16s"><span class="rn">3</span><h3 data-k="r3">暖かい服と、歩きやすい靴で</h3><p data-k="r3_d">冬の蔵の中は5℃ほどです。急な階段を上り下りします。階段が難しい方は、1階だけのご案内もできます。</p></li>
+      <li class="cd rv" style="--d:.24s"><span class="rn">4</span><h3 data-k="r4">写真は決まった場所で</h3><p data-k="r4_d">直売所と蔵の外は自由に撮れます。蔵の中は、ご案内する者がお伝えする場所でお撮りください。</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="shop">
+  <div class="w">
+    <div class="row head rv"><div class="sh"><p class="lab">SHOP</p><h2 data-k="sp_h">直売所</h2></div><p class="ld" data-k="sp_lead">蔵でつくった酒は、すべて直売所で買えます。</p></div>
+    <div class="row">
+      <article class="cd pc rv"><div class="cd-h"><h3 data-k="p1">雫 純米</h3></div><p class="sub" data-k="p1_s">米の旨みがある、ふだんの酒</p>
+        <figure class="pimg" style="--i:0"><span class="cut"><img src="img/s8-bottles.webp" alt="" width="1536" height="499" loading="lazy"></span><span class="tag" data-k="p1_t">定番</span></figure>
+        <dl class="mt"><div><dt data-k="mt1">香り</dt><dd class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></dd></div><div><dt data-k="mt2">辛さ</dt><dd class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></dd></div><div><dt data-k="mt3">コク</dt><dd class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></dd></div></dl>
+        <p class="ds" data-k="p1_d">冷やしても、温めてもおいしく飲めます。アルコール15%。</p><p class="pr"><b>¥1,650</b><span>720ml</span><b>¥3,080</b><span>1.8L</span></p></article>
+      <article class="cd pc rv" style="--d:.08s"><div class="cd-h"><h3 data-k="p2">雫 純米吟醸</h3></div><p class="sub" data-k="p2_s">果物のような香りと、軽い口あたり</p>
+        <figure class="pimg" style="--i:1"><span class="cut"><img src="img/s8-bottles.webp" alt="" width="1536" height="499" loading="lazy"></span><span class="tag" data-k="p2_t">おみやげに</span></figure>
+        <dl class="mt"><div><dt data-k="mt1">香り</dt><dd class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></dd></div><div><dt data-k="mt2">辛さ</dt><dd class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></dd></div><div><dt data-k="mt3">コク</dt><dd class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></dd></div></dl>
+        <p class="ds" data-k="p2_d">冷やしてお飲みください。アルコール15%。</p><p class="pr"><b>¥2,200</b><span>720ml</span><b>¥4,180</b><span>1.8L</span></p></article>
+      <article class="cd pc rv" style="--d:.16s"><div class="cd-h"><h3 data-k="p3">雫 しぼりたて生原酒</h3></div><p class="sub" data-k="p3_s">しぼってすぐ瓶に詰めた、冬だけの酒</p>
+        <figure class="pimg" style="--i:2"><span class="cut"><img src="img/s8-bottles.webp" alt="" width="1536" height="499" loading="lazy"></span><span class="tag" data-k="p3_t">12月〜3月</span></figure>
+        <dl class="mt"><div><dt data-k="mt1">香り</dt><dd class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></dd></div><div><dt data-k="mt2">辛さ</dt><dd class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></dd></div><div><dt data-k="mt3">コク</dt><dd class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></dd></div></dl>
+        <p class="ds" data-k="p3_d">火入れをしていないので、冷蔵が必要です。アルコール17%。</p><p class="pr"><b>¥1,980</b><span>720ml</span></p></article>
+      <article class="cd pc rv" style="--d:.24s"><div class="cd-h"><h3 data-k="p4">雫 甘酒</h3></div><p class="sub" data-k="p4_s">米と米麹だけの、やさしい甘さ</p>
+        <figure class="pimg" style="--i:3"><span class="cut"><img src="img/s8-bottles.webp" alt="" width="1536" height="499" loading="lazy"></span><span class="tag" data-k="p4_t">アルコール0%</span></figure>
+        <dl class="mt"><div><dt data-k="mt4">甘さ</dt><dd class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></dd></div><div><dt data-k="mt3">コク</dt><dd class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></dd></div></dl>
+        <p class="ds" data-k="p4_d">お子さまや、運転する方もお飲みいただけます。</p><p class="pr"><b>¥810</b><span>500ml</span></p></article>
+    </div>
+    <div class="row">
+      <div class="cd rv"><h3 data-k="sh1">発送</h3><p data-k="sh1_d">日本国内へ宅配便でお送りします（1か所 ¥1,100から）。生原酒は冷蔵便です。海外への発送はしていません。</p></div>
+      <div class="cd rv" style="--d:.08s"><h3 data-k="sh2">免税</h3><p data-k="sh2_d">免税の手続きには対応していません。値段はすべて税込です。</p></div>
+      <div class="cd rv" style="--d:.16s"><h3 data-k="sh3">飛行機で持ち帰るとき</h3><p data-k="sh3_d">国際線の機内には、100mlを超える液体を持ち込めません。お酒は預ける荷物に入れてください。割れないよう1本ずつ包みます。持ち帰れる量は、帰国先の決まりをご確認ください。</p></div>
+      <div class="cd rv" style="--d:.24s"><h3 data-k="sh4">お支払い</h3><p data-k="sh4_d">現金、クレジットカード（Visa・Mastercard・JCB・American Express）、交通系ICカード、PayPay</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="access">
+  <div class="w">
+    <div class="row head rv"><div class="sh c2"><p class="lab">ACCESS</p><h2 data-k="ac_h">営業時間と行き方</h2></div></div>
+    <div class="row">
+      <div class="c2 rv">
+        <p class="now now2"><i></i><span class="now-t"></span></p>
+        <dl class="info">
+          <div><dt data-k="a1">直売所</dt><dd>10:00–17:00</dd></div>
+          <div><dt data-k="a2">定休日</dt><dd data-k="a2_v">水曜、12月31日〜1月3日</dd></div>
+          <div><dt data-k="a3">蔵見学</dt><dd data-k="a3_v">10:30／14:00（前日の17:00までに予約）</dd></div>
+          <div><dt data-k="a4">電車</dt><dd data-k="a4_v">JR宇都宮線 氏家駅から歩いて約20分、タクシーで約5分。駅前にタクシー乗り場があります。</dd></div>
+          <div><dt data-k="a5">東京から</dt><dd data-k="a5_v">東京駅から東北新幹線で宇都宮駅まで約50分。宇都宮線に乗り換えて氏家駅まで約20分。</dd></div>
+          <div><dt data-k="a6">車と駐車場</dt><dd data-k="a6_v">東北自動車道 矢板ICから約25分。駐車場は8台（無料）。運転する方は試飲できません。</dd></div>
+          <div><dt data-k="a7">電話</dt><dd data-k="a7_v">+81 28X-XXX-XXXX（架空の番号です）</dd></div>
+          <div><dt data-k="a8">住所</dt><dd data-k="a8_v">栃木県さくら市氏家（架空の住所です）</dd></div>
+        </dl>
+      </div>
+      <div class="c2 map rv"><iframe title="Map" src="https://www.google.com/maps?q=%E6%B0%8F%E5%AE%B6%E9%A7%85&amp;z=14&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </div>
+  </div>
+</section>
+
+<section class="bt" data-sp>
+  <div class="bt-bg"><img src="img/s1-sky.webp" alt="" width="1536" height="1024" loading="lazy"></div>
+  <div class="bt-copy"><p class="tl" data-kh="bt_copy">蔵見学は、<u>前日の17:00</u>までに<br>お電話でご予約ください。</p><p class="tel" data-k="a7_v">+81 28X-XXX-XXXX（架空の番号です）</p></div>
+</section>
+</main>
+
+<footer class="ft">
+  <div class="w">
+    <nav class="ft-nav" aria-label="Footer"><a href="#top">HOME</a><a href="#tour" data-k="n1">蔵見学</a><a href="#taste" data-k="n2">試飲</a><a href="#shop" data-k="n3">直売所</a><a href="#access" data-k="n4">行き方</a></nav>
+    <div class="ft-logo">SHIZUKU SHUZO</div>
+    <div class="ft-demo"><span class="tag" data-k="demo">見本</span><p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「雫酒造」は架空の店で、実在の店とは関係ありません。料金・電話番号・住所もすべて架空です。</p></div>
+  </div>
+</footer>
+
+<script>
+const SHOP={key:"sakagura-shizuku",rest:["Wed"],days:["12-31","1-1","1-2","1-3"],open:600,close:1020};
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={"ja":{"n1":"蔵見学","n2":"試飲","n3":"直売所","n4":"行き方","name_sub":"雫酒造","lead":"栃木・氏家の小さな酒蔵です。<br><u>蔵見学</u>と<u>直売所</u>をやっています。","s_open":"営業中（17:00まで）","s_shut":"本日の営業は終了しました","s_rest":"本日は定休日です","s_wait":"本日は10:00から営業します","copy":"<u>冬</u>に仕込む。<br><u>家族</u>でつくる。<br>氏家の地酒です。","t_h":"蔵見学","t_lead":"蔵の者がご案内します。仕込み蔵、麹室の前、貯蔵タンクを回り、最後に直売所で試飲をします。","t1_l":"所要時間","t1_p":"約","t1_u":"分","t1_n":"見学30分と、試飲10分","t2_l":"料金","t2_u":"（1名）","t2_n":"3種の試飲つき。20歳未満の方は無料です（試飲はできません）。","t3_l":"1回の人数","t3_p":"","t3_u":"名まで","t3_n":"9名以上の場合はご相談ください。","t4_l":"開始時刻","t4_n":"水曜と年末年始はお休みです。","rs_h":"ご予約","rs_d":"前日の17:00までに、お電話でご予約ください。希望の日と時刻、人数をお知らせください。かんたんな英語なら通じます。","en_h":"英語などのご案内","en_d":"ご案内は日本語です。英語・中国語・韓国語の説明の紙をお渡しします。英語は、スマートフォンで聞ける音声案内もあります。","se_h":"仕込みの時期","se_lead":"酒をつくるのは、寒い11月から3月までです。時期によって、見学で見られるものが変わります。","w_h":"冬（11月〜3月）","w_tag":"仕込みの時期","w1":"蒸した米から上がる湯気（10:30の回）","w2":"タンクの中で泡を立てるもろみ","w3":"しぼりたての酒（12月下旬から）","w_n":"作業は日によって変わります。麹室の中には入れません。","o_h":"春〜秋（4月〜10月）","o_tag":"仕込みはお休み","o1":"仕込みに使う道具と、空のタンクの中","o2":"酒を寝かせている貯蔵庫","o3":"瓶詰めとラベル貼り（作業のある日）","o_n":"蔵の中は夏でも涼しく、15℃ほどです。","m_h":"酒ができるまで","m1":"米を洗い、蒸す","m1_d":"磨いた米を洗って水を吸わせ、甑（こしき）という大きな蒸し器で蒸します。朝いちばんの仕事です。","m1_t":"冬の10:30の回で見られます","m2":"麹をつくる","m2_d":"蒸した米に麹菌をふり、暖かい麹室（こうじむろ）で2日かけて麹にします。麹は、米のでんぷんを糖に変えます。","m2_t":"麹室は窓の外から見ます","m3":"もろみを仕込む","m3_d":"麹、蒸した米、水、酵母をタンクに入れます。3回に分けて量を増やし、3〜4週間かけて発酵させます。","m3_t":"冬の見学で見られます","m4":"しぼる","m4_d":"発酵が終わったもろみをしぼり、酒と酒粕に分けます。布の袋からしたたる雫だけを集めた酒も、少しだけつくります。","m4_t":"12月下旬から3月まで","ta_h":"試飲","ta_lead":"直売所のカウンターで、その時期の酒を飲みくらべできます。試飲だけなら予約はいりません。","ta1":"飲みくらべ 3種","ta1_d":"5〜6種類から選べます。1杯は約30mlです。","ta2":"甘酒（ノンアルコール）","ta2_d":"米と米麹だけでつくり、砂糖は入れていません。温かいものと冷たいものがあります。","ta3":"仕込み水","free":"無料","ta3_d":"酒づくりに使っている井戸の水です。","ta_w":"20歳未満の方と、車・バイク・自転車を運転する方は、お酒を試飲できません。","ru_h":"見学のきまり","r1":"当日は納豆を食べないでください","r1_d":"納豆菌はとても強く、麹に移ると酒づくりができなくなります。朝食の納豆はお控えください。","r2":"香水はお控えください","r2_d":"香りの強い整髪料やハンドクリームもご遠慮ください。酒の香りが分からなくなります。","r3":"暖かい服と、歩きやすい靴で","r3_d":"冬の蔵の中は5℃ほどです。急な階段を上り下りします。階段が難しい方は、1階だけのご案内もできます。","r4":"写真は決まった場所で","r4_d":"直売所と蔵の外は自由に撮れます。蔵の中は、ご案内する者がお伝えする場所でお撮りください。","sp_h":"直売所","sp_lead":"蔵でつくった酒は、すべて直売所で買えます。","p1":"雫 純米","p1_s":"米の旨みがある、ふだんの酒","p1_t":"定番","p1_d":"冷やしても、温めてもおいしく飲めます。アルコール15%。","p2":"雫 純米吟醸","p2_s":"果物のような香りと、軽い口あたり","p2_t":"おみやげに","p2_d":"冷やしてお飲みください。アルコール15%。","p3":"雫 しぼりたて生原酒","p3_s":"しぼってすぐ瓶に詰めた、冬だけの酒","p3_t":"12月〜3月","p3_d":"火入れをしていないので、冷蔵が必要です。アルコール17%。","p4":"雫 甘酒","p4_s":"米と米麹だけの、やさしい甘さ","p4_t":"アルコール0%","p4_d":"お子さまや、運転する方もお飲みいただけます。","mt1":"香り","mt2":"辛さ","mt3":"コク","mt4":"甘さ","sh1":"発送","sh1_d":"日本国内へ宅配便でお送りします（1か所 ¥1,100から）。生原酒は冷蔵便です。海外への発送はしていません。","sh2":"免税","sh2_d":"免税の手続きには対応していません。値段はすべて税込です。","sh3":"飛行機で持ち帰るとき","sh3_d":"国際線の機内には、100mlを超える液体を持ち込めません。お酒は預ける荷物に入れてください。割れないよう1本ずつ包みます。持ち帰れる量は、帰国先の決まりをご確認ください。","sh4":"お支払い","sh4_d":"現金、クレジットカード（Visa・Mastercard・JCB・American Express）、交通系ICカード、PayPay","ac_h":"営業時間と行き方","a1":"直売所","a2":"定休日","a2_v":"水曜、12月31日〜1月3日","a3":"蔵見学","a3_v":"10:30／14:00（前日の17:00までに予約）","a4":"電車","a4_v":"JR宇都宮線 氏家駅から歩いて約20分、タクシーで約5分。駅前にタクシー乗り場があります。","a5":"東京から","a5_v":"東京駅から東北新幹線で宇都宮駅まで約50分。宇都宮線に乗り換えて氏家駅まで約20分。","a6":"車と駐車場","a6_v":"東北自動車道 矢板ICから約25分。駐車場は8台（無料）。運転する方は試飲できません。","a7":"電話","a7_v":"+81 28X-XXX-XXXX（架空の番号です）","a8":"住所","a8_v":"栃木県さくら市氏家（架空の住所です）","bt_copy":"蔵見学は、<u>前日の17:00</u>までに<br>お電話でご予約ください。","demo":"見本","foot":"これは yama × yama. が作った多言語ページの見本です。「雫酒造」は架空の店で、実在の店とは関係ありません。料金・電話番号・住所もすべて架空です。"},"en":{"n1":"Tour","n2":"Tasting","n3":"Shop","n4":"Access","name_sub":"Sake brewery in Ujiie, Tochigi","lead":"A small family sake brewery in Ujiie, Tochigi.<br> Come for a <u>brewery tour</u> or visit the <u>shop</u>.","s_open":"Open now (until 17:00)","s_shut":"Closed for today","s_rest":"Closed today","s_wait":"Opens at 10:00 today","copy":"Brewed in <u>winter</u>.<br> Made by one <u>family</u>.<br> Local sake from Ujiie.","t_h":"Brewery tour","t_lead":"A member of the family shows you around the brewing hall, the koji room (from outside) and the storage tanks, and the tour ends with a tasting in the shop.","t1_l":"Duration","t1_p":"about","t1_u":"min","t1_n":"30 min tour + 10 min tasting","t2_l":"Price","t2_u":"per person","t2_n":"Includes a tasting of three sakes. Free for under-20s (no tasting).","t3_l":"Group size","t3_p":"up to","t3_u":"people","t3_n":"Please ask us about groups of nine or more.","t4_l":"Start times","t4_n":"No tours on Wednesdays or over New Year.","rs_h":"Booking","rs_d":"Please book by phone by 17:00 the day before. Tell us the date, the time and the number of people. We can manage simple English.","en_h":"Languages","en_d":"The tour is given in Japanese. We hand out a printed guide in English, Chinese or Korean, and there is an English audio guide you can play on your phone.","se_h":"Brewing season","se_lead":"We brew only in the cold months, from November to March. What you see on the tour depends on when you come.","w_h":"Winter (Nov–Mar)","w_tag":"Brewing","w1":"Steam rising from freshly steamed rice (10:30 tour)","w2":"The mash bubbling in the tanks","w3":"Freshly pressed sake (from late December)","w_n":"The work changes from day to day. Visitors cannot enter the koji room.","o_h":"Spring to autumn (Apr–Oct)","o_tag":"No brewing","o1":"The brewing tools and the inside of an empty tank","o2":"The cellar where the sake rests","o3":"Bottling and labelling (on working days)","o_n":"The brewery stays cool in summer, at around 15°C.","m_h":"How sake is made","m1":"Wash and steam the rice","m1_d":"The polished rice is washed, soaked and steamed in a large steamer called a koshiki. It is the first job of the morning.","m1_t":"See it on the 10:30 winter tour","m2":"Make the koji","m2_d":"Koji mould is sprinkled over the steamed rice, which spends two days in the warm koji room. Koji turns the starch in the rice into sugar.","m2_t":"Viewed through the window","m3":"Build the mash","m3_d":"Koji, steamed rice, water and yeast go into the tank. The mash is built up in three stages and ferments for three to four weeks.","m3_t":"See it on winter tours","m4":"Press","m4_d":"The finished mash is pressed to separate the sake from the lees. We also make a small amount from only the drops that fall from hanging cloth bags.","m4_t":"Late December to March","ta_h":"Tasting","ta_lead":"Compare the season's sakes at the shop counter. No booking is needed for a tasting on its own.","ta1":"Flight of three","ta1_d":"Choose from five or six sakes. About 30 ml each.","ta2":"Amazake (non-alcoholic)","ta2_d":"Made only from rice and koji, with no added sugar. Served hot or cold.","ta3":"Brewing water","free":"Free","ta3_d":"The well water we brew with.","ta_w":"We cannot serve alcohol to anyone under 20, or to anyone driving a car, motorbike or bicycle.","ru_h":"Before you visit","r1":"No natto on the day","r1_d":"Natto bacteria are very strong and can ruin the koji. Please skip natto at breakfast.","r2":"No perfume, please","r2_d":"Please also avoid strongly scented hair products and hand cream. They mask the aroma of the sake.","r3":"Dress warmly, wear flat shoes","r3_d":"In winter the brewery is around 5°C inside, and the tour uses steep stairs. If stairs are difficult, we can show you the ground floor only.","r4":"Photos in set places","r4_d":"Feel free to take photos in the shop and outside. Inside the brewery, please shoot only where your guide says it is fine.","sp_h":"Brewery shop","sp_lead":"Everything we brew is sold here at the brewery.","p1":"Shizuku Junmai","p1_s":"Everyday sake with a full rice flavour","p1_t":"Classic","p1_d":"Good chilled or warm. 15% alcohol.","p2":"Shizuku Junmai Ginjo","p2_s":"Fruity aroma, light on the palate","p2_t":"Good as a gift","p2_d":"Best served chilled. 15% alcohol.","p3":"Shizuku Shiboritate Nama Genshu","p3_s":"Bottled straight from the press, winter only","p3_t":"Dec–Mar","p3_d":"Unpasteurised, so it must be kept refrigerated. 17% alcohol.","p4":"Shizuku Amazake","p4_s":"Gently sweet, just rice and koji","p4_t":"0% alcohol","p4_d":"Fine for children and for drivers.","mt1":"Aroma","mt2":"Dryness","mt3":"Body","mt4":"Sweetness","sh1":"Shipping","sh1_d":"We ship within Japan by courier (from ¥1,100 per address); unpasteurised sake goes refrigerated. We do not ship overseas.","sh2":"Tax-free","sh2_d":"We are not a tax-free shop. All prices include tax.","sh3":"Taking sake on a flight","sh3_d":"Liquids over 100 ml cannot go in carry-on bags on international flights, so pack the bottles in your checked luggage. We wrap each bottle to protect it. Check your home country's allowance for how much you can bring back.","sh4":"Payment","sh4_d":"Cash, credit cards (Visa, Mastercard, JCB, American Express), transport IC cards such as Suica, and PayPay","ac_h":"Hours and access","a1":"Shop","a2":"Closed","a2_v":"Wednesdays, 31 Dec – 3 Jan","a3":"Tours","a3_v":"10:30 and 14:00 (book by 17:00 the day before)","a4":"By train","a4_v":"About 20 minutes on foot or 5 minutes by taxi from Ujiie Station (JR Utsunomiya Line). There is a taxi stand in front of the station.","a5":"From Tokyo","a5_v":"About 50 minutes by Tohoku Shinkansen from Tokyo Station to Utsunomiya, then about 20 minutes on the Utsunomiya Line to Ujiie.","a6":"Car and parking","a6_v":"About 25 minutes from the Yaita exit on the Tohoku Expressway. Free parking for eight cars. Drivers cannot take part in tastings.","a7":"Phone","a7_v":"+81 28X-XXX-XXXX (not a real number)","a8":"Address","a8_v":"Ujiie, Sakura, Tochigi (not a real address)","bt_copy":"Book your brewery tour by phone<br> by <u>17:00 the day before</u>.","demo":"Sample","foot":"This is a sample multilingual page made by yama × yama. “Shizuku Shuzo” is a fictional business and has no connection with any real one. All prices, phone numbers and addresses are fictional too."},"zh-Hant":{"n1":"酒藏參觀","n2":"試飲","n3":"直賣所","n4":"交通","name_sub":"雫酒造","lead":"位於栃木縣氏家的小酒藏。<br>提供<u>酒藏參觀</u>，也設有<u>直賣所</u>。","s_open":"營業中（至17:00）","s_shut":"今日已打烊","s_rest":"今日公休","s_wait":"今日10:00開始營業","copy":"<u>冬天</u>釀造，<br><u>一家人</u>親手做，<br>氏家的在地清酒。","t_h":"酒藏參觀","t_lead":"由酒藏的家人帶您參觀釀造區、麴室外與儲酒槽，最後在直賣所試飲。","t1_l":"所需時間","t1_p":"約","t1_u":"分鐘","t1_n":"參觀30分鐘＋試飲10分鐘","t2_l":"費用","t2_u":"（每人）","t2_n":"含3款試飲。未滿20歲免費（不可試飲）。","t3_l":"每場人數","t3_p":"最多","t3_u":"位","t3_n":"9位以上請先洽詢。","t4_l":"開始時間","t4_n":"週三及年底年初休息。","rs_h":"預約","rs_d":"請在前一天17:00前來電預約，並告知日期、場次與人數。可用簡單的英語溝通。","en_h":"外語導覽","en_d":"導覽以日語進行。我們會提供中文、英文、韓文的說明單；英文另有可用手機收聽的語音導覽。","se_h":"釀酒的季節","se_lead":"我們只在寒冷的11月到3月釀酒。參觀時能看到的內容，會隨季節不同。","w_h":"冬季（11月～3月）","w_tag":"釀造期","w1":"蒸米時升起的蒸氣（10:30場次）","w2":"在酒槽裡冒泡發酵的酒醪","w3":"剛榨好的新酒（12月下旬起）","w_n":"每天的作業內容不同。麴室內不開放進入。","o_h":"春季到秋季（4月～10月）","o_tag":"停止釀造","o1":"釀酒用的工具與空酒槽內部","o2":"讓酒熟成的儲酒庫","o3":"裝瓶與貼標（有作業的日子）","o_n":"酒藏內夏天也很涼爽，約15℃。","m_h":"清酒的釀造過程","m1":"洗米、蒸米","m1_d":"把精磨過的米洗淨、浸水，再用名為「甑」的大蒸籠蒸熟。這是每天早上的第一件工作。","m1_t":"冬季10:30場次可看到","m2":"製麴","m2_d":"在蒸好的米上撒麴菌，放進溫暖的麴室，花兩天做成米麴。米麴會把米的澱粉轉化為糖。","m2_t":"從窗外參觀麴室","m3":"釀製酒醪","m3_d":"把米麴、蒸米、水和酵母放入酒槽，分三次加料，發酵三到四週。","m3_t":"冬季參觀可看到","m4":"榨酒","m4_d":"發酵完成的酒醪經過壓榨，分成清酒與酒粕。我們也少量製作只收集布袋自然滴落酒液的「雫酒」。","m4_t":"12月下旬至3月","ta_h":"試飲","ta_lead":"在直賣所的櫃檯可以品飲比較當季的酒。只試飲的話不需預約。","ta1":"3款品飲組","ta1_d":"可從5～6款中挑選，每杯約30ml。","ta2":"甘酒（無酒精）","ta2_d":"只用米和米麴製作，不加糖。有熱的和冰的。","ta3":"釀酒用水","free":"免費","ta3_d":"釀酒用的井水。","ta_w":"未滿20歲者，以及開車、騎機車或自行車的人，不能試飲酒類。","ru_h":"參觀須知","r1":"當天請不要吃納豆","r1_d":"納豆菌非常強，一旦沾到米麴就無法釀酒。早餐請避免吃納豆。","r2":"請不要噴香水","r2_d":"香味強烈的髮品、護手霜也請避免，否則會聞不出酒香。","r3":"請穿保暖衣物與好走的鞋","r3_d":"冬天酒藏內約5℃，途中需上下陡峭的樓梯。不方便爬樓梯的話，可只參觀一樓。","r4":"請在指定地點拍照","r4_d":"直賣所和酒藏外觀可自由拍照。酒藏內請在導覽人員告知的地點拍攝。","sp_h":"直賣所","sp_lead":"酒藏釀的酒，在直賣所都買得到。","p1":"雫 純米","p1_s":"帶有米香甘味的日常酒","p1_t":"經典款","p1_d":"冰飲、溫熱都好喝。酒精15%。","p2":"雫 純米吟釀","p2_s":"帶果香，口感輕盈","p2_t":"適合送禮","p2_d":"建議冰飲。酒精15%。","p3":"雫 新榨生原酒","p3_s":"榨完立刻裝瓶，冬季限定","p3_t":"12月～3月","p3_d":"未經加熱殺菌，需冷藏保存。酒精17%。","p4":"雫 甘酒","p4_s":"只用米與米麴，甜味溫和","p4_t":"無酒精","p4_d":"小朋友和開車的人也能喝。","mt1":"香氣","mt2":"辛口度","mt3":"醇厚度","mt4":"甜度","sh1":"配送","sh1_d":"可用宅配寄送至日本國內（每處¥1,100起），生原酒以冷藏寄送。不提供海外配送。","sh2":"免稅","sh2_d":"本店不提供免稅服務。標示價格皆為含稅價。","sh3":"搭機帶回時","sh3_d":"國際線無法將超過100ml的液體帶上機，請把酒放進託運行李。我們會一瓶一瓶包好以防破損。可帶回的數量請確認入境地的規定。","sh4":"付款方式","sh4_d":"現金、信用卡（Visa、Mastercard、JCB、American Express）、交通IC卡（Suica等）、PayPay","ac_h":"營業時間與交通","a1":"直賣所","a2":"公休日","a2_v":"週三、12月31日～1月3日","a3":"酒藏參觀","a3_v":"10:30／14:00（請於前一天17:00前預約）","a4":"電車","a4_v":"從JR宇都宮線氏家站步行約20分鐘，搭計程車約5分鐘。站前有計程車招呼站。","a5":"從東京出發","a5_v":"從東京站搭東北新幹線到宇都宮站約50分鐘，轉乘宇都宮線到氏家站約20分鐘。","a6":"開車與停車場","a6_v":"從東北自動車道矢板交流道約25分鐘。停車場可停8輛（免費）。開車者不能試飲。","a7":"電話","a7_v":"+81 28X-XXX-XXXX（此為虛構號碼）","a8":"地址","a8_v":"栃木縣櫻市氏家（此為虛構地址）","bt_copy":"酒藏參觀請於<u>前一天17:00</u>前<br>來電預約。","demo":"範例","foot":"這是 yama × yama. 製作的多語言網頁範例。「雫酒造」是虛構的店家，與實際存在的店家無關。價格、電話號碼與地址也都是虛構的。"},"zh-Hans":{"n1":"酒藏参观","n2":"试饮","n3":"直销店","n4":"交通","name_sub":"雫酒造","lead":"位于栃木县氏家的小酒藏。<br>可以<u>参观酒藏</u>，也设有<u>直销店</u>。","s_open":"营业中（至17:00）","s_shut":"今日已结束营业","s_rest":"今日休息","s_wait":"今日10:00开始营业","copy":"<u>冬天</u>酿造，<br><u>一家人</u>亲手做，<br>氏家的本地清酒。","t_h":"酒藏参观","t_lead":"由酒藏的家人带您参观酿造区、曲室外与储酒罐，最后在直销店试饮。","t1_l":"所需时间","t1_p":"约","t1_u":"分钟","t1_n":"参观30分钟＋试饮10分钟","t2_l":"费用","t2_u":"（每人）","t2_n":"含3款试饮。未满20岁免费（不可试饮）。","t3_l":"每场人数","t3_p":"最多","t3_u":"位","t3_n":"9位以上请先咨询。","t4_l":"开始时间","t4_n":"周三及年底年初休息。","rs_h":"预约","rs_d":"请在前一天17:00前来电预约，并告知日期、场次与人数。可用简单的英语沟通。","en_h":"外语导览","en_d":"讲解以日语进行。我们会提供中文、英文、韩文的说明单；英文另有可用手机收听的语音导览。","se_h":"酿酒的季节","se_lead":"我们只在寒冷的11月到3月酿酒。参观时能看到的内容，会随季节不同。","w_h":"冬季（11月～3月）","w_tag":"酿造期","w1":"蒸米时升起的蒸汽（10:30场次）","w2":"在酒罐里冒泡发酵的酒醪","w3":"刚榨好的新酒（12月下旬起）","w_n":"每天的作业内容不同。曲室内不开放进入。","o_h":"春季到秋季（4月～10月）","o_tag":"停止酿造","o1":"酿酒用的工具与空酒罐内部","o2":"让酒熟成的储酒库","o3":"装瓶与贴标（有作业的日子）","o_n":"酒藏内夏天也很凉爽，约15℃。","m_h":"清酒的酿造过程","m1":"洗米、蒸米","m1_d":"把精磨过的米洗净、浸水，再用名为“甑”的大蒸笼蒸熟。这是每天早上的第一件工作。","m1_t":"冬季10:30场次可看到","m2":"制曲","m2_d":"在蒸好的米上撒曲菌，放进温暖的曲室，花两天做成米曲。米曲会把米的淀粉转化为糖。","m2_t":"从窗外参观曲室","m3":"酿制酒醪","m3_d":"把米曲、蒸米、水和酵母放入酒罐，分三次加料，发酵三到四周。","m3_t":"冬季参观可看到","m4":"榨酒","m4_d":"发酵完成的酒醪经过压榨，分成清酒与酒粕。我们也少量制作只收集布袋自然滴落酒液的“雫酒”。","m4_t":"12月下旬至3月","ta_h":"试饮","ta_lead":"在直销店的柜台可以品饮比较当季的酒。只试饮的话不需预约。","ta1":"3款品饮组","ta1_d":"可从5～6款中挑选，每杯约30ml。","ta2":"甘酒（无酒精）","ta2_d":"只用米和米曲制作，不加糖。有热的和冰的。","ta3":"酿酒用水","free":"免费","ta3_d":"酿酒用的井水。","ta_w":"未满20岁者，以及开车、骑摩托车或自行车的人，不能试饮酒类。","ru_h":"参观须知","r1":"当天请不要吃纳豆","r1_d":"纳豆菌非常强，一旦沾到米曲就无法酿酒。早餐请避免吃纳豆。","r2":"请不要喷香水","r2_d":"香味强烈的发品、护手霜也请避免，否则会闻不出酒香。","r3":"请穿保暖衣物与好走的鞋","r3_d":"冬天酒藏内约5℃，途中需上下陡峭的楼梯。不方便爬楼梯的话，可只参观一楼。","r4":"请在指定地点拍照","r4_d":"直销店和酒藏外观可自由拍照。酒藏内请在讲解人员告知的地点拍摄。","sp_h":"直销店","sp_lead":"酒藏酿的酒，在直销店都买得到。","p1":"雫 纯米","p1_s":"带有米香甘味的日常酒","p1_t":"经典款","p1_d":"冰饮、温热都好喝。酒精15%。","p2":"雫 纯米吟酿","p2_s":"带果香，口感轻盈","p2_t":"适合送礼","p2_d":"建议冰饮。酒精15%。","p3":"雫 新榨生原酒","p3_s":"榨完立刻装瓶，冬季限定","p3_t":"12月～3月","p3_d":"未经加热杀菌，需冷藏保存。酒精17%。","p4":"雫 甘酒","p4_s":"只用米与米曲，甜味温和","p4_t":"无酒精","p4_d":"小朋友和开车的人也能喝。","mt1":"香气","mt2":"辛口度","mt3":"醇厚度","mt4":"甜度","sh1":"配送","sh1_d":"可用快递寄送至日本国内（每处¥1,100起），生原酒以冷藏寄送。不提供海外配送。","sh2":"免税","sh2_d":"本店不提供免税服务。标示价格均为含税价。","sh3":"乘机带回时","sh3_d":"国际航班不能将超过100ml的液体带上飞机，请把酒放进托运行李。我们会一瓶一瓶包好以防破损。可带回的数量请确认入境地的规定。","sh4":"支付方式","sh4_d":"现金、信用卡（Visa、Mastercard、JCB、American Express）、交通IC卡（Suica等）、PayPay","ac_h":"营业时间与交通","a1":"直销店","a2":"休息日","a2_v":"周三、12月31日～1月3日","a3":"酒藏参观","a3_v":"10:30／14:00（请于前一天17:00前预约）","a4":"电车","a4_v":"从JR宇都宫线氏家站步行约20分钟，乘出租车约5分钟。站前有出租车候车处。","a5":"从东京出发","a5_v":"从东京站乘东北新干线到宇都宫站约50分钟，换乘宇都宫线到氏家站约20分钟。","a6":"开车与停车场","a6_v":"从东北高速公路矢板出口约25分钟。停车场可停8辆（免费）。开车者不能试饮。","a7":"电话","a7_v":"+81 28X-XXX-XXXX（此为虚构号码）","a8":"地址","a8_v":"栃木县樱市氏家（此为虚构地址）","bt_copy":"酒藏参观请于<u>前一天17:00</u>前<br>来电预约。","demo":"示例","foot":"这是 yama × yama. 制作的多语言网页示例。“雫酒造”是虚构的店铺，与真实存在的店铺无关。价格、电话号码与地址也都是虚构的。"},"ko":{"n1":"견학","n2":"시음","n3":"직판장","n4":"오시는 길","name_sub":"시즈쿠 주조","lead":"도치기현 우지이에의 작은 양조장입니다.<br> <u>양조장 견학</u>과 <u>직판장</u>을 운영합니다.","s_open":"영업 중 (17:00까지)","s_shut":"오늘 영업은 종료되었습니다","s_rest":"오늘은 휴무일입니다","s_wait":"오늘은 10:00부터 영업합니다","copy":"<u>겨울</u>에 빚습니다.<br> <u>가족</u>이 함께 만듭니다.<br> 우지이에의 지역 술입니다.","t_h":"양조장 견학","t_lead":"양조장 가족이 직접 안내해 드립니다. 양조실, 누룩방 앞, 저장 탱크를 돌아보고 마지막에 직판장에서 시음합니다.","t1_l":"소요 시간","t1_p":"약","t1_u":"분","t1_n":"견학 30분 + 시음 10분","t2_l":"요금","t2_u":"(1인)","t2_n":"3종 시음 포함. 20세 미만은 무료입니다(시음 불가).","t3_l":"1회 인원","t3_p":"최대","t3_u":"명","t3_n":"9명 이상은 미리 문의해 주세요.","t4_l":"시작 시간","t4_n":"수요일과 연말연시는 쉽니다.","rs_h":"예약","rs_d":"전날 17:00까지 전화로 예약해 주세요. 희망 날짜와 시간, 인원을 알려 주세요. 간단한 영어는 통합니다.","en_h":"외국어 안내","en_d":"안내는 일본어로 진행합니다. 한국어·영어·중국어 설명서를 드리며, 영어는 스마트폰으로 듣는 음성 안내도 있습니다.","se_h":"술 빚는 시기","se_lead":"술은 추운 11월부터 3월까지만 빚습니다. 시기에 따라 견학에서 볼 수 있는 것이 달라집니다.","w_h":"겨울 (11월~3월)","w_tag":"양조 기간","w1":"갓 찐 쌀에서 피어오르는 김 (10:30 회차)","w2":"탱크 안에서 거품을 내며 발효하는 술덧","w3":"갓 짠 술 (12월 하순부터)","w_n":"작업은 날마다 다릅니다. 누룩방 안에는 들어갈 수 없습니다.","o_h":"봄~가을 (4월~10월)","o_tag":"양조 휴지기","o1":"양조 도구와 빈 탱크 내부","o2":"술을 숙성시키는 저장고","o3":"병입과 라벨 작업 (작업이 있는 날)","o_n":"양조장 안은 여름에도 15℃ 정도로 서늘합니다.","m_h":"술이 만들어지기까지","m1":"쌀을 씻고 찝니다","m1_d":"깎은 쌀을 씻어 물에 불린 뒤, '고시키'라는 큰 찜통에 찝니다. 아침에 가장 먼저 하는 일입니다.","m1_t":"겨울 10:30 회차에서 볼 수 있습니다","m2":"누룩을 만듭니다","m2_d":"찐 쌀에 누룩곰팡이를 뿌려 따뜻한 누룩방에서 이틀 동안 누룩으로 만듭니다. 누룩은 쌀의 전분을 당으로 바꿉니다.","m2_t":"누룩방은 창밖에서 봅니다","m3":"술덧을 담급니다","m3_d":"누룩, 찐 쌀, 물, 효모를 탱크에 넣습니다. 세 번에 나누어 양을 늘리고 3~4주 동안 발효시킵니다.","m3_t":"겨울 견학에서 볼 수 있습니다","m4":"술을 짭니다","m4_d":"발효가 끝난 술덧을 짜서 술과 술지게미로 나눕니다. 천 주머니에서 떨어지는 방울만 모은 술도 조금 만듭니다.","m4_t":"12월 하순부터 3월까지","ta_h":"시음","ta_lead":"직판장 카운터에서 그 시기의 술을 비교 시음할 수 있습니다. 시음만 하실 때는 예약이 필요 없습니다.","ta1":"비교 시음 3종","ta1_d":"5~6종 중에서 고를 수 있습니다. 한 잔은 약 30ml입니다.","ta2":"아마자케 (무알코올)","ta2_d":"쌀과 누룩만으로 만들고 설탕은 넣지 않습니다. 따뜻한 것과 차가운 것이 있습니다.","ta3":"양조용 물","free":"무료","ta3_d":"술을 빚을 때 쓰는 우물물입니다.","ta_w":"20세 미만인 분과 자동차·오토바이·자전거를 운전하시는 분은 술을 시음하실 수 없습니다.","ru_h":"견학 시 지켜 주실 것","r1":"당일에는 낫토를 드시지 마세요","r1_d":"낫토균은 매우 강해서 누룩에 옮으면 술을 빚을 수 없게 됩니다. 아침 식사 때 낫토는 피해 주세요.","r2":"향수는 삼가 주세요","r2_d":"향이 강한 헤어 제품이나 핸드크림도 피해 주세요. 술의 향을 느낄 수 없게 됩니다.","r3":"따뜻한 옷과 편한 신발로 오세요","r3_d":"겨울철 양조장 안은 5℃ 정도이며, 가파른 계단을 오르내립니다. 계단이 어려우신 분은 1층만 안내해 드릴 수 있습니다.","r4":"사진은 정해진 곳에서","r4_d":"직판장과 양조장 외관은 자유롭게 촬영하실 수 있습니다. 양조장 안에서는 안내자가 알려 드리는 곳에서만 찍어 주세요.","sp_h":"직판장","sp_lead":"양조장에서 빚은 술은 모두 직판장에서 살 수 있습니다.","p1":"시즈쿠 준마이","p1_s":"쌀의 감칠맛이 있는 평소의 술","p1_t":"대표 상품","p1_d":"차게도, 데워서도 맛있습니다. 알코올 15%.","p2":"시즈쿠 준마이 긴조","p2_s":"과일 같은 향과 가벼운 맛","p2_t":"선물용으로","p2_d":"차게 해서 드세요. 알코올 15%.","p3":"시즈쿠 시보리타테 생원주","p3_s":"짜자마자 병에 담은 겨울 한정 술","p3_t":"12월~3월","p3_d":"열처리를 하지 않아 냉장 보관이 필요합니다. 알코올 17%.","p4":"시즈쿠 아마자케","p4_s":"쌀과 누룩만으로 낸 부드러운 단맛","p4_t":"알코올 0%","p4_d":"어린이나 운전하시는 분도 드실 수 있습니다.","mt1":"향","mt2":"드라이함","mt3":"바디감","mt4":"단맛","sh1":"배송","sh1_d":"일본 국내는 택배로 보내 드립니다(한 곳당 ¥1,100부터). 생원주는 냉장 택배입니다. 해외 배송은 하지 않습니다.","sh2":"면세","sh2_d":"면세 수속은 하지 않습니다. 가격은 모두 세금 포함입니다.","sh3":"비행기로 가져가실 때","sh3_d":"국제선 기내에는 100ml를 넘는 액체를 들고 탈 수 없으니, 술은 위탁 수하물에 넣어 주세요. 깨지지 않도록 한 병씩 포장해 드립니다. 가져갈 수 있는 양은 귀국하시는 나라의 규정을 확인해 주세요.","sh4":"결제","sh4_d":"현금, 신용카드(Visa, Mastercard, JCB, American Express), 교통계 IC카드(Suica 등), PayPay","ac_h":"영업시간과 오시는 길","a1":"직판장","a2":"휴무일","a2_v":"수요일, 12월 31일~1월 3일","a3":"견학","a3_v":"10:30 / 14:00 (전날 17:00까지 예약)","a4":"전철","a4_v":"JR 우쓰노미야선 우지이에역에서 걸어서 약 20분, 택시로 약 5분입니다. 역 앞에 택시 승강장이 있습니다.","a5":"도쿄에서","a5_v":"도쿄역에서 도호쿠 신칸센으로 우쓰노미야역까지 약 50분, 우쓰노미야선으로 갈아타고 우지이에역까지 약 20분입니다.","a6":"자동차·주차장","a6_v":"도호쿠 자동차도 야이타 IC에서 약 25분. 주차장 8대(무료). 운전하시는 분은 시음하실 수 없습니다.","a7":"전화","a7_v":"+81 28X-XXX-XXXX (가상의 번호입니다)","a8":"주소","a8_v":"도치기현 사쿠라시 우지이에 (가상의 주소입니다)","bt_copy":"양조장 견학은 <u>전날 17:00</u>까지<br> 전화로 예약해 주세요.","demo":"견본","foot":"이 페이지는 yama × yama.가 만든 다국어 페이지 견본입니다. '시즈쿠 주조'는 가상의 가게이며 실제 가게와는 관계가 없습니다. 요금, 전화번호, 주소도 모두 가상입니다."}};
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,md:(+p.month)+"-"+(+p.day),m:(+p.hour)*60+(+p.minute)};
+}
+function state(){
+  const n=now();
+  if(SHOP.rest.includes(n.wd)||SHOP.days.includes(n.md)) return "rest";
+  if(n.m<SHOP.open) return "wait";
+  return n.m<SHOP.close ? "open" : "shut";
+}
+function apply(code){
+  const t=T[code]||T.ja;
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  document.querySelectorAll("[data-kh]").forEach(n=>{ const v=t[n.dataset.kh]; if(v!=null) n.innerHTML=v; });
+  document.querySelectorAll("[data-k-aria]").forEach(n=>{ const v=t[n.dataset.kAria]; if(v!=null) n.setAttribute("aria-label",v); });
+  const s=state(); document.querySelectorAll(".now").forEach(n=>{ n.dataset.s=s; n.querySelector(".now-t").textContent=t[{open:"s_open",shut:"s_shut",rest:"s_rest",wait:"s_wait"}[s]]; });
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  if(fr){ const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); } }
+  document.documentElement.lang=code;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem(SHOP.key+"-lang",code); }catch(e){}
+  if(window.onLang) window.onLang(code);
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem(SHOP.key+"-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+const lb=document.getElementById("lb");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+apply(firstLang());
+
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+document.querySelectorAll(".rv,.tl").forEach(n=>io.observe(n));
+
+/* スクロール連動：data-sp の要素に、進み具合 --p（0〜1）を入れる */
+const SP=[...document.querySelectorAll("[data-sp]")];
+const fv=document.getElementById("fv"), fvtop=document.getElementById("fvtop"), hd=document.getElementById("hd"), next2=document.getElementById("next2"), tour=document.getElementById("tour");
+function tick(){
+  const vh=innerHeight;
+  for(const n of SP){ const r=n.getBoundingClientRect(); const mode=n.dataset.sp;
+    let p = mode==="pin" ? (-r.top)/(r.height-vh) : (vh-r.top)/(vh+r.height);
+    n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+}
+/* ヘッダー：写真の上では白い文字、白い地に入ると白い帯 */
+function head(){
+  let on;
+  if(REDUCE){ on=fvtop.getBoundingClientRect().bottom<60; }
+  else{ const r=fv.getBoundingClientRect(); on=(-r.top)/(r.height-innerHeight)>.69; }
+  hd.classList.toggle("on",on);
+}
+/* 最初の画面が白くなったあと、言葉と帯のすぐ下に次の節を寄せる */
+function fit(){
+  const vh=innerHeight, st=getComputedStyle(fv.querySelector(".fv-stage"));
+  const nt=parseFloat(st.getPropertyValue("--nt"))/100*vh;
+  const ov=Math.max(0,Math.min(vh*.6, vh-(nt+next2.offsetHeight)-Math.min(56,vh*.07)));
+  tour.style.marginTop=(-Math.round(ov))+"px";
+}
+if(!REDUCE){
+  let q=false;
+  addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); head(); }); } },{passive:true});
+  addEventListener("resize",()=>{ fit(); tick(); head(); });
+  window.onLang=()=>{ fit(); tick(); };
+  addEventListener("load",()=>{ fit(); tick(); });
+  fit(); tick();
+}else{
+  addEventListener("scroll",head,{passive:true});
+}
+head();
+</script>
+</body>
+</html>
