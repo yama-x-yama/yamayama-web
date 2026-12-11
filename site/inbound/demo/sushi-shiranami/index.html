@@ -86,7 +86,7 @@ html[lang="en"] .body,html[lang="ko"] .body{margin-top:26px;max-width:none}
 .flow .ttl{position:absolute;top:78px;left:clamp(24px,5vw,72px);display:flex;align-items:baseline;gap:18px}
 .flow .ttl b{font:300 clamp(34px,4vw,54px)/1 var(--big)}
 .flow .ttl span{font-size:13px;letter-spacing:.2em;color:#cfcfcf}
-.rail{display:flex;gap:6vw;padding-inline:8vw;will-change:transform;transform:translateX(calc(var(--p,0) * -1 * (100% - 100vw)))}
+.rail{display:flex;width:max-content;gap:6vw;padding-inline:8vw;will-change:transform;transform:translateX(calc(var(--p,0) * -1 * (100% - 100vw)))}
 .step{flex:0 0 min(430px,74vw);display:grid;gap:18px;align-content:start}
 .step .ph{aspect-ratio:3/2;overflow:hidden;background:#161616}
 .step .ph img{width:100%;height:100%;object-fit:cover}
@@ -147,14 +147,14 @@ html[lang="en"] .step .ph.none span,html[lang="ko"] .step .ph.none span{writing-
   .rv{opacity:0;transform:translateY(26px);filter:blur(5px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1.2s ease;transition-delay:var(--d,0s)}
   .rv.in{opacity:1;transform:none;filter:none}
   .big.rv{transform:translateX(-40px);letter-spacing:.12em;transition:opacity 1.4s ease,transform 1.6s cubic-bezier(.2,.7,.2,1),letter-spacing 1.8s cubic-bezier(.2,.7,.2,1),filter 1.2s}
-  .big.rv.in{letter-spacing:-.01em}
+  .big.rv.in{transform:none;letter-spacing:-.01em}
   .vhead.rv{transform:none;clip-path:inset(0 0 100% 0);transition:clip-path 1.8s cubic-bezier(.7,0,.2,1) .3s,opacity .6s}
   .vhead.rv.in{clip-path:inset(0)}
   .step .ph img{transform:scale(calc(1.25 - var(--p,0) * .25))}
 }
 @media (prefers-reduced-motion:reduce){
   .flow{height:auto}.flow .pin{position:static;height:auto;padding:110px 0 70px}
-  .rail{transform:none;overflow-x:auto;padding-bottom:20px}
+  .rail{width:auto;transform:none;overflow-x:auto;padding-bottom:20px}
   .prog{display:none}
   .rv{opacity:0;transition:opacity .6s}.rv.in{opacity:1}
   html{scroll-behavior:auto}
@@ -193,6 +193,7 @@ html[lang="en"] .step .ph.none span,html[lang="ko"] .step .ph.none span{writing-
   .dock{gap:16px;padding:0 18px;height:48px;bottom:12px}
   .dock b{font-size:15px;letter-spacing:.2em}
 }
+@media (prefers-reduced-motion:reduce){.flow{height:auto}}
 </style>
 </head>
 <body>

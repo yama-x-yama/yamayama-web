@@ -277,35 +277,32 @@ html:not([lang="ja"]) .pill{padding:4px 20px;font:500 12.5px/1.6 var(--gt);lette
   .js .art.in b{animation:pop .5s both}
   .js .art.in b:nth-child(2){animation-delay:.12s}.js .art.in b:nth-child(3){animation-delay:.24s}.js .art.in b:nth-child(4){animation-delay:.36s}
 
-  /* 品書き：画面に留まり、スクロールで分類が進む */
-  .pinwrap:not(.nopin){height:calc(100svh + 270vh);margin-top:-84px}
-  .pinwrap:not(.nopin) .pin{position:sticky;top:0;display:flex;flex-direction:column;height:100svh;padding-top:84px;overflow:clip;border-bottom:2px solid var(--bg)}
+  /* 品書き：分類のタブを押す／左右にスワイプで切り替える（画面には留めない）。選んだ分類だけを出す */
+  .pinwrap:not(.nopin) .pin{overflow:clip}
   .pinwrap:not(.nopin) .tabs{position:relative;flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:2px solid var(--bg)}
   .tabs button{padding:12px 6px;border:0;border-left:2px solid var(--bg);background:none;color:var(--bg);cursor:pointer;font:500 12.5px/1.35 var(--gt);letter-spacing:.06em;transition:background .35s,color .35s}
   .tabs button:first-child{border-left:0}
-  .tabs button[aria-current="true"]{background:var(--bg);color:var(--red)}
-  .tabs .line{position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--ye);transform:scaleX(var(--p,0));transform-origin:0 50%;pointer-events:none}
-  .pinwrap:not(.nopin) .cats{position:relative;flex:1;min-height:0}
-  .pinwrap:not(.nopin) .cat{position:absolute;inset:0;border-bottom:0;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
-  .pinwrap:not(.nopin) .cat.on{opacity:1;visibility:visible;transition:opacity .4s ease}
-  .pinwrap.measure:not(.nopin) .cat{inset:0 0 auto 0}
+  .tabs button[aria-selected="true"]{background:var(--bg);color:var(--red)}
+  .tabs .line{position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--ye);transform:scaleX(var(--p,0));transform-origin:0 50%;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .pinwrap:not(.nopin) .cats{position:relative;touch-action:pan-y}
+  .pinwrap:not(.nopin) .cat:not(.on){display:none}
   .pinwrap:not(.nopin) .cc{padding-block:22px}
   .pinwrap:not(.nopin) .cat-l>*{opacity:0;transform:translateY(26px);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
-  .pinwrap:not(.nopin) .cat.on .cat-l>*{opacity:1;transform:none}
-  .pinwrap:not(.nopin) .cat.on .cat-l>*:nth-child(2){transition-delay:.07s}
-  .pinwrap:not(.nopin) .cat.on .cat-l>*:nth-child(3){transition-delay:.14s}
+  .pinwrap:not(.nopin) .cat.go .cat-l>*{opacity:1;transform:none}
+  .pinwrap:not(.nopin) .cat.go .cat-l>*:nth-child(2){transition-delay:.07s}
+  .pinwrap:not(.nopin) .cat.go .cat-l>*:nth-child(3){transition-delay:.14s}
   .pinwrap:not(.nopin) .dish{opacity:0;scale:.5;transition:opacity .4s,scale .7s cubic-bezier(.3,1.5,.5,1)}
-  .pinwrap:not(.nopin) .cat.on .dish{opacity:1;scale:1}
-  .dish img{rotate:calc(var(--p,0) * 320deg)}
+  .pinwrap:not(.nopin) .cat.go .dish{opacity:1;scale:1}
+  .dish img{rotate:calc(var(--p,0) * 320deg);transition:rotate .9s cubic-bezier(.2,.7,.2,1)}
   .pinwrap:not(.nopin) .slip{opacity:0}
-  .pinwrap:not(.nopin) .cat.on .slip{animation:pop .5s .3s both}
+  .pinwrap:not(.nopin) .cat.go .slip{animation:pop .5s .3s both}
   .pinwrap:not(.nopin) .pl li{opacity:0;transform:translateX(34px);transition:opacity .45s,transform .55s cubic-bezier(.2,.7,.2,1)}
-  .pinwrap:not(.nopin) .cat.on .pl li{opacity:1;transform:none}
-  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(2){transition-delay:.05s}
-  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(3){transition-delay:.1s}
-  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(4){transition-delay:.15s}
-  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(5){transition-delay:.2s}
-  .pinwrap:not(.nopin) .cat.on .pl li:nth-child(6){transition-delay:.25s}
+  .pinwrap:not(.nopin) .cat.go .pl li{opacity:1;transform:none}
+  .pinwrap:not(.nopin) .cat.go .pl li:nth-child(2){transition-delay:.05s}
+  .pinwrap:not(.nopin) .cat.go .pl li:nth-child(3){transition-delay:.1s}
+  .pinwrap:not(.nopin) .cat.go .pl li:nth-child(4){transition-delay:.15s}
+  .pinwrap:not(.nopin) .cat.go .pl li:nth-child(5){transition-delay:.2s}
+  .pinwrap:not(.nopin) .cat.go .pl li:nth-child(6){transition-delay:.25s}
   .ring{animation:spin 28s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -344,8 +341,6 @@ html:not([lang="ja"]) .pill{padding:4px 20px;font:500 12.5px/1.6 var(--gt);lette
   .gbtn:hover{background:#000;color:var(--ye)}
 
   @media (max-width:760px){
-    .pinwrap:not(.nopin){margin-top:-64px}
-    .pinwrap:not(.nopin) .pin{padding-top:64px}
     .pinwrap:not(.nopin) .cat{grid-template-columns:minmax(0,1fr) 122px;grid-template-rows:auto minmax(0,1fr);align-content:start}
     .pinwrap:not(.nopin) .cat-l{grid-column:1;grid-row:1;align-items:flex-start;padding:12px 6px 10px 20px;text-align:left}
     .pinwrap:not(.nopin) .cat-l .no{font-size:32px}
@@ -356,8 +351,8 @@ html:not([lang="ja"]) .pill{padding:4px 20px;font:500 12.5px/1.6 var(--gt);lette
     .pinwrap:not(.nopin) .ring,.pinwrap:not(.nopin) .slip{display:none}
     .pinwrap:not(.nopin) .dish{inset:0}
     .pinwrap:not(.nopin) .dish.disc{font-size:52px}
-    .pinwrap:not(.nopin) .cat-r{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding:0 20px 66px;border-top:2px solid var(--bg);border-left:0}
-    .pinwrap:not(.nopin) .pl li{padding:clamp(7px,1.35svh,13px) 0}
+    .pinwrap:not(.nopin) .cat-r{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding:0 20px 26px;border-top:2px solid var(--bg);border-left:0}
+    .pinwrap:not(.nopin) .pl li{padding:11px 0}
     .pinwrap:not(.nopin) .pl li:first-child{border-top:0}
     .pinwrap:not(.nopin) .pl b,.pinwrap:not(.nopin) .pl i{font-size:14px}
     .pinwrap:not(.nopin) .pl span{font-size:11.5px;line-height:1.5}
@@ -494,9 +489,9 @@ html:not([lang="ja"]) .pill{padding:4px 20px;font:500 12.5px/1.6 var(--gt);lette
   </div></div>
   <div class="osh-hd"><h2 class="h2" data-k="os_h">品書き</h2><p data-k="os_note">価格は税込みです。そばは二八そば（そば粉8：小麦粉2）でお出しします。十割そば（そば粉のみ・1日20食）は＋200円、大盛りは＋300円です。</p></div>
 
-  <div class="pinwrap" data-sp="pin">
+  <div class="pinwrap">
     <div class="pin">
-      <div class="tabs" role="group" aria-label="Menu"><button type="button" data-k="c1" aria-current="true">冷たいそば</button><button type="button" data-k="c2">温かいそば</button><button type="button" data-k="c3">天ぷら・ご飯もの</button><button type="button" data-k="c4">飲みもの</button><i class="line"></i></div>
+      <div class="tabs" role="tablist" aria-label="Menu"><button type="button" role="tab" aria-selected="true" data-k="c1">冷たいそば</button><button type="button" role="tab" aria-selected="false" data-k="c2">温かいそば</button><button type="button" role="tab" aria-selected="false" data-k="c3">天ぷら・ご飯もの</button><button type="button" role="tab" aria-selected="false" data-k="c4">飲みもの</button><i class="line"></i></div>
       <div class="cats">
         <article class="cat on">
           <div class="cc cat-l"><span class="no">01</span><h3 data-k="c1">冷たいそば</h3><p data-k="c1_d">ざるに盛った冷たいそばを、つゆにつけて召し上がってください。</p></div>
@@ -716,22 +711,18 @@ function tick(){
   /* 画面に入ったものを順に出す */
   if(RV.length){ RV=RV.filter(n=>{ const r=n.getBoundingClientRect(); if(r.top<vh*.92 && r.bottom>-200){ n.classList.add("in"); return false; } return r.bottom>-200 ? true : (n.classList.add("in"),false); }); }
   if(REDUCE) return;
-  /* 品書き：進み具合から、いま見せる分類を決める */
-  if(PW){ const pinned=!PW.classList.contains("nopin"); const p=parseFloat(PW.style.getPropertyValue("--p"))||0;
-    const i=pinned ? Math.min(CATS.length-1,Math.floor(p*CATS.length)) : -1;
-    if(i!==cur){ cur=i; CATS.forEach((c,j)=>c.classList.toggle("on",i<0||j===i)); TABS.forEach((b,j)=>b.setAttribute("aria-current",String(j===i))); } }
   /* 弧に沿った欧文を、スクロールで動かす */
   if(ARC&&SOLD){ const p=parseFloat(SOLD.style.getPropertyValue("--p"))||0; ARC.setAttribute("startOffset",(2+p*30).toFixed(2)+"%"); }
 }
-/* 品書きが画面の高さに収まらないとき（小さい画面・長い言語）は、留めずに縦に並べる */
-function fit(){
-  if(REDUCE||!PW) return;
-  PW.classList.remove("nopin"); PW.classList.add("measure");
-  const h=PW.querySelector(".cats").clientHeight;
-  const over=CATS.some(c=>c.offsetHeight>h+1);
-  PW.classList.remove("measure"); PW.classList.toggle("nopin",over);
-  cur=-2; tick();
+/* 品書き：タブ／左右スワイプで分類を切り替える。先に .on で場所を取り、続けて .go で中身を順に出す */
+function showCat(i){
+  if(REDUCE||!PW||i===cur||i<0||i>=CATS.length) return;
+  cur=i; CATS.forEach((c,j)=>{ c.classList.remove("go"); c.classList.toggle("on",j===i); });
+  void PW.offsetWidth; CATS[i].classList.add("go");
+  TABS.forEach((b,j)=>b.setAttribute("aria-selected",String(j===i)));
+  PW.style.setProperty("--p",((i+1)/CATS.length).toFixed(4));
 }
+function fit(){ if(REDUCE||!PW) return; const i=Math.max(0,cur); cur=-1; showCat(i); tick(); }
 window.onLang=()=>{ fit(); };
 apply(firstLang());
 if(!REDUCE){
@@ -739,8 +730,13 @@ if(!REDUCE){
   let rt=0; addEventListener("resize",()=>{ tick(); clearTimeout(rt); rt=setTimeout(fit,150); });
   addEventListener("load",fit);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
-  TABS.forEach((b,j)=>b.addEventListener("click",()=>{ if(PW.classList.contains("nopin")){ CATS[j].scrollIntoView({behavior:"smooth",block:"start"}); return; }
-    const r=PW.getBoundingClientRect(); scrollTo({top:scrollY+r.top+(r.height-innerHeight)*((j+.1)/CATS.length),behavior:"smooth"}); }));
+  TABS.forEach((b,j)=>b.addEventListener("click",()=>showCat(j)));
+  const CB=PW&&PW.querySelector(".cats"); let tx=0, ty=0;
+  if(CB){
+    CB.addEventListener("touchstart",e=>{ const t=e.changedTouches[0]; tx=t.clientX; ty=t.clientY; },{passive:true});
+    CB.addEventListener("touchend",e=>{ const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty;
+      if(Math.abs(dx)<48 || Math.abs(dx)<Math.abs(dy)*1.5) return; showCat(cur+(dx<0?1:-1)); },{passive:true});
+  }
 }else{
   addEventListener("scroll",tick,{passive:true}); addEventListener("resize",tick);
 }

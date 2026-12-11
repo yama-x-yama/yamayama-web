@@ -276,9 +276,9 @@ button{font:inherit}
   .band figure:nth-of-type(3) img{clip-path:inset(0 0 0 calc((1 - var(--o)) * 100%) round 8px)}
   .band figcaption{opacity:clamp(0,(var(--o) - .55) * 2.4,1);translate:0 calc((1 - var(--o)) * 10px)}
 
-  /* 4. 品書き：分類の札と一覧が画面に留まり、スクロールで 刺身→焼き物→…→飲み物 と切り替わる。品は順に入り、値段の札がぽんと出る */
-  .mo .mpin{height:calc(100svh - 48px + 312svh);margin:0 -20px}
-  .mo .mstage{position:sticky;top:48px;height:calc(100svh - 48px);display:flex;flex-direction:column;padding:16px 20px 28px;overflow:clip}
+  /* 4. 品書き：分類の札（タブ）を押す／一覧を左右にスワイプで 刺身→焼き物→…→飲み物 と切り替わる（画面には留めない）。品は順に入り、値段の札がぽんと出る */
+  .mo .mpin{margin:0 -20px}
+  .mo .mstage{position:relative;padding:16px 20px 28px;overflow:clip}
   .mo .mstage .tabs{flex:none;margin-bottom:10px}
   .mo .tabs button[aria-selected="true"]{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
   @keyframes pop{from{transform:scale(.84)}to{transform:none}}
@@ -288,15 +288,11 @@ button{font:inherit}
   .mo .mprog i::after{content:"";position:absolute;inset:0;background:var(--shu);transform-origin:0 50%;scale:var(--p,0) 1}
   .mo .mprog b.fl{animation:numin .45s cubic-bezier(.2,.8,.2,1)}
   @keyframes numin{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}
-  .mo .mview{position:relative;z-index:1;flex:1;min-height:0;overflow:clip;-webkit-mask:linear-gradient(#000 0,#000 calc(100% - 16px),transparent);mask:linear-gradient(#000 0,#000 calc(100% - 16px),transparent)}
-  .mo .mview .cat{translate:0 calc(var(--shift,0px) * -1)}
-  .mo .mghost{display:block;position:absolute;z-index:0;right:10px;bottom:6px;color:var(--ai);opacity:.07;font:700 190px/.8 var(--en);letter-spacing:-.04em;pointer-events:none}
+  .mo .mprog i::after{transition:scale .45s cubic-bezier(.2,.8,.2,1)}
+  .mo .mview{position:relative;z-index:1;touch-action:pan-y}
+  .mo .mghost{position:absolute;z-index:0;right:10px;bottom:6px;color:var(--ai);opacity:.07;font:700 190px/.8 var(--en);letter-spacing:-.04em;pointer-events:none}
   .mo .mghost.fl{animation:ghin .7s cubic-bezier(.2,.8,.2,1)}
   @keyframes ghin{from{opacity:0;transform:translateX(40px)}to{opacity:.07;transform:none}}
-  @media (max-width:999px){
-    .mo .mstage{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
-    .mo .mghost{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
-  }
   .cat li:nth-child(2){--i:1}.cat li:nth-child(3){--i:2}.cat li:nth-child(4){--i:3}.cat li:nth-child(5){--i:4}.cat li:nth-child(6){--i:5}.cat li:nth-child(7){--i:6}.cat li:nth-child(8){--i:7}.cat li:nth-child(9){--i:8}
   .mo .cat:not([hidden]) li{animation:rowin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 50ms)}
   @keyframes rowin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
@@ -387,7 +383,7 @@ button{font:inherit}
   <section class="sec" id="menu">
     <div class="menuhd rv"><small>MENU</small><h2 data-k="h_menu">品書き</h2></div>
     <p class="lede" data-k="menu_lede">魚はその日の仕入れで変わります。</p>
-    <div class="mpin" data-sp="pin"><div class="mstage">
+    <div class="mpin"><div class="mstage">
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="mprog" aria-hidden="true"><b>01</b><i></i><span>06</span></div>
     <div class="mview">
@@ -690,32 +686,32 @@ apply(firstLang());
 /* ── 動きの層（「動きを減らす」設定では何もしない） ── */
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ (function(){
   const root=document.documentElement; root.classList.add("mo");
-  const TOPH=48, pin=document.querySelector(".mpin"), stage=pin.querySelector(".mstage"), view=pin.querySelector(".mview"),
+  const pin=document.querySelector(".mpin"), view=pin.querySelector(".mview"),
         num=pin.querySelector(".mprog b"), ghost=pin.querySelector(".mghost");
   const pad=n=>String(n).padStart(2,"0"), cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   function replay(n,c){ n.classList.remove(c); void n.offsetWidth; n.classList.add(c); }
 
-  /* 品書き：留まったまま分類が切り替わる。品数の多い分類ほど長くとる。一覧が入りきらないときは、その分類の間に上へ送る */
-  const W=cats.map(c=>4+c.querySelectorAll("li").length*.5), WS=W.reduce((a,b)=>a+b,0), B=[0]; W.forEach(w=>B.push(B[B.length-1]+w/WS));
-  const OV=[]; let cur=0;
+  /* 品書き：札（タブ）を押すか、一覧を左右にスワイプすると分類が切り替わる。番号と線は選んだ分類に合わせる */
+  let cur=0;
   pin.querySelector(".mprog span").textContent=pad(cats.length);
   function setCat(i){
     cur=i; showCat(cats[i].dataset.cat);
+    pin.style.setProperty("--p",((i+1)/cats.length).toFixed(4));
     num.textContent=pad(i+1); replay(num,"fl"); ghost.textContent=pad(i+1); replay(ghost,"fl");
     const b=tabs.children[i]; if(b) tabs.scrollTo({left:tabs.scrollLeft+b.getBoundingClientRect().left-tabs.getBoundingClientRect().left-20,behavior:"smooth"});
+    spy();
   }
-  function menuTick(){
-    const r=pin.getBoundingClientRect(), range=Math.max(1,r.height-stage.offsetHeight), p=cl((TOPH-r.top)/range,0,1);
-    let i=0; while(i<cats.length-1 && p>=B[i+1]) i++;
-    if(i!==cur) setCat(i);
-    const q=(p-B[i])/(B[i+1]-B[i]);
-    cats[i].style.setProperty("--shift",((OV[i]||0)*cl((q-.3)/.5,0,1)).toFixed(1)+"px");
-  }
+  pin.style.setProperty("--p",(1/cats.length).toFixed(4));
   tabs.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
-    const i=cats.findIndex(c=>c.dataset.cat===b.dataset.cat), r=pin.getBoundingClientRect(), range=r.height-stage.offsetHeight;
-    if(i!==cur) setCat(i);
-    scrollTo(0,Math.round(scrollY+r.top-TOPH+(B[i]+(B[i+1]-B[i])*.12)*range));
+    const i=cats.findIndex(c=>c.dataset.cat===b.dataset.cat);
+    if(i>=0 && i!==cur) setCat(i);
   });
+  let tx=0, ty=0;
+  view.addEventListener("touchstart",e=>{ const t=e.changedTouches[0]; tx=t.clientX; ty=t.clientY; },{passive:true});
+  view.addEventListener("touchend",e=>{ const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty;
+    if(Math.abs(dx)<48 || Math.abs(dx)<Math.abs(dy)*1.5) return;
+    const i=cl(cur+(dx<0?1:-1),0,cats.length-1); if(i!==cur) setCat(i);
+  },{passive:true});
 
   /* PCの左右：いまの節に合わせて、左の写真と英字、右の印を替える */
   const phs=[...document.querySelectorAll(".sl-ph img")], lab=document.querySelector(".sl-lab span"), nav=[...document.querySelectorAll(".side-r ul a")];
@@ -747,11 +743,7 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ (function(){
     const y=scrollY, dy=y-lastY; lastY=y;
     root.style.setProperty("--pg",cl(y/Math.max(1,root.scrollHeight-innerHeight),0,1).toFixed(4));
     if(dy){ root.style.setProperty("--gust",cl(dy*.45,-16,16).toFixed(1)); clearTimeout(gt); gt=setTimeout(()=>root.style.setProperty("--gust","0"),150); }
-    menuTick(); spy();
-  };
-  window.__measure=function(){
-    const avail=view.clientHeight;
-    cats.forEach((c,i)=>{ const was=c.hidden; c.hidden=false; OV[i]=Math.max(0,c.offsetHeight-avail); c.hidden=was; });
+    spy();
   };
   const again=()=>dispatchEvent(new Event("resize"));
   document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",again));
