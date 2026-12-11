@@ -133,7 +133,7 @@ button{font:inherit}
 
 /* ───────── ここから「動きあり」の層（design/utsuwa-DESIGN-motion.md） ─────────
    「動きなし」では下の3つ（工程の線・流れる列・進み具合）は出さず、上の指定だけで元の紙面のまま。 */
-.proc,.flow,.prog{display:none}
+.proc,.flow,.prog,.utabs{display:none}
 @media (prefers-reduced-motion:no-preference){
   /* 下から静かに現れる（見本 starnet と同じ入り方：下から、1秒あまり） */
   .rv{opacity:0;translate:0 26px;transition:opacity 1.1s ease,translate 1.4s cubic-bezier(.2,.7,.2,1)}
@@ -168,44 +168,37 @@ button{font:inherit}
   .proc li span{display:block}
   @media (max-width:480px){.proc li{padding-right:6px;font-size:13px}}
 
-  /* [4] 並んでいるもの：画面に留まったまま、うつわの写真が下から開いて入れ替わる（背の低い画面では留めない） */
-  @media (min-height:580px){
-    .pin{--p:0;height:calc(100svh + 312svh)}
-    .stage{position:sticky;top:0;height:100svh;padding:calc(64px + 2.5svh) 0 62px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;row-gap:18px}
-    .items{margin:0;gap:0;grid-template-columns:minmax(0,1fr);align-self:center}
-    .item{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;
-      --t:calc(var(--p) * 4 - var(--i));
-      --w:clamp(0,(var(--t) + .25) * 4,1);
-      --in:clamp(0,(var(--t) + .125) * 8,1);
-      --out:clamp(0,(.875 - var(--t)) * 8,1);
-      --z:clamp(0,(var(--t) + .25) * .8,1)}
-    .item:nth-child(1){--i:0;--w:1;--in:1}
-    .item:nth-child(2){--i:1}
-    .item:nth-child(3){--i:2}
-    .item:nth-child(4){--i:3;--out:1}
-    .item .ph{overflow:clip;background:var(--gray);width:100%;aspect-ratio:3/2;max-height:calc(97.5svh - 440px);clip-path:inset(calc((1 - var(--w)) * 100%) 0 0 0)}
-    .item .ph img{width:100%;height:100%;aspect-ratio:auto;scale:calc(1.16 - var(--z) * .16);transform-origin:50% 60%}
-    .item > :not(.ph){opacity:min(var(--in),var(--out));translate:0 calc((1 - var(--in)) * 30px - (1 - var(--out)) * 18px)}
-    .item .no{margin-top:14px}
-    .item > p{margin-top:8px;line-height:1.85}
-    .item .spec{margin-top:8px}
-    /* 進み具合：番号が1つずつ繰り上がり、線が伸びる */
-    .prog{display:flex;align-items:center;gap:14px;font:italic 400 15px/1 var(--it);letter-spacing:.14em;color:var(--ink-2);
-      --st:calc(clamp(0,(var(--p) * 4 - .875) * 8,1) + clamp(0,(var(--p) * 4 - 1.875) * 8,1) + clamp(0,(var(--p) * 4 - 2.875) * 8,1))}
-    .reel{display:block;height:1.2em;overflow:clip;font-size:28px;line-height:1.2;color:var(--ink)}
-    .reel b{display:block;height:1.2em;font-weight:400;translate:0 calc(var(--st) * -1.2em)}
-    .bar{position:relative;flex:1;height:1px;background:var(--line)}
-    .bar::after{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;scale:var(--p) 1}
-    @media (min-width:900px){
-      .item{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:clamp(40px,6vw,84px);grid-template-rows:1fr auto auto auto auto 1fr;align-content:stretch}
-      .item .ph{grid-column:1;grid-row:1/-1;align-self:center;aspect-ratio:4/3;max-height:calc(97.5svh - 210px)}
-      .item .no{grid-column:2;grid-row:2;margin-top:0;font-size:18px}
-      .item .row{grid-column:2;grid-row:3;margin-top:14px;padding-bottom:14px}
-      .item > p{grid-column:2;grid-row:4;margin-top:16px;line-height:2.1}
-      .item .spec{grid-column:2;grid-row:5;margin-top:14px}
-      .item h3{font-size:26px}
-      .item .p{font-size:22px}
-    }
+  /* [4] 並んでいるもの：器の名前のタブを押すか、横にスワイプして1点ずつ見る */
+  .pin{--tp:0}
+  .utabs{display:flex;gap:4px 26px;margin-top:30px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .utabs::-webkit-scrollbar{display:none}
+  .utabs button{appearance:none;flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:0 2px;min-height:46px;background:none;border:0;border-bottom:1px solid transparent;color:var(--ink-2);font:400 14px/1.4 var(--mc);letter-spacing:.16em;white-space:nowrap;cursor:pointer;opacity:.78;transition:opacity .3s,border-color .3s}
+  .utabs button i{font:italic 400 13px/1 var(--it);letter-spacing:.1em}
+  .utabs button[aria-selected=true]{opacity:1;color:var(--ink);border-bottom-color:var(--ink)}
+  .utabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+  .items{margin:24px 0 0;gap:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .items::-webkit-scrollbar{display:none}
+  .item{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+  .item .ph{overflow:clip;background:var(--gray);width:100%;aspect-ratio:3/2}
+  .item .ph img{width:100%;height:100%;aspect-ratio:auto}
+  .item .no{margin-top:14px}
+  .item > p{margin-top:8px;line-height:1.85}
+  .item .spec{margin-top:8px}
+  /* 進み具合：選んだ器に合わせて番号が繰り上がり、線が伸びる */
+  .prog{display:flex;align-items:center;gap:14px;margin-top:22px;font:italic 400 15px/1 var(--it);letter-spacing:.14em;color:var(--ink-2);--st:calc(var(--tp) * 3)}
+  .reel{display:block;height:1.2em;overflow:clip;font-size:28px;line-height:1.2;color:var(--ink)}
+  .reel b{display:block;height:1.2em;font-weight:400;translate:0 calc(var(--st) * -1.2em)}
+  .bar{position:relative;flex:1;height:1px;background:var(--line)}
+  .bar::after{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;scale:calc(.25 + var(--tp) * .75) 1}
+  @media (min-width:900px){
+    .item{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:clamp(40px,6vw,84px);grid-template-rows:1fr auto auto auto auto 1fr;align-content:stretch}
+    .item .ph{grid-column:1;grid-row:1/-1;align-self:center;aspect-ratio:4/3}
+    .item .no{grid-column:2;grid-row:2;margin-top:0;font-size:18px}
+    .item .row{grid-column:2;grid-row:3;margin-top:14px;padding-bottom:14px}
+    .item > p{grid-column:2;grid-row:4;margin-top:16px;line-height:2.1}
+    .item .spec{grid-column:2;grid-row:5;margin-top:14px}
+    .item h3{font-size:26px}
+    .item .p{font-size:22px}
   }
 
   /* [5] うつわの列が、横へゆっくり流れつづける（スクロールすると、そのぶん少し先へ進む） */
@@ -279,7 +272,8 @@ button{font:inherit}
   <section class="w sec" id="items">
     <div class="hd fade"><h2 data-k="h_items">並んでいるもの</h2><i>items</i></div>
     <p class="lede rv" data-k="items_n">値段は税込です。在庫は日によって変わります。お取り置きは承っていません。</p>
-    <div class="pin" data-sp="pin"><div class="stage">
+    <div class="pin" data-sp><div class="stage">
+    <div class="utabs" role="tablist"><button type="button" role="tab" aria-selected="true"><i>01</i><span data-k="i1">飯碗</span></button><button type="button" role="tab" aria-selected="false"><i>02</i><span data-k="i2">湯呑</span></button><button type="button" role="tab" aria-selected="false"><i>03</i><span data-k="i3">七寸皿</span></button><button type="button" role="tab" aria-selected="false"><i>04</i><span data-k="i4">急須</span></button></div>
     <ul class="items">
       <li class="item"><div class="ph"><img src="img/01-meshi.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div><span class="no">No. 01</span><div class="row"><h3 data-k="i1">飯碗</h3><span class="p">¥2,800</span></div><p data-k="i1_b">ご飯茶碗。灰釉で、口のところだけ薄く仕上げています。</p><div class="spec"><span data-k="i1_s1">径12cm</span><span data-k="i1_s2">高7cm</span><span data-k="i1_s3">電子レンジ可</span><span data-k="i1_s4">食洗機可</span></div></li>
       <li class="item"><div class="ph"><img src="img/02-yunomi.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div><span class="no">No. 02</span><div class="row"><h3 data-k="i2">湯呑</h3><span class="p">¥1,900</span></div><p data-k="i2_b">お茶用。糠白釉。手に持ったとき熱くなりにくい厚みです。</p><div class="spec"><span data-k="i2_s1">径8cm</span><span data-k="i2_s2">高8cm</span><span data-k="i2_s3">電子レンジ可</span><span data-k="i2_s4">食洗機可</span></div></li>
@@ -378,7 +372,7 @@ const lb=document.getElementById("lb");
 for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
 apply(firstLang());
 
-/* 動きあり：留める場面の写真は先に読み込んでおく（入れ替わるときに灰色の面を見せないため） */
+/* 動きあり：横に送る器の写真は先に読み込んでおく（送ったときに灰色の面を見せないため） */
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ document.querySelectorAll(".pin img").forEach(i=>{ i.loading="eager"; i.decoding="sync"; }); }
 
 /* 動き：data-sp の要素に進み具合 --p（0〜1）を入れる。「動きを減らす」設定では何もしない */
@@ -388,6 +382,27 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ document.querySelec
   if(REDUCE){ FD.forEach(n=>n.classList.add("in")); return; }
   const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
   FD.forEach(n=>io.observe(n));
+  /* タブ＋横送り：タブを押すとそのパネルへ横に送り、横スクロールの位置に合わせて選択中のタブを変える */
+  function hTabs(tabs,box,items,on){
+    let cur=-1,lock=0;
+    const max=()=>Math.max(0,box.scrollWidth-box.clientWidth);
+    const left=i=>Math.min(items[i].offsetLeft-items[0].offsetLeft,max());
+    function set(i){ if(i===cur) return; const first=cur<0; cur=i;
+      tabs.forEach((t,j)=>{ t.setAttribute("aria-selected",String(j===i)); t.tabIndex=j===i?0:-1; });
+      const t=tabs[i], bar=t.closest("[role=tablist]");
+      if(!first&&bar&&bar.scrollWidth>bar.clientWidth+2){ const a=t.getBoundingClientRect(), b=bar.getBoundingClientRect(); bar.scrollTo({left:bar.scrollLeft+a.left-b.left-(b.width-a.width)/2,behavior:"smooth"}); } }
+    function sync(){ const x=box.scrollLeft, m=max(); if(on) on(m?Math.min(1,x/m):0);
+      if(Date.now()<lock) return;
+      let b=0,d=1e9; items.forEach((_,i)=>{ const v=Math.abs(left(i)-x); if(v<d-1){ d=v; b=i; } });
+      if(m&&x>=m-2) b=items.length-1; set(b); }
+    function go(i){ i=Math.max(0,Math.min(items.length-1,i)); set(i); lock=Date.now()+700; box.scrollTo({left:left(i),behavior:"smooth"}); }
+    tabs.forEach((t,i)=>{ t.addEventListener("click",()=>go(i));
+      t.addEventListener("keydown",e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(d){ e.preventDefault(); const j=Math.max(0,Math.min(tabs.length-1,i+d)); go(j); tabs[j].focus(); } }); });
+    box.addEventListener("scroll",sync,{passive:true}); addEventListener("resize",sync);
+    set(0); sync(); return go;
+  }
+  { const pin=document.querySelector(".pin"), box=pin.querySelector(".items");
+    hTabs([...pin.querySelectorAll(".utabs button")],box,[...box.children],p=>pin.style.setProperty("--tp",p.toFixed(4))); }
   const SP=[...document.querySelectorAll("[data-sp]")];
   function tick(){
     const vh=innerHeight;
