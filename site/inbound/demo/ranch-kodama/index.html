@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の牧場「那須 こだま牧場」のデモサイトです。実在の施設ではありません。">
+<meta name="theme-color" content="#ffcd1c">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/k1-hero.webp" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dokdo&amp;family=Jua&amp;family=Noto+Sans+JP:wght@500;700&amp;family=Noto+Sans+SC:wght@900&amp;family=Noto+Sans+TC:wght@900&amp;family=Potta+One&amp;display=swap">
+<title>那須 こだま牧場</title>
+<style>
+/* 見本：ビートルランド・米原（beetleland-maibara.com）。黄色い地に切り紙のような色の面、多角形に切り抜いた写真、手書きの大見出しと欧文（Dokdo）、紺のふちの写真、赤桃の見出し札、目玉のついたキャラクター、跳ねて入る動き。 */
+:root{--ye:#ffcd1c;--ye2:#ffde68;--ye3:#ebaa00;--nv:#293e96;--ink:#1c1c1c;--dk:#2d2d2d;--pk:#ee2354;--rd:#e53030;--br:#691611;--cy:#35c1ed;--gr:#58b947;
+  --bz:cubic-bezier(.4,1.66,.5,1);--hw:400;
+  --bd:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;--hd:"Potta One","Noto Sans JP",sans-serif;--en:"Dokdo","Potta One",cursive}
+html[lang="zh-Hant"]{--hw:900;--bd:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--hd:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+html[lang="zh-Hans"]{--hw:900;--bd:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;--hd:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+html[lang="ko"]{--bd:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;--hd:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--ye);color:var(--ink);font:500 15px/1.85 var(--bd);letter-spacing:.05em;overflow-x:clip}
+html[lang="en"] body{letter-spacing:.01em;line-height:1.7}
+html[lang="ko"] body{letter-spacing:0;word-break:keep-all}
+img,svg{display:block}
+img{max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,dt,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;letter-spacing:inherit}
+i{font-style:normal}
+.w{width:min(1040px,100% - 48px);margin-inline:auto}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.eyes{transform-box:fill-box;transform-origin:50% 50%}
+.follow{display:none}
+
+.logo{position:fixed;top:14px;left:16px;z-index:50;display:flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 12px;background:#fff;border:2px solid var(--ink);border-radius:99px;text-decoration:none;white-space:nowrap}
+.logo svg{width:24px;height:22px}
+.logo b{font:var(--hw) 16px/1 var(--hd);letter-spacing:.04em}
+.lang{position:fixed;top:14px;right:16px;z-index:50;display:flex;gap:2px;padding:5px;background:var(--ink);border-radius:99px}
+.lang button{height:34px;padding:0 11px;border:0;border-radius:99px;background:none;color:#fff;cursor:pointer;font:700 12.5px/1 var(--bd);letter-spacing:0;white-space:nowrap}
+.lang button[aria-pressed="true"]{background:var(--ye);color:var(--ink)}
+
+/* 最初の画面 */
+.hero{position:relative;height:min(100svh,900px);min-height:640px;overflow:clip;isolation:isolate}
+.pg{position:absolute;z-index:-1}
+.hero .pg1{left:38%;top:-4%;width:30%;height:30%;background:var(--rd);clip-path:polygon(0 0,100% 0,86% 58%,60% 100%,20% 74%)}
+.hero .pg2{right:0;bottom:4%;width:32%;height:46%;background:var(--cy);clip-path:polygon(22% 6%,100% 0,100% 100%,34% 100%,0 58%)}
+.hero .pg3{left:0;bottom:0;width:28%;height:44%;background:var(--gr);clip-path:polygon(0 10%,72% 0,100% 50%,76% 100%,0 100%)}
+.hero .pg4{left:0;top:0;width:22%;height:50%;background:var(--ye2);clip-path:polygon(0 0,100% 0,70% 80%,0 100%)}
+.hero .pg5{right:2%;top:9%;width:20%;height:30%;background:var(--ye3);clip-path:polygon(10% 0,100% 12%,88% 100%,0 76%)}
+.cloud{position:absolute;z-index:0;width:var(--w,120px);height:calc(var(--w,120px) * .42);fill:#fff}
+.hero .c1{left:5%;top:22%;--w:112px}
+.hero .c2{right:5%;top:43%;--w:140px}
+.hero .c3{left:27%;top:11%;--w:78px}
+.hero-ph{position:absolute;left:53%;top:50%;z-index:1;width:min(58vw,(100svh - 190px) * 1.333,820px);aspect-ratio:4/3;transform:translate(-50%,-50%)}
+.hero-ph::before{content:"";position:absolute;inset:-4%;z-index:-1;background:var(--ye3);clip-path:polygon(4% 20%,30% 2%,80% 0,100% 34%,90% 80%,60% 100%,18% 92%,0 54%);rotate:4deg}
+.hero-ph .cut{position:absolute;inset:0;overflow:hidden;clip-path:polygon(8% 12%,38% 0,74% 6%,100% 26%,94% 70%,70% 100%,26% 96%,0 62%)}
+.hero-ph .cut img{width:100%;height:100%;object-fit:cover}
+.lab{position:absolute;font:400 clamp(15px,1.9vw,25px)/1 var(--en);letter-spacing:.06em;white-space:nowrap;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-1.05em)}
+.lab1{left:23%;top:6%;--a:-17deg}
+.lab2{left:53%;top:2.5%;--a:7deg}
+.lab3{left:89%;top:17%;--a:30deg}
+.lab4{left:97%;top:48%;--a:98deg}
+.lab5{left:82%;top:85%;--a:137deg}
+.lab6{left:48%;top:98%;--a:184deg}
+.hero-ph .ch{position:absolute;z-index:2}
+.hero-ph .ch-horse{left:9%;bottom:-9%;width:14.5%;rotate:-8deg}
+.hero-ph .ch-cow{right:13%;top:-12%;width:17%;rotate:7deg}
+.hero-ttl{position:absolute;left:clamp(18px,6.5vw,100px);top:50%;z-index:3;transform:translateY(-56%) rotate(-9deg)}
+.hero-ttl span{display:block;font:var(--hw) clamp(54px,8.2vw,116px)/1.14 var(--hd);color:#fff;text-shadow:.045em .055em 0 var(--ink);letter-spacing:.04em;white-space:nowrap}
+.hero-sub{position:absolute;left:50%;bottom:clamp(18px,4.5%,40px);z-index:3;transform:translateX(-50%);max-width:calc(100% - 36px);font:700 clamp(13px,1.3vw,16.5px)/2.2 var(--bd);letter-spacing:.14em;white-space:nowrap;text-align:center}
+html[lang="en"] .hero-sub,html[lang="ko"] .hero-sub{letter-spacing:.04em}
+.hero-sub span{padding:.4em .85em;background:var(--ink);color:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.now{position:absolute;right:clamp(12px,3.4vw,56px);bottom:9%;z-index:4;isolation:isolate;width:clamp(150px,14.5vw,190px);aspect-ratio:1;display:grid;align-content:center;justify-items:center;gap:3px;padding:0 26px;text-align:center;color:#fff}
+.now svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;fill:var(--nv)}
+.now[data-s="open"] svg{fill:var(--pk)}
+.now i{font:400 clamp(18px,1.7vw,23px)/1 var(--en);letter-spacing:.1em;color:var(--ye)}
+.now b{font:700 clamp(15px,1.45vw,19px)/1.25 var(--bd);letter-spacing:.03em;word-break:keep-all}
+.now small{font:700 clamp(11px,1vw,13px)/1.3 var(--bd);letter-spacing:.02em}
+
+/* 案内 */
+.lead{position:relative;padding:96px 0 44px}
+.lead .w{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,60px);align-items:start}
+.rows{display:grid;gap:10px}
+.rows>div{display:grid;grid-template-columns:100px minmax(0,1fr);background:#fff;border-radius:20px}
+.rows dt{display:grid;align-content:center;justify-items:center;gap:6px;padding:14px 6px;background:var(--pk);color:#fff;border-radius:20px;font-weight:700;font-size:14px;line-height:1.3;text-align:center}
+.rows dt svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rows dd{padding:17px 26px 17px 20px}
+.rows dd b{display:block;font-weight:700;font-size:15.5px;line-height:1.6}
+.rows dd small{display:block;margin-top:3px;font-size:12.5px;line-height:1.7}
+.hello{font:400 clamp(110px,15vw,200px)/.8 var(--en);color:#fff;letter-spacing:0;margin:-6px 0 16px -4px;white-space:nowrap}
+.lead .txt p{font-weight:700}
+.lead .txt p+p{margin-top:.9em}
+.lead .txt .btns{display:grid;gap:12px;justify-items:start;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;width:min(338px,100%);min-height:62px;padding:8px 14px 8px 28px;border:2px solid var(--ink);border-radius:99px;background:#fff;text-decoration:none;font-weight:700;font-size:14px;line-height:1.4}
+.btn::after{content:"\2192";flex:0 0 30px;display:grid;place-items:center;height:30px;border-radius:50%;background:var(--ink);color:#fff;font:700 15px/1 Arial,sans-serif}
+.btn:hover{background:var(--ink);color:#fff}
+.btn:hover::after{background:#fff;color:var(--ink)}
+
+/* 写真と、馬の足あとが進む道 */
+.trail{position:relative;padding:20px 0 50px;overflow:clip}
+.trail-in{position:relative;width:min(1200px,100%);margin-inline:auto;aspect-ratio:1200/1160}
+.trail-in>svg.pc,.trail-in>svg.sp{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.trail-in>svg.sp{display:none}
+.road{fill:none;stroke:var(--ye2);stroke-width:46;stroke-linecap:round}
+.road.sp{stroke-width:30}
+.hf{fill:none;stroke:var(--ink);stroke-width:3.6;stroke-linecap:round}
+.tp{position:absolute;left:var(--x);top:var(--y);width:var(--w);border:5px solid var(--nv);border-radius:30px;overflow:hidden;background:var(--nv)}
+.tp img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.tp1{--x:8%;--y:17.2%;--w:28%}.tp2{--x:50%;--y:18.5%;--w:25%}.tp3{--x:30%;--y:48.3%;--w:30%}.tp4{--x:69%;--y:49.6%;--w:24%}.tp5{--x:10%;--y:76.7%;--w:26%}
+.shoe{position:absolute;left:var(--x);top:var(--y);width:var(--w,54px);height:calc(var(--w,54px) * .9);color:#fff;rotate:var(--r,0deg)}
+.sh1{--x:41%;--y:26%;--r:-18deg}.sh2{--x:80%;--y:30%;--r:22deg;--w:70px}.sh3{--x:8%;--y:55%;--r:14deg;--w:64px}.sh4{--x:63%;--y:80%;--r:-24deg;--w:76px}.sh5{--x:46%;--y:88%;--r:10deg;--w:44px}
+
+/* 見出し */
+.sec-hd{position:relative;text-align:center}
+.ghost{font:400 clamp(110px,16vw,200px)/.8 var(--en);color:var(--ye2);letter-spacing:.06em;white-space:nowrap;pointer-events:none}
+.sec-hd .ghost{position:absolute;left:50%;top:50%;z-index:0;transform:translate(-50%,-56%)}
+.sec-hd h2{position:relative;z-index:1;font:700 clamp(21px,2.4vw,30px)/1.5 var(--bd);letter-spacing:.2em}
+html[lang="en"] .sec-hd h2,html[lang="ko"] .sec-hd h2{letter-spacing:.05em}
+
+/* 体験メニュー（動きなしでは縦に並ぶ） */
+.exp{position:relative}
+.exp .pin{padding:100px 0 70px}
+.tabs{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.tabs button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 16px 4px 5px;border:2px solid var(--ink);border-radius:99px;background:#fff;cursor:pointer;font-weight:700;font-size:13px;line-height:1.2}
+.tabs i{flex:0 0 28px;display:grid;place-items:center;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:400 18px/1 var(--en)}
+.tabs button.on{background:var(--ink);color:#fff}
+.tabs button.on i{background:var(--ye);color:var(--ink)}
+.xps{display:grid;gap:44px;margin-top:44px}
+.xp{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;scroll-margin-top:84px}
+.xp figure{position:relative;aspect-ratio:4/3}
+.xp figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:5px solid var(--nv);border-radius:30px;background:var(--nv)}
+.xp:nth-child(even) figure{order:2}
+.info{background:#fff;border-radius:20px;padding:24px 30px 26px}
+.info .no{font:400 3em/.8 var(--en);color:var(--pk)}
+.info h3{font:700 1.5em/1.4 var(--bd);letter-spacing:.06em;margin-top:.15em}
+.pt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:.5em 0 .6em}
+.pt b{font:700 2.1em/1 var(--bd);letter-spacing:0}
+.pt span{padding:.2em .9em;border-radius:99px;background:var(--ye);font-weight:700;font-size:.87em;line-height:1.5}
+.info .d{font-size:.94em}
+.info dl{display:grid;gap:.55em;margin-top:.8em}
+.info dl div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8em;align-items:start}
+.info dt{min-width:4.6em;padding:.12em .8em;border-radius:99px;background:var(--pk);color:#fff;font-weight:700;font-size:.8em;line-height:1.7;text-align:center;white-space:nowrap}
+.info dd{font-size:.9em;line-height:1.7}
+.track{display:none}
+
+/* ご予約（荷札） */
+.book{position:relative;padding:120px 0 130px;overflow:clip}
+.book .c1{left:6%;top:44%;--w:130px}.book .c2{right:8%;top:14%;--w:110px}.book .c3{right:16%;bottom:9%;--w:150px}
+.bp{position:absolute;z-index:1;width:var(--w);padding:8px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18);rotate:var(--r)}
+.bp img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.bp1{--w:clamp(150px,21vw,280px);--r:-13deg;left:max(-20px,50% - 660px);top:46px}
+.bp2{--w:clamp(130px,18vw,240px);--r:8deg;right:max(-16px,50% - 640px);top:120px}
+.bp3{--w:clamp(140px,20vw,270px);--r:-7deg;right:max(-10px,50% - 600px);bottom:60px}
+.tag{position:relative;z-index:2;width:min(760px,100%);margin-inline:auto;padding:32px 40px 30px 84px;background:#fff;border:2px solid var(--ink);border-radius:18px;rotate:-2deg;box-shadow:10px 12px 0 rgba(28,28,28,.14)}
+.tag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:50px;border-radius:16px 0 0 16px;border-right:2px dashed var(--ink);background:#a9cdf2}
+.tag::after{content:"";position:absolute;left:16px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid var(--ink);border-radius:50%;background:var(--ye)}
+.tag .en{font:400 24px/1 var(--en);letter-spacing:.12em;color:var(--nv)}
+.tag h2{font:var(--hw) clamp(26px,3.2vw,40px)/1.3 var(--hd);letter-spacing:.06em}
+.tag dl{margin-top:14px;border-top:2px dotted var(--ink)}
+.tag dl div{display:grid;grid-template-columns:176px minmax(0,1fr);gap:4px 18px;padding:12px 0;border-bottom:2px dotted rgba(28,28,28,.35)}
+.tag dt{display:flex;gap:8px;font-weight:700}
+.tag dt::before{content:"\2713";color:var(--pk);font:900 15px/1.85 Arial,sans-serif}
+.tag dd{font-size:14px}
+
+/* 服装と持ちもの（紺の章） */
+.wear{position:relative;isolation:isolate;padding:110px 0 110px;background:var(--nv);color:#fff;overflow:clip}
+.flow{position:absolute;left:0;z-index:-1;white-space:nowrap;font:400 clamp(120px,19vw,250px)/.9 var(--en);color:rgba(255,255,255,.08);letter-spacing:.04em;pointer-events:none}
+.flow div{display:inline-flex;width:max-content}
+.flow span{padding-right:.45em}
+.fl1{top:3%}.fl2{top:37%}.fl3{bottom:1%}
+.wear .pre{text-align:center;font-weight:700;font-size:13.5px;color:var(--ye)}
+.strips{text-align:center;font:700 clamp(20px,2.4vw,30px)/2.1 var(--bd);letter-spacing:.2em;margin-top:6px}
+html[lang="en"] .strips,html[lang="ko"] .strips{letter-spacing:.05em}
+.strips span{padding:.22em .7em;background:var(--ink);color:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.wg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.wg li{padding:26px 20px 24px;background:#fff;color:var(--ink);border-radius:20px;text-align:center}
+.wg .ic{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 12px;border-radius:50%;background:var(--pk)}
+.wg .ic svg{width:36px;height:36px;fill:#fff}
+.wg h3{font:700 16px/1.5 var(--bd)}
+.wg p{margin-top:8px;font-size:13px;line-height:1.75;text-align:left}
+
+/* きまり */
+.rules{position:relative;isolation:isolate;padding:120px 0 100px;overflow:clip}
+.rp1{left:-4%;top:6%;width:30%;height:34%;background:var(--ye3);clip-path:polygon(0 8%,84% 0,100% 62%,40% 100%,0 80%)}
+.rp2{right:-3%;top:30%;width:26%;height:40%;background:#b5dc4a;clip-path:polygon(20% 0,100% 10%,100% 90%,30% 100%,0 46%)}
+.rp3{left:16%;bottom:-2%;width:34%;height:24%;background:var(--ye2);clip-path:polygon(8% 30%,70% 0,100% 100%,0 100%)}
+.rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.rg li{padding:20px 22px 22px;background:#fff;border-radius:20px}
+.rg li i{display:block;font:400 42px/.8 var(--en);color:var(--pk)}
+.rg h3{margin-top:6px;font:700 16px/1.55 var(--bd)}
+.rg p{margin-top:4px;font-size:13px;line-height:1.75}
+.entry{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 30px;align-items:start;margin-top:30px;padding:28px 34px;background:#fff;border:5px solid var(--nv);border-radius:30px}
+.entry h3{padding:8px 20px;border-radius:20px;background:var(--pk);color:#fff;font:700 15px/1.5 var(--bd);text-align:center}
+.entry ul{display:grid;gap:10px}
+.entry li{position:relative;padding-left:26px;font-size:14px}
+.entry li::before{content:"";position:absolute;left:0;top:.55em;width:12px;height:12px;border-radius:50%;background:var(--nv)}
+.entry li.ok{font-weight:700}
+.entry li.ok::before{background:var(--gr)}
+
+/* 売店と軽食（流れる写真の帯） */
+.shop{position:relative;padding:150px 0 100px}
+.bw{position:relative;width:min(1180px,100% - 32px);margin-inline:auto}
+.band{height:clamp(190px,26vw,330px);border-radius:100px;overflow:hidden;background:var(--nv)}
+.band .row{display:flex;width:max-content;height:100%}
+.band img{flex:0 0 auto;height:100%;width:auto;max-width:none;aspect-ratio:3/2;object-fit:cover}
+.stamp{position:absolute;left:50%;top:0;z-index:3;isolation:isolate;width:clamp(150px,17vw,210px);aspect-ratio:1;transform:translate(-50%,-54%);display:grid;align-content:center;justify-items:center;gap:2px;padding:0 28px;text-align:center;color:#fff}
+.stamp svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;fill:var(--pk)}
+.stamp b{font:700 clamp(13px,1.35vw,16px)/1.3 var(--bd);letter-spacing:.02em;word-break:keep-all}
+.stamp span{font:400 clamp(34px,3.6vw,46px)/.9 var(--en);color:var(--ye)}
+.shop .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,60px);align-items:start;margin-top:56px}
+.shop .sec-hd{text-align:left}
+.shop .sec-hd .ghost{left:-6px;transform:translate(0,-60%);font-size:clamp(100px,13vw,170px)}
+.shop .tx p{margin-top:18px;font-weight:700}
+.shop .tx p+p{margin-top:.8em;font-weight:500;font-size:14px}
+.menu{display:grid;gap:8px}
+.menu li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 24px;background:#fff;border-radius:20px;font-weight:700}
+.menu li b{white-space:nowrap;font-size:16px}
+
+/* お越しの前に（顔がのぞく札） */
+.qa{position:relative;padding:110px 0 120px;background:var(--ye) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190'%3E%3Cpath d='M38 30c0 22 5 32 17 32s17-10 17-32' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' transform='rotate(-20 55 46)'/%3E%3Cpath d='M126 122c0 20 4 28 14 28s14-8 14-28' fill='none' stroke='%23ffde68' stroke-width='8' stroke-linecap='round' transform='rotate(24 140 136)'/%3E%3C/svg%3E")}
+.qg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:92px 24px;margin-top:112px}
+.qg li{position:relative;padding:40px 40px 38px;border-radius:60px;background:var(--br);color:#fff;text-align:center}
+.qg li:nth-child(2),.qg li:nth-child(3){background:var(--nv)}
+.peek{position:absolute;left:50%;bottom:calc(100% - 1px);width:112px;height:72px;margin-left:-56px;overflow:hidden}
+.peek svg{width:100%;height:auto}
+.peek .ch-horse{width:78%;margin:0 auto}
+.qg .en{display:inline-block;font:400 28px/1 var(--en);color:var(--ye);letter-spacing:.08em;rotate:-3deg}
+.qg h3{margin-top:2px;font:700 19px/1.5 var(--bd);letter-spacing:.1em}
+.qg p{margin-top:10px;font-size:14px;line-height:1.85;text-align:left}
+
+/* 行き方 */
+.acc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--dk);color:#fff}
+.acc-in{position:relative;padding:96px clamp(24px,5vw,72px) 90px;overflow:clip}
+.acc .ghost{position:absolute;left:14px;top:44px;font-size:clamp(100px,13vw,170px);color:rgba(255,255,255,.07)}
+.acc h2{position:relative;font:700 clamp(21px,2.4vw,30px)/1.5 var(--bd);letter-spacing:.2em}
+html[lang="en"] .acc h2,html[lang="ko"] .acc h2{letter-spacing:.05em}
+.acc dl{position:relative;margin-top:26px;border-top:1px solid rgba(255,255,255,.22)}
+.acc dl div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.22);font-size:14px}
+.acc dt{font-weight:700}
+.acc .warn{display:block;margin-top:6px;color:var(--ye);font-weight:700}
+.map{position:relative;min-height:480px;background:#cfd8dc}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+.foot{padding:54px 24px 100px;text-align:center;background:var(--ink);color:#fff}
+.foot .lg{font:400 clamp(34px,5vw,54px)/1 var(--en);color:var(--ye);letter-spacing:.08em;margin-bottom:16px}
+.foot .tagd{display:inline-block;padding:1px 14px;border:1.5px solid #fff;border-radius:99px;font-size:12px;margin-bottom:10px}
+.foot p{max-width:660px;margin-inline:auto;font-size:12.5px;line-height:1.85}
+
+/* ===== 動きあり ===== */
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .btn,.btn::after,.tabs button{transition:background .2s,color .2s}
+  .eyes{animation:blink 8s linear infinite}
+  @keyframes blink{0%,20%,22%,80%,82%,84%,100%{transform:scaleY(1)}21%,81%,83%{transform:scaleY(.06)}}
+  .ear{transform-box:fill-box;animation:ear 6s ease infinite}
+  .el{transform-origin:100% 100%}
+  .er{transform-origin:0 100%;animation-delay:-2.4s}
+  @keyframes ear{0%,29%,34%,100%{transform:rotate(0deg)}30%,32%{transform:rotate(9deg)}31%,33%{transform:rotate(-9deg)}}
+  @keyframes wob{0%,100%{rotate:-2deg}50%{rotate:2deg}}
+  @keyframes drift{0%,100%{translate:0 0}50%{translate:2rem 0}}
+  @keyframes lin{from{opacity:0}to{opacity:1}}
+  @keyframes pop{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+  @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}
+  @keyframes spin{to{rotate:360deg}}
+  @keyframes roll{to{transform:translateX(-50%)}}
+  @keyframes jig{0%,29%,34%,100%{transform:rotate(0deg)}30%,32%{transform:rotate(7deg)}31%,33%{transform:rotate(-7deg)}}
+
+  /* 最初の画面 */
+  .pg{translate:0 calc((var(--p,.5) - .5) * var(--k,-90px))}
+  .hero .pg1{--k:-150px;animation:wob 6s ease-in-out infinite}
+  .hero .pg2{--k:80px;animation:wob 7s ease-in-out -2s infinite}
+  .hero .pg3{--k:-70px;animation:wob 8s ease-in-out -4s infinite}
+  .hero .pg5{--k:130px}
+  .cloud{animation:drift 5s ease-in-out infinite}
+  .cloud.c2{animation-duration:6.5s;animation-delay:-2s}
+  .cloud.c3{animation-duration:5.6s;animation-delay:-3.4s}
+  .hero-ph::before{animation:wob2 9s ease-in-out infinite}
+  @keyframes wob2{0%,100%{rotate:2deg}50%{rotate:8deg}}
+  .hero-ph .cut{animation:open 1.1s cubic-bezier(.7,0,.2,1) .15s both}
+  @keyframes open{from{clip-path:polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)}to{clip-path:polygon(8% 12%,38% 0,74% 6%,100% 26%,94% 70%,70% 100%,26% 96%,0 62%)}}
+  .hero-ph .cut img{scale:calc(1.06 + (var(--p,.5) - .5) * .36)}
+  .hero-ttl{translate:0 calc((var(--p,.5) - .5) * -110px)}
+  .hero-ttl span{animation:tin .5s var(--bz) both}
+  .hero-ttl span:nth-child(1){animation-delay:.6s}
+  .hero-ttl span:nth-child(2){animation-delay:.7s}
+  .hero-ttl span:nth-child(3){animation-delay:.8s}
+  @keyframes tin{from{opacity:0;translate:1.1em -.06em}to{opacity:1;translate:0 0}}
+  .lab{animation:lin .3s var(--dl,1s) both,pulse 5s ease var(--dl,1s) infinite}
+  .lab2{--dl:1.1s}.lab3{--dl:1.2s}.lab4{--dl:1.3s}.lab5{--dl:1.4s}.lab6{--dl:1.5s}
+  @keyframes pulse{0%,5%{scale:1}10%{scale:.85}13%{scale:1.15}16%{scale:.93}18%,100%{scale:1}}
+  .hero-ph .ch{animation:pop .5s var(--bz) 1.3s both,bob 3s ease-in-out 1.8s infinite}
+  .hero-ph .ch-cow{animation-delay:1.45s,2.6s}
+  .hero-sub{animation:lin .6s 1.2s both}
+  .now{animation:pop .5s var(--bz) 1.5s both}
+  .now svg,.stamp svg{animation:spin 36s linear infinite}
+
+  /* 跳ねて現れる */
+  .rv{opacity:0;scale:.86;transition:opacity .5s ease var(--d,0s),scale .55s var(--bz) var(--d,0s),rotate .6s var(--bz) var(--d,0s)}
+  .rv.in{opacity:1;scale:1}
+  .rv.up{scale:1;translate:0 28px;transition:opacity .6s ease var(--d,0s),translate .6s var(--bz) var(--d,0s)}
+  .rv.up.in{translate:0 0}
+  .btn:hover::after{animation:bx .4s linear}
+  @keyframes bx{0%,100%{translate:0}60%{translate:-8px}75%{translate:5px}85%{translate:-3px}}
+  .rg li:hover,.wg li:hover .ic{animation:jig2 .5s ease}
+  @keyframes jig2{30%{rotate:3deg}60%{rotate:-3deg}}
+
+  /* 道がのび、足あとが進む */
+  .trail{--q:clamp(0,calc((var(--p,0) - .14) / .58),1)}
+  .road{stroke-dasharray:calc(var(--L) * 1px);stroke-dashoffset:calc((1 - var(--q)) * var(--L) * 1px)}
+  .hf{opacity:calc((var(--q) - var(--t) - .012) * 40)}
+  .tp{translate:0 calc((var(--p,.5) - .5) * var(--k,-70px))}
+  .tp2,.tp5{--k:60px}.tp3{--k:-120px}.tp4{--k:30px}
+  .shoe{animation:jig 6s ease infinite}
+  .sh2{animation-delay:-2s}.sh3{animation-delay:-3.3s}.sh4{animation-delay:-4.6s}
+
+  /* ご予約 */
+  .tag.rv{rotate:5deg}
+  .tag.rv.in{rotate:-2deg}
+  .bp.rv{rotate:0deg}
+  .bp.rv.in{rotate:var(--r)}
+
+  /* 紺の章：大きな欧文が流れる */
+  .flow div{animation:roll 45s linear infinite}
+  .fl2 div{animation-direction:reverse;animation-delay:-10s}
+  .fl3 div{animation-delay:-20s}
+
+  /* 売店：写真の帯 */
+  .band{scale:calc(.84 + clamp(0,calc(var(--p,1) * 2.6 - .2),1) * .16)}
+  .band .row{animation:roll 42s linear infinite}
+
+  /* 顔がのぞく */
+  .peek svg{translate:0 100%;transition:translate .6s var(--bz) calc(var(--d,0s) + .2s)}
+  .in .peek svg{translate:0 0}
+
+  /* 目玉がついてくる（マウスのある端末だけ。JSで出す） */
+  .follow{display:block;position:fixed;left:0;top:0;z-index:9000;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .3s}
+  .follow.on{opacity:1}
+  .follow div{position:absolute;left:-30px;top:-50px;display:flex;justify-content:space-between;width:60px;height:28px;transition:scale .25s var(--bz)}
+  .follow.hv div{scale:1.3}
+  .follow i{position:relative;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+  .follow i::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;background:var(--ink);translate:var(--ex,0px) var(--ey,0px);animation:wink 5s ease 1.5s infinite}
+  @keyframes wink{0%,8%,100%{transform:scale(1)}2%,6%{transform:scale(1,.15)}4%{transform:scale(1)}}
+}
+
+
+@media (max-width:1000px){
+  .wg{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .w{width:min(1040px,100% - 32px)}
+  .logo{top:8px;left:8px;height:38px;padding:0 12px 0 8px;gap:6px}
+  .logo svg{width:20px;height:18px}
+  .logo b{font-size:12.5px;letter-spacing:.02em}
+  .lang{top:8px;right:8px;padding:4px}
+  .lang button{height:30px;padding:0 6px;font-size:11.5px}
+  html[lang="en"] .logo{padding:0 10px 0 7px;gap:5px}
+  html[lang="en"] .logo b{font-size:11.5px;letter-spacing:0}
+  .hero{height:auto;min-height:0;padding:74px 0 44px}
+  .hero-ttl{position:relative;left:auto;top:auto;transform:rotate(-7deg);transform-origin:0 100%;margin:16px 0 0 34px}
+  .hero-ttl span{font-size:clamp(50px,15vw,72px)}
+  .hero-sub{position:relative;left:auto;bottom:auto;transform:none;max-width:none;margin:20px 16px 0;white-space:normal;text-align:left;font-size:13px;letter-spacing:.08em}
+  .hero-ph{position:relative;left:auto;top:auto;transform:none;width:106%;margin:30px 0 0 -3%}
+  .lab{font-size:14px}
+  .lab4,.lab5{display:none}
+  .hero-ph .ch-horse{left:5%;width:17%}
+  .hero-ph .ch-cow{width:20%}
+  .now{right:6px;bottom:10px;width:150px;padding:0 20px;gap:2px}
+  .now i{font-size:16px}
+  .now b{font-size:14px}
+  .now small{font-size:10.5px;letter-spacing:0}
+  .hero .pg1{left:46%;width:54%;height:20%}
+  .hero .pg2{width:60%;height:30%}
+  .hero .pg3{width:50%;height:26%}
+  .hero .pg4{width:40%;height:34%}
+  .hero .pg5{display:none}
+  .hero .c1{left:auto;right:7%;top:19%;--w:84px}
+  .hero .c2{right:-3%;top:36%;--w:90px}
+  .hero .c3{display:none}
+  .lead{padding:64px 0 30px}
+  .lead .w{grid-template-columns:minmax(0,1fr);gap:34px}
+  .rows>div{grid-template-columns:84px minmax(0,1fr)}
+  .rows dt{font-size:13px}
+  .rows dd{padding:14px 16px 14px 14px}
+  .hello{font-size:clamp(96px,30vw,130px)}
+  .btn{width:100%}
+  .trail-in{aspect-ratio:375/1120}
+  .trail-in>svg.pc{display:none}
+  .trail-in>svg.sp{display:block}
+  .tp{border-width:4px;border-radius:22px}
+  .tp1{--x:6%;--y:10.7%;--w:58%}.tp2{--x:36%;--y:33.9%;--w:58%}.tp3{--x:6%;--y:58.5%;--w:58%}.tp4{--x:36%;--y:80.8%;--w:58%}.tp5{display:none}
+  .sh1{--x:76%;--y:19%;--w:40px}.sh2{--x:10%;--y:42%;--w:46px}.sh3{--x:76%;--y:66%;--w:44px}.sh4{--x:10%;--y:89%;--w:46px}.sh5{display:none}
+  .exp .pin{padding:76px 0 50px}
+  .xps{gap:34px;margin-top:30px}
+  .xp{grid-template-columns:minmax(0,1fr);gap:12px}
+  .xp:nth-child(even) figure{order:0}
+  .xp figure img{border-width:4px;border-radius:22px}
+  .info{padding:18px 20px 20px;font-size:14px}
+  .book{padding:150px 0 90px}
+  .bp1{left:-14px;top:26px;--w:150px}
+  .bp2{right:-10px;top:44px;--w:140px}
+  .bp3,.book .c1,.book .c3{display:none}
+  .tag{padding:24px 18px 20px 52px;rotate:-1deg}
+  .tag::before{width:34px}
+  .tag::after{left:9px;width:14px;height:14px}
+  .tag dl div{grid-template-columns:minmax(0,1fr);padding:11px 0}
+  .wear{padding:80px 0}
+  .wg{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:30px}
+  .wg li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 16px;padding:18px;text-align:left}
+  .wg .ic{grid-row:1/3;width:56px;height:56px;margin:0}
+  .wg .ic svg{width:30px;height:30px}
+  .wg p{margin-top:0}
+  .rules{padding:84px 0 70px}
+  .rg{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:30px}
+  .rg li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 10px;padding:16px 18px}
+  .rg li i{grid-row:1/3;padding-top:6px;font-size:38px}
+  .rg h3{margin-top:0}
+  .entry{grid-template-columns:minmax(0,1fr);padding:20px 18px;border-width:4px;border-radius:24px}
+  .entry h3{justify-self:start}
+  .shop{padding:110px 0 70px}
+  .band{border-radius:60px}
+  .shop .w{grid-template-columns:minmax(0,1fr);margin-top:44px}
+  .menu li{padding:12px 18px}
+  .qa{padding:84px 0 90px}
+  .qg{grid-template-columns:minmax(0,1fr);gap:84px;margin-top:104px}
+  .qg li{padding:32px 24px 30px;border-radius:44px}
+  .acc{grid-template-columns:minmax(0,1fr)}
+  .acc-in{padding:76px 20px 60px}
+  .acc dl div{grid-template-columns:88px minmax(0,1fr);gap:12px}
+  .map{min-height:0;height:clamp(300px,80vw,420px)}
+}
+/* 体験メニュー：画面に留めて切り替える（動きあり・画面の高さが足りるとき） */
+@media (max-width:350px){
+  .lang button{padding:0 4px;font-size:11px}
+  html[lang="en"] .logo svg{display:none}
+  html[lang="en"] .logo{padding:0 10px}
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:621px){
+  .exp{height:calc(100svh + 400vh)}
+  .exp .pin{position:sticky;top:0;display:flex;flex-direction:column;height:100svh;padding:74px 0 66px;overflow:clip}
+  .exp .pin>.w{flex:1;min-height:0;display:flex;flex-direction:column}
+  .xps{position:relative;flex:1;min-height:0;display:block;margin-top:14px}
+  .xp{position:absolute;inset:0;grid-template-rows:minmax(0,1fr);pointer-events:none;
+    --a:clamp(0,calc((var(--p,0) * 5 - var(--i)) * 3 + 1),1);--b:clamp(0,calc((var(--p,0) * 5 - var(--i) - 1) * 3 + 1),1)}
+  .xp:last-child{--b:0}
+  .xp:nth-child(even) figure{order:0}
+  .xp figure{width:100%;max-height:100%;transform:translate(calc((1 - var(--a)) * var(--dx)),calc((1 - var(--a)) * 60vh)) rotate(calc(var(--r) + (1 - var(--a)) * var(--dr)))}
+  .xp .info{opacity:calc(var(--a) - var(--b));transform:translateY(calc((1 - var(--a)) * 70px - var(--b) * 70px)) scale(calc(.9 + (var(--a) - var(--b)) * .1))}
+  .track{display:block;position:relative;height:50px;margin-top:2px}
+  .track::before,.track::after{content:"";position:absolute;left:0;top:38px;height:5px;border-radius:5px}
+  .track::before{right:0;background:var(--ye2)}
+  .track::after{width:calc(var(--p,0) * 100%);background:var(--ink)}
+  .runner{position:absolute;left:calc(var(--p,0) * (100% - 36px));top:0;width:36px}
+  .runner svg{width:100%;height:auto;animation:trot .36s linear infinite}
+  @keyframes trot{0%,49.9%{transform:translateY(0) rotate(-6deg)}50%,100%{transform:translateY(-4px) rotate(6deg)}}
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:621px) and (max-width:860px){
+  .exp .pin{padding:58px 0 66px}
+  .exp .ghost{font-size:92px}
+  .tabs{flex-wrap:nowrap;gap:6px;margin-top:8px}
+  .tabs button{min-height:0;padding:3px}
+  .tabs span{display:none}
+  .xps{margin-top:8px}
+  .xp{grid-template-columns:minmax(0,1fr);grid-template-rows:min(25svh,56vw) minmax(0,1fr);gap:10px;align-items:start}
+  .xp figure{width:min(84%,calc(min(25svh,56vw) * 1.5));height:100%;aspect-ratio:auto;justify-self:center}
+  .info{padding:14px 18px 16px;font-size:clamp(11.5px,1.68svh,13.5px);line-height:1.65}
+  .info .no{font-size:2.4em}
+  .info dd{line-height:1.6}
+  .track{height:40px;margin-top:0}
+  .track::before,.track::after{top:33px;height:4px}
+  .runner{width:30px;left:calc(var(--p,0) * (100% - 30px))}
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:621px) and (max-height:700px) and (max-width:860px){
+  .xp{grid-template-rows:min(23svh,56vw) minmax(0,1fr)}
+  .track{display:none}
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:900px) and (min-width:600px) and (max-width:860px){
+  .xp{grid-template-rows:min(40svh,56vw) minmax(0,1fr);gap:16px}
+  .xp figure{width:min(84%,calc(min(40svh,56vw) * 1.5))}
+  .info{padding:22px 28px 24px;font-size:15px}
+  .xps{margin-top:18px}
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:621px) and (max-height:720px) and (min-width:861px){
+  .exp .pin{padding-top:64px}
+  .info{padding:16px 26px 18px;font-size:13.5px;line-height:1.7}
+}
+</style>
+</head>
+<body>
+<script src="../motion-switch.js"></script>
+<svg class="defs" aria-hidden="true"><defs>
+  <path id="hf" d="M-5 -6C5 -7 8 -3 8 0S5 7 -5 6"/>
+  <symbol id="shoe" viewBox="0 0 40 36"><path d="M7 5c0 19 4 26 13 26s13-7 13-26" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></symbol>
+  <symbol id="cloud" viewBox="0 0 120 50"><path d="M18 46a15 15 0 0 1 2-30 23 23 0 0 1 41-7 19 19 0 0 1 33 9 14 14 0 0 1 8 28z"/></symbol>
+</defs></svg>
+<a class="logo" href="#top"><svg viewBox="0 0 40 36" aria-hidden="true"><use href="#shoe"/></svg><b data-k="logo">那須 こだま牧場</b></a>
+<div class="lang" id="lb" role="group" aria-label="言語" data-k-aria="a_lang"></div>
+
+<main id="top">
+<section class="hero" data-sp>
+  <i class="pg pg1"></i><i class="pg pg2"></i><i class="pg pg3"></i><i class="pg pg4"></i><i class="pg pg5"></i>
+  <svg class="cloud c1" aria-hidden="true"><use href="#cloud"/></svg><svg class="cloud c2" aria-hidden="true"><use href="#cloud"/></svg><svg class="cloud c3" aria-hidden="true"><use href="#cloud"/></svg>
+  <h1 class="hero-ttl"><span data-k="h1a">のって</span><span data-k="h1b">ふれて</span><span data-k="h1c">あそぶ</span></h1>
+  <p class="hero-sub"><span data-k="sub">那須高原の、乗馬とふれあいの牧場</span></p>
+  <div class="hero-ph">
+    <div class="cut"><img src="img/k1-hero.webp" alt="" width="1536" height="1024" fetchpriority="high"></div>
+    <span class="lab lab1" aria-hidden="true">NASU KODAMA RANCH</span><span class="lab lab2" aria-hidden="true">HORSE RIDING</span><span class="lab lab3" aria-hidden="true">NASU KODAMA</span><span class="lab lab4" aria-hidden="true">MOO MOO</span><span class="lab lab5" aria-hidden="true">KODAMA RANCH</span><span class="lab lab6" aria-hidden="true">NASU HIGHLANDS</span>
+    <svg class="ch ch-horse" viewBox="0 0 100 130" aria-hidden="true"><path class="ear el" d="M24 36 17 4 42 24z" fill="#691611"/><path class="ear er" d="M76 36 83 4 58 24z" fill="#691611"/><path d="M20 42Q20 18 50 18 80 18 80 42L75 96Q73 127 50 127 27 127 25 96z" fill="#691611"/><path d="M38 20Q50 2 62 20L57 44 50 36 43 44z" fill="#1c1c1c"/><path d="M45 44Q50 40 55 44L57 82Q50 88 43 82z" fill="#fff"/><ellipse cx="50" cy="106" rx="23" ry="19" fill="#c9805a"/><ellipse cx="41" cy="106" rx="3.4" ry="5.4" fill="#1c1c1c"/><ellipse cx="59" cy="106" rx="3.4" ry="5.4" fill="#1c1c1c"/><g class="eyes"><circle cx="31" cy="58" r="9" fill="#fff"/><circle cx="69" cy="58" r="9" fill="#fff"/><circle cx="32" cy="59" r="4.6" fill="#1c1c1c"/><circle cx="68" cy="59" r="4.6" fill="#1c1c1c"/></g></svg><svg class="ch ch-cow" viewBox="0 0 140 120" aria-hidden="true"><path d="M40 20Q30 2 44 0 46 12 54 18z" fill="#f3d9a4"/><path d="M100 20Q110 2 96 0 94 12 86 18z" fill="#f3d9a4"/><ellipse cx="17" cy="42" rx="17" ry="10" fill="#1c1c1c" transform="rotate(-18 17 42)"/><ellipse cx="123" cy="42" rx="17" ry="10" fill="#fff" transform="rotate(18 123 42)"/><path d="M28 46Q28 14 70 14 112 14 112 46L106 92Q104 118 70 118 36 118 34 92z" fill="#fff"/><path d="M28 46Q28 14 66 14 60 30 62 48 64 66 46 72 34 76 31 66z" fill="#1c1c1c"/><ellipse cx="70" cy="96" rx="30" ry="20" fill="#f7a8b8"/><ellipse cx="59" cy="95" rx="4" ry="6" fill="#691611"/><ellipse cx="81" cy="95" rx="4" ry="6" fill="#691611"/><g class="eyes"><circle cx="48" cy="52" r="9" fill="#fff"/><circle cx="92" cy="52" r="9" fill="#fff"/><circle cx="49" cy="53" r="4.6" fill="#1c1c1c"/><circle cx="91" cy="53" r="4.6" fill="#1c1c1c"/></g></svg>
+  </div>
+  <p class="now" data-s="open"><svg viewBox="-106 -106 212 212" aria-hidden="true"><path d="M88.0 0.0Q115.7 23.0 81.3 33.7Q98.1 65.6 62.2 62.2Q65.6 98.1 33.7 81.3Q23.0 115.7 0.0 88.0Q-23.0 115.7 -33.7 81.3Q-65.6 98.1 -62.2 62.2Q-98.1 65.6 -81.3 33.7Q-115.7 23.0 -88.0 0.0Q-115.7 -23.0 -81.3 -33.7Q-98.1 -65.6 -62.2 -62.2Q-65.6 -98.1 -33.7 -81.3Q-23.0 -115.7 -0.0 -88.0Q23.0 -115.7 33.7 -81.3Q65.6 -98.1 62.2 -62.2Q98.1 -65.6 81.3 -33.7Q115.7 -23.0 88.0 -0.0Z"/></svg><i aria-hidden="true">TODAY</i><b class="now-t"></b><small class="now-s"></small></p>
+</section>
+
+<section class="lead" id="info">
+  <div class="w">
+    <dl class="rows">
+      <div class="rv"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg><span data-k="i1_t">営業時間</span></dt><dd><b data-k="i1_v">9:00–17:00（体験の最終受付 16:00）</b><small data-k="i1_s">12月〜2月は 10:00–16:00（最終受付 15:00）</small></dd></div>
+      <div class="rv" style="--d:.06s"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span data-k="i2_t">定休日</span></dt><dd><b data-k="i2_v">水曜日</b><small data-k="i2_s">8月は休まず営業します。12月〜2月は水・木曜日がお休みです。</small></dd></div>
+      <div class="rv" style="--d:.12s"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 3"/></svg><span data-k="i3_t">入場料</span></dt><dd><b data-k="i3_v">無料</b><small data-k="i3_s">お支払いは、体験と売店のご利用分だけです。駐車場も無料です。</small></dd></div>
+    </dl>
+    <div class="txt">
+      <p class="hello rv" aria-hidden="true">Hello!</p>
+      <p class="rv up" data-k="ab1">那須連山のふもと、標高600mの牧場です。馬16頭と乳牛12頭、やぎ、羊がくらしています。</p>
+      <p class="rv up" data-k="ab2">馬に乗るのがはじめての方にも、小さなお子さまにも、スタッフが横についてご案内します。</p>
+      <p class="btns rv up"><a class="btn" href="#exp"><span data-k="go_exp">体験メニューを見る</span></a><a class="btn" href="#acc"><span data-k="go_acc">行き方を見る</span></a></p>
+    </div>
+  </div>
+</section>
+
+<section class="trail" data-sp aria-hidden="true">
+  <div class="trail-in">
+    <svg class="pc" viewBox="0 0 1200 1160"><path class="road pc" d="M -60 160 C 200 60 380 240 600 150 S 1000 60 1090 240 S 1040 500 820 500 S 420 420 250 510 S 40 760 240 850 S 640 800 840 870 S 1130 940 1080 1200" style="--L:3842"/><use href="#hf" class="hf" style="--t:0.008" transform="translate(-29.0 158.7) rotate(-17) scale(1)"/><use href="#hf" class="hf" style="--t:0.021" transform="translate(15.0 128.8) rotate(-11) scale(1)"/><use href="#hf" class="hf" style="--t:0.034" transform="translate(67.0 139.6) rotate(-5) scale(1)"/><use href="#hf" class="hf" style="--t:0.047" transform="translate(116.2 119.8) rotate(0) scale(1)"/><use href="#hf" class="hf" style="--t:0.060" transform="translate(165.2 140.7) rotate(5) scale(1)"/><use href="#hf" class="hf" style="--t:0.073" transform="translate(217.0 129.4) rotate(9) scale(1)"/><use href="#hf" class="hf" style="--t:0.086" transform="translate(263.0 156.0) rotate(11) scale(1)"/><use href="#hf" class="hf" style="--t:0.099" transform="translate(315.6 148.3) rotate(11) scale(1)"/><use href="#hf" class="hf" style="--t:0.112" transform="translate(361.4 175.2) rotate(10) scale(1)"/><use href="#hf" class="hf" style="--t:0.125" transform="translate(413.4 164.3) rotate(6) scale(1)"/><use href="#hf" class="hf" style="--t:0.138" transform="translate(462.3 185.1) rotate(-0) scale(1)"/><use href="#hf" class="hf" style="--t:0.151" transform="translate(511.1 164.2) rotate(-7) scale(1)"/><use href="#hf" class="hf" style="--t:0.164" transform="translate(563.6 172.0) rotate(-15) scale(1)"/><use href="#hf" class="hf" style="--t:0.177" transform="translate(605.0 138.3) rotate(-22) scale(1)"/><use href="#hf" class="hf" style="--t:0.190" transform="translate(658.1 137.6) rotate(-19) scale(1)"/><use href="#hf" class="hf" style="--t:0.203" transform="translate(700.3 105.3) rotate(-16) scale(1)"/><use href="#hf" class="hf" style="--t:0.216" transform="translate(753.2 110.7) rotate(-12) scale(1)"/><use href="#hf" class="hf" style="--t:0.229" transform="translate(799.6 84.9) rotate(-6) scale(1)"/><use href="#hf" class="hf" style="--t:0.242" transform="translate(850.5 99.9) rotate(-0) scale(1)"/><use href="#hf" class="hf" style="--t:0.255" transform="translate(901.7 85.8) rotate(9) scale(1)"/><use href="#hf" class="hf" style="--t:0.268" transform="translate(945.7 115.4) rotate(20) scale(1)"/><use href="#hf" class="hf" style="--t:0.281" transform="translate(998.4 121.1) rotate(32) scale(1)"/><use href="#hf" class="hf" style="--t:0.294" transform="translate(1026.5 166.1) rotate(44) scale(1)"/><use href="#hf" class="hf" style="--t:0.307" transform="translate(1072.3 192.6) rotate(55) scale(1)"/><use href="#hf" class="hf" style="--t:0.320" transform="translate(1082.3 244.8) rotate(64) scale(1)"/><use href="#hf" class="hf" style="--t:0.333" transform="translate(1117.7 284.6) rotate(74) scale(1)"/><use href="#hf" class="hf" style="--t:0.346" transform="translate(1108.6 336.4) rotate(89) scale(1)"/><use href="#hf" class="hf" style="--t:0.359" transform="translate(1118.1 388.5) rotate(111) scale(1)"/><use href="#hf" class="hf" style="--t:0.372" transform="translate(1076.3 420.6) rotate(135) scale(1)"/><use href="#hf" class="hf" style="--t:0.385" transform="translate(1047.2 464.6) rotate(151) scale(1)"/><use href="#hf" class="hf" style="--t:0.398" transform="translate(994.0 467.9) rotate(162) scale(1)"/><use href="#hf" class="hf" style="--t:0.411" transform="translate(950.2 497.7) rotate(169) scale(1)"/><use href="#hf" class="hf" style="--t:0.424" transform="translate(898.1 487.2) rotate(174) scale(1)"/><use href="#hf" class="hf" style="--t:0.437" transform="translate(849.5 508.5) rotate(178) scale(1)"/><use href="#hf" class="hf" style="--t:0.450" transform="translate(799.4 490.8) rotate(-179) scale(1)"/><use href="#hf" class="hf" style="--t:0.463" transform="translate(748.6 506.4) rotate(-176) scale(1)"/><use href="#hf" class="hf" style="--t:0.476" transform="translate(700.4 484.2) rotate(-174) scale(1)"/><use href="#hf" class="hf" style="--t:0.489" transform="translate(648.7 496.3) rotate(-173) scale(1)"/><use href="#hf" class="hf" style="--t:0.502" transform="translate(601.3 472.1) rotate(-173) scale(1)"/><use href="#hf" class="hf" style="--t:0.515" transform="translate(549.5 483.8) rotate(-173) scale(1)"/><use href="#hf" class="hf" style="--t:0.528" transform="translate(501.5 460.9) rotate(-175) scale(1)"/><use href="#hf" class="hf" style="--t:0.541" transform="translate(450.7 476.3) rotate(-179) scale(1)"/><use href="#hf" class="hf" style="--t:0.554" transform="translate(400.3 459.5) rotate(176) scale(1)"/><use href="#hf" class="hf" style="--t:0.567" transform="translate(353.0 483.6) rotate(169) scale(1)"/><use href="#hf" class="hf" style="--t:0.580" transform="translate(300.1 478.8) rotate(162) scale(1)"/><use href="#hf" class="hf" style="--t:0.594" transform="translate(260.9 514.5) rotate(153) scale(1)"/><use href="#hf" class="hf" style="--t:0.607" transform="translate(208.6 524.1) rotate(146) scale(1)"/><use href="#hf" class="hf" style="--t:0.620" transform="translate(180.1 568.9) rotate(138) scale(1)"/><use href="#hf" class="hf" style="--t:0.633" transform="translate(133.1 593.5) rotate(127) scale(1)"/><use href="#hf" class="hf" style="--t:0.646" transform="translate(124.0 645.6) rotate(112) scale(1)"/><use href="#hf" class="hf" style="--t:0.659" transform="translate(96.6 690.8) rotate(91) scale(1)"/><use href="#hf" class="hf" style="--t:0.672" transform="translate(123.3 736.2) rotate(67) scale(1)"/><use href="#hf" class="hf" style="--t:0.685" transform="translate(134.8 787.7) rotate(49) scale(1)"/><use href="#hf" class="hf" style="--t:0.698" transform="translate(183.9 807.9) rotate(36) scale(1)"/><use href="#hf" class="hf" style="--t:0.711" transform="translate(217.3 849.1) rotate(27) scale(1)"/><use href="#hf" class="hf" style="--t:0.724" transform="translate(270.2 852.4) rotate(19) scale(1)"/><use href="#hf" class="hf" style="--t:0.737" transform="translate(313.8 882.8) rotate(11) scale(1)"/><use href="#hf" class="hf" style="--t:0.750" transform="translate(365.6 871.3) rotate(4) scale(1)"/><use href="#hf" class="hf" style="--t:0.763" transform="translate(415.2 890.0) rotate(-2) scale(1)"/><use href="#hf" class="hf" style="--t:0.776" transform="translate(463.9 868.5) rotate(-6) scale(1)"/><use href="#hf" class="hf" style="--t:0.789" transform="translate(515.7 880.2) rotate(-8) scale(1)"/><use href="#hf" class="hf" style="--t:0.802" transform="translate(562.6 855.0) rotate(-9) scale(1)"/><use href="#hf" class="hf" style="--t:0.815" transform="translate(614.6 865.8) rotate(-7) scale(1)"/><use href="#hf" class="hf" style="--t:0.828" transform="translate(662.4 842.6) rotate(-4) scale(1)"/><use href="#hf" class="hf" style="--t:0.841" transform="translate(713.0 858.6) rotate(0) scale(1)"/><use href="#hf" class="hf" style="--t:0.854" transform="translate(764.0 843.6) rotate(7) scale(1)"/><use href="#hf" class="hf" style="--t:0.867" transform="translate(809.8 870.3) rotate(14) scale(1)"/><use href="#hf" class="hf" style="--t:0.880" transform="translate(862.6 868.3) rotate(19) scale(1)"/><use href="#hf" class="hf" style="--t:0.893" transform="translate(904.2 901.2) rotate(19) scale(1)"/><use href="#hf" class="hf" style="--t:0.906" transform="translate(957.5 900.6) rotate(20) scale(1)"/><use href="#hf" class="hf" style="--t:0.919" transform="translate(996.7 936.2) rotate(26) scale(1)"/><use href="#hf" class="hf" style="--t:0.932" transform="translate(1048.8 947.2) rotate(40) scale(1)"/><use href="#hf" class="hf" style="--t:0.945" transform="translate(1067.1 996.4) rotate(62) scale(1)"/><use href="#hf" class="hf" style="--t:0.958" transform="translate(1099.3 1038.1) rotate(81) scale(1)"/><use href="#hf" class="hf" style="--t:0.971" transform="translate(1084.5 1089.2) rotate(91) scale(1)"/><use href="#hf" class="hf" style="--t:0.984" transform="translate(1098.7 1140.3) rotate(97) scale(1)"/></svg>
+    <svg class="sp" viewBox="0 0 375 1120"><path class="road sp" d="M -30 100 C 60 50 150 140 230 90 S 350 80 340 180 S 300 360 200 350 S 60 320 40 430 S 60 620 170 630 S 330 600 340 710 S 300 890 190 880 S 50 860 60 1150" style="--L:2073"/><use href="#hf" class="hf" style="--t:0.010" transform="translate(-9.5 97.2) rotate(-19) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.026" transform="translate(21.4 78.7) rotate(-4) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.043" transform="translate(54.9 91.7) rotate(7) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.059" transform="translate(90.4 85.9) rotate(12) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.075" transform="translate(121.1 105.0) rotate(12) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.092" transform="translate(156.4 98.8) rotate(6) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.108" transform="translate(190.6 110.5) rotate(-8) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.125" transform="translate(219.3 89.2) rotate(-28) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.141" transform="translate(254.3 83.6) rotate(-25) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.157" transform="translate(283.8 62.7) rotate(-5) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.174" transform="translate(312.9 81.8) rotate(37) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.190" transform="translate(340.7 102.9) rotate(71) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.207" transform="translate(335.1 138.6) rotate(86) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.223" transform="translate(346.7 172.6) rotate(94) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.239" transform="translate(330.9 205.1) rotate(98) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.256" transform="translate(336.5 240.7) rotate(103) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.272" transform="translate(315.4 269.9) rotate(110) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.289" transform="translate(311.3 305.7) rotate(122) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.305" transform="translate(280.4 323.6) rotate(140) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.321" transform="translate(256.7 350.5) rotate(161) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.338" transform="translate(221.2 344.8) rotate(178) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.354" transform="translate(186.8 354.6) rotate(-174) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.371" transform="translate(154.4 338.7) rotate(-173) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.387" transform="translate(119.7 347.9) rotate(-179) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.403" transform="translate(84.3 340.6) rotate(160) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.420" transform="translate(65.7 370.9) rotate(123) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.436" transform="translate(41.5 397.0) rotate(106) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.453" transform="translate(45.6 432.9) rotate(100) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.469" transform="translate(29.6 465.2) rotate(94) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.485" transform="translate(41.7 499.0) rotate(85) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.502" transform="translate(35.8 534.6) rotate(74) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.518" transform="translate(59.6 561.4) rotate(60) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.535" transform="translate(70.9 595.5) rotate(44) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.551" transform="translate(105.3 605.8) rotate(28) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.567" transform="translate(132.4 629.4) rotate(16) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.584" transform="translate(168.0 623.8) rotate(6) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.600" transform="translate(201.3 637.7) rotate(1) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.617" transform="translate(235.2 625.4) rotate(-2) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.633" transform="translate(269.3 636.7) rotate(0) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.649" transform="translate(305.0 629.6) rotate(21) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.666" transform="translate(322.3 660.3) rotate(62) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.682" transform="translate(343.3 688.8) rotate(80) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.699" transform="translate(334.9 723.9) rotate(88) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.715" transform="translate(346.3 758.1) rotate(95) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.731" transform="translate(328.8 789.4) rotate(106) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.748" transform="translate(327.2 825.5) rotate(119) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.764" transform="translate(297.1 845.0) rotate(137) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.781" transform="translate(275.8 873.7) rotate(155) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.797" transform="translate(239.8 872.5) rotate(170) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.813" transform="translate(206.9 886.9) rotate(-179) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.830" transform="translate(173.6 872.5) rotate(-175) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.846" transform="translate(139.1 882.4) rotate(-180) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.863" transform="translate(103.6 875.3) rotate(160) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.879" transform="translate(85.2 905.6) rotate(122) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.895" transform="translate(62.0 932.5) rotate(104) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.912" transform="translate(68.2 968.1) rotate(97) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.928" transform="translate(53.5 1001.0) rotate(93) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.945" transform="translate(64.4 1035.4) rotate(91) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.961" transform="translate(52.2 1069.3) rotate(90) scale(0.72)"/><use href="#hf" class="hf" style="--t:0.977" transform="translate(64.7 1103.2) rotate(89) scale(0.72)"/></svg>
+    <svg class="shoe sh1"><use href="#shoe"/></svg><svg class="shoe sh2"><use href="#shoe"/></svg><svg class="shoe sh3"><use href="#shoe"/></svg><svg class="shoe sh4"><use href="#shoe"/></svg><svg class="shoe sh5"><use href="#shoe"/></svg>
+    <figure class="tp tp1 rv"><img src="img/k6-cow.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+    <figure class="tp tp2 rv"><img src="img/k8-soft.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+    <figure class="tp tp3 rv"><img src="img/k4-trail.webp" alt="" loading="lazy" width="1200" height="800"></figure>
+    <figure class="tp tp4 rv"><img src="img/k5-feed.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+    <figure class="tp tp5 rv"><img src="img/k2-hikiuma.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  </div>
+</section>
+
+<section class="exp" id="exp" data-sp="pin">
+  <div class="pin"><div class="w">
+    <div class="sec-hd"><span class="ghost" aria-hidden="true">RIDE</span><h2 data-k="x_h">体験メニュー</h2></div>
+    <ol class="tabs">
+      <li><button type="button" data-i="0"><i>1</i><span data-k="x1_tab">ひき馬</span></button></li>
+      <li><button type="button" data-i="1"><i>2</i><span data-k="x2_tab">乗馬レッスン</span></button></li>
+      <li><button type="button" data-i="2"><i>3</i><span data-k="x3_tab">森の外乗</span></button></li>
+      <li><button type="button" data-i="3"><i>4</i><span data-k="x4_tab">えさやり</span></button></li>
+      <li><button type="button" data-i="4"><i>5</i><span data-k="x5_tab">乳しぼり・バター</span></button></li>
+    </ol>
+    <div class="track" aria-hidden="true"><span class="runner"><svg class="ch ch-horse" viewBox="0 0 100 130" aria-hidden="true"><path class="ear el" d="M24 36 17 4 42 24z" fill="#691611"/><path class="ear er" d="M76 36 83 4 58 24z" fill="#691611"/><path d="M20 42Q20 18 50 18 80 18 80 42L75 96Q73 127 50 127 27 127 25 96z" fill="#691611"/><path d="M38 20Q50 2 62 20L57 44 50 36 43 44z" fill="#1c1c1c"/><path d="M45 44Q50 40 55 44L57 82Q50 88 43 82z" fill="#fff"/><ellipse cx="50" cy="106" rx="23" ry="19" fill="#c9805a"/><ellipse cx="41" cy="106" rx="3.4" ry="5.4" fill="#1c1c1c"/><ellipse cx="59" cy="106" rx="3.4" ry="5.4" fill="#1c1c1c"/><g class="eyes"><circle cx="31" cy="58" r="9" fill="#fff"/><circle cx="69" cy="58" r="9" fill="#fff"/><circle cx="32" cy="59" r="4.6" fill="#1c1c1c"/><circle cx="68" cy="59" r="4.6" fill="#1c1c1c"/></g></svg></span></div>
+    <div class="xps">
+      <article class="xp" id="x1" style="--i:0;--r:-3deg;--dx:-70vw;--dr:-26deg">
+        <figure><img src="img/k2-hikiuma.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+        <div class="info"><p class="no" aria-hidden="true">01</p><h3 data-k="x1">ひき馬</h3><p class="pt"><b>¥1,000</b><span data-k="x1_t">約5分</span></p><p class="d" data-k="x1_d">スタッフが引く馬に乗って、馬場をゆっくり1周します。</p>
+          <dl><div><dt data-k="l_who">対象</dt><dd data-k="x1_w">3歳から。体重80kgまで。</dd></div><div><dt data-k="l_rsv">予約</dt><dd data-k="x1_r">予約は要りません。受付順にご案内します。</dd></div></dl></div>
+      </article>
+      <article class="xp" id="x2" style="--i:1;--r:2.5deg;--dx:70vw;--dr:24deg">
+        <figure><img src="img/k3-lesson.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+        <div class="info"><p class="no" aria-hidden="true">02</p><h3 data-k="x2">はじめての乗馬レッスン</h3><p class="pt"><b>¥5,500</b><span data-k="x2_t">30分（準備を入れて約50分）</span></p><p class="d" data-k="x2_d">乗り方、止め方、曲がり方を練習して、最後は自分で馬を歩かせます。</p>
+          <dl><div><dt data-k="l_who">対象</dt><dd data-k="x2_w">小学生から。身長120cm以上、体重85kgまで。</dd></div><div><dt data-k="l_rsv">予約</dt><dd data-k="x2_r">前日の17:00までにご予約ください。</dd></div></dl></div>
+      </article>
+      <article class="xp" id="x3" style="--i:2;--r:-2deg;--dx:-70vw;--dr:-22deg">
+        <figure><img src="img/k4-trail.webp" alt="" loading="lazy" width="1200" height="800"></figure>
+        <div class="info"><p class="no" aria-hidden="true">03</p><h3 data-k="x3">森の外乗</h3><p class="pt"><b>¥11,000</b><span data-k="x3_t">60分</span></p><p class="d" data-k="x3_d">スタッフの馬のあとについて、からまつと白樺の林を歩きます。はじめての方は、先にレッスンをお受けください。</p>
+          <dl><div><dt data-k="l_who">対象</dt><dd data-k="x3_w">中学生から。身長140cm以上、体重85kgまで。</dd></div><div><dt data-k="l_rsv">予約</dt><dd data-k="x3_r">前日の17:00までにご予約ください。12月〜3月はお休みします。</dd></div></dl></div>
+      </article>
+      <article class="xp" id="x4" style="--i:3;--r:3deg;--dx:70vw;--dr:26deg">
+        <figure><img src="img/k5-feed.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+        <div class="info"><p class="no" aria-hidden="true">04</p><h3 data-k="x4">えさやり</h3><p class="pt"><b>¥200</b><span data-k="x4_t">1カップ</span></p><p class="d" data-k="x4_d">やぎ、羊、ポニーに、にんじんと牧草をあげられます。カップは売店でお買い求めください。</p>
+          <dl><div><dt data-k="l_who">対象</dt><dd data-k="x4_w">どなたでも。小さなお子さまは大人と一緒に。</dd></div><div><dt data-k="l_rsv">予約</dt><dd data-k="x4_r">予約は要りません。</dd></div></dl></div>
+      </article>
+      <article class="xp" id="x5" style="--i:4;--r:-1.5deg;--dx:-70vw;--dr:-24deg">
+        <figure><img src="img/k7-butter.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+        <div class="info"><p class="no" aria-hidden="true">05</p><h3 data-k="x5">乳しぼりとバターづくり</h3><p class="pt"><b>¥1,800</b><span data-k="x5_t">約40分</span></p><p class="d" data-k="x5_d">牛の乳をしぼったあと、生クリームをふってバターを作り、クラッカーにのせて食べます。</p>
+          <dl><div><dt data-k="l_who">対象</dt><dd data-k="x5_w">4歳から。小学2年生までは大人と一緒に。</dd></div><div><dt data-k="l_rsv">予約</dt><dd data-k="x5_r">前日の17:00までにご予約ください。1日2回（11:00・14:00）、各回12名まで。</dd></div></dl></div>
+      </article>
+    </div>
+  </div></div>
+</section>
+
+<section class="book" id="book">
+  <svg class="cloud c1" aria-hidden="true"><use href="#cloud"/></svg><svg class="cloud c2" aria-hidden="true"><use href="#cloud"/></svg><svg class="cloud c3" aria-hidden="true"><use href="#cloud"/></svg>
+  <figure class="bp bp1 rv" aria-hidden="true"><img src="img/k3-lesson.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  <figure class="bp bp2 rv" style="--d:.1s" aria-hidden="true"><img src="img/k1-hero.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  <figure class="bp bp3 rv" style="--d:.2s" aria-hidden="true"><img src="img/k7-butter.webp" alt="" loading="lazy" width="1536" height="1024"></figure>
+  <div class="w"><div class="tag rv">
+    <p class="en" aria-hidden="true">BOOKING</p>
+    <h2 data-k="bk_h">ご予約</h2>
+    <dl>
+      <div><dt data-k="b0">料金</dt><dd data-k="x_note">1名分・税込みです。ヘルメットとブーツの貸し出しを含みます。</dd></div>
+      <div><dt data-k="b1">ご予約の方法</dt><dd data-k="b1_d">予約フォーム、またはお電話（9:00–17:00）で承ります。フォームは英語でも入力できます。ご利用日の2か月前から受け付けます。</dd></div>
+      <div><dt data-k="b2">当日</dt><dd data-k="b2_d">開始の15分前までに受付へお越しください。ヘルメットとブーツを合わせて、説明を行います。</dd></div>
+      <div><dt data-k="b3">キャンセル</dt><dd data-k="b3_d">前日の17:00まで無料です。それ以降は料金の100%をいただきます。雨や雪で中止のときは、いただきません。</dd></div>
+      <div><dt data-k="b4">ことば</dt><dd data-k="b4_d">スタッフは日本語と、かんたんな英語でご案内します。乗り方の説明は、英語・中国語・韓国語のシートをご用意しています。</dd></div>
+      <div><dt data-k="b5">乗馬ができない方</dt><dd data-k="b5_d">妊娠中の方、お酒を飲まれた方は、安全のため乗馬の体験ができません。</dd></div>
+    </dl>
+  </div></div>
+</section>
+
+<section class="wear" id="wear">
+  <div class="flow fl1" aria-hidden="true"><div><span>NASU KODAMA RANCH</span><span>NASU KODAMA RANCH</span><span>NASU KODAMA RANCH</span><span>NASU KODAMA RANCH</span></div></div>
+  <div class="flow fl2" aria-hidden="true"><div><span>RIDE FEED PLAY</span><span>RIDE FEED PLAY</span><span>RIDE FEED PLAY</span><span>RIDE FEED PLAY</span></div></div>
+  <div class="flow fl3" aria-hidden="true"><div><span>NASU KODAMA RANCH</span><span>NASU KODAMA RANCH</span><span>NASU KODAMA RANCH</span><span>NASU KODAMA RANCH</span></div></div>
+  <div class="w">
+    <p class="pre" data-k="w_s">乗馬の体験に参加される方へ</p>
+    <h2 class="strips"><span data-k="w_h">服装と持ちもの</span></h2>
+    <ul class="wg">
+      <li class="rv"><div class="ic"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M9 4h18l2.500 28h-8.500L18 14l-3 18H6.500z"/></svg></div><h3 data-k="w1">長ズボン</h3><p data-k="w1_d">伸びのよい長ズボンでお越しください。スカートと半ズボンでは乗れません。</p></li>
+      <li class="rv" style="--d:.06s"><div class="ic"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 3h10v15c6 1.500 10 4 10 9v3H18v3h-7z"/></svg></div><h3 data-k="w2">かかとのある靴</h3><p data-k="w2_d">足があぶみに入りすぎず、安全です。ブーツ（17〜29cm）を無料でお貸しします。サンダルでは乗れません。</p></li>
+      <li class="rv" style="--d:.12s"><div class="ic"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 21a13 13 0 0 1 26 0v1h4v3H5zM12 27h3v4h-3z"/></svg></div><h3 data-k="w3">ヘルメット</h3><p data-k="w3_d">全員にかぶっていただきます。子ども用も含めて、無料でお貸しします。</p></li>
+      <li class="rv" style="--d:.18s"><div class="ic"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill-rule="evenodd" d="M13 8V6a5 5 0 0 1 10 0v2h2a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4zm3 0h4V6a2 2 0 0 0-4 0zm-4 11v3h12v-3z"/></svg></div><h3 data-k="w4">あると便利なもの</h3><p data-k="w4_d">手袋、タオル、飲みもの。高原は平地より3〜5℃低いので、上着があると安心です。荷物は受付のロッカー（無料）へどうぞ。</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="rules" id="rules">
+  <i class="pg rp1"></i><i class="pg rp2"></i><i class="pg rp3"></i>
+  <div class="w">
+    <div class="sec-hd"><span class="ghost" aria-hidden="true">RULES</span><h2 data-k="r_h">動物にふれるときのきまり</h2></div>
+    <ol class="rg">
+      <li class="rv"><i aria-hidden="true">1</i><h3 data-k="r1">ふれる前と後に手を洗う</h3><p data-k="r1_d">各エリアの出口に、手洗い場と石けんがあります。</p></li>
+      <li class="rv" style="--d:.06s"><i aria-hidden="true">2</i><h3 data-k="r2">馬の後ろに立たない</h3><p data-k="r2_d">馬は真後ろが見えません。近づくときは、前か横から声をかけながら。</p></li>
+      <li class="rv" style="--d:.12s"><i aria-hidden="true">3</i><h3 data-k="r3">大きな声を出さない、走らない</h3><p data-k="r3_d">動物がおどろいてしまいます。</p></li>
+      <li class="rv"><i aria-hidden="true">4</i><h3 data-k="r4">えさは牧場のものだけ</h3><p data-k="r4_d">お持ちになった食べものは、あげないでください。</p></li>
+      <li class="rv" style="--d:.06s"><i aria-hidden="true">5</i><h3 data-k="r5">動物のエリアでは食べない、飲まない</h3><p data-k="r5_d">お食事は、売店のテラスか芝生の広場でどうぞ。</p></li>
+      <li class="rv" style="--d:.12s"><i aria-hidden="true">6</i><h3 data-k="r6">お子さまは大人と一緒に</h3><p data-k="r6_d">小学2年生までのお子さまには、かならず大人の方が付き添ってください。</p></li>
+    </ol>
+    <div class="entry rv">
+      <h3 data-k="e_h">入場のときのお願い</h3>
+      <ul><li data-k="e1">入口のマットで、靴の底を消毒してからお入りください。</li><li data-k="e2">家畜の病気を防ぐため、日本に入国して1週間以内の方と、この1週間に海外で牛・豚・やぎ・羊にふれた方は、牛舎と、やぎ・羊の広場には入れません。乳しぼりと、やぎ・羊へのえさやりもご遠慮ください。</li><li class="ok" data-k="e3">乗馬の体験、ポニーへのえさやり、売店はご利用いただけます。</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="shop" id="shop" data-sp>
+  <div class="bw">
+    <div class="band" aria-hidden="true"><div class="row">
+      <img src="img/k8-soft.webp" alt="" loading="lazy" width="1536" height="1024"><img src="img/k6-cow.webp" alt="" loading="lazy" width="1536" height="1024"><img src="img/k7-butter.webp" alt="" loading="lazy" width="1536" height="1024"><img src="img/k1-hero.webp" alt="" loading="lazy" width="1536" height="1024"><img src="img/k5-feed.webp" alt="" loading="lazy" width="1536" height="1024">
+      <img src="img/k8-soft.webp" alt="" loading="lazy" width="1536" height="1024"><img src="img/k6-cow.webp" alt="" loading="lazy" width="1536" height="1024"><img src="img/k7-butter.webp" alt="" loading="lazy" width="1536" height="1024"><img src="img/k1-hero.webp" alt="" loading="lazy" width="1536" height="1024"><img src="img/k5-feed.webp" alt="" loading="lazy" width="1536" height="1024">
+    </div></div>
+    <p class="stamp" aria-hidden="true"><svg viewBox="-106 -106 212 212"><path d="M88.0 0.0Q115.7 23.0 81.3 33.7Q98.1 65.6 62.2 62.2Q65.6 98.1 33.7 81.3Q23.0 115.7 0.0 88.0Q-23.0 115.7 -33.7 81.3Q-65.6 98.1 -62.2 62.2Q-98.1 65.6 -81.3 33.7Q-115.7 23.0 -88.0 0.0Q-115.7 -23.0 -81.3 -33.7Q-98.1 -65.6 -62.2 -62.2Q-65.6 -98.1 -33.7 -81.3Q-23.0 -115.7 -0.0 -88.0Q23.0 -115.7 33.7 -81.3Q65.6 -98.1 62.2 -62.2Q98.1 -65.6 81.3 -33.7Q115.7 -23.0 88.0 -0.0Z"/></svg><b data-k="m1">ソフトクリーム</b><span>¥450</span></p>
+  </div>
+  <div class="w">
+    <div class="tx">
+      <div class="sec-hd"><span class="ghost" aria-hidden="true">SHOP</span><h2 data-k="sh_h">売店と軽食</h2></div>
+      <p data-k="sh_d">ソフトクリームと牛乳は、牧場でしぼった乳で作っています。</p>
+      <p data-k="sh_n">売店は10:00から、閉場の30分前まで。テラス席と芝生の広場で食べられます。お弁当の持ち込みもできます。</p>
+    </div>
+    <ul class="menu">
+      <li class="rv"><span data-k="m1">ソフトクリーム</span><b>¥450</b></li>
+      <li class="rv" style="--d:.05s"><span data-k="m2">牛乳（びん・200ml）</span><b>¥250</b></li>
+      <li class="rv" style="--d:.1s"><span data-k="m3">のむヨーグルト</span><b>¥300</b></li>
+      <li class="rv" style="--d:.15s"><span data-k="m4">ホットドッグ</span><b>¥650</b></li>
+      <li class="rv" style="--d:.2s"><span data-k="m5">コーヒー</span><b>¥400</b></li>
+    </ul>
+  </div>
+</section>
+
+<section class="qa" id="before">
+  <div class="w">
+    <div class="sec-hd"><span class="ghost" aria-hidden="true">INFO</span><h2 data-k="q_h">お越しの前に</h2></div>
+    <ul class="qg">
+      <li class="rv"><div class="peek" aria-hidden="true"><svg class="ch ch-horse" viewBox="0 0 100 130" aria-hidden="true"><path class="ear el" d="M24 36 17 4 42 24z" fill="#691611"/><path class="ear er" d="M76 36 83 4 58 24z" fill="#691611"/><path d="M20 42Q20 18 50 18 80 18 80 42L75 96Q73 127 50 127 27 127 25 96z" fill="#691611"/><path d="M38 20Q50 2 62 20L57 44 50 36 43 44z" fill="#1c1c1c"/><path d="M45 44Q50 40 55 44L57 82Q50 88 43 82z" fill="#fff"/><ellipse cx="50" cy="106" rx="23" ry="19" fill="#c9805a"/><ellipse cx="41" cy="106" rx="3.4" ry="5.4" fill="#1c1c1c"/><ellipse cx="59" cy="106" rx="3.4" ry="5.4" fill="#1c1c1c"/><g class="eyes"><circle cx="31" cy="58" r="9" fill="#fff"/><circle cx="69" cy="58" r="9" fill="#fff"/><circle cx="32" cy="59" r="4.6" fill="#1c1c1c"/><circle cx="68" cy="59" r="4.6" fill="#1c1c1c"/></g></svg></div><span class="en" aria-hidden="true">Rain</span><h3 data-k="q1">雨の日</h3><p data-k="q1_d">雨でも営業します。ひき馬と外乗は中止、レッスンは屋根つきの馬場で行います。乳しぼりとバターづくりは屋内です。</p></li>
+      <li class="rv" style="--d:.08s"><div class="peek" aria-hidden="true"><svg class="ch ch-sheep" viewBox="0 0 130 120" aria-hidden="true"><g fill="#fff"><circle cx="34" cy="40" r="22"/><circle cx="65" cy="26" r="26"/><circle cx="96" cy="40" r="22"/><circle cx="22" cy="68" r="20"/><circle cx="108" cy="68" r="20"/><circle cx="40" cy="92" r="20"/><circle cx="90" cy="92" r="20"/><circle cx="65" cy="98" r="20"/></g><ellipse cx="26" cy="56" rx="13" ry="7" fill="#2d2d2d" transform="rotate(24 26 56)"/><ellipse cx="104" cy="56" rx="13" ry="7" fill="#2d2d2d" transform="rotate(-24 104 56)"/><path d="M38 58Q38 38 65 38 92 38 92 58L88 86Q86 106 65 106 44 106 42 86z" fill="#2d2d2d"/><path d="M58 90Q65 96 72 90" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><g class="eyes"><circle cx="52" cy="64" r="8.5" fill="#fff"/><circle cx="78" cy="64" r="8.5" fill="#fff"/><circle cx="53" cy="65" r="4.3" fill="#1c1c1c"/><circle cx="77" cy="65" r="4.3" fill="#1c1c1c"/></g></svg></div><span class="en" aria-hidden="true">Winter</span><h3 data-k="q2">冬（12月〜3月）</h3><p data-k="q2_d">レッスンとひき馬、乳しぼりは冬も行います。雪の日は、ひき馬を中止することがあります。道路が凍る日があるので、車は冬用タイヤでお越しください。</p></li>
+      <li class="rv"><div class="peek" aria-hidden="true"><svg class="ch ch-dog" viewBox="0 0 130 120" aria-hidden="true"><path class="ear el" d="M30 22Q6 20 8 54 10 76 26 78 36 60 38 34z" fill="#691611"/><path class="ear er" d="M100 22Q124 20 122 54 120 76 104 78 94 60 92 34z" fill="#691611"/><path d="M28 50Q28 14 65 14 102 14 102 50L98 84Q96 116 65 116 34 116 32 84z" fill="#e9b36b"/><ellipse cx="65" cy="92" rx="24" ry="19" fill="#fff"/><ellipse cx="65" cy="82" rx="9" ry="6.5" fill="#1c1c1c"/><path d="M65 88V98M55 100Q60 106 65 98 70 106 75 100" stroke="#1c1c1c" stroke-width="3" fill="none" stroke-linecap="round"/><g class="eyes"><circle cx="46" cy="54" r="8.5" fill="#fff"/><circle cx="84" cy="54" r="8.5" fill="#fff"/><circle cx="47" cy="55" r="4.3" fill="#1c1c1c"/><circle cx="83" cy="55" r="4.3" fill="#1c1c1c"/></g></svg></div><span class="en" aria-hidden="true">Dogs</span><h3 data-k="q3">ペット連れ</h3><p data-k="q3_d">犬はリードをつければ、芝生の広場と売店のテラスまで一緒に入れます。馬場、牛舎、やぎ・羊の広場には入れません。</p></li>
+      <li class="rv" style="--d:.08s"><div class="peek" aria-hidden="true"><svg class="ch ch-cow" viewBox="0 0 140 120" aria-hidden="true"><path d="M40 20Q30 2 44 0 46 12 54 18z" fill="#f3d9a4"/><path d="M100 20Q110 2 96 0 94 12 86 18z" fill="#f3d9a4"/><ellipse cx="17" cy="42" rx="17" ry="10" fill="#1c1c1c" transform="rotate(-18 17 42)"/><ellipse cx="123" cy="42" rx="17" ry="10" fill="#fff" transform="rotate(18 123 42)"/><path d="M28 46Q28 14 70 14 112 14 112 46L106 92Q104 118 70 118 36 118 34 92z" fill="#fff"/><path d="M28 46Q28 14 66 14 60 30 62 48 64 66 46 72 34 76 31 66z" fill="#1c1c1c"/><ellipse cx="70" cy="96" rx="30" ry="20" fill="#f7a8b8"/><ellipse cx="59" cy="95" rx="4" ry="6" fill="#691611"/><ellipse cx="81" cy="95" rx="4" ry="6" fill="#691611"/><g class="eyes"><circle cx="48" cy="52" r="9" fill="#fff"/><circle cx="92" cy="52" r="9" fill="#fff"/><circle cx="49" cy="53" r="4.6" fill="#1c1c1c"/><circle cx="91" cy="53" r="4.6" fill="#1c1c1c"/></g></svg></div><span class="en" aria-hidden="true">Wheels</span><h3 data-k="q4">ベビーカー・車いす</h3><p data-k="q4_d">駐車場から売店、牛舎までは舗装した道です。馬場のまわりは砂利道になります。おむつ替えの台は、売店の横のトイレにあります。</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="acc" id="acc">
+  <div class="acc-in">
+    <span class="ghost" aria-hidden="true">ACCESS</span>
+    <h2 data-k="a_h">行き方</h2>
+    <dl>
+      <div><dt data-k="a_car">車</dt><dd data-k="a_car_v">東北自動車道 那須ICから約20分。駐車場は無料で、80台停められます。</dd></div>
+      <div><dt data-k="a_bus">電車とバス</dt><dd><span data-k="a_bus_v">JR那須塩原駅（西口）から路線バスで約40分、JR黒磯駅（西口）からは約25分。「こだま牧場入口」で降りて、歩いて10分です。</span><span class="warn" data-k="a_busn">バスは1時間に1本ほどです。帰りの時刻を、先にお確かめください。</span></dd></div>
+      <div><dt data-k="a_taxi">タクシー</dt><dd data-k="a_taxi_v">JR黒磯駅から約20分、¥5,000前後。お帰りの車は受付でお呼びします。</dd></div>
+      <div><dt data-k="a_tokyo">東京から</dt><dd data-k="a_tokyo_v">東京駅から東北新幹線で那須塩原駅まで約70分</dd></div>
+      <div><dt data-k="a_pay">お支払い</dt><dd data-k="a_pay_v">現金、クレジットカード（Visa・Mastercard・JCB・American Express）、交通系ICカード、PayPay、Alipay、WeChat Pay</dd></div>
+      <div><dt data-k="a_tel">電話</dt><dd data-k="a_tel_v">+81 28X-XXX-XXXX（架空の番号です）</dd></div>
+      <div><dt data-k="a_addr">住所</dt><dd data-k="a_addr_v">栃木県那須郡那須町（架空の住所です）</dd></div>
+    </dl>
+  </div>
+  <div class="map"><iframe title="Map" src="https://www.google.com/maps?q=%E9%82%A3%E9%A0%88%E5%A1%A9%E5%8E%9F%E9%A7%85&amp;z=11&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="lg" aria-hidden="true">NASU KODAMA RANCH</div>
+  <div><span class="tagd" data-k="demo">見本</span></div>
+  <p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「那須 こだま牧場」は架空の牧場で、実在の牧場とは関係ありません。料金・電話番号・住所もすべて架空です。</p>
+</footer>
+
+<script>
+const SHOP={key:"ranch-kodama"};
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={"ja":{"logo":"那須 こだま牧場","s_open":"営業中","s_open2":"{c}まで","s_wait":"準備中","s_wait2":"{o}から","s_shut":"本日は終了","s_shut2":"営業 {o}–{c}","s_rest":"本日はお休み","s_rest2":"定休日です","h1a":"のって","h1b":"ふれて","h1c":"あそぶ","sub":"那須高原の、乗馬とふれあいの牧場","i1_t":"営業時間","i1_v":"9:00–17:00（体験の最終受付 16:00）","i1_s":"12月〜2月は 10:00–16:00（最終受付 15:00）","i2_t":"定休日","i2_v":"水曜日","i2_s":"8月は休まず営業します。12月〜2月は水・木曜日がお休みです。","i3_t":"入場料","i3_v":"無料","i3_s":"お支払いは、体験と売店のご利用分だけです。駐車場も無料です。","ab1":"那須連山のふもと、標高600mの牧場です。馬16頭と乳牛12頭、やぎ、羊がくらしています。","ab2":"馬に乗るのがはじめての方にも、小さなお子さまにも、スタッフが横についてご案内します。","go_exp":"体験メニューを見る","go_acc":"行き方を見る","x_h":"体験メニュー","x_note":"1名分・税込みです。ヘルメットとブーツの貸し出しを含みます。","b0":"料金","l_who":"対象","l_rsv":"予約","x1":"ひき馬","x1_tab":"ひき馬","x1_t":"約5分","x1_d":"スタッフが引く馬に乗って、馬場をゆっくり1周します。","x1_w":"3歳から。体重80kgまで。","x1_r":"予約は要りません。受付順にご案内します。","x2":"はじめての乗馬レッスン","x2_tab":"乗馬レッスン","x2_t":"30分（準備を入れて約50分）","x2_d":"乗り方、止め方、曲がり方を練習して、最後は自分で馬を歩かせます。","x2_w":"小学生から。身長120cm以上、体重85kgまで。","x2_r":"前日の17:00までにご予約ください。","x3":"森の外乗","x3_tab":"森の外乗","x3_t":"60分","x3_d":"スタッフの馬のあとについて、からまつと白樺の林を歩きます。はじめての方は、先にレッスンをお受けください。","x3_w":"中学生から。身長140cm以上、体重85kgまで。","x3_r":"前日の17:00までにご予約ください。12月〜3月はお休みします。","x4":"えさやり","x4_tab":"えさやり","x4_t":"1カップ","x4_d":"やぎ、羊、ポニーに、にんじんと牧草をあげられます。カップは売店でお買い求めください。","x4_w":"どなたでも。小さなお子さまは大人と一緒に。","x4_r":"予約は要りません。","x5":"乳しぼりとバターづくり","x5_tab":"乳しぼり・バター","x5_t":"約40分","x5_d":"牛の乳をしぼったあと、生クリームをふってバターを作り、クラッカーにのせて食べます。","x5_w":"4歳から。小学2年生までは大人と一緒に。","x5_r":"前日の17:00までにご予約ください。1日2回（11:00・14:00）、各回12名まで。","bk_h":"ご予約","b1":"ご予約の方法","b1_d":"予約フォーム、またはお電話（9:00–17:00）で承ります。フォームは英語でも入力できます。ご利用日の2か月前から受け付けます。","b2":"当日","b2_d":"開始の15分前までに受付へお越しください。ヘルメットとブーツを合わせて、説明を行います。","b3":"キャンセル","b3_d":"前日の17:00まで無料です。それ以降は料金の100%をいただきます。雨や雪で中止のときは、いただきません。","b4":"ことば","b4_d":"スタッフは日本語と、かんたんな英語でご案内します。乗り方の説明は、英語・中国語・韓国語のシートをご用意しています。","b5":"乗馬ができない方","b5_d":"妊娠中の方、お酒を飲まれた方は、安全のため乗馬の体験ができません。","w_h":"服装と持ちもの","w_s":"乗馬の体験に参加される方へ","w1":"長ズボン","w1_d":"伸びのよい長ズボンでお越しください。スカートと半ズボンでは乗れません。","w2":"かかとのある靴","w2_d":"足があぶみに入りすぎず、安全です。ブーツ（17〜29cm）を無料でお貸しします。サンダルでは乗れません。","w3":"ヘルメット","w3_d":"全員にかぶっていただきます。子ども用も含めて、無料でお貸しします。","w4":"あると便利なもの","w4_d":"手袋、タオル、飲みもの。高原は平地より3〜5℃低いので、上着があると安心です。荷物は受付のロッカー（無料）へどうぞ。","r_h":"動物にふれるときのきまり","r1":"ふれる前と後に手を洗う","r1_d":"各エリアの出口に、手洗い場と石けんがあります。","r2":"馬の後ろに立たない","r2_d":"馬は真後ろが見えません。近づくときは、前か横から声をかけながら。","r3":"大きな声を出さない、走らない","r3_d":"動物がおどろいてしまいます。","r4":"えさは牧場のものだけ","r4_d":"お持ちになった食べものは、あげないでください。","r5":"動物のエリアでは食べない、飲まない","r5_d":"お食事は、売店のテラスか芝生の広場でどうぞ。","r6":"お子さまは大人と一緒に","r6_d":"小学2年生までのお子さまには、かならず大人の方が付き添ってください。","e_h":"入場のときのお願い","e1":"入口のマットで、靴の底を消毒してからお入りください。","e2":"家畜の病気を防ぐため、日本に入国して1週間以内の方と、この1週間に海外で牛・豚・やぎ・羊にふれた方は、牛舎と、やぎ・羊の広場には入れません。乳しぼりと、やぎ・羊へのえさやりもご遠慮ください。","e3":"乗馬の体験、ポニーへのえさやり、売店はご利用いただけます。","sh_h":"売店と軽食","m1":"ソフトクリーム","m2":"牛乳（びん・200ml）","m3":"のむヨーグルト","m4":"ホットドッグ","m5":"コーヒー","sh_d":"ソフトクリームと牛乳は、牧場でしぼった乳で作っています。","sh_n":"売店は10:00から、閉場の30分前まで。テラス席と芝生の広場で食べられます。お弁当の持ち込みもできます。","q_h":"お越しの前に","q1":"雨の日","q1_d":"雨でも営業します。ひき馬と外乗は中止、レッスンは屋根つきの馬場で行います。乳しぼりとバターづくりは屋内です。","q2":"冬（12月〜3月）","q2_d":"レッスンとひき馬、乳しぼりは冬も行います。雪の日は、ひき馬を中止することがあります。道路が凍る日があるので、車は冬用タイヤでお越しください。","q3":"ペット連れ","q3_d":"犬はリードをつければ、芝生の広場と売店のテラスまで一緒に入れます。馬場、牛舎、やぎ・羊の広場には入れません。","q4":"ベビーカー・車いす","q4_d":"駐車場から売店、牛舎までは舗装した道です。馬場のまわりは砂利道になります。おむつ替えの台は、売店の横のトイレにあります。","a_h":"行き方","a_car":"車","a_car_v":"東北自動車道 那須ICから約20分。駐車場は無料で、80台停められます。","a_bus":"電車とバス","a_bus_v":"JR那須塩原駅（西口）から路線バスで約40分、JR黒磯駅（西口）からは約25分。「こだま牧場入口」で降りて、歩いて10分です。","a_busn":"バスは1時間に1本ほどです。帰りの時刻を、先にお確かめください。","a_taxi":"タクシー","a_taxi_v":"JR黒磯駅から約20分、¥5,000前後。お帰りの車は受付でお呼びします。","a_tokyo":"東京から","a_tokyo_v":"東京駅から東北新幹線で那須塩原駅まで約70分","a_pay":"お支払い","a_pay_v":"現金、クレジットカード（Visa・Mastercard・JCB・American Express）、交通系ICカード、PayPay、Alipay、WeChat Pay","a_tel":"電話","a_tel_v":"+81 28X-XXX-XXXX（架空の番号です）","a_addr":"住所","a_addr_v":"栃木県那須郡那須町（架空の住所です）","demo":"見本","foot":"これは yama × yama. が作った多言語ページの見本です。「那須 こだま牧場」は架空の牧場で、実在の牧場とは関係ありません。料金・電話番号・住所もすべて架空です。","a_lang":"言語"},"en":{"logo":"Nasu Kodama Ranch","s_open":"Open now","s_open2":"until {c}","s_wait":"Not open yet","s_wait2":"opens at {o}","s_shut":"Closed now","s_shut2":"hours {o}–{c}","s_rest":"Closed today","s_rest2":"weekly day off","h1a":"Ride","h1b":"Feed","h1c":"Play","sub":"Horse riding and farm animals in the Nasu highlands","i1_t":"Hours","i1_v":"9:00–17:00 (last entry for activities 16:00)","i1_s":"December–February: 10:00–16:00 (last entry 15:00)","i2_t":"Closed","i2_v":"Wednesdays","i2_s":"Open every day in August. Closed Wednesdays and Thursdays from December to February.","i3_t":"Admission","i3_v":"Free","i3_s":"You only pay for activities and what you buy at the shop. Parking is free too.","ab1":"A ranch at 600 m, at the foot of the Nasu mountains. Sixteen horses, twelve dairy cows, goats and sheep live here.","ab2":"If it is your first time on a horse, or you are visiting with small children, our staff will stay right beside you.","go_exp":"See the activities","go_acc":"How to get here","x_h":"Activities","x_note":"Per person, tax included. Helmet and boot hire is included.","b0":"Prices","l_who":"Who","l_rsv":"Booking","x1":"Led horse ride","x1_tab":"Led ride","x1_t":"about 5 min","x1_d":"Sit on a horse led by our staff and take one slow lap of the paddock.","x1_w":"Ages 3 and up. Up to 80 kg.","x1_r":"No booking needed. First come, first served.","x2":"First riding lesson","x2_tab":"Lesson","x2_t":"30 min (about 50 with preparation)","x2_d":"Learn to mount, stop and turn, then walk the horse by yourself at the end.","x2_w":"Ages 6 and up. At least 120 cm tall, up to 85 kg.","x2_r":"Please book by 17:00 the day before.","x3":"Forest trail ride","x3_tab":"Trail ride","x3_t":"60 min","x3_d":"Follow the guide's horse through a forest of larch and white birch. First-time riders need to take the lesson first.","x3_w":"Ages 12 and up. At least 140 cm tall, up to 85 kg.","x3_r":"Please book by 17:00 the day before. Not available December–March.","x4":"Feeding the animals","x4_tab":"Feeding","x4_t":"per cup","x4_d":"Give carrots and hay to the goats, sheep and ponies. Cups are sold at the shop.","x4_w":"Everyone. Small children with an adult.","x4_r":"No booking needed.","x5":"Milking and butter making","x5_tab":"Milking & butter","x5_t":"about 40 min","x5_d":"Milk a cow by hand, then shake fresh cream into butter and eat it on crackers.","x5_w":"Ages 4 and up. Children aged 8 and under join with an adult.","x5_r":"Please book by 17:00 the day before. Twice a day (11:00 and 14:00), up to 12 people each.","bk_h":"Booking","b1":"How to book","b1_d":"Use the booking form or call us (9:00–17:00). The form can be filled in in English. Bookings open two months ahead.","b2":"On the day","b2_d":"Please come to reception 15 minutes before the start, to be fitted with a helmet and boots and hear the briefing.","b3":"Cancellation","b3_d":"Free until 17:00 the day before. After that the full price is charged. No charge if we cancel for rain or snow.","b4":"Language","b4_d":"Staff speak Japanese and simple English. Riding instructions are available on printed sheets in English, Chinese and Korean.","b5":"Who cannot ride","b5_d":"For safety, riding is not available to anyone who is pregnant or has been drinking alcohol.","w_h":"What to wear and bring","w_s":"For riding activities","w1":"Long trousers","w1_d":"Please wear stretchy long trousers. You cannot ride in a skirt or shorts.","w2":"Shoes with a heel","w2_d":"A small heel keeps your foot from slipping through the stirrup. Boots (17–29 cm) can be borrowed free of charge. No sandals.","w3":"Helmet","w3_d":"Everyone wears one. We lend them free of charge, including children's sizes.","w4":"Good to bring","w4_d":"Gloves, a towel and a drink. The highlands are 3–5°C cooler than the plains, so bring a jacket. Free lockers are at reception.","r_h":"Rules around the animals","r1":"Wash your hands before and after","r1_d":"There are sinks with soap at the exit of each area.","r2":"Never stand behind a horse","r2_d":"Horses cannot see directly behind them. Approach from the front or side, speaking gently.","r3":"No shouting, no running","r3_d":"It startles the animals.","r4":"Only feed them our feed","r4_d":"Please do not give them any food you have brought.","r5":"No eating or drinking in animal areas","r5_d":"Please eat on the shop terrace or the lawn.","r6":"Children stay with an adult","r6_d":"Children aged 8 and under must have an adult beside them at all times.","e_h":"Before you enter","e1":"Please step on the disinfectant mat at the entrance to clean the soles of your shoes.","e2":"To protect the animals from livestock diseases, visitors who arrived in Japan within the past week, or who have touched cattle, pigs, goats or sheep abroad in the past week, cannot enter the cowshed or the goat and sheep yard. This includes milking and feeding the goats and sheep.","e3":"Riding activities, feeding the ponies and the shop are all still available.","sh_h":"Shop and snacks","m1":"Soft-serve ice cream","m2":"Milk (200 ml bottle)","m3":"Drinking yogurt","m4":"Hot dog","m5":"Coffee","sh_d":"The ice cream and milk are made with milk from our own cows.","sh_n":"The shop is open from 10:00 until 30 minutes before closing. Eat on the terrace or the lawn. You are welcome to bring a packed lunch.","q_h":"Before you come","q1":"Rainy days","q1_d":"We open in the rain. Led rides and trail rides are cancelled, and lessons move to the covered arena. Milking and butter making are indoors.","q2":"Winter (December–March)","q2_d":"Lessons, led rides and milking run all winter. Led rides may be cancelled on snowy days. Roads can freeze, so please come with winter tyres.","q3":"Visiting with a dog","q3_d":"Dogs on a lead are welcome on the lawn and the shop terrace. They cannot enter the riding arena, the cowshed or the goat and sheep yard.","q4":"Strollers and wheelchairs","q4_d":"The path from the car park to the shop and cowshed is paved. Around the riding arena it is gravel. A baby-changing table is in the toilets next to the shop.","a_h":"Getting here","a_car":"By car","a_car_v":"About 20 minutes from Nasu IC on the Tohoku Expressway. Free parking for 80 cars.","a_bus":"Train and bus","a_bus_v":"About 40 minutes by local bus from JR Nasushiobara Station (West Exit), or about 25 minutes from JR Kuroiso Station (West Exit). Get off at Kodama Ranch Iriguchi and walk 10 minutes.","a_busn":"Buses run only about once an hour. Please check the time of your return bus first.","a_taxi":"Taxi","a_taxi_v":"About 20 minutes and around ¥5,000 from JR Kuroiso Station. We can call a taxi for your return at reception.","a_tokyo":"From Tokyo","a_tokyo_v":"About 70 minutes from Tokyo Station to Nasushiobara Station on the Tohoku Shinkansen","a_pay":"Payment","a_pay_v":"Cash, credit cards (Visa, Mastercard, JCB, American Express), transport IC cards, PayPay, Alipay, WeChat Pay","a_tel":"Phone","a_tel_v":"+81 28X-XXX-XXXX (not a real number)","a_addr":"Address","a_addr_v":"Nasu-machi, Nasu-gun, Tochigi (not a real address)","demo":"Sample","foot":"This is a sample multilingual page made by yama × yama. \"Nasu Kodama Ranch\" is a fictional ranch and has no connection with any real ranch. The prices, phone number and address are all fictional.","a_lang":"Language"},"zh-Hant":{"logo":"那須 Kodama牧場","s_open":"營業中","s_open2":"到 {c}","s_wait":"尚未開門","s_wait2":"{o} 開門","s_shut":"今日已結束","s_shut2":"營業 {o}–{c}","s_rest":"今日公休","s_rest2":"固定公休日","h1a":"騎一騎","h1b":"摸一摸","h1c":"玩一玩","sub":"在那須高原騎馬、與動物同樂的牧場","i1_t":"營業時間","i1_v":"9:00–17:00（體驗最後受理 16:00）","i1_s":"12月～2月為 10:00–16:00（最後受理 15:00）","i2_t":"公休日","i2_v":"每週三","i2_s":"8月無休。12月～2月為週三、週四公休。","i3_t":"入場費","i3_v":"免費","i3_s":"只需支付體驗與商店的消費，停車場也免費。","ab1":"位於那須連山山腳、海拔600公尺的牧場，住著16匹馬、12頭乳牛，還有山羊和綿羊。","ab2":"第一次騎馬的朋友或帶著小朋友的家庭，都有工作人員在旁陪同。","go_exp":"查看體驗項目","go_acc":"查看交通方式","x_h":"體驗項目","x_note":"每人含稅價，包含安全帽與馬靴的租借。","b0":"費用","l_who":"對象","l_rsv":"預約","x1":"牽馬體驗","x1_tab":"牽馬","x1_t":"約5分鐘","x1_d":"由工作人員牽著馬，慢慢繞馬場一圈。","x1_w":"3歲以上，體重80公斤以下。","x1_r":"不需預約，依現場順序安排。","x2":"初次騎馬課程","x2_tab":"騎馬課程","x2_t":"30分鐘（含準備約50分鐘）","x2_d":"練習上馬、停止和轉彎，最後自己騎著馬走。","x2_w":"小學生以上，身高120公分以上，體重85公斤以下。","x2_r":"請於前一天17:00前預約。","x3":"森林野外騎乘","x3_tab":"野外騎乘","x3_t":"60分鐘","x3_d":"跟著工作人員的馬，穿過落葉松與白樺樹林。第一次騎馬的朋友請先上騎馬課程。","x3_w":"國中生以上，身高140公分以上，體重85公斤以下。","x3_r":"請於前一天17:00前預約。12月～3月暫停。","x4":"餵食體驗","x4_tab":"餵食","x4_t":"每杯","x4_d":"可以餵山羊、綿羊和小馬吃紅蘿蔔與牧草。飼料杯請在商店購買。","x4_w":"不限年齡。小朋友請由大人陪同。","x4_r":"不需預約。","x5":"擠牛奶與手作奶油","x5_tab":"擠奶・奶油","x5_t":"約40分鐘","x5_d":"親手擠牛奶後，搖晃鮮奶油做成奶油，抹在餅乾上享用。","x5_w":"4歲以上。小學二年級以下請由大人陪同。","x5_r":"請於前一天17:00前預約。每天2場（11:00、14:00），每場最多12人。","bk_h":"預約","b1":"預約方式","b1_d":"請透過預約表單或電話（9:00–17:00）預約。表單可用英文填寫。可預約2個月內的日期。","b2":"當天","b2_d":"請在開始前15分鐘到櫃台報到，試戴安全帽、試穿馬靴並聽取說明。","b3":"取消","b3_d":"前一天17:00前取消免費，之後收取全額費用。因雨雪停辦時不收費。","b4":"語言","b4_d":"工作人員以日語和簡單的英語接待。另備有英文、中文、韓文的騎乘說明單。","b5":"無法騎馬的情況","b5_d":"為了安全，懷孕中或飲酒後的朋友無法參加騎馬體驗。","w_h":"服裝與攜帶物品","w_s":"參加騎馬體驗的朋友請留意","w1":"長褲","w1_d":"請穿有彈性的長褲。穿裙子或短褲無法騎馬。","w2":"有鞋跟的鞋","w2_d":"有鞋跟的鞋不易從馬鐙滑出，比較安全。可免費借用馬靴（17～29公分）。穿涼鞋無法騎馬。","w3":"安全帽","w3_d":"所有人都必須配戴。含兒童尺寸，皆可免費借用。","w4":"建議攜帶","w4_d":"手套、毛巾、飲料。高原比平地低3～5℃，帶件外套比較安心。行李可放櫃台的置物櫃（免費）。","r_h":"與動物接觸時的規則","r1":"接觸前後都要洗手","r1_d":"各區出口都設有洗手台和肥皂。","r2":"不要站在馬的後方","r2_d":"馬看不到正後方。請從前方或側面，一邊出聲一邊靠近。","r3":"不大聲喧嘩、不奔跑","r3_d":"動物會受到驚嚇。","r4":"只餵牧場提供的飼料","r4_d":"請勿餵食自己帶來的食物。","r5":"動物區內請勿飲食","r5_d":"用餐請到商店的露台或草坪廣場。","r6":"小朋友請由大人陪同","r6_d":"小學二年級以下的小朋友，請務必有大人陪在身旁。","e_h":"入場時請配合","e1":"請先在入口的消毒墊上消毒鞋底再入場。","e2":"為防止家畜傳染病，入境日本未滿1週的朋友，以及過去1週內在海外接觸過牛、豬、山羊、綿羊的朋友，不能進入牛舍和山羊、綿羊廣場，也請勿參加擠牛奶及餵山羊、綿羊。","e3":"騎馬體驗、餵小馬和商店仍可正常利用。","sh_h":"商店與輕食","m1":"霜淇淋","m2":"牛奶（瓶裝 200ml）","m3":"優酪乳","m4":"熱狗","m5":"咖啡","sh_d":"霜淇淋和牛奶皆使用牧場現擠的生乳製作。","sh_n":"商店自10:00營業至閉園前30分鐘。可在露台座位或草坪廣場享用，也可以自備便當。","q_h":"來訪之前","q1":"下雨天","q1_d":"雨天照常營業。牽馬和野外騎乘停辦，騎馬課程改在有屋頂的馬場進行。擠牛奶與手作奶油在室內。","q2":"冬季（12月～3月）","q2_d":"騎馬課程、牽馬和擠牛奶冬天照常進行，下雪天牽馬可能停辦。路面可能結冰，開車請使用雪胎。","q3":"攜帶寵物","q3_d":"狗狗繫上牽繩，可一起進入草坪廣場和商店露台。馬場、牛舍及山羊、綿羊廣場不能進入。","q4":"嬰兒車・輪椅","q4_d":"從停車場到商店、牛舍都是鋪設好的道路，馬場周邊則是碎石路。尿布台設在商店旁的洗手間內。","a_h":"交通方式","a_car":"開車","a_car_v":"從東北自動車道那須IC約20分鐘。停車場免費，可停80輛。","a_bus":"電車＋公車","a_bus_v":"從JR那須鹽原站（西口）搭路線公車約40分鐘，從JR黑磯站（西口）約25分鐘。在「Kodama牧場入口」下車後步行10分鐘。","a_busn":"公車約1小時1班，請先確認回程的時刻。","a_taxi":"計程車","a_taxi_v":"從JR黑磯站約20分鐘，車資約¥5,000。回程可請櫃台代為叫車。","a_tokyo":"從東京出發","a_tokyo_v":"從東京站搭東北新幹線到那須鹽原站約70分鐘","a_pay":"付款方式","a_pay_v":"現金、信用卡（Visa、Mastercard、JCB、American Express）、交通IC卡、PayPay、支付寶、微信支付","a_tel":"電話","a_tel_v":"+81 28X-XXX-XXXX（虛構號碼）","a_addr":"地址","a_addr_v":"栃木縣那須郡那須町（虛構地址）","demo":"範例","foot":"這是 yama × yama. 製作的多語言網頁範例。「那須 Kodama牧場」為虛構的牧場，與實際存在的牧場無關。費用、電話號碼與地址皆為虛構。","a_lang":"語言"},"zh-Hans":{"logo":"那须 Kodama牧场","s_open":"营业中","s_open2":"到 {c}","s_wait":"尚未开门","s_wait2":"{o} 开门","s_shut":"今日已结束","s_shut2":"营业 {o}–{c}","s_rest":"今日休息","s_rest2":"固定休息日","h1a":"骑一骑","h1b":"摸一摸","h1c":"玩一玩","sub":"在那须高原骑马、和动物亲近的牧场","i1_t":"营业时间","i1_v":"9:00–17:00（体验最晚受理 16:00）","i1_s":"12月～2月为 10:00–16:00（最晚受理 15:00）","i2_t":"休息日","i2_v":"每周三","i2_s":"8月无休。12月～2月周三、周四休息。","i3_t":"入场费","i3_v":"免费","i3_s":"只需支付体验和小卖部的消费，停车场也免费。","ab1":"位于那须连山脚下、海拔600米的牧场，这里生活着16匹马、12头奶牛，还有山羊和绵羊。","ab2":"无论是第一次骑马，还是带着小朋友，都有工作人员在旁陪同。","go_exp":"查看体验项目","go_acc":"查看交通方式","x_h":"体验项目","x_note":"每人含税价，包含头盔和马靴的租借。","b0":"费用","l_who":"对象","l_rsv":"预约","x1":"牵马体验","x1_tab":"牵马","x1_t":"约5分钟","x1_d":"由工作人员牵着马，慢慢绕马场一圈。","x1_w":"3岁以上，体重80公斤以下。","x1_r":"无需预约，按现场顺序安排。","x2":"初次骑马课程","x2_tab":"骑马课程","x2_t":"30分钟（含准备约50分钟）","x2_d":"练习上马、停下和转弯，最后自己骑着马走。","x2_w":"小学生以上，身高120厘米以上，体重85公斤以下。","x2_r":"请在前一天17:00前预约。","x3":"森林野外骑乘","x3_tab":"野外骑乘","x3_t":"60分钟","x3_d":"跟着工作人员的马，穿过落叶松和白桦林。第一次骑马的朋友请先上骑马课程。","x3_w":"初中生以上，身高140厘米以上，体重85公斤以下。","x3_r":"请在前一天17:00前预约。12月～3月暂停。","x4":"喂食体验","x4_tab":"喂食","x4_t":"每杯","x4_d":"可以给山羊、绵羊和小马喂胡萝卜和牧草。饲料杯请在小卖部购买。","x4_w":"不限年龄。小朋友请由大人陪同。","x4_r":"无需预约。","x5":"挤牛奶和手工黄油","x5_tab":"挤奶・黄油","x5_t":"约40分钟","x5_d":"亲手挤牛奶后，摇晃鲜奶油做成黄油，抹在饼干上吃。","x5_w":"4岁以上。小学二年级以下请由大人陪同。","x5_r":"请在前一天17:00前预约。每天2场（11:00、14:00），每场最多12人。","bk_h":"预约","b1":"预约方式","b1_d":"请通过预约表单或电话（9:00–17:00）预约。表单可以用英文填写。可预约2个月以内的日期。","b2":"当天","b2_d":"请在开始前15分钟到前台报到，试戴头盔、试穿马靴并听取说明。","b3":"取消","b3_d":"前一天17:00前取消免费，之后收取全额费用。因雨雪停办时不收费。","b4":"语言","b4_d":"工作人员用日语和简单的英语接待。另备有英文、中文、韩文的骑乘说明单。","b5":"不能骑马的情况","b5_d":"为了安全，孕妇和饮酒后的客人不能参加骑马体验。","w_h":"着装和携带物品","w_s":"参加骑马体验的朋友请留意","w1":"长裤","w1_d":"请穿有弹性的长裤。穿裙子或短裤不能骑马。","w2":"有鞋跟的鞋","w2_d":"有鞋跟的鞋不容易从马镫滑出，更安全。可免费借用马靴（17～29厘米）。穿凉鞋不能骑马。","w3":"头盔","w3_d":"所有人都必须佩戴。含儿童尺寸，均可免费借用。","w4":"建议携带","w4_d":"手套、毛巾、饮料。高原比平地低3～5℃，带件外套更放心。行李可以放在前台的储物柜（免费）。","r_h":"和动物接触时的规则","r1":"接触前后都要洗手","r1_d":"各区域出口都有洗手台和肥皂。","r2":"不要站在马的后面","r2_d":"马看不到正后方。请从前面或侧面，一边出声一边靠近。","r3":"不大声喧哗、不奔跑","r3_d":"动物会受到惊吓。","r4":"只喂牧场提供的饲料","r4_d":"请不要喂自己带来的食物。","r5":"动物区内请勿饮食","r5_d":"用餐请到小卖部的露台或草坪。","r6":"小朋友请由大人陪同","r6_d":"小学二年级以下的小朋友，请务必有大人陪在身边。","e_h":"入场时请配合","e1":"请先在入口的消毒垫上给鞋底消毒再入场。","e2":"为防止家畜传染病，入境日本未满1周的客人，以及过去1周内在海外接触过牛、猪、山羊、绵羊的客人，不能进入牛舍和山羊、绵羊广场，也请不要参加挤牛奶和给山羊、绵羊喂食。","e3":"骑马体验、给小马喂食和小卖部仍可正常使用。","sh_h":"小卖部和小吃","m1":"软冰淇淋","m2":"牛奶（瓶装 200ml）","m3":"饮用型酸奶","m4":"热狗","m5":"咖啡","sh_d":"软冰淇淋和牛奶都用牧场自产的牛奶制作。","sh_n":"小卖部从10:00营业到闭园前30分钟。可以在露台座位或草坪上享用，也可以自带便当。","q_h":"来访之前","q1":"下雨天","q1_d":"雨天照常营业。牵马和野外骑乘停办，骑马课程改在有顶棚的马场进行。挤牛奶和手工黄油在室内。","q2":"冬季（12月～3月）","q2_d":"骑马课程、牵马和挤牛奶冬天照常进行，下雪天牵马可能停办。路面可能结冰，开车请使用雪地胎。","q3":"携带宠物","q3_d":"狗狗系好牵引绳，可以一起进入草坪和小卖部露台。马场、牛舍及山羊、绵羊广场不能进入。","q4":"婴儿车・轮椅","q4_d":"从停车场到小卖部、牛舍都是铺好的路，马场周围是碎石路。尿布台在小卖部旁的洗手间里。","a_h":"交通方式","a_car":"自驾","a_car_v":"从东北自动车道那须IC约20分钟。停车场免费，可停80辆。","a_bus":"电车＋巴士","a_bus_v":"从JR那须盐原站（西口）乘路线巴士约40分钟，从JR黑矶站（西口）约25分钟。在“Kodama牧场入口”下车后步行10分钟。","a_busn":"巴士约1小时1班，请先确认回程的时刻。","a_taxi":"出租车","a_taxi_v":"从JR黑矶站约20分钟，车费约¥5,000。回程可以请前台代为叫车。","a_tokyo":"从东京出发","a_tokyo_v":"从东京站乘东北新干线到那须盐原站约70分钟","a_pay":"支付方式","a_pay_v":"现金、信用卡（Visa、Mastercard、JCB、American Express）、交通IC卡、PayPay、支付宝、微信支付","a_tel":"电话","a_tel_v":"+81 28X-XXX-XXXX（虚构号码）","a_addr":"地址","a_addr_v":"栃木县那须郡那须町（虚构地址）","demo":"示例","foot":"这是 yama × yama. 制作的多语言网页示例。“那须 Kodama牧场”是虚构的牧场，与真实存在的牧场无关。费用、电话号码和地址均为虚构。","a_lang":"语言"},"ko":{"logo":"나스 고다마 목장","s_open":"영업 중","s_open2":"{c}까지","s_wait":"오픈 전","s_wait2":"{o} 오픈","s_shut":"영업 종료","s_shut2":"영업 {o}–{c}","s_rest":"오늘 휴무","s_rest2":"정기 휴일입니다","h1a":"타고","h1b":"만지고","h1c":"놀아요","sub":"나스 고원의 승마와 동물 체험 목장","i1_t":"영업 시간","i1_v":"9:00–17:00 (체험 마지막 접수 16:00)","i1_s":"12월~2월은 10:00–16:00 (마지막 접수 15:00)","i2_t":"휴무일","i2_v":"매주 수요일","i2_s":"8월은 쉬는 날 없이 운영합니다. 12월~2월은 수·목요일에 쉽니다.","i3_t":"입장료","i3_v":"무료","i3_s":"체험과 매점 이용 요금만 내시면 됩니다. 주차장도 무료입니다.","ab1":"나스 연봉 기슭, 해발 600m에 있는 목장입니다. 말 16마리와 젖소 12마리, 염소, 양이 살고 있습니다.","ab2":"말을 처음 타시는 분도, 어린 자녀와 함께 오신 분도 스태프가 곁에서 안내해 드립니다.","go_exp":"체험 메뉴 보기","go_acc":"오시는 길 보기","x_h":"체험 메뉴","x_note":"1인 기준, 세금 포함입니다. 헬멧과 부츠 대여가 포함됩니다.","b0":"요금","l_who":"대상","l_rsv":"예약","x1":"끌어주는 승마 체험","x1_tab":"끌어주는 승마","x1_t":"약 5분","x1_d":"스태프가 끌어주는 말을 타고 마장을 천천히 한 바퀴 돕니다.","x1_w":"3세부터. 체중 80kg까지.","x1_r":"예약 없이 이용할 수 있습니다. 접수 순서대로 안내합니다.","x2":"첫 승마 레슨","x2_tab":"승마 레슨","x2_t":"30분 (준비 포함 약 50분)","x2_d":"타는 법, 멈추는 법, 방향 바꾸는 법을 연습하고 마지막에는 직접 말을 걷게 합니다.","x2_w":"초등학생부터. 키 120cm 이상, 체중 85kg까지.","x2_r":"전날 17:00까지 예약해 주세요.","x3":"숲길 외승","x3_tab":"숲길 외승","x3_t":"60분","x3_d":"스태프의 말을 따라 낙엽송과 자작나무 숲을 걷습니다. 처음 타시는 분은 먼저 레슨을 받으셔야 합니다.","x3_w":"중학생부터. 키 140cm 이상, 체중 85kg까지.","x3_r":"전날 17:00까지 예약해 주세요. 12월~3월은 쉽니다.","x4":"먹이 주기","x4_tab":"먹이 주기","x4_t":"1컵","x4_d":"염소, 양, 조랑말에게 당근과 건초를 줄 수 있습니다. 먹이 컵은 매점에서 구입해 주세요.","x4_w":"누구나. 어린이는 어른과 함께.","x4_r":"예약 없이 이용할 수 있습니다.","x5":"젖 짜기와 버터 만들기","x5_tab":"젖 짜기·버터","x5_t":"약 40분","x5_d":"젖소의 젖을 짠 뒤, 생크림을 흔들어 버터를 만들고 크래커에 올려 먹습니다.","x5_w":"4세부터. 초등학교 2학년까지는 어른과 함께.","x5_r":"전날 17:00까지 예약해 주세요. 하루 2회(11:00·14:00), 회당 12명까지.","bk_h":"예약","b1":"예약 방법","b1_d":"예약 폼 또는 전화(9:00–17:00)로 받습니다. 폼은 영어로도 입력할 수 있습니다. 이용일 2개월 전부터 예약할 수 있습니다.","b2":"당일","b2_d":"시작 15분 전까지 접수처로 와 주세요. 헬멧과 부츠를 맞추고 설명을 드립니다.","b3":"취소","b3_d":"전날 17:00까지 무료입니다. 그 이후에는 요금의 100%를 받습니다. 비나 눈으로 중지될 때는 받지 않습니다.","b4":"언어","b4_d":"스태프는 일본어와 간단한 영어로 안내합니다. 타는 법 설명은 영어·중국어·한국어 안내지가 준비되어 있습니다.","b5":"승마를 하실 수 없는 분","b5_d":"안전을 위해 임신 중이신 분, 술을 드신 분은 승마 체험을 하실 수 없습니다.","w_h":"복장과 준비물","w_s":"승마 체험에 참가하시는 분께","w1":"긴바지","w1_d":"신축성 있는 긴바지를 입고 오세요. 치마와 반바지 차림으로는 탈 수 없습니다.","w2":"굽이 있는 신발","w2_d":"발이 등자에 깊이 빠지지 않아 안전합니다. 부츠(170~290mm)를 무료로 빌려 드립니다. 샌들 차림으로는 탈 수 없습니다.","w3":"헬멧","w3_d":"모두 착용해야 합니다. 어린이용을 포함해 무료로 빌려 드립니다.","w4":"있으면 좋은 것","w4_d":"장갑, 수건, 음료. 고원은 평지보다 3~5℃ 낮으니 겉옷이 있으면 좋습니다. 짐은 접수처 사물함(무료)에 넣을 수 있습니다.","r_h":"동물과 만날 때의 규칙","r1":"만지기 전과 후에 손 씻기","r1_d":"각 구역 출구에 세면대와 비누가 있습니다.","r2":"말 뒤에 서지 않기","r2_d":"말은 바로 뒤를 보지 못합니다. 다가갈 때는 앞이나 옆에서 말을 걸면서.","r3":"큰 소리 내지 않기, 뛰지 않기","r3_d":"동물들이 놀랍니다.","r4":"먹이는 목장에서 파는 것만","r4_d":"가져오신 음식은 주지 마세요.","r5":"동물 구역에서는 먹거나 마시지 않기","r5_d":"식사는 매점 테라스나 잔디 광장에서 하세요.","r6":"어린이는 어른과 함께","r6_d":"초등학교 2학년까지의 어린이 곁에는 반드시 어른이 함께 있어 주세요.","e_h":"입장하실 때","e1":"입구의 매트에서 신발 바닥을 소독한 뒤 들어와 주세요.","e2":"가축 전염병을 막기 위해, 일본에 입국한 지 1주일이 지나지 않은 분과 최근 1주일 안에 해외에서 소·돼지·염소·양을 만진 분은 우사와 염소·양 광장에 들어가실 수 없습니다. 젖 짜기와 염소·양 먹이 주기도 삼가 주세요.","e3":"승마 체험, 조랑말 먹이 주기, 매점은 이용하실 수 있습니다.","sh_h":"매점과 간식","m1":"소프트아이스크림","m2":"우유 (병 200ml)","m3":"마시는 요구르트","m4":"핫도그","m5":"커피","sh_d":"소프트아이스크림과 우유는 목장에서 짠 우유로 만듭니다.","sh_n":"매점은 10:00부터 폐장 30분 전까지 엽니다. 테라스 자리와 잔디 광장에서 드실 수 있습니다. 도시락을 가져오셔도 됩니다.","q_h":"오시기 전에","q1":"비 오는 날","q1_d":"비가 와도 영업합니다. 끌어주는 승마와 외승은 중지하고, 레슨은 지붕이 있는 마장에서 진행합니다. 젖 짜기와 버터 만들기는 실내입니다.","q2":"겨울 (12월~3월)","q2_d":"레슨과 끌어주는 승마, 젖 짜기는 겨울에도 합니다. 눈 오는 날에는 끌어주는 승마를 쉴 수 있습니다. 도로가 어는 날이 있으니 차는 겨울용 타이어로 와 주세요.","q3":"반려동물 동반","q3_d":"강아지는 리드줄을 하면 잔디 광장과 매점 테라스까지 함께 들어올 수 있습니다. 마장, 우사, 염소·양 광장에는 들어갈 수 없습니다.","q4":"유모차·휠체어","q4_d":"주차장에서 매점, 우사까지는 포장된 길입니다. 마장 주변은 자갈길입니다. 기저귀 교환대는 매점 옆 화장실에 있습니다.","a_h":"오시는 길","a_car":"자동차","a_car_v":"도호쿠 자동차도 나스IC에서 약 20분. 주차장은 무료이며 80대를 세울 수 있습니다.","a_bus":"전철과 버스","a_bus_v":"JR 나스시오바라역(서쪽 출구)에서 노선버스로 약 40분, JR 구로이소역(서쪽 출구)에서는 약 25분. '고다마 목장 입구'에서 내려 걸어서 10분입니다.","a_busn":"버스는 1시간에 1대 정도입니다. 돌아가는 버스 시간을 먼저 확인해 주세요.","a_taxi":"택시","a_taxi_v":"JR 구로이소역에서 약 20분, 요금은 ¥5,000 안팎. 돌아가실 때는 접수처에서 택시를 불러 드립니다.","a_tokyo":"도쿄에서","a_tokyo_v":"도쿄역에서 도호쿠 신칸센으로 나스시오바라역까지 약 70분","a_pay":"결제","a_pay_v":"현금, 신용카드(Visa·Mastercard·JCB·American Express), 교통계 IC카드, PayPay, Alipay, WeChat Pay","a_tel":"전화","a_tel_v":"+81 28X-XXX-XXXX (가상의 번호입니다)","a_addr":"주소","a_addr_v":"도치기현 나스군 나스마치 (가상의 주소입니다)","demo":"견본","foot":"yama × yama.가 만든 다국어 페이지 견본입니다. '나스 고다마 목장'은 가상의 목장이며, 실제 목장과는 관계가 없습니다. 요금·전화번호·주소도 모두 가상입니다.","a_lang":"언어"}};
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",month:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,mo:+p.month,m:(+p.hour)*60+(+p.minute)};
+}
+/* 12〜2月は 10:00–16:00・水木休み、8月は無休、ほかは 9:00–17:00・水曜休み */
+function hours(mo){ const w=[12,1,2].includes(mo); return {open:w?600:540,close:w?960:1020,rest:w?["Wed","Thu"]:(mo===8?[]:["Wed"])}; }
+function state(){
+  const n=now(), h=hours(n.mo);
+  if(h.rest.includes(n.wd)) return ["rest",h];
+  if(n.m<h.open) return ["wait",h];
+  return [n.m<h.close?"open":"shut",h];
+}
+const hm=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+function apply(code){
+  const t=T[code]||T.ja;
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  document.querySelectorAll("[data-kh]").forEach(n=>{ const v=t[n.dataset.kh]; if(v!=null) n.innerHTML=v; });
+  document.querySelectorAll("[data-k-aria]").forEach(n=>{ const v=t[n.dataset.kAria]; if(v!=null) n.setAttribute("aria-label",v); });
+  const [s,h]=state(), fill=x=>x.replace("{o}",hm(h.open)).replace("{c}",hm(h.close));
+  document.querySelectorAll(".now").forEach(n=>{ n.dataset.s=s; n.querySelector(".now-t").textContent=t["s_"+s]; n.querySelector(".now-s").textContent=fill(t["s_"+s+"2"]); });
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  if(fr){ const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); } }
+  document.documentElement.lang=code;
+  document.title=t.logo;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem(SHOP.key+"-lang",code); }catch(e){}
+  if(window.onLang) window.onLang(code);
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem(SHOP.key+"-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+const lb=document.getElementById("lb");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+apply(firstLang());
+
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const RV=[...document.querySelectorAll(".rv")];
+if("IntersectionObserver" in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+  RV.forEach(n=>io.observe(n));
+}else RV.forEach(n=>n.classList.add("in"));
+
+/* スクロール連動：data-sp の要素に、画面内の進み具合 --p（0〜1）を入れる。pin は留める章 */
+const SP=[...document.querySelectorAll("[data-sp]")];
+const exp=document.getElementById("exp"), tabs=[...exp.querySelectorAll(".tabs button")];
+function tick(){
+  const vh=innerHeight;
+  for(const n of SP){ const r=n.getBoundingClientRect(); const mode=n.dataset.sp;
+    let p = mode==="pin" ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+    p=Math.max(0,Math.min(1,p)); n.style.setProperty("--p",p.toFixed(4));
+    if(n===exp){ const k=Math.min(4,Math.floor(p*5+.17)); tabs.forEach((b,i)=>b.classList.toggle("on",i===k)); } }
+}
+if(!REDUCE){ let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true}); addEventListener("resize",tick); tick(); }
+
+/* 体験の見出しボタン：留まっているときはその場面まで進め、縦並びのときはその項目へ移る */
+tabs.forEach((b,i)=>b.addEventListener("click",()=>{
+  const pinned=getComputedStyle(exp.querySelector(".pin")).position==="sticky", beh=REDUCE?"auto":"smooth";
+  if(pinned){ const r=exp.getBoundingClientRect(); scrollTo({top:r.top+scrollY+(i/5)*(r.height-innerHeight)+2,behavior:beh}); }
+  else document.getElementById("x"+(i+1)).scrollIntoView({behavior:beh,block:"start"});
+}));
+
+/* 目玉がポインタについてくる（マウスのある端末・動きありのときだけ） */
+if(!REDUCE && matchMedia("(hover:hover) and (pointer:fine)").matches){
+  const f=document.createElement("div"); f.className="follow"; f.setAttribute("aria-hidden","true"); f.innerHTML="<div><i></i><i></i></div>"; document.body.appendChild(f);
+  let tx=0,ty=0,x=0,y=0,run=false;
+  const step=()=>{ const dx=tx-x, dy=ty-y; x+=dx*.16; y+=dy*.16;
+    f.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0)";
+    f.style.setProperty("--ex",Math.max(-5,Math.min(5,dx*.12)).toFixed(1)+"px"); f.style.setProperty("--ey",Math.max(-5,Math.min(5,dy*.12)).toFixed(1)+"px");
+    if(Math.abs(dx)+Math.abs(dy)>.4) requestAnimationFrame(step); else run=false; };
+  addEventListener("mousemove",e=>{ tx=e.clientX; ty=e.clientY; if(!f.classList.contains("on")){ x=tx; y=ty; f.classList.add("on"); }
+    f.classList.toggle("hv",!!(e.target.closest&&e.target.closest("a,button")));
+    if(!run){ run=true; requestAnimationFrame(step); } },{passive:true});
+  document.addEventListener("mouseleave",()=>f.classList.remove("on"));
+}
+</script>
+</body>
+</html>
