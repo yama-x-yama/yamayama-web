@@ -191,16 +191,156 @@ button{font:inherit}
 .dock a.main{background:var(--shu);color:#fff}
 @media (min-width:1000px){.dock{display:none}}
 
-/* 動き */
+/* 動きの層（2026-12-11 追加。設計メモ daimatsu-DESIGN-motion.md）
+   動きのために足した部品は、「動きなし」では出さない。品書きの入れ子（.mpin > .mstage > .mview）は、動きなしではただの箱。 */
+.mq,.lanterns,.sl-ph,.sl-lab,.mprog,.mghost{display:none}
 @media (prefers-reduced-motion:no-preference){
-  .copy{animation:rise .9s .2s cubic-bezier(.2,.7,.2,1) both}
   @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* 上の帯：屋号の提灯がゆれる。ページの進み具合の朱い線 */
+  .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--shu);transform-origin:0 50%;scale:var(--pg,0) 1}
+  .top .mk i,.logo i{transform-origin:50% -5px;animation:sway 2.4s ease-in-out infinite alternate;rotate:calc(var(--gust,0) * 1.5deg);transition:rotate .8s cubic-bezier(.3,1.9,.4,1)}
+
+  /* 1. 最初の画面：写真が寄りから引く。提灯のあかりがゆらぐ。言葉と営業中の札が順に出る */
+  .hero img{transform-origin:50% 30.5%;scale:calc(1.2 - min(var(--sy,0),700) * .00028);animation:heroin 2.4s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes heroin{from{transform:scale(1.16);filter:brightness(.45)}to{transform:none;filter:none}}
+  .hero::before{content:"";position:absolute;z-index:1;left:50%;top:30.5%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,132,72,.55),rgba(255,132,72,0) 64%);mix-blend-mode:screen;pointer-events:none;animation:flick 2.6s ease-in-out infinite}
+  @keyframes flick{0%,100%{opacity:.5;transform:scale(1)}18%{opacity:.9;transform:scale(1.06)}31%{opacity:.55}47%{opacity:1;transform:scale(1.1)}63%{opacity:.65}80%{opacity:.95;transform:scale(1.04)}}
+  .copy{animation:rise .9s .2s cubic-bezier(.2,.7,.2,1) both}
+  .copy small{animation:rise .9s .6s cubic-bezier(.2,.7,.2,1) both}
+  .now{animation:nowin .8s 1.1s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes nowin{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+
+  /* 流れる帯（1本目は朱で少し傾け、2本目は品名） */
+  .mq{display:block;position:relative;z-index:3;overflow:clip;white-space:nowrap;background:var(--shu);color:#fff;padding:9px 0}
+  .mq-t{display:flex;width:max-content;animation:mq 26s linear infinite;translate:calc(var(--p,0) * -90px) 0}
+  .mq-g{display:flex;flex:none;align-items:center}
+  .mq-g > *{flex:none}
+  .mq b{font:400 16px/1.5 var(--jp);letter-spacing:.1em}
+  .mq span{font:700 13px/1.5 var(--en);letter-spacing:.16em}
+  .mq i{width:8px;height:11px;margin:0 18px;border-radius:4px/5.5px;background:#fff}
+  .mq1{margin:-15px -12px 0;rotate:-2deg;box-shadow:0 6px 18px rgba(20,16,12,.25)}
+  .mq2{background:var(--paper);color:var(--ai);border-block:1.5px solid var(--ai);padding:11px 0}
+  .mq2 .mq-t{animation-duration:38s;animation-direction:reverse;translate:calc(var(--p,0) * 90px - 90px) 0}
+  .mq2 b{font-size:17px}
+  .mq2 i{background:var(--shu)}
+
+  /* 下から浮かぶ・順に出る（.rv に .in が付く） */
+  .mo .rv{opacity:0;translate:0 26px;transition:opacity .7s,translate .8s cubic-bezier(.2,.8,.2,1)}
+  .mo .rv.in{opacity:1;translate:none}
+  .mo .hd.rv .en{letter-spacing:.3em;transition:letter-spacing 1.1s cubic-bezier(.2,.8,.2,1)}
+  .mo .hd.rv.in .en{letter-spacing:.02em}
+
+  /* 2. 名物：皿が右から順に出てくる。値段は判子のように押される。焼き物からは湯気 */
+  .mo .cards{overflow-y:hidden;margin-top:-12px;padding-top:12px}
+  .mo .card{position:relative;translate:80px 0;rotate:5deg;transition:opacity .6s,translate .8s cubic-bezier(.2,.9,.2,1.15),rotate .8s cubic-bezier(.2,.9,.2,1.3)}
+  .mo .card.in{rotate:none}
+  .mo .card:nth-child(2){transition-delay:.16s}
+  .mo .card img{scale:1.2;transition:scale 1.8s cubic-bezier(.2,.7,.2,1)}
+  .mo .card.in img{scale:1}
+  .mo .card div{position:relative;z-index:2;background:#fff}
+  .mo .card .pr{display:inline-block;opacity:0;scale:2.4;rotate:-14deg;transition:opacity .2s .6s,scale .45s .6s cubic-bezier(.3,1.6,.5,1),rotate .45s .6s cubic-bezier(.3,1.6,.5,1)}
+  .mo .card:nth-child(2) .pr{transition-delay:.76s}
+  .mo .card.in .pr{opacity:1;scale:1;rotate:none}
+  .card:nth-child(n+2)::before,.card:nth-child(n+2)::after{content:"";position:absolute;z-index:1;left:30%;top:6%;width:36%;height:44%;border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.8),rgba(255,255,255,0) 68%);filter:blur(9px);opacity:0;animation:steam 4.2s ease-in infinite}
+  .card:nth-child(n+2)::after{left:50%;width:28%;animation-duration:5.2s;animation-delay:-2.3s}
+  @keyframes steam{0%{opacity:0;transform:translateY(55%) scale(.5,.7)}25%{opacity:.85}60%{opacity:.45}100%{opacity:0;transform:translateY(-65%) scale(1.5,1.3) skewX(10deg)}}
+
+  /* 青海波が流れる */
+  .wave{animation:wv 4s linear infinite}
+  @keyframes wv{to{background-position:30px 0}}
+
+  /* 3. 店内：提灯がゆれる。1枚目は格子戸が左右に開き、2・3枚目は左右から開く */
+  .lanterns{display:flex;justify-content:space-between;height:98px;margin:-56px 0 22px;padding:0 8px;border-top:3px solid #0d0906}
+  .lanterns i{position:relative;flex:none;width:44px;height:58px;margin-top:13px;border-radius:22px/26px;color:#1c100a;font:400 22px/58px var(--jp);text-align:center;
+    background:repeating-linear-gradient(0deg,rgba(120,30,10,0) 0 6px,rgba(120,30,10,.3) 6px 7px),radial-gradient(ellipse at 50% 42%,#ff9a66 0,#e05a34 48%,#a33522 100%);
+    box-shadow:0 0 24px 5px rgba(240,110,70,.5);transform-origin:50% -13px;animation:sway 3.1s ease-in-out infinite alternate,lglow 2.3s ease-in-out infinite;
+    rotate:calc(var(--gust,0) * 1deg);transition:rotate .9s cubic-bezier(.3,1.9,.4,1)}
+  .lanterns i::before{content:"";position:absolute;left:50%;top:-13px;width:1px;height:10px;background:#9a8a7c}
+  .lanterns i::after{content:"";position:absolute;left:26%;right:26%;top:-3px;height:5px;border-radius:2px;background:#0d0906;box-shadow:0 59px 0 #0d0906}
+  .lanterns i:nth-child(2){animation-delay:-.9s,-.5s;animation-duration:2.7s,2.3s}
+  .lanterns i:nth-child(3){animation-delay:-1.7s,-1.1s;animation-duration:3.4s,2.3s}
+  .lanterns i:nth-child(4){animation-delay:-.4s,-1.6s;animation-duration:2.9s,2.3s}
+  .lanterns i:nth-child(5){animation-delay:-2.2s,-.8s;animation-duration:3.3s,2.3s}
+  @keyframes lglow{50%{box-shadow:0 0 34px 9px rgba(240,110,70,.72)}}
+  .band figure{position:relative;overflow:clip;--o:clamp(0,(var(--p,0) - .1) * 3.4,1)}
+  .band figure:first-of-type::before,.band figure:first-of-type::after{content:"";position:absolute;z-index:1;top:0;width:50%;aspect-ratio:3/4;box-shadow:inset 0 0 0 5px #3b2416;
+    background:linear-gradient(#3b2416,#3b2416) 0 62%/100% 5px no-repeat,repeating-linear-gradient(90deg,#3b2416 0 5px,rgba(59,36,22,0) 5px 24px),linear-gradient(180deg,#f3c77c,#d2924a)}
+  .band figure:first-of-type::before{left:0;border-radius:8px 0 0 8px;translate:calc(var(--o) * -102%) 0}
+  .band figure:first-of-type::after{right:0;border-radius:0 8px 8px 0;translate:calc(var(--o) * 102%) 0}
+  .band figure:nth-of-type(2) img{clip-path:inset(0 calc((1 - var(--o)) * 100%) 0 0 round 8px)}
+  .band figure:nth-of-type(3) img{clip-path:inset(0 0 0 calc((1 - var(--o)) * 100%) round 8px)}
+  .band figcaption{opacity:clamp(0,(var(--o) - .55) * 2.4,1);translate:0 calc((1 - var(--o)) * 10px)}
+
+  /* 4. 品書き：分類の札と一覧が画面に留まり、スクロールで 刺身→焼き物→…→飲み物 と切り替わる。品は順に入り、値段の札がぽんと出る */
+  .mo .mpin{height:calc(100svh - 48px + 312svh);margin:0 -20px}
+  .mo .mstage{position:sticky;top:48px;height:calc(100svh - 48px);display:flex;flex-direction:column;padding:16px 20px 28px;overflow:clip}
+  .mo .mstage .tabs{flex:none;margin-bottom:10px}
+  .mo .tabs button[aria-selected="true"]{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
+  @keyframes pop{from{transform:scale(.84)}to{transform:none}}
+  .mo .mprog{display:flex;flex:none;align-items:center;gap:10px;margin-bottom:12px;color:var(--sub);font:700 12px/1 var(--en);letter-spacing:.08em}
+  .mo .mprog b{display:inline-block;min-width:1.25em;color:var(--shu);font-size:26px;letter-spacing:0}
+  .mo .mprog i{position:relative;flex:1;height:2px;background:var(--line)}
+  .mo .mprog i::after{content:"";position:absolute;inset:0;background:var(--shu);transform-origin:0 50%;scale:var(--p,0) 1}
+  .mo .mprog b.fl{animation:numin .45s cubic-bezier(.2,.8,.2,1)}
+  @keyframes numin{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}
+  .mo .mview{position:relative;z-index:1;flex:1;min-height:0;overflow:clip;-webkit-mask:linear-gradient(#000 0,#000 calc(100% - 16px),transparent);mask:linear-gradient(#000 0,#000 calc(100% - 16px),transparent)}
+  .mo .mview .cat{translate:0 calc(var(--shift,0px) * -1)}
+  .mo .mghost{display:block;position:absolute;z-index:0;right:10px;bottom:6px;color:var(--ai);opacity:.07;font:700 190px/.8 var(--en);letter-spacing:-.04em;pointer-events:none}
+  .mo .mghost.fl{animation:ghin .7s cubic-bezier(.2,.8,.2,1)}
+  @keyframes ghin{from{opacity:0;transform:translateX(40px)}to{opacity:.07;transform:none}}
+  @media (max-width:999px){
+    .mo .mstage{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+    .mo .mghost{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  }
+  .cat li:nth-child(2){--i:1}.cat li:nth-child(3){--i:2}.cat li:nth-child(4){--i:3}.cat li:nth-child(5){--i:4}.cat li:nth-child(6){--i:5}.cat li:nth-child(7){--i:6}.cat li:nth-child(8){--i:7}.cat li:nth-child(9){--i:8}
+  .mo .cat:not([hidden]) li{animation:rowin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 50ms)}
+  @keyframes rowin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+  .mo .cat:not([hidden]) .p{transform-origin:100% 50%;animation:tag .5s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i,0) * 50ms + 220ms)}
+  @keyframes tag{from{opacity:0;transform:scale(.2) rotate(-12deg);color:var(--shu)}70%{color:var(--shu)}to{opacity:1;transform:none}}
+
+  /* 5. 宴会：コースが順に出る（値段はJSで数え上がる）。 6. 初めての方へ：左右から交互に、Q. がぽんと出る */
+  .mo .course li{opacity:0;translate:0 26px;transition:opacity .7s,translate .8s cubic-bezier(.2,.8,.2,1)}
+  .mo .course li.on{opacity:1;translate:none}
+  .mo .course li:nth-child(2){transition-delay:.12s}
+  .mo .course li:nth-child(3){transition-delay:.24s}
+  .mo .course .y{font-variant-numeric:tabular-nums}
+  .mo .faq .rv:nth-child(odd){translate:-30px 0}
+  .mo .faq .rv:nth-child(even){translate:30px 0}
+  .mo .faq .rv.in{translate:none}
+  .mo .faq .rv dt::before{display:inline-block;scale:0;transition:scale .45s .35s cubic-bezier(.3,1.8,.5,1)}
+  .mo .faq .rv.in dt::before{scale:1}
+
+  /* PCの左右：左は写真がいまの節・分類に合わせて入れ替わり、英字の見出しが下から出る。右はいまの節に提灯の印、進み具合の線 */
+  @media (min-width:1000px){
+    .side-l > img{scale:calc(1 + min(var(--sy,0),900) * .00012)}
+    .sl-ph{display:block}
+    .sl-ph img{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease,scale 7s linear}
+    .sl-ph img.on{opacity:1;scale:1.1}
+    .sl-lab{display:block;position:absolute;left:clamp(24px,3.4vw,56px);bottom:74px;height:1.15em;margin:0;overflow:clip;color:#fff;font:700 clamp(24px,3vw,40px)/1.15 var(--en);letter-spacing:.02em;white-space:nowrap}
+    .sl-lab span{display:block}
+    .sl-lab span.fl{animation:labin .6s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes labin{from{transform:translateY(110%)}to{transform:none}}
+    .side-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--shu);transform-origin:50% 0;scale:1 var(--pg,0)}
+    .side-r li{animation:navin .7s cubic-bezier(.2,.8,.2,1) both}
+    .side-r li:nth-child(1){animation-delay:.3s}.side-r li:nth-child(2){animation-delay:.37s}.side-r li:nth-child(3){animation-delay:.44s}.side-r li:nth-child(4){animation-delay:.51s}.side-r li:nth-child(5){animation-delay:.58s}.side-r li:nth-child(6){animation-delay:.65s}
+    @keyframes navin{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+    .mo .side-r ul a{position:relative;opacity:.55;transition:opacity .3s,translate .45s cubic-bezier(.2,.8,.2,1)}
+    .mo .side-r ul a::before{content:"";position:absolute;left:-22px;top:50%;width:9px;height:12px;margin-top:-6px;border-radius:5px/6px;background:var(--shu);scale:0;transition:scale .4s cubic-bezier(.3,1.8,.5,1)}
+    .mo .side-r ul a:hover{opacity:1}
+    .mo .side-r ul a.on{opacity:1;translate:8px 0}
+    .mo .side-r ul a.on::before{scale:1}
+  }
 }
 </style>
 </head>
 <body class="no-js">
 <script src="../motion-switch.js"></script>
-<div class="side-l" aria-hidden="true"><img src="img/01-hero.webp" alt="" width="1536" height="1024"><a class="logo" href="#top" tabindex="-1"><i></i><b>大松</b><small>居酒屋</small><span>IZAKAYA DAIMATSU</span></a></div>
+<div class="side-l" aria-hidden="true"><img src="img/01-hero.webp" alt="" width="1536" height="1024"><div class="sl-ph"><img data-ph="gindara" src="img/02-gindara.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><img data-ph="sashimi" src="img/03-sashimi.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><img data-ph="yakitori" src="img/04-yakitori.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><img data-ph="sake" src="img/05-sake.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><img data-ph="counter" src="img/06-counter.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><img data-ph="table" src="img/07-table.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div><a class="logo" href="#top" tabindex="-1"><i></i><b>大松</b><small>居酒屋</small><span>IZAKAYA DAIMATSU</span></a><p class="sl-lab"><span></span></p></div>
 <aside class="side-r">
   <ul>
     <li><a href="#toku" data-k="n0">名物</a></li>
@@ -222,27 +362,35 @@ button{font:inherit}
     <p class="now" id="now" data-open="false"><i aria-hidden="true"></i><span id="now-t">17:00–23:30・日曜祝日休み</span></p>
   </section>
 
+  <div class="mq mq1" aria-hidden="true" data-sp><div class="mq-t"><div class="mq-g"><b data-k="mq_k">乾杯！</b><i></i><span data-k="mq_a">IZAKAYA DAIMATSU</span><i></i><b data-k="mq_p">東京・新橋</b><i></i><span data-k="mq_b">CHARCOAL GRILL &amp; SASHIMI</span><i></i></div><div class="mq-g"><b data-k="mq_k">乾杯！</b><i></i><span data-k="mq_a">IZAKAYA DAIMATSU</span><i></i><b data-k="mq_p">東京・新橋</b><i></i><span data-k="mq_b">CHARCOAL GRILL &amp; SASHIMI</span><i></i></div></div></div>
+
   <section class="sec" id="toku">
-    <div class="hd"><p class="en">SIGNATURE</p><p class="ja" data-k="h_toku">名物</p></div>
+    <div class="hd rv"><p class="en">SIGNATURE</p><p class="ja" data-k="h_toku">名物</p></div>
     <div class="cards">
-      <article class="card"><img src="img/03-sashimi.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><div><b><span data-k="t1">本日の刺身 三点盛</span><span class="pr">¥1,800</span></b><p data-k="t1d">その日の魚から三種。2人前です。</p></div></article>
-      <article class="card"><img src="img/02-gindara.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><div><b><span data-k="t2">銀だら西京焼</span><span class="pr">¥1,400</span></b><p data-k="t2d">白味噌に二晩漬けて、炭火で焼きます。</p></div></article>
-      <article class="card"><img src="img/04-yakitori.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><div><b><span data-k="t3">焼き鳥 5本盛り</span><span class="pr">¥1,200</span></b><p data-k="t3d">もも・ねぎま・皮・つくね・ハツ。塩かたれで。</p></div></article>
+      <article class="card rv"><img src="img/03-sashimi.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><div><b><span data-k="t1">本日の刺身 三点盛</span><span class="pr">¥1,800</span></b><p data-k="t1d">その日の魚から三種。2人前です。</p></div></article>
+      <article class="card rv"><img src="img/02-gindara.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><div><b><span data-k="t2">銀だら西京焼</span><span class="pr">¥1,400</span></b><p data-k="t2d">白味噌に二晩漬けて、炭火で焼きます。</p></div></article>
+      <article class="card rv"><img src="img/04-yakitori.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><div><b><span data-k="t3">焼き鳥 5本盛り</span><span class="pr">¥1,200</span></b><p data-k="t3d">もも・ねぎま・皮・つくね・ハツ。塩かたれで。</p></div></article>
     </div>
   </section>
 
   <div class="wave"></div>
   <section class="sec band" id="inside">
-    <div class="hd"><p class="en">INSIDE</p><p class="ja" data-k="h_in">店内</p></div>
-    <figure style="margin-top:0"><img src="img/06-counter.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption data-k="cap_counter">カウンター8席。おひとりでもどうぞ。</figcaption></figure>
-    <figure><img src="img/07-table.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption data-k="cap_table">テーブル4卓（4名ずつ）。つなげて16名まで。</figcaption></figure>
-    <figure><img src="img/05-sake.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><figcaption data-k="cap_sake">日本酒は15種類。一合（180ml）からお出しします。</figcaption></figure>
+    <div class="lanterns" aria-hidden="true"><i>居</i><i>酒</i><i>屋</i><i>大</i><i>松</i></div>
+    <div class="hd rv"><p class="en">INSIDE</p><p class="ja" data-k="h_in">店内</p></div>
+    <figure style="margin-top:0" data-sp><img src="img/06-counter.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption data-k="cap_counter">カウンター8席。おひとりでもどうぞ。</figcaption></figure>
+    <figure data-sp><img src="img/07-table.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption data-k="cap_table">テーブル4卓（4名ずつ）。つなげて16名まで。</figcaption></figure>
+    <figure data-sp><img src="img/05-sake.webp" alt="" width="1536" height="1152" loading="lazy" decoding="async"><figcaption data-k="cap_sake">日本酒は15種類。一合（180ml）からお出しします。</figcaption></figure>
   </section>
 
+  <div class="mq mq2" aria-hidden="true" data-sp><div class="mq-t"><div class="mq-g"><b data-k="i3">まぐろ赤身</b><i></i><b data-k="i4">〆さば</b><i></i><b data-k="i6">銀だら西京焼</b><i></i><b data-k="i10">つくね</b><i></i><b data-k="i12">鶏の唐揚げ</b><i></i><b data-k="i16">枝豆</b><i></i><b data-k="i18">だし巻き玉子</b><i></i><b data-k="i22">鯛茶漬け</b><i></i><b data-k="d3">ハイボール</b><i></i><b data-k="d7">梅酒</b><i></i></div><div class="mq-g"><b data-k="i3">まぐろ赤身</b><i></i><b data-k="i4">〆さば</b><i></i><b data-k="i6">銀だら西京焼</b><i></i><b data-k="i10">つくね</b><i></i><b data-k="i12">鶏の唐揚げ</b><i></i><b data-k="i16">枝豆</b><i></i><b data-k="i18">だし巻き玉子</b><i></i><b data-k="i22">鯛茶漬け</b><i></i><b data-k="d3">ハイボール</b><i></i><b data-k="d7">梅酒</b><i></i></div></div></div>
+
   <section class="sec" id="menu">
-    <div class="menuhd"><small>MENU</small><h2 data-k="h_menu">品書き</h2></div>
+    <div class="menuhd rv"><small>MENU</small><h2 data-k="h_menu">品書き</h2></div>
     <p class="lede" data-k="menu_lede">魚はその日の仕入れで変わります。</p>
+    <div class="mpin" data-sp="pin"><div class="mstage">
     <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="mprog" aria-hidden="true"><b>01</b><i></i><span>06</span></div>
+    <div class="mview">
     <div class="cat" data-cat="c1"><p class="cat-h" data-k="c1">刺身</p><ul>
       <li><span class="i" data-k="i1">本日の刺身 三点盛</span><span class="p">¥1,800</span><span class="q" data-k="i1q">2人前</span></li>
       <li><span class="i" data-k="i2">本日の刺身 五点盛</span><span class="p">¥2,800</span><span class="q" data-k="i2q">3〜4人前</span></li>
@@ -281,6 +429,9 @@ button{font:inherit}
       <li><span class="i" data-k="d7">梅酒</span><span class="p">¥600</span></li>
       <li><span class="i" data-k="d8">ウーロン茶・緑茶</span><span class="p">¥400</span></li>
       <li><span class="i" data-k="d9">ノンアルコールビール</span><span class="p">¥500</span></li></ul></div>
+    </div>
+    <div class="mghost" aria-hidden="true">01</div>
+    </div></div>
     <p class="mnote" data-k="menu_note">席に着いたときに、お通し（小鉢）¥450 をお出しします。値段はすべて税込、サービス料はいただきません。</p>
   </section>
 
@@ -297,7 +448,7 @@ button{font:inherit}
       </div>
     </div>
 
-    <div class="box" id="access">
+    <div class="box rv" id="access">
       <img src="img/01-hero.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" style="object-position:50% 40%">
       <div class="in">
         <h3 data-k="h_info">時間と場所</h3><p class="en">INFORMATION</p>
@@ -321,20 +472,20 @@ button{font:inherit}
   </section>
 
   <section class="sec" id="faq" style="padding-top:8px">
-    <div class="hd"><p class="en">FAQ</p><p class="ja" data-k="h_faq">初めての方へ</p></div>
+    <div class="hd rv"><p class="en">FAQ</p><p class="ja" data-k="h_faq">初めての方へ</p></div>
     <dl class="faq">
-      <div><dt data-k="q1">予約は必要ですか</dt><dd data-k="a1">3名さままでは予約なしでどうぞ。4名さま以上と宴会コースは、お電話でご予約ください。</dd></div>
-      <div><dt data-k="q2">支払い方法は</dt><dd data-k="a2">現金・クレジットカード・PayPay が使えます。お会計はお席でまとめて承ります。</dd></div>
-      <div><dt data-k="q3">最初に出てくる小鉢は何ですか</dt><dd data-k="a3">「お通し」といって、¥450 です。日本の居酒屋で、席料のかわりにお出しするものです。</dd></div>
-      <div><dt data-k="q4">たばこは吸えますか</dt><dd data-k="a4">店内は全席禁煙です。</dd></div>
-      <div><dt data-k="q5">アレルギーや食べられないものがあります</dt><dd data-k="a5">注文のときにお伝えください。だしには鰹（魚）を使っています。豚肉を使う料理には「豚」と書いています。ベジタリアン向けの料理は多くありません。</dd></div>
-      <div><dt data-k="q6">どれくらい頼めばいいですか</dt><dd data-k="a6">一皿は1〜2人で分ける量です。2〜3品ずつ頼んで、足りなければ追加するのがおすすめです。</dd></div>
+      <div class="rv"><dt data-k="q1">予約は必要ですか</dt><dd data-k="a1">3名さままでは予約なしでどうぞ。4名さま以上と宴会コースは、お電話でご予約ください。</dd></div>
+      <div class="rv"><dt data-k="q2">支払い方法は</dt><dd data-k="a2">現金・クレジットカード・PayPay が使えます。お会計はお席でまとめて承ります。</dd></div>
+      <div class="rv"><dt data-k="q3">最初に出てくる小鉢は何ですか</dt><dd data-k="a3">「お通し」といって、¥450 です。日本の居酒屋で、席料のかわりにお出しするものです。</dd></div>
+      <div class="rv"><dt data-k="q4">たばこは吸えますか</dt><dd data-k="a4">店内は全席禁煙です。</dd></div>
+      <div class="rv"><dt data-k="q5">アレルギーや食べられないものがあります</dt><dd data-k="a5">注文のときにお伝えください。だしには鰹（魚）を使っています。豚肉を使う料理には「豚」と書いています。ベジタリアン向けの料理は多くありません。</dd></div>
+      <div class="rv"><dt data-k="q6">どれくらい頼めばいいですか</dt><dd data-k="a6">一皿は1〜2人で分ける量です。2〜3品ずつ頼んで、足りなければ追加するのがおすすめです。</dd></div>
     </dl>
   </section>
 
   <div class="wave"></div>
   <footer class="foot">
-    <p class="mk2">居酒屋 大松<small>IZAKAYA DAIMATSU</small></p>
+    <p class="mk2 rv">居酒屋 大松<small>IZAKAYA DAIMATSU</small></p>
     <div class="demo"><b data-k="demo">見本</b><p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「居酒屋 大松」は架空の店で、実在の店とは関係ありません。値段・営業時間・電話番号・住所もすべて架空です。</p></div>
   </footer>
 </div>
@@ -347,7 +498,7 @@ button{font:inherit}
 <script>
 const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
 const T={
-en:{place:"Shimbashi, Tokyo · since 1978",n1:"Menu",n2:"Parties",n3:"Inside",n4:"Access",
+en:{place:"Shimbashi, Tokyo · since 1978",mq_p:"Shimbashi, Tokyo",n1:"Menu",n2:"Parties",n3:"Inside",n4:"Access",
  h_toku:"Signature dishes",s_toku:"名物 · meibutsu",
  t1:"Today's sashimi, 3 kinds",t1d:"Three kinds from the day's fish. Serves 2.",
  t2:"Black cod grilled in white miso",t2d:"Marinated for two nights in white miso, then grilled over charcoal.",
@@ -382,7 +533,7 @@ en:{place:"Shimbashi, Tokyo · since 1978",n1:"Menu",n2:"Parties",n3:"Inside",n4
  demo:"Demo",foot:"This is a sample multilingual page made by yama × yama. “Izakaya Daimatsu” is fictional and not connected to any real shop. Prices, hours, phone number and address are all invented.",
  walk:"{n} min walk",s_open:"It's {t} in Tokyo. We're open.",s_before:"It's {t} in Tokyo. We open at 17:00.",s_after:"It's {t} in Tokyo. We're closed for tonight.",s_sun:"It's {t} in Tokyo. Closed today (Sunday)."},
 
-"zh-Hant":{place:"東京新橋・1978年創業",n1:"菜單",n2:"宴會",n3:"店內",n4:"交通",
+"zh-Hant":{place:"東京新橋・1978年創業",mq_p:"東京・新橋",n1:"菜單",n2:"宴會",n3:"店內",n4:"交通",
  h_toku:"招牌菜",s_toku:"名物 · meibutsu",
  t1:"本日生魚片 三種拼盤",t1d:"從當天的魚選三種，2人份。",t2:"西京味噌烤銀鱈",t2d:"以白味噌醃漬兩晚，再以炭火燒烤。",t3:"烤雞肉串 5串",t3d:"雞腿、蔥段雞腿、雞皮、雞肉丸、雞心。鹽味或醬汁。",
  h_menu:"菜單",s_menu:"品書き · shinagaki",menu_lede:"魚類依當日進貨而異。",
@@ -414,7 +565,7 @@ en:{place:"Shimbashi, Tokyo · since 1978",n1:"Menu",n2:"Parties",n3:"Inside",n4
  demo:"範例",foot:"這是 yama × yama. 製作的多語言網頁範例。「居酒屋 大松」為虛構店家，與任何實際店鋪無關。價格、營業時間、電話與地址皆為虛構。",
  walk:"步行{n}分鐘",s_open:"東京現在 {t}，營業中。",s_before:"東京現在 {t}，17:00 開始營業。",s_after:"東京現在 {t}，今天已打烊。",s_sun:"東京現在 {t}，今天週日公休。"},
 
-"zh-Hans":{place:"东京新桥・1978年创业",n1:"菜单",n2:"宴会",n3:"店内",n4:"交通",
+"zh-Hans":{place:"东京新桥・1978年创业",mq_p:"东京・新桥",n1:"菜单",n2:"宴会",n3:"店内",n4:"交通",
  h_toku:"招牌菜",s_toku:"名物 · meibutsu",
  t1:"今日生鱼片 三种拼盘",t1d:"从当天的鱼里选三种，2人份。",t2:"西京味噌烤银鳕",t2d:"用白味噌腌两晚，再用炭火烤。",t3:"烤鸡肉串 5串",t3d:"鸡腿、葱段鸡腿、鸡皮、鸡肉丸、鸡心。盐味或酱汁。",
  h_menu:"菜单",s_menu:"品書き · shinagaki",menu_lede:"鱼类依当日进货而异。",
@@ -446,7 +597,7 @@ en:{place:"Shimbashi, Tokyo · since 1978",n1:"Menu",n2:"Parties",n3:"Inside",n4
  demo:"示例",foot:"这是 yama × yama. 制作的多语言网页示例。「居酒屋 大松」为虚构店铺，与任何真实店铺无关。价格、营业时间、电话和地址均为虚构。",
  walk:"步行{n}分钟",s_open:"东京现在 {t}，营业中。",s_before:"东京现在 {t}，17:00 开始营业。",s_after:"东京现在 {t}，今天已打烊。",s_sun:"东京现在 {t}，今天周日休息。"},
 
-ko:{place:"도쿄 신바시 · 1978년부터",n1:"메뉴",n2:"연회",n3:"가게 안",n4:"오시는 길",
+ko:{place:"도쿄 신바시 · 1978년부터",mq_p:"도쿄 신바시",n1:"메뉴",n2:"연회",n3:"가게 안",n4:"오시는 길",
  h_toku:"대표 메뉴",s_toku:"名物 · meibutsu",
  t1:"오늘의 회 3종 모둠",t1d:"그날의 생선 중 3종. 2인분입니다.",t2:"은대구 사이쿄 된장구이",t2d:"흰 된장에 이틀 밤 재운 뒤 숯불로 굽습니다.",t3:"야키토리 5꼬치",t3d:"다리살·파 꼬치·껍질·쓰쿠네·염통. 소금 또는 소스.",
  h_menu:"메뉴",s_menu:"品書き · shinagaki",menu_lede:"생선은 그날 들어온 것에 따라 달라집니다.",
@@ -479,10 +630,10 @@ ko:{place:"도쿄 신바시 · 1978년부터",n1:"메뉴",n2:"연회",n3:"가게
  walk:"도보 {n}분",s_open:"지금 도쿄는 {t}. 영업 중입니다.",s_before:"지금 도쿄는 {t}. 17:00에 엽니다.",s_after:"지금 도쿄는 {t}. 오늘 영업은 끝났습니다.",s_sun:"지금 도쿄는 {t}. 일요일은 쉽니다."}
 };
 const EXTRA={
- en:{hc1:"Forty-eight years in a Shimbashi alley.",hc2:"An izakaya for charcoal grills and sashimi",n0:"Signature",n5:"Before you visit"},
- "zh-Hant":{hc1:"在新橋的巷弄裡，四十八年。",hc2:"炭火燒烤與生魚片的居酒屋",n0:"招牌菜",n5:"初次光臨"},
- "zh-Hans":{hc1:"在新桥的小巷里，四十八年。",hc2:"炭火烧烤和生鱼片的居酒屋",n0:"招牌菜",n5:"初次光临"},
- ko:{hc1:"신바시 골목에서 48년.",hc2:"숯불구이와 회의 이자카야",n0:"대표 메뉴",n5:"처음 오시는 분께"}
+ en:{hc1:"Forty-eight years in a Shimbashi alley.",hc2:"An izakaya for charcoal grills and sashimi",n0:"Signature",n5:"Before you visit",mq_k:"Kanpai! Cheers!",mq_a:"IZAKAYA DAIMATSU",mq_b:"CHARCOAL GRILL & SASHIMI"},
+ "zh-Hant":{hc1:"在新橋的巷弄裡，四十八年。",hc2:"炭火燒烤與生魚片的居酒屋",n0:"招牌菜",n5:"初次光臨",mq_k:"乾杯！",mq_a:"IZAKAYA DAIMATSU",mq_b:"CHARCOAL GRILL & SASHIMI"},
+ "zh-Hans":{hc1:"在新桥的小巷里，四十八年。",hc2:"炭火烧烤和生鱼片的居酒屋",n0:"招牌菜",n5:"初次光临",mq_k:"干杯！",mq_a:"IZAKAYA DAIMATSU",mq_b:"CHARCOAL GRILL & SASHIMI"},
+ ko:{hc1:"신바시 골목에서 48년.",hc2:"숯불구이와 회의 이자카야",n0:"대표 메뉴",n5:"처음 오시는 분께",mq_k:"건배!",mq_a:"IZAKAYA DAIMATSU",mq_b:"CHARCOAL GRILL & SASHIMI"}
 };
 for(const c in EXTRA) Object.assign(T[c],EXTRA[c]);
 const JA={walk:"徒歩{n}分",s_open:"いま東京は{t}。開いています。",s_before:"いま東京は{t}。17:00に開きます。",s_after:"いま東京は{t}。今日はもう閉めました。",s_sun:"いま東京は{t}。日曜はお休みです。"};
@@ -535,6 +686,99 @@ for(const id of ["lb","lb2"]){
 }
 showCat("c1");
 apply(firstLang());
+
+/* ── 動きの層（「動きを減らす」設定では何もしない） ── */
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ (function(){
+  const root=document.documentElement; root.classList.add("mo");
+  const TOPH=48, pin=document.querySelector(".mpin"), stage=pin.querySelector(".mstage"), view=pin.querySelector(".mview"),
+        num=pin.querySelector(".mprog b"), ghost=pin.querySelector(".mghost");
+  const pad=n=>String(n).padStart(2,"0"), cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function replay(n,c){ n.classList.remove(c); void n.offsetWidth; n.classList.add(c); }
+
+  /* 品書き：留まったまま分類が切り替わる。品数の多い分類ほど長くとる。一覧が入りきらないときは、その分類の間に上へ送る */
+  const W=cats.map(c=>4+c.querySelectorAll("li").length*.5), WS=W.reduce((a,b)=>a+b,0), B=[0]; W.forEach(w=>B.push(B[B.length-1]+w/WS));
+  const OV=[]; let cur=0;
+  pin.querySelector(".mprog span").textContent=pad(cats.length);
+  function setCat(i){
+    cur=i; showCat(cats[i].dataset.cat);
+    num.textContent=pad(i+1); replay(num,"fl"); ghost.textContent=pad(i+1); replay(ghost,"fl");
+    const b=tabs.children[i]; if(b) tabs.scrollTo({left:tabs.scrollLeft+b.getBoundingClientRect().left-tabs.getBoundingClientRect().left-20,behavior:"smooth"});
+  }
+  function menuTick(){
+    const r=pin.getBoundingClientRect(), range=Math.max(1,r.height-stage.offsetHeight), p=cl((TOPH-r.top)/range,0,1);
+    let i=0; while(i<cats.length-1 && p>=B[i+1]) i++;
+    if(i!==cur) setCat(i);
+    const q=(p-B[i])/(B[i+1]-B[i]);
+    cats[i].style.setProperty("--shift",((OV[i]||0)*cl((q-.3)/.5,0,1)).toFixed(1)+"px");
+  }
+  tabs.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+    const i=cats.findIndex(c=>c.dataset.cat===b.dataset.cat), r=pin.getBoundingClientRect(), range=r.height-stage.offsetHeight;
+    if(i!==cur) setCat(i);
+    scrollTo(0,Math.round(scrollY+r.top-TOPH+(B[i]+(B[i+1]-B[i])*.12)*range));
+  });
+
+  /* PCの左右：いまの節に合わせて、左の写真と英字、右の印を替える */
+  const phs=[...document.querySelectorAll(".sl-ph img")], lab=document.querySelector(".sl-lab span"), nav=[...document.querySelectorAll(".side-r ul a")];
+  const en=s=>{ const n=document.querySelector(s); return n?n.textContent:""; };
+  const SEC=[["toku","gindara","#toku .hd .en"],["inside","counter","#inside .hd .en"],["menu","","#menu .menuhd small"],["party","table","#party .box .en"],["access","hero","#access .en"],["faq","counter","#faq .hd .en"]]
+    .map(a=>({id:a[0],el:document.getElementById(a[0]),ph:a[1],lab:en(a[2])}));
+  const CATPH={c1:"sashimi",c2:"yakitori",c3:"table",c4:"table",c5:"table",c6:"sake"};
+  let secNow=null, phNow="hero";
+  function spy(){
+    const line=innerHeight*.5; let s=null;
+    for(const x of SEC){ if(x.el.getBoundingClientRect().top<=line) s=x; }
+    const id=s?s.id:"";
+    if(id!==secNow){ secNow=id; nav.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+id)); if(lab){ lab.textContent=s?s.lab:""; replay(lab,"fl"); } }
+    const ph=!s ? "hero" : (s.id==="menu" ? CATPH[cats[cur].dataset.cat] : s.ph);
+    if(ph!==phNow){ phNow=ph; phs.forEach(i=>i.classList.toggle("on",i.dataset.ph===ph)); }
+  }
+
+  /* 宴会コースが順に出て、値段が数え上がる（.box の中では .rv を使わない。.rv に付く .in が、.box .in の余白の指定に当たるため） */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; io.unobserve(e.target); e.target.classList.add("on");
+    const tn=e.target.querySelector(".y").firstChild, full=tn.nodeValue, v=+full.replace(/\D/g,""), from=Math.max(1000,Math.round(v*.3/100)*100), t0=performance.now();
+    const id=setInterval(()=>{ const k=Math.min(1,(performance.now()-t0)/900), ez=1-Math.pow(1-k,3);
+      tn.nodeValue = k<1 ? "¥"+(Math.round((from+(v-from)*ez)/10)*10).toLocaleString("en-US") : full; if(k>=1) clearInterval(id); },40);
+  }),{rootMargin:"0px 0px -10% 0px"});
+  document.querySelectorAll(".course li").forEach(n=>io.observe(n));
+
+  /* スクロールの速さで提灯がゆれる（--gust）。ページ全体の進み具合（--pg） */
+  let lastY=scrollY, gt=0;
+  window.__extraTick=function(){
+    const y=scrollY, dy=y-lastY; lastY=y;
+    root.style.setProperty("--pg",cl(y/Math.max(1,root.scrollHeight-innerHeight),0,1).toFixed(4));
+    if(dy){ root.style.setProperty("--gust",cl(dy*.45,-16,16).toFixed(1)); clearTimeout(gt); gt=setTimeout(()=>root.style.setProperty("--gust","0"),150); }
+    menuTick(); spy();
+  };
+  window.__measure=function(){
+    const avail=view.clientHeight;
+    cats.forEach((c,i)=>{ const was=c.hidden; c.hidden=false; OV[i]=Math.max(0,c.offsetHeight-avail); c.hidden=was; });
+  };
+  const again=()=>dispatchEvent(new Event("resize"));
+  document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",again));
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(again);
+})(); }
+
+/* 動き：data-sp の要素に進み具合 --p（0〜1）を入れる。「動きを減らす」設定では何もしない */
+(function(){
+  const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FD=[...document.querySelectorAll(".fade,.rv")];
+  if(REDUCE){ FD.forEach(n=>n.classList.add("in")); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+  FD.forEach(n=>io.observe(n));
+  const SP=[...document.querySelectorAll("[data-sp]")];
+  function tick(){
+    const vh=innerHeight;
+    for(const n of SP){ const r=n.getBoundingClientRect(); const pin=n.dataset.sp==="pin";
+      let p = pin ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+      n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+    document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
+    if(window.__extraTick) window.__extraTick();
+  }
+  let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
+  addEventListener("resize",()=>{ if(window.__measure) window.__measure(); tick(); });
+  if(window.__measure) window.__measure();
+  tick(); addEventListener("load",()=>{ if(window.__measure) window.__measure(); tick(); });
+})();
 </script>
 </body>
 </html>

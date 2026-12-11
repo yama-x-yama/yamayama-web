@@ -16,7 +16,9 @@
 /* 旅館 霧灯 — 見本：黒川温泉 帆山亭（projects/inbound-web/design/kiritomo-DESIGN.md）
    白地に墨の霧。文字は温かい灰緑ひと色、明朝ひとつ、字間を大きく。差し色なし。
    写真は左右に余白を残して大きく、写真の上に白い縦書きの札。
-   動きの主役は最初の画面の縦書きの言葉（霧から1文字ずつ浮かぶ）。他は「ぼかし→くっきり」だけ。 */
+   動きなし：この静かな紙面のまま。
+   動きあり：霧・夕暮れ・川をゆっくり深く動かす（design/kiritomo-DESIGN-motion.md）。
+   「ご滞在の流れ」は画面に留まり、一日の写真が霧と夕闇の中から入れ替わる。 */
 :root{
   --ground:#fbfaf7;--ink:#58574c;--ink-2:#8e8c80;--line:#d6d3ca;--draw:#c9c6bc;--white:#fff;
   --f:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
@@ -28,7 +30,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:20px;overflow-x:clip}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f);font-size:15px;line-height:2.4;letter-spacing:.2em;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
 @media (min-width:860px){body{font-size:16px;line-height:2.6;letter-spacing:.3em}}
 :lang(ko) body,body:lang(ko){font-family:var(--f),"Apple SD Gothic Neo","Malgun Gothic",serif;word-break:keep-all;letter-spacing:.04em}
 :lang(en) body,body:lang(en){letter-spacing:.03em;line-height:2}
@@ -161,8 +163,11 @@ a.cell:hover{background:#f2f0ea}
 .dock a + a{border-left:1px solid var(--line)}
 @media (min-width:860px){.dock{display:none}.foot{padding-bottom:60px}}
 
-/* 動き（「動きを減らす」設定では止める） */
+/* 動き（「動きを減らす」設定では止める）。
+   スクロール連動は、下のスクリプトが入れる --p（0〜1）と --sy（スクロール量）で動かす。CSS だけのスクロール連動（view タイムライン）は Safari で動かないので使わない。 */
+.day-photos,.day-river{display:none}
 @media (prefers-reduced-motion:no-preference){
+  /* [1] 最初の画面：夕暮れから明るむ／霧がゆれる／言葉が霧から1文字ずつ浮かぶ */
   .hero img{animation:dusk 2.6s cubic-bezier(.2,.7,.2,1) both}
   @keyframes dusk{from{transform:scale(1.08);filter:brightness(.6)}to{transform:none;filter:none}}
   .hero .mist{animation:drift 30s linear infinite alternate}
@@ -171,14 +176,116 @@ a.cell:hover{background:#f2f0ea}
   @keyframes emerge{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:none}}
   .hero-foot{animation:emerge 1.4s 3s both}
   .fog::before{animation:drift 40s linear infinite alternate}
-  @supports (animation-timeline:view()){
-    .blur{animation:clear linear both;animation-timeline:view();animation-range:entry 5% cover 30%}
-    @keyframes clear{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
-    .photo img,.grid img{animation:settle linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
-    @keyframes settle{from{transform:scale(1.06)}to{transform:none}}
-    .river path{stroke-dasharray:2400;animation:draw linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
-    @keyframes draw{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}
+  /* スクロールすると、写真は遅れてついてきて、霧が濃くなり、言葉は霧に消えていく */
+  .hero{--y:min(var(--sy,0),900)}
+  .hero img{translate:0 calc(var(--y) * .2px)}
+  .hero .mist{opacity:calc(.16 + var(--y) * .0009)}
+  .catch{translate:0 calc(var(--y) * -.12px);opacity:calc(1 - var(--y) / 520)}
+
+  /* 文字は「ぼかし→くっきり」で浮かぶ。見出しと最初の文章は1行ずつ */
+  .blur{opacity:0;filter:blur(10px);transition:opacity 1.3s ease,filter 1.5s ease}
+  .blur.in{opacity:1;filter:none}
+  .btn.blur{transition:opacity 1.3s ease,filter 1.5s ease,background-color .3s,color .3s}
+  .concept .blur,h3.blur{opacity:1;filter:none}
+  .concept .blur > span,h3.blur > span{opacity:0;filter:blur(10px);translate:0 .5em;transition:opacity 1.4s ease,filter 1.6s ease,translate 1.8s cubic-bezier(.2,.7,.2,1)}
+  .concept .blur.in > span,h3.blur.in > span{opacity:1;filter:none;translate:none}
+  .concept .blur.in > span + span,h3.blur.in > span + span{transition-delay:.5s}
+  .lbl.blur::before{width:0;transition:width 1.4s cubic-bezier(.2,.7,.2,1) .35s}
+  .lbl.blur.in::before{width:34px}
+
+  /* [2] 川の線が、スクロールに合わせて上流から描かれる */
+  .concept{--r:clamp(0,(var(--p,0) - .12) * 2,1);--r2:clamp(0,(var(--p,0) - .2) * 2,1)}
+  .river{stroke:#b9b6aa}
+  .river path{stroke-dasharray:1px;stroke-dashoffset:calc((1 - var(--r)) * 1px)}
+  .river path + path{stroke-dashoffset:calc((1 - var(--r2)) * 1px)}
+
+  /* [3]〜[5] 大きな写真：霧が下から晴れて現れ、枠の中でゆっくり遅れて動く。縦書きの札はあとから浮かぶ */
+  .photo{--o:clamp(0,(var(--p,1) - .06) * 2.5,1);--t:clamp(0,(var(--p,1) - .36) * 5,1)}
+  .photo img{scale:1.14;translate:0 calc((var(--p,.5) - .5) * 9%)}
+  .photo::after{content:"";position:absolute;inset:-1px;pointer-events:none;background:var(--ground) url(img/09-fog.webp) center/160% auto;
+    opacity:calc(1 - var(--o) * var(--o));
+    -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - var(--o) * 150%),transparent calc(150% - var(--o) * 150%));
+    mask-image:linear-gradient(180deg,#000 calc(100% - var(--o) * 150%),transparent calc(150% - var(--o) * 150%))}
+  .tag{opacity:var(--t,1);filter:blur(calc((1 - var(--t,1)) * 8px))}
+  /* 重ねた小さい写真は、大きい写真と違う速さで動く */
+  .pair .sub{translate:0 calc((.5 - var(--p,.5)) * 90px)}
+  /* 部屋の表・決まりの一覧は、1行ずつ */
+  .rooms.blur,.rows.blur{opacity:1;filter:none}
+  .rooms.blur tr > *{opacity:0;transition:opacity 1.2s ease}
+  .rooms.blur.in tr > *{opacity:1}
+  .rooms.in tbody tr:nth-child(1) > *{transition-delay:.25s}.rooms.in tbody tr:nth-child(2) > *{transition-delay:.5s}.rooms.in tbody tr:nth-child(3) > *{transition-delay:.75s}
+  .rows.blur > *{opacity:0;translate:0 10px;transition:opacity 1.1s ease,translate 1.3s cubic-bezier(.2,.7,.2,1)}
+  .rows.blur.in > *{opacity:1;translate:none}
+  .rows.in > :nth-child(n+3){transition-delay:.14s}.rows.in > :nth-child(n+5){transition-delay:.28s}.rows.in > :nth-child(n+7){transition-delay:.42s}.rows.in > :nth-child(n+9){transition-delay:.56s}
+
+  /* [6] 宿の様子：写真が霧の中から1枚ずつ現れる */
+  .grid img.blur{filter:blur(14px);transition:opacity 1.6s ease,filter 1.9s ease}
+  .grid img.blur.in{filter:none}
+  .grid img:nth-child(2n){transition-delay:.2s}
+  @media (min-width:860px){.grid img:nth-child(4n+1){transition-delay:0s}.grid img:nth-child(4n+2){transition-delay:.16s}.grid img:nth-child(4n+3){transition-delay:.32s}.grid img:nth-child(4n){transition-delay:.48s}}
+
+  /* [7] ご滞在の流れ：画面に留まったまま、一日が進む（--s は 0〜6。1つ進むごとに次の時刻へ。最初の場面だけ長めに留める）。
+     写真は霧（夕食と夜は夕闇）の中から入れ替わり、夕食から夜のあいだは紙面も暗くなる。川の線が進み、6つの石が順に濃くなる */
+  .day{padding-top:0;margin-top:clamp(90px,14vw,180px);height:448svh;--s:max(0,var(--p,0) * 6.6 - .6);
+    --night:min(clamp(0,(var(--s) - 1.88) * 7,1),clamp(0,(4.02 - var(--s)) * 7,1))}
+  .day-stage{position:sticky;top:0;height:100svh;overflow:clip;isolation:isolate;display:grid;
+    --pw:100%;--pt:calc(58px + env(safe-area-inset-top,0px));--pb:calc(108px + env(safe-area-inset-bottom,0px));
+    --ph:max(120px,min(100svh - var(--pt) - var(--pb) - 224px,74vw));
+    grid-template-columns:minmax(0,1fr);align-content:start;row-gap:clamp(16px,3svh,30px);
+    padding-top:var(--pt);padding-bottom:var(--pb)}
+  .day-stage::before{content:"";position:absolute;inset:0;z-index:-1;background:#1b222c;opacity:var(--night)}
+  .day-photos{display:block;position:relative;margin:0 var(--edge);height:var(--ph);overflow:clip}
+  .day-photos figure{position:absolute;inset:0;margin:0;overflow:clip;background:#dcd9d0;
+    --a:clamp(0,(var(--s) - var(--i) + .2) * 5,1);--v:calc(clamp(0,(var(--i) + .2 - var(--s)) * 2.5,1) * .75);--z:clamp(0,(var(--s) - var(--i) + .2) / 1.2,1);
+    opacity:min(var(--a),clamp(0,(var(--i) + 1.3 - var(--s)) * 5,1))}   /* 次の写真が重なりきったら、下の写真は消す（縁に下の色がにじまないように） */
+  .day-photos figure:nth-child(1){--i:0;--a:1;--v:0}.day-photos figure:nth-child(2){--i:1}.day-photos figure:nth-child(3){--i:2}
+  .day-photos figure:nth-child(4){--i:3}.day-photos figure:nth-child(5){--i:4}.day-photos figure:nth-child(6){--i:5}
+  .day-photos img{width:100%;height:100%;object-fit:cover;scale:calc(1.17 - var(--z) * .14)}
+  .day-photos figure::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(270deg,rgba(10,14,20,.3),rgba(10,14,20,0) 30%)}
+  :lang(en) .day-photos figure::before,:lang(ko) .day-photos figure::before{background:linear-gradient(180deg,rgba(10,14,20,.36),rgba(10,14,20,0) 36%)}
+  .day-photos figure::after{content:"";position:absolute;inset:0;z-index:2;background:var(--ground) url(img/09-fog.webp) center/170% auto;opacity:var(--v)}
+  .day-photos figure:nth-child(3),.day-photos figure:nth-child(4),.day-photos figure:nth-child(3)::after,.day-photos figure:nth-child(4)::after{background:#1b222c}
+  .day .body{max-width:none;min-width:0;margin:0;padding:0 var(--gr) 0 var(--gl)}
+  .day .lbl{margin:0;max-width:none;transition:color .6s,opacity 1.3s ease,filter 1.5s ease}
+  .day .flow{margin:clamp(14px,2.6svh,30px) 0 0;border:0;display:grid;grid-template-columns:minmax(0,1fr);counter-reset:st}
+  .day .flow li{grid-area:1/1;display:block;padding:0;border:0;line-height:1.9;counter-increment:st;opacity:1;filter:none;transition:none;
+    --a:min(clamp(0,(var(--s) - var(--i) - .02) * 10,1),clamp(0,(var(--i) + .96 - var(--s)) * 10,1));
+    --b:min(clamp(0,(var(--s) - var(--i) - .08) * 6,1),clamp(0,(var(--i) + .96 - var(--s)) * 10,1))}
+  .day .flow li:nth-child(1){--i:0;--a:clamp(0,(.96 - var(--s)) * 10,1);--b:clamp(0,(.96 - var(--s)) * 10,1)}
+  .day .flow li:nth-child(2){--i:1}.day .flow li:nth-child(3){--i:2}.day .flow li:nth-child(4){--i:3}.day .flow li:nth-child(5){--i:4}
+  .day .flow li:nth-child(6){--i:5;--a:clamp(0,(var(--s) - 5.02) * 10,1);--b:clamp(0,(var(--s) - 5.08) * 6,1)}
+  .day .flow li::before{content:counter(st) " / 6";display:block;font:400 15px/1 var(--f-lat);letter-spacing:.3em;color:var(--ink-2);opacity:var(--a)}
+  .day .flow time{display:block;margin-top:.26em;font:400 clamp(36px,10.5vw,46px)/1.25 var(--f-lat);letter-spacing:.02em;white-space:nowrap;
+    opacity:var(--a);filter:blur(calc((1 - var(--a)) * 10px));translate:0 calc((1 - var(--a)) * 12px)}
+  .day .flow small{margin-top:.5em;max-width:28em;font-size:13px;line-height:2;opacity:var(--a);filter:blur(calc((1 - var(--a)) * 8px))}
+  /* 場面の名前は、写真の右上に白い縦書きで（最初の画面の言葉・写真の札と同じ形） */
+  .day .flow .nm{position:absolute;z-index:3;top:calc(var(--pt) + 16px);right:calc(var(--edge) + 16px);writing-mode:vertical-rl;white-space:nowrap;color:#fff;
+    font:400 max(13px,min(clamp(19px,5.2vw,23px),(var(--ph) - 28px) / 9.8))/1.5 var(--f);letter-spacing:.4em;text-shadow:0 1px 16px rgba(0,0,0,.5);
+    opacity:var(--b);filter:blur(calc((1 - var(--b)) * 12px))}
+  :lang(en) .day .flow .nm,:lang(ko) .day .flow .nm{writing-mode:horizontal-tb;letter-spacing:.06em;font-size:clamp(22px,6vw,28px);line-height:1.3;text-align:right}
+  .day .flow li:nth-child(3),.day .flow li:nth-child(4){color:#fff}
+  .day .flow li:nth-child(3) small,.day .flow li:nth-child(4) small,.day .flow li:nth-child(3)::before,.day .flow li:nth-child(4)::before{color:rgba(255,255,255,.8)}
+  .day[data-night="1"] .lbl,.day[data-night="1"] .day-river{color:#fff}
+  .night.past .lang{color:#fff;background-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .day-river{display:block;width:min(100%,420px);height:auto;margin-top:clamp(16px,3.2svh,44px);overflow:visible;fill:none;stroke:currentColor;stroke-width:1.3;transition:color .6s}
+  .day-river .bed{opacity:.28}
+  .day-river .run{stroke-dasharray:1px;stroke-dashoffset:calc((1 - min(var(--s) / 5,1)) * 1px)}
+  .day-river circle{fill:currentColor;stroke:none;opacity:calc(.22 + .78 * clamp(0,(var(--s) - var(--i) + .04) * 12,1))}
+  .day-river circle:nth-of-type(1){--i:0}.day-river circle:nth-of-type(2){--i:1}.day-river circle:nth-of-type(3){--i:2}
+  .day-river circle:nth-of-type(4){--i:3}.day-river circle:nth-of-type(5){--i:4}.day-river circle:nth-of-type(6){--i:5}
+  /* 背の低い画面（横向きのスマホなど）：小見出しと川の線をしまって、写真と時刻だけにする */
+  @media (max-width:859px) and (max-height:540px){.day-stage{--ph:max(96px,100svh - var(--pt) - var(--pb) - 124px);row-gap:12px}.day .lbl,.day-river{display:none}.day .flow{margin-top:0}}
+  /* 2列（写真が左・文字が右）：PC と、横向きのスマホ */
+  @media (min-width:860px),(min-width:560px) and (max-height:540px){
+    .day-stage{--pw:60%;--ph:min(72svh,44vw);grid-template-columns:var(--pw) minmax(0,1fr);align-content:center;align-items:center;column-gap:clamp(30px,4.6vw,76px);padding:0}
+    .day-photos{margin:0 0 0 var(--edge)}
+    .day .body{padding:0;margin:0 var(--edge) 0 0}
+    .day .flow time{font-size:clamp(40px,4.6vw,62px)}
+    .day .flow small{font-size:14px;margin-top:.9em}
+    .day .flow .nm{top:calc(50% - var(--ph) / 2 + clamp(20px,2.4vw,34px));right:calc(100% - var(--pw) + clamp(20px,2.4vw,34px));font-size:max(13px,min(clamp(21px,2vw,27px),(var(--ph) - 60px) / 9.8))}
+    :lang(en) .day .flow .nm,:lang(ko) .day .flow .nm{font-size:clamp(24px,2.5vw,34px)}
   }
+  @media (max-width:859px) and (min-width:560px) and (max-height:540px){.day-stage{--ph:min(100svh - 124px,44vw)}.day .flow time{font-size:clamp(27px,4.5vw,38px);white-space:normal}}
 }
 </style>
 </head>
@@ -197,8 +304,8 @@ a.cell:hover{background:#f2f0ea}
   </section>
 
   <!-- [2] 霧の中の文章 -->
-  <section class="fog concept">
-    <svg class="river" viewBox="0 0 720 420" aria-hidden="true"><path d="M720 40 C 600 60, 560 140, 470 150 S 300 110, 250 190 S 270 330, 150 350 S 20 330, 0 400"/><path d="M720 70 C 610 92, 575 168, 482 178 S 320 140, 272 214 S 290 352, 168 374 S 34 360, 6 420"/></svg>
+  <section class="fog concept" data-sp>
+    <svg class="river" viewBox="0 0 720 420" aria-hidden="true"><path pathLength="1" d="M720 40 C 600 60, 560 140, 470 150 S 300 110, 250 190 S 270 330, 150 350 S 20 330, 0 400"/><path pathLength="1" d="M720 70 C 610 92, 575 168, 482 178 S 320 140, 272 214 S 290 352, 168 374 S 34 360, 6 420"/></svg>
     <h2 class="blur"><span data-k="cp_h1">金鱗湖から歩いて六分。</span><span data-k="cp_h2">川沿いに、六つの部屋だけの宿です。</span></h2>
     <p class="blur"><span data-k="cp_1a">お部屋はすべて露天風呂付き。</span><span data-k="cp_1b">お食事は一階の食事処の個室でお出しします。</span></p>
     <p class="blur"><span data-k="cp_2a">由布院駅からは車で八分。</span><span data-k="cp_2b">送迎の車でお迎えにあがります。</span></p>
@@ -206,7 +313,7 @@ a.cell:hover{background:#f2f0ea}
 
   <!-- [3] お部屋 -->
   <section class="sec" id="rooms">
-    <figure class="photo" style="margin-top:0;margin-bottom:0"><img src="img/02-room.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption class="tag" data-k="tag_room">離れ 霧の棟</figcaption></figure>
+    <figure class="photo" data-sp style="margin-top:0;margin-bottom:0"><img src="img/02-room.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption class="tag" data-k="tag_room">離れ 霧の棟</figcaption></figure>
     <div class="body">
       <p class="lbl blur" data-k="l_room">お部屋</p>
       <h3 class="blur"><span data-k="h_room1">全室、露天風呂付き。</span><span data-k="h_room2">本館に四室、離れに二室。</span></h3>
@@ -226,9 +333,9 @@ a.cell:hover{background:#f2f0ea}
 
   <!-- [4] お風呂 -->
   <section class="sec" id="bath">
-    <div class="pair">
-      <figure class="photo" style="margin-top:0;margin-bottom:0"><img src="img/03-rotenburo.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption class="tag" data-k="tag_bath">客室の露天風呂</figcaption></figure>
-      <figure class="sub" style="margin-bottom:0"><img src="img/07-kashikiri.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+    <div class="pair" data-sp>
+      <figure class="photo" data-sp style="margin-top:0;margin-bottom:0"><img src="img/03-rotenburo.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption class="tag" data-k="tag_bath">客室の露天風呂</figcaption></figure>
+      <figure class="sub blur" style="margin-bottom:0"><img src="img/07-kashikiri.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
     </div>
     <div class="body">
       <p class="lbl blur" data-k="l_bath">お風呂</p>
@@ -239,9 +346,9 @@ a.cell:hover{background:#f2f0ea}
 
   <!-- [5] お料理 -->
   <section class="sec" id="meal">
-    <div class="pair">
-      <figure class="photo" style="margin-top:0;margin-bottom:0"><img src="img/04-dinner.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption class="tag" data-k="tag_meal">食事処 灯</figcaption></figure>
-      <figure class="sub" style="margin-bottom:0"><img src="img/06-dining.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+    <div class="pair" data-sp>
+      <figure class="photo" data-sp style="margin-top:0;margin-bottom:0"><img src="img/04-dinner.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"><figcaption class="tag" data-k="tag_meal">食事処 灯</figcaption></figure>
+      <figure class="sub blur" style="margin-bottom:0"><img src="img/06-dining.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
     </div>
     <div class="body">
       <p class="lbl blur" data-k="l_meal">お料理</p>
@@ -256,29 +363,40 @@ a.cell:hover{background:#f2f0ea}
   <section class="sec fog" id="gallery">
     <div class="head"><p class="lbl blur" data-k="l_gal">宿の様子</p></div>
     <div class="grid">
-      <img src="img/08-approach.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
-      <img src="img/05-mist.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
-      <img src="img/06-dining.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
-      <img src="img/07-kashikiri.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
-      <img src="img/02-room.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
-      <img src="img/03-rotenburo.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
-      <img src="img/04-dinner.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
-      <img src="img/01-hero.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img class="blur" src="img/08-approach.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img class="blur" src="img/05-mist.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img class="blur" src="img/06-dining.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img class="blur" src="img/07-kashikiri.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img class="blur" src="img/02-room.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img class="blur" src="img/03-rotenburo.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img class="blur" src="img/04-dinner.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <img class="blur" src="img/01-hero.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
     </div>
   </section>
 
-  <!-- [7] ご滞在の流れ -->
-  <section class="sec" id="stay">
-    <div class="body" style="padding-top:0">
-      <p class="lbl blur" data-k="l_flow">ご滞在の流れ</p>
-      <ol class="flow">
-        <li class="blur"><time>15:00–18:00</time><span><span data-k="f1">チェックイン</span><small data-k="f1n">18時を過ぎるときは、事前にお電話ください</small></span></li>
-        <li class="blur"><time>15:00–23:00</time><span><span data-k="f2">貸切風呂「月」</span><small data-k="f2n">45分ずつ・当日の先着順・無料</small></span></li>
-        <li class="blur"><time data-k="f3t">18:00 / 19:30</time><span><span data-k="f3">夕食</span><small data-k="f3n">ご予約のときにどちらかをお選びください</small></span></li>
-        <li class="blur"><time>23:00</time><span><span data-k="f4">玄関を閉めます</span><small data-k="f4n">お部屋の鍵で出入りできます。門限はありません</small></span></li>
-        <li class="blur"><time>7:30–9:00</time><span><span data-k="f5">朝食</span><small data-k="f5n">和食</small></span></li>
-        <li class="blur"><time>11:00</time><span data-k="f6">チェックアウト</span></li>
-      </ol>
+  <!-- [7] ご滞在の流れ（動きあり：画面に留まったまま、一日が進む。動きなし：ふつうの一覧） -->
+  <section class="sec day" id="stay" data-sp="pin">
+    <div class="day-stage">
+      <div class="day-photos blur" aria-hidden="true">
+        <figure><img src="img/08-approach.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+        <figure><img src="img/07-kashikiri.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+        <figure><img src="img/04-dinner.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+        <figure><img src="img/01-hero.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+        <figure><img src="img/06-dining.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+        <figure><img src="img/05-mist.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="body" style="padding-top:0">
+        <p class="lbl blur" data-k="l_flow">ご滞在の流れ</p>
+        <ol class="flow">
+          <li class="blur"><time>15:00–18:00</time><span><span class="nm" data-k="f1">チェックイン</span><small data-k="f1n">18時を過ぎるときは、事前にお電話ください</small></span></li>
+          <li class="blur"><time>15:00–23:00</time><span><span class="nm" data-k="f2">貸切風呂「月」</span><small data-k="f2n">45分ずつ・当日の先着順・無料</small></span></li>
+          <li class="blur"><time data-k="f3t">18:00 / 19:30</time><span><span class="nm" data-k="f3">夕食</span><small data-k="f3n">ご予約のときにどちらかをお選びください</small></span></li>
+          <li class="blur"><time>23:00</time><span><span class="nm" data-k="f4">玄関を閉めます</span><small data-k="f4n">お部屋の鍵で出入りできます。門限はありません</small></span></li>
+          <li class="blur"><time>7:30–9:00</time><span><span class="nm" data-k="f5">朝食</span><small data-k="f5n">和食</small></span></li>
+          <li class="blur"><time>11:00</time><span class="nm" data-k="f6">チェックアウト</span></li>
+        </ol>
+        <svg class="day-river" viewBox="0 0 568 36" aria-hidden="true"><path class="bed" d="M4 18 C 40 6, 80 6, 116 18 S 192 30, 228 18 S 304 6, 340 18 S 416 30, 452 18 S 528 6, 564 18"/><path class="run" pathLength="1" d="M4 18 C 40 6, 80 6, 116 18 S 192 30, 228 18 S 304 6, 340 18 S 416 30, 452 18 S 528 6, 564 18"/><circle cx="4" cy="18" r="3.4"/><circle cx="116" cy="18" r="3.4"/><circle cx="228" cy="18" r="3.4"/><circle cx="340" cy="18" r="3.4"/><circle cx="452" cy="18" r="3.4"/><circle cx="564" cy="18" r="3.4"/></svg>
+      </div>
     </div>
   </section>
 
@@ -286,7 +404,7 @@ a.cell:hover{background:#f2f0ea}
   <section class="sec" id="booking">
     <div class="body" style="padding-top:0">
       <p class="lbl blur" data-k="l_book">ご予約について</p>
-      <dl class="rows">
+      <dl class="rows blur">
         <dt data-k="b1">ご予約</dt><dd data-k="b1v">お電話またはメールで承ります</dd>
         <dt data-k="b2">キャンセル料</dt><dd data-k="b2v">7日前まで無料／3日前 30%／前日 50%／当日 100%</dd>
         <dt data-k="b3">お支払い</dt><dd data-k="b3v">クレジットカード・現金（QRコード決済はお使いいただけません）</dd>
@@ -302,7 +420,7 @@ a.cell:hover{background:#f2f0ea}
       <p class="lbl blur" data-k="l_acc">アクセス</p>
       <h3 class="blur"><span data-k="h_acc1">由布院駅から車で八分。</span><span data-k="h_acc2">送迎の車でお迎えにあがります。</span></h3>
       <div class="map"><iframe title="Map" src="https://www.google.com/maps?q=%E9%87%91%E9%B1%97%E6%B9%96&amp;z=15&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-      <dl class="rows">
+      <dl class="rows blur">
         <dt data-k="a1">由布院駅</dt><dd data-k="a1v">車で8分。無料の送迎あり（15:00・16:00・17:00、ご予約制）</dd>
         <dt data-k="a2">金鱗湖</dt><dd data-k="a2v">歩いて6分</dd>
         <dt data-k="a3">大分空港</dt><dd data-k="a3v">バスで由布院駅まで約55分</dd>
@@ -313,7 +431,7 @@ a.cell:hover{background:#f2f0ea}
   </section>
 
   <!-- [10] 連絡の帯 -->
-  <div class="contact">
+  <div class="contact blur">
     <div class="cell"><small data-k="c_tel">お電話</small><span class="num">+81 977-XX-XXXX</span><small data-k="c_teln">架空の番号です</small></div>
     <a class="cell" href="#price"><small data-k="c_price_s">お部屋と料金</small><span data-k="c_price">料金を見る</span></a>
     <a class="cell" href="#booking"><small data-k="c_book_s">キャンセル料・お支払い</small><span data-k="c_book">ご予約について</span></a>
@@ -461,6 +579,35 @@ for(const [code,label] of LANGS){
 apply(firstLang());
 /* 最初の画面を過ぎたら、屋号と言語切替を墨色に */
 new IntersectionObserver(([e])=>document.body.classList.toggle("past",!e.isIntersecting),{rootMargin:"-60px 0px 0px 0px"}).observe(document.querySelector(".hero"));
+
+/* ご滞在の流れ：夕食から夜のあいだ（紙面が暗いあいだ）、留めた画面の小見出しと川の線、右上の言語の切り替えを白にする */
+window.__extraTick=function(){
+  const d=document.getElementById("stay"); if(!d) return;
+  const s=Math.max(0,(parseFloat(d.style.getPropertyValue("--p"))||0)*6.6-.6), n=(s>=1.95&&s<3.95)?"1":"0";   /* CSS の --s と同じ式 */
+  if(d.dataset.night!==n){ d.dataset.night=n; document.body.classList.toggle("night",n==="1"); }
+};
+
+/* 動き：.blur は画面に入ったら .in。data-sp の要素に進み具合 --p（0〜1）、<html> にスクロール量 --sy を入れる。「動きを減らす」設定では何もしない */
+(function(){
+  const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FD=[...document.querySelectorAll(".fade,.rv,.blur")];
+  if(REDUCE){ FD.forEach(n=>n.classList.add("in")); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+  FD.forEach(n=>io.observe(n));
+  const SP=[...document.querySelectorAll("[data-sp]")];
+  function tick(){
+    const vh=innerHeight;
+    for(const n of SP){ const r=n.getBoundingClientRect(); const pin=n.dataset.sp==="pin";
+      let p = pin ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+      n.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(4)); }
+    document.documentElement.style.setProperty("--sy",String(Math.round(scrollY)));
+    if(window.__extraTick) window.__extraTick();
+  }
+  let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true});
+  addEventListener("resize",()=>{ if(window.__measure) window.__measure(); tick(); });
+  if(window.__measure) window.__measure();
+  tick(); addEventListener("load",()=>{ if(window.__measure) window.__measure(); tick(); });
+})();
 </script>
 </body>
 </html>
