@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="yama × yama. が多言語ページの見本として作った、架空の和菓子店「菓子舗 つきしろ」のデモサイトです。実在の店ではありません。">
+<meta name="theme-color" content="#ecebea">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/p1-neri.webp" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500&amp;family=Marcellus&amp;family=Zen+Old+Mincho&amp;display=swap">
+<title>菓子舗 つきしろ</title>
+<style>
+/* 見本：YO KAN KA（yokanka.com）。明るい灰の地に Zen Old Mincho と Marcellus。菓子が斜めの線に並び、中央だけがはっきり見える。左に写真が留まる章、( 01 ) の段、特大の文字と丸い写真が流れる帯。 */
+:root{--bg:#ecebea;--ink:#000;--line:rgba(0,0,0,.12);--box:#d9d9d9;--az:#7a2e2a;--dk:#141312;
+  --mn:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;--en:"Marcellus",var(--mn);--no:"Inter",system-ui,sans-serif;
+  --iw:clamp(250px,36vw,460px)}
+html[lang="ko"]{--mn:"Noto Serif KR","AppleMyungjo","Batang",serif}
+html[lang="zh-Hant"]{--mn:"Noto Serif TC","Songti TC","PMingLiU",serif}
+html[lang="zh-Hans"]{--mn:"Noto Serif SC","Songti SC","SimSun",serif}
+*{box-sizing:border-box}
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/2.1 var(--mn);letter-spacing:.06em;overflow-x:clip}
+html:not([lang="ja"]) body{letter-spacing:.02em;line-height:1.9}
+html[lang="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0;font-weight:400}
+ul,ol{list-style:none}
+i{font-style:normal}
+main{position:relative;z-index:1;background:var(--bg)}
+
+/* ヘッダー */
+.hd{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:24px;height:77px;padding:0 40px}
+.hd::before{content:"";position:absolute;inset:0 0 -22px 0;z-index:-1;background:linear-gradient(rgba(236,235,234,.95) 40%,rgba(236,235,234,0));pointer-events:none}
+.logo{display:grid;gap:7px;text-decoration:none}
+.logo b{font:400 20px/1 var(--en);letter-spacing:.34em}
+.logo i{font:400 10px/1 "Zen Old Mincho",serif;letter-spacing:.34em;opacity:.6}
+.gnav{display:flex;gap:7px;margin-left:8px;font:400 13px/1.8 var(--en);letter-spacing:2px;text-transform:uppercase;white-space:nowrap}
+.gnav i{opacity:.4}
+.gnav a{text-decoration:none;position:relative}
+.gnav a::after{content:"";position:absolute;left:0;right:2px;bottom:-2px;height:1px;background:#000;transform:scaleX(0);transform-origin:0 50%;transition:transform .4s}
+.gnav a:hover::after{transform:none}
+html:not([lang="en"]) .gnav{letter-spacing:1px}
+.lang{margin-left:auto;display:flex;gap:2px;padding:4px;border:1px solid rgba(0,0,0,.15);border-radius:50px}
+.lang button{height:33px;padding:0 12px;border:0;border-radius:50px;background:none;color:#000;cursor:pointer;font:400 13px/1 "Marcellus","Zen Old Mincho",serif;letter-spacing:1px;white-space:nowrap}
+.lang button[aria-pressed="true"]{background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+
+/* 最初の画面：菓子が斜めに並ぶ */
+.hero{position:relative}
+.hero-pin{position:relative;height:100svh;min-height:620px;overflow:clip}
+.copy{position:absolute;left:0;right:0;top:clamp(92px,14svh,114px);text-align:center;padding:0 20px}
+.hh{display:block;font:400 24px/1.65 var(--mn);letter-spacing:.06em}
+.wm{display:block;margin-top:14px}
+.wm b{display:block;font:400 34px/1 var(--en);letter-spacing:.36em;margin-right:-.36em}
+.wm i{display:block;margin-top:12px;font:400 12px/1 "Zen Old Mincho",serif;letter-spacing:.4em;margin-right:-.4em;opacity:.6}
+.rail{position:absolute;left:50%;top:52%;width:0;height:0}
+.it{position:absolute;left:calc(var(--iw) / -2);top:calc(var(--iw) / -4);width:var(--iw);aspect-ratio:2/1;
+  transform:translate(calc((var(--i) - var(--c,0)) * var(--iw) * .957),calc((var(--i) - var(--c,0)) * var(--iw) * -.283));filter:blur(6px)}
+.it.on{filter:none}
+.it img{width:100%;height:100%;object-fit:cover;-webkit-mask-image:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%)}
+.info{position:absolute;left:calc(50% - 112px);bottom:clamp(40px,6svh,64px);width:290px}
+.dial{display:flex;align-items:center;gap:9px;margin-bottom:9px;font:400 13px/1 var(--en);letter-spacing:.06em;color:rgba(0,0,0,.45)}
+.dial i{position:relative;width:64px;height:2px;background:rgba(0,0,0,.12)}
+.dial b{position:absolute;inset:0;background:rgba(0,0,0,.45);transform-origin:0 50%;transform:scaleX(var(--f,.2));transition:transform .6s}
+.box{margin-bottom:8px}
+.bx{display:flex;align-items:center;width:240px;height:42px;padding:0 13px 0 9px;border:1px solid var(--box);font:400 21px/1 var(--mn);letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+html:not([lang="ja"]) .bx{font-size:18px}
+.sfx{min-height:28px;font:400 15px/1.85 var(--mn);letter-spacing:.1em;white-space:nowrap}
+.now{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);width:240px;font-size:12.5px;line-height:1.7;letter-spacing:.06em}
+.now span{display:block}
+.now-t::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#9a9896;vertical-align:.05em}
+.now[data-s="open"] .now-t::before{background:var(--az)}
+.now-h{opacity:.6}
+.scr{position:absolute;right:34px;bottom:0;display:flex;gap:8px;align-items:flex-start;height:118px}
+.scr span{writing-mode:vertical-rl;font:400 12px/1 var(--en);letter-spacing:.13em}
+.scr i{position:relative;width:1px;height:100%;background:rgba(0,0,0,.2);overflow:hidden}
+.scr i::after{content:"";position:absolute;left:0;top:0;width:1px;height:40%;background:#000}
+
+/* 章の見出し：小さな和文＋大きな欧文 */
+.sh{text-align:center;margin-bottom:60px}
+.sh.l{text-align:left}
+.sh .lb{display:block;font:400 18px/1.8 var(--mn);letter-spacing:.13em}
+html:not([lang="ja"]) .sh .lb{letter-spacing:.05em}
+.bigh{display:block;margin-top:10px;font:400 clamp(44px,6.3vw,81px)/1.05 var(--en);letter-spacing:.01em}
+.cm{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em 0 .16em;margin:-.06em 0 -.16em}
+.ci{display:inline-block}
+
+/* あいさつ */
+.intro{padding:150px 24px 130px}
+.intro .w{max-width:760px;margin:auto;text-align:center}
+.lead{font-size:19px;line-height:2.24}
+.lead+.lead{margin-top:1.2em}
+.rows{margin-top:72px;border-top:1px solid var(--line);text-align:left}
+.rows div{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:22px 4px;border-bottom:1px solid var(--line)}
+.rows dt{color:rgba(0,0,0,.5)}
+.more{display:inline-block;margin-top:44px;font:400 21px/1.5 var(--en);letter-spacing:.04em;text-decoration:none}
+.more:hover{opacity:.6}
+
+/* 品書き */
+.sweets{padding:110px 0 120px}
+.sl{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:32px;align-items:start;padding:0 45px;max-width:1400px;margin:auto}
+.arr{width:36px;height:36px;margin-top:min(8.4vw,118px);padding:0;border:1px solid rgba(0,0,0,.08);border-radius:50%;background:rgba(255,255,255,.9);cursor:pointer;display:grid;place-items:center;transition:opacity .3s}
+.arr span{width:10px;height:10px;border-top:1px solid #000;border-right:1px solid #000;transform:translateX(-2px) rotate(45deg)}
+.arr.prev span{transform:translateX(2px) rotate(-135deg)}
+.arr:disabled{opacity:.3;cursor:default}
+.sl-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.sl-track::-webkit-scrollbar{display:none}
+.card{flex:0 0 calc((100% - 40px) / 3);min-width:0;scroll-snap-align:start}
+.card .ph{aspect-ratio:4/3;border:1px solid var(--line);overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .ro{margin-top:16px;font-size:12px;line-height:1.8;letter-spacing:.13em;color:rgba(0,0,0,.45)}
+.card h3{font:400 18px/1.8 var(--mn);letter-spacing:.13em}
+html:not([lang="ja"]) .card h3{letter-spacing:.04em}
+.card .d{margin-top:6px;font-size:14px;line-height:1.95}
+.card .p{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;line-height:1.85}
+.ot{max-width:760px;margin:90px auto 0;padding:0 24px}
+.ot h3{font:400 18px/1.8 var(--mn);letter-spacing:.13em;margin-bottom:14px}
+.ot dl{border-top:1px solid var(--line)}
+.ot dl div{display:flex;justify-content:space-between;gap:24px;padding:16px 4px;border-bottom:1px solid var(--line)}
+.ot dd{text-align:right;white-space:nowrap}
+.note{margin-top:18px;font-size:13.5px;line-height:1.9;color:rgba(0,0,0,.6)}
+
+/* 原材料とアレルギー（動きなし・スマホ：写真→文の縦並び） */
+.ing-pin{display:none}
+.scene{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.m-ph{aspect-ratio:4/5;max-height:88vh;width:100%;overflow:hidden}
+.m-ph img{width:100%;height:100%;object-fit:cover}
+.tx{padding:70px 60px 70px 80px}
+.ing .sh{margin-bottom:0}
+.ing .bigh{font-size:clamp(40px,5.4vw,71px);letter-spacing:.03em}
+.tx h3{font:400 24px/1.6 var(--mn);letter-spacing:.06em;margin-bottom:22px}
+.tx p{font-size:18px;line-height:2.2}
+.tx p+p{margin-top:1.2em}
+.al{border-top:1px solid var(--line);margin-bottom:26px}
+.al div{display:grid;grid-template-columns:minmax(0,11em) 1fr;gap:18px;padding:15px 2px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.8}
+.al dt{color:rgba(0,0,0,.55)}
+.tx p.sm{font-size:14.5px;line-height:2}
+
+/* 日持ちと持ち帰り：( 01 ) の段 */
+.feat{position:relative;padding:150px 0 130px;overflow-x:clip}
+.feat .w{width:min(1012px,100% - 90px);margin:auto}
+.frow{display:grid;grid-template-columns:56px minmax(0,450fr) minmax(0,506fr);padding:74px 0;border-top:1px solid var(--line)}
+.num{font:500 14px/1.6 var(--no);letter-spacing:.04em;padding-top:6px;white-space:nowrap}
+.frow h3{font:400 24px/1.45 var(--mn);letter-spacing:.05em;padding-right:30px}
+.fd{font-size:15px;line-height:2;letter-spacing:.07em}
+html:not([lang="ja"]) .fd{letter-spacing:.02em;line-height:1.9}
+.dl2{margin:18px 0;border-top:1px solid var(--line)}
+.dl2 div{display:flex;justify-content:space-between;gap:20px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.dl2 dd{text-align:right}
+.fd .sm{font-size:13.5px;color:rgba(0,0,0,.6)}
+.ft{display:none}
+.cur{position:absolute;left:0;top:0;z-index:5;width:220px;aspect-ratio:4/3;border-radius:4px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .35s;background:var(--bg)}
+.cur img{width:100%;height:100%;object-fit:cover}
+
+/* 帯 */
+.band{padding:18px 0 26px;overflow:clip}
+.band-tr{display:flex;width:max-content}
+.tr{display:flex;align-items:center;gap:24px;padding-right:24px}
+.tr b{font:400 clamp(60px,9.5vw,121px)/1 "Marcellus",serif;letter-spacing:-.01em;white-space:nowrap}
+.pill{flex:none;width:clamp(104px,16.4vw,209px);aspect-ratio:209/120;border-radius:200px;overflow:hidden}
+.pill img{width:100%;height:100%;object-fit:cover}
+
+/* 店舗のご案内 */
+.visit{padding:120px 45px 150px}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:70px;max-width:1175px;margin:auto;align-items:start}
+.tb div{display:grid;grid-template-columns:132px 1fr;gap:18px;padding:16px 2px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.9}
+.tb div:first-child{border-top:1px solid var(--line)}
+.tb dt{color:rgba(0,0,0,.55)}
+.map{height:clamp(300px,32vw,420px);background:#dcdbd9}
+.map iframe{width:100%;height:100%;border:0;filter:grayscale(1) contrast(.95)}
+.ach{font:400 18px/1.8 var(--mn);letter-spacing:.13em;margin:36px 0 12px}
+
+/* フッター */
+.foot{background:var(--dk);color:#fff;text-align:center;padding:110px 24px 120px}
+.foot .lg b{display:block;font:400 clamp(34px,7vw,88px)/1 "Marcellus",serif;letter-spacing:.24em;margin-right:-.24em}
+.foot .lg i{display:block;margin:22px 0 46px;font:400 13px/1 "Zen Old Mincho",serif;letter-spacing:.4em;margin-right:-.4em;opacity:.7}
+.foot .tag{display:inline-block;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:50px;font-size:12px;line-height:2;color:rgba(255,255,255,.8);margin-bottom:12px}
+.foot p{max-width:640px;margin:auto;font-size:12.5px;line-height:1.95;color:rgba(255,255,255,.62);letter-spacing:.03em}
+
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  /* 開いたとき：言葉が1文字ずつ、中央の菓子がぼかしから */
+  .hh .ch{display:inline-block;animation:chin .6s both;animation-delay:calc(var(--n) * .09s + .2s)}
+  @keyframes chin{from{opacity:0;filter:blur(7px)}to{opacity:1;filter:blur(0)}}
+  .it.on img{animation:kvc 1.1s .9s both}
+  @keyframes kvc{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
+  .it:not(.on) img{animation:fin .8s 2.1s both}
+  @keyframes fin{from{opacity:0}to{opacity:1}}
+  .wm{animation:fin 1.4s 1.5s both}
+  .hd{animation:hdin .6s 2.1s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes hdin{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+  .info,.scr{animation:fin .8s 2.3s both}
+  .scr i::after{animation:scr 2.4s 3s cubic-bezier(.6,0,.2,1) infinite}
+  @keyframes scr{from{transform:translateY(-100%)}to{transform:translateY(250%)}}
+  /* 最初の画面を留めて、スクロールで菓子を斜めに送る */
+  .hero{height:calc(100svh + 240vh)}
+  .hero-pin{position:sticky;top:0}
+  .it{filter:blur(calc(var(--d,1) * 6px));will-change:transform,filter}
+  .it.on{filter:blur(calc(var(--d,0) * 6px))}
+  /* 見出し：欧文が1文字ずつ下からせり上がる */
+  .sh .lb{opacity:0;transition:opacity 1s ease}
+  .sh.in .lb{opacity:1}
+  .ci{transform:translateY(112%);transition:transform 1.05s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n) * 45ms + .1s)}
+  .sh.in .ci{transform:none}
+  .rv{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--dl,0s)}
+  .rv.in{opacity:1;transform:none}
+  /* 品書きの札は、列が見えたときに左から順に現れる（横に隠れている札も一緒に） */
+  .sl-track .card{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--n,0) * .1s)}
+  .sl-track.in .card{opacity:1;transform:none}
+  /* 写真は通りすぎるあいだ少しずれる（スマホの原材料・持ち帰り） */
+  .m-ph img,.ft img{transform:translateY(calc((var(--p,.5) - .5) * -14%)) scale(1.16)}
+  .card .ph img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .card:hover .ph img{transform:scale(1.06)}
+  /* 帯：流れつづける */
+  .band-tr{animation:roll 40s linear infinite}
+  @keyframes roll{to{transform:translateX(-50%)}}
+  /* フッター：本文の下に留まっていて、最後に現れる */
+  .foot{position:sticky;bottom:0;z-index:0}
+  @media (min-width:901px){
+    /* 左の写真が留まり、右の文が進むと、次の写真が右上から丸く広がる */
+    .ing{display:grid;grid-template-columns:1fr 1fr}
+    .ing-pin{display:block;position:sticky;top:0;align-self:start;height:100svh;overflow:clip}
+    .ing-bg{position:absolute;inset:0;overflow:hidden}
+    .ing-bg img{width:100%;height:100%;object-fit:cover}
+    .ing-bg+.ing-bg{-webkit-mask-image:radial-gradient(175% 230% at 105% -10%,#000 calc(var(--m,0) * 112% - 12%),transparent calc(var(--m,0) * 112%));mask-image:radial-gradient(175% 230% at 105% -10%,#000 calc(var(--m,0) * 112% - 12%),transparent calc(var(--m,0) * 112%))}
+    .ing-bg+.ing-bg img{transform:scale(calc(1.06 - var(--m,0) * .06))}
+    .scene{display:flex;flex-direction:column;justify-content:center;min-height:120svh}
+    .scene:first-child{min-height:92svh}
+    .scene .m-ph{display:none}
+    .tx{padding:0 60px 0 80px}
+    .cur.on{opacity:1}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+
+@media (max-width:1080px){
+  .gnav{display:none}
+}
+@media (max-width:900px){
+  :root{--iw:min(66vw,30svh,250px)}
+  .hd{height:64px;padding:0 14px;gap:10px}
+  .logo b{font-size:16px;letter-spacing:.26em}
+  .logo i{font-size:9px;letter-spacing:.22em}
+  .lang{padding:3px}
+  .lang button{height:28px;padding:0 8px;font-size:12px;letter-spacing:0}
+  .hero-pin{min-height:560px}
+  .copy{top:84px}
+  .hh{font-size:20px}
+  html[lang="ja"] .hh,html[lang="zh-Hant"] .hh,html[lang="zh-Hans"] .hh{display:inline-block;writing-mode:vertical-rl;font-size:min(22.5px,3svh);line-height:1.2;letter-spacing:.12em;text-align:start}
+  .wm{display:none}
+  .rail{top:55%}
+  .info{left:calc(50% - 86px);bottom:74px;width:230px}
+  .bx{width:186px;height:36px;font-size:15px}
+  html:not([lang="ja"]) .bx{font-size:14.5px}
+  .box{margin-bottom:7px}
+  .sfx{font-size:13px;letter-spacing:.06em;min-height:24px}
+  .now{width:186px;font-size:12px;margin-top:6px;padding-top:8px}
+  .scr{display:none}
+  .sh{margin-bottom:40px}
+  .sh .lb{font-size:15px}
+  .intro{padding:90px 24px 80px}
+  .lead{font-size:15px;line-height:2.2;text-align:left}
+  .lead br{display:none}
+  .rows{margin-top:48px}
+  .rows div{grid-template-columns:92px 1fr;gap:12px;padding:16px 2px;font-size:14.5px;line-height:1.8}
+  .more{margin-top:32px;font-size:18px}
+  .sweets{padding:70px 0 80px}
+  .sl{display:block;padding:0}
+  .arr{display:none}
+  .sl-track{gap:14px;padding:0 20px;scroll-padding-left:20px}
+  .card{flex-basis:76vw}
+  .ot{margin-top:60px}
+  .ot dl div{font-size:14.5px;gap:14px}
+  .scene{display:block}
+  .m-ph{aspect-ratio:4/3;max-height:none}
+  .tx{padding:44px 24px 64px}
+  .scene:first-child .tx{padding-bottom:36px}
+  .tx h3{font-size:20px;margin-bottom:16px}
+  .tx p{font-size:15px;line-height:2.1}
+  .al div{grid-template-columns:minmax(0,8.5em) 1fr;gap:12px;font-size:14.5px}
+  .tx p.sm{font-size:13.5px}
+  .feat{padding:84px 0 70px}
+  .feat .w{width:calc(100% - 48px)}
+  .frow{grid-template-columns:52px minmax(0,1fr);padding:40px 0 44px;row-gap:16px}
+  .frow h3{font-size:22px;padding-right:0}
+  .fd{grid-column:1 / -1;font-size:14px}
+  .ft{display:block;grid-column:1 / -1;aspect-ratio:3/2;overflow:hidden;margin-top:6px}
+  .ft img{width:100%;height:100%;object-fit:cover}
+  .cur{display:none}
+  .band{padding:10px 0 16px}
+  .tr{gap:14px;padding-right:14px}
+  .visit{padding:76px 24px 96px}
+  .vgrid{grid-template-columns:minmax(0,1fr);gap:44px}
+  .tb div{grid-template-columns:96px 1fr;gap:12px;font-size:14.5px}
+  .foot{padding:76px 24px 110px}
+  .foot .lg b{letter-spacing:.16em;margin-right:-.16em}
+}
+</style>
+</head>
+<body>
+<script src="../motion-switch.js"></script>
+<header class="hd">
+  <a class="logo" href="#top" aria-label="Kashiho Tsukishiro"><b>TSUKISHIRO</b><i lang="ja">菓子舗 つきしろ</i></a>
+  <nav class="gnav" aria-label="Menu"><a href="#sweets" data-k="n1">品書き</a><i>/</i><a href="#ingredients" data-k="n2">原材料</a><i>/</i><a href="#takehome" data-k="n3">持ち帰り</a><i>/</i><a href="#visit" data-k="n4">店舗</a></nav>
+  <div class="lang" id="lb" role="group" aria-label="Language"></div>
+</header>
+
+<main>
+<section class="hero" id="top" data-sp="pin">
+  <div class="hero-pin">
+    <h1 class="copy"><span class="hh" data-k="h1">日光、神橋近くの羊羹屋</span><span class="wm"><b>TSUKISHIRO</b><i lang="ja">菓子舗 つきしろ</i></span></h1>
+    <div class="rail" aria-hidden="true">
+      <div class="it" data-i="-1" style="--i:-1"><img src="img/p5-higashi.webp" alt="" width="1536" height="768"></div>
+      <div class="it on" data-i="0" style="--i:0"><img src="img/p1-neri.webp" alt="" width="1536" height="768"></div>
+      <div class="it" data-i="1" style="--i:1"><img src="img/p2-mizu.webp" alt="" width="1536" height="768"></div>
+      <div class="it" data-i="2" style="--i:2"><img src="img/p3-monaka.webp" alt="" width="1536" height="768"></div>
+      <div class="it" data-i="3" style="--i:3"><img src="img/p4-nama.webp" alt="" width="1536" height="768"></div>
+      <div class="it" data-i="4" style="--i:4"><img src="img/p5-higashi.webp" alt="" width="1536" height="768"></div>
+      <div class="it" data-i="5" style="--i:5"><img src="img/p1-neri.webp" alt="" width="1536" height="768"></div>
+    </div>
+    <div class="info">
+      <div class="dial" aria-hidden="true"><span id="dn">01</span><i><b></b></i><span>05</span></div>
+      <p class="box"><span class="bx" id="bx1"></span></p>
+      <p class="box"><span class="bx" id="bx2"></span></p>
+      <p class="sfx" id="bx3"></p>
+      <p class="now"><span class="now-t"></span><span class="now-h" data-k="hours_s">9:00–17:00・水曜定休</span></p>
+    </div>
+    <div class="scr" aria-hidden="true"><span>SCROLL</span><i></i></div>
+  </div>
+</section>
+
+<section class="intro">
+  <div class="w">
+    <p class="lead rv" data-kh="in1">東照宮へ向かう坂の途中、神橋から歩いて四分の菓子屋です。<br>小豆と砂糖と寒天で、毎朝、羊羹を煉っています。</p>
+    <p class="lead rv" data-k="in2">お持ち帰りの店です。店内に席はありません。</p>
+    <dl class="rows rv">
+      <div><dt data-k="r1_k">営業</dt><dd data-k="r1_v">9:00–17:00（売り切れ次第、閉店します）</dd></div>
+      <div><dt data-k="r2_k">定休日</dt><dd data-k="r2_v">水曜</dd></div>
+      <div><dt data-k="r3_k">場所</dt><dd data-k="r3_v">バス停「神橋」から歩いて4分</dd></div>
+    </dl>
+    <p class="rv"><a class="more" href="#visit"><span data-k="more">店舗のご案内</span> →</a></p>
+  </div>
+</section>
+
+<section class="sweets" id="sweets">
+  <h2 class="sh"><span class="lb" data-k="sw_lb">品書き</span><span class="bigh" lang="en">Sweets</span></h2>
+  <div class="sl">
+    <button class="arr prev" type="button" data-k-aria="sl_prev" aria-label="前の品へ" disabled><span></span></button>
+    <ul class="sl-track" id="track">
+      <li class="card" style="--n:0"><div class="ph"><img src="img/p1-neri.webp" alt="" loading="lazy" width="1536" height="768"></div><p class="ro" data-k="c1_r">Neri-yokan</p><h3 data-k="c1_n">煉り羊羹</h3><p class="d" data-k="c1_d">小豆のこしあんを銅鍋で煉り上げた、かための羊羹です。</p><p class="p" data-kh="c1_p">一棹（約320g）¥1,300<br>小棹（約160g）¥700</p></li>
+      <li class="card" style="--n:1"><div class="ph"><img src="img/p2-mizu.webp" alt="" loading="lazy" width="1536" height="768"></div><p class="ro" data-k="c2_r">Mizu-yokan</p><h3 data-k="c2_n">水羊羹</h3><p class="d" data-k="c2_d">水分が多く、やわらかい口どけ。日光では冬にも食べる羊羹です。</p><p class="p" data-kh="c2_p">一箱（5切れ）¥950</p></li>
+      <li class="card" style="--n:2"><div class="ph"><img src="img/p3-monaka.webp" alt="" loading="lazy" width="1536" height="768"></div><p class="ro" data-k="c3_r">Monaka</p><h3 data-k="c3_n">最中</h3><p class="d" data-k="c3_d">もち米の香ばしい皮に、粒あんを詰めています。</p><p class="p" data-kh="c3_p">1個 ¥230<br>6個箱入り ¥1,480</p></li>
+      <li class="card" style="--n:3"><div class="ph"><img src="img/p4-nama.webp" alt="" loading="lazy" width="1536" height="768"></div><p class="ro" data-k="c4_r">Namagashi</p><h3 data-k="c4_n">季節の生菓子</h3><p class="d" data-k="c4_d">月替わりで三種ほど。12月から2月は、寒椿、雪輪、柚子です。</p><p class="p" data-kh="c4_p">1個 ¥380</p></li>
+      <li class="card" style="--n:4"><div class="ph"><img src="img/p5-higashi.webp" alt="" loading="lazy" width="1536" height="768"></div><p class="ro" data-k="c5_r">Higashi</p><h3 data-k="c5_n">干菓子</h3><p class="d" data-k="c5_d">和三盆糖を木型で打った、口どけのよい小さな菓子です。</p><p class="p" data-kh="c5_p">小箱（12粒）¥680</p></li>
+    </ul>
+    <button class="arr next" type="button" data-k-aria="sl_next" aria-label="次の品へ"><span></span></button>
+  </div>
+  <div class="ot rv">
+    <h3 data-k="ot_h">ほかの品</h3>
+    <dl>
+      <div><dt data-k="o1_n">くるみ羊羹</dt><dd data-k="o1_p">一棹 ¥1,500</dd></div>
+      <div><dt data-k="o2_n">栗蒸し羊羹（9〜12月）</dt><dd data-k="o2_p">一棹 ¥1,700／半棹 ¥900</dd></div>
+      <div><dt data-k="o3_n">栗まんじゅう</dt><dd data-k="o3_p">1個 ¥210</dd></div>
+    </dl>
+    <p class="note" data-k="sw_note">価格はすべて税込みです。生菓子と水羊羹は、午後に売り切れる日があります。</p>
+  </div>
+</section>
+
+<section class="ing" id="ingredients">
+  <div class="ing-pin" aria-hidden="true">
+    <div class="ing-bg"><img src="img/s2-zairyo.webp" alt="" loading="lazy" width="1024" height="1536"></div>
+    <div class="ing-bg"><img src="img/s1-pot.webp" alt="" loading="lazy" width="1024" height="1536"></div>
+    <div class="ing-bg"><img src="img/s3-plate.webp" alt="" loading="lazy" width="1024" height="1536"></div>
+  </div>
+  <div class="ing-text">
+    <div class="scene">
+      <figure class="m-ph" data-sp><img src="img/s2-zairyo.webp" alt="" loading="lazy" width="1024" height="1536"></figure>
+      <div class="tx"><h2 class="sh l"><span class="lb" data-k="ig_lb">原材料とアレルギー</span><span class="bigh" lang="en">Ingredients</span></h2></div>
+    </div>
+    <div class="scene">
+      <figure class="m-ph" data-sp><img src="img/s1-pot.webp" alt="" loading="lazy" width="1024" height="1536"></figure>
+      <div class="tx rv"><h3 data-k="ig1_h">小豆、砂糖、寒天。</h3><p data-k="ig1_p">煉り羊羹と水羊羹の材料は、小豆、砂糖、寒天、塩の四つです。最中の皮はもち米、干菓子は和三盆糖でつくります。</p><p data-k="ig1_q">この四品には、卵、乳、小麦、ゼラチンなど、動物性の材料を使っていません。</p></div>
+    </div>
+    <div class="scene">
+      <figure class="m-ph" data-sp><img src="img/s3-plate.webp" alt="" loading="lazy" width="1024" height="1536"></figure>
+      <div class="tx rv"><h3 data-k="ig2_h">卵・小麦・乳・くるみを使う品</h3>
+        <dl class="al">
+          <div><dt data-k="a1_n">くるみ羊羹</dt><dd data-k="a1_v">くるみ</dd></div>
+          <div><dt data-k="a2_n">栗蒸し羊羹</dt><dd data-k="a2_v">小麦</dd></div>
+          <div><dt data-k="a3_n">栗まんじゅう</dt><dd data-k="a3_v">卵・小麦・乳</dd></div>
+          <div><dt data-k="a4_n">季節の生菓子</dt><dd data-k="a4_v">品により卵・山芋（店頭の札に書いています）</dd></div>
+        </dl>
+        <p class="sm" data-k="ig2_p">どの菓子も、これらの材料を扱う同じ工房でつくっています。アレルギーをお持ちの方は、お求めの前にお声がけください。ヴィーガンやハラールの認証は受けていません。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="feat" id="takehome">
+  <div class="w">
+    <h2 class="sh l"><span class="lb" data-k="th_lb">日持ちと持ち帰り</span><span class="bigh" lang="en">Take Home</span></h2>
+    <article class="frow rv" data-img="img/p1-neri.webp">
+      <p class="num">( 01 )</p><h3 data-k="f1_t">日持ち</h3>
+      <div class="fd"><p data-k="f1_d">つくった日からの目安です。開けたあとは冷蔵庫に入れ、早めにお召し上がりください。</p>
+        <dl class="dl2">
+          <div><dt data-k="d1_n">煉り羊羹・くるみ羊羹</dt><dd data-k="d1_v">常温で3週間</dd></div>
+          <div><dt data-k="d2_n">水羊羹</dt><dd data-k="d2_v">要冷蔵・4日</dd></div>
+          <div><dt data-k="d3_n">栗蒸し羊羹</dt><dd data-k="d3_v">要冷蔵・5日</dd></div>
+          <div><dt data-k="d4_n">最中</dt><dd data-k="d4_v">常温で7日</dd></div>
+          <div><dt data-k="d5_n">季節の生菓子</dt><dd data-k="d5_v">本日中</dd></div>
+          <div><dt data-k="d6_n">栗まんじゅう</dt><dd data-k="d6_v">常温で10日</dd></div>
+          <div><dt data-k="d7_n">干菓子</dt><dd data-k="d7_v">常温で30日</dd></div>
+        </dl>
+        <p class="sm" data-k="f1_n">水羊羹と栗蒸し羊羹には、保冷剤（約2時間ぶん）をお付けします。</p>
+      </div>
+    </article>
+    <article class="frow rv" data-img="img/p2-mizu.webp">
+      <p class="num">( 02 )</p><h3 data-k="f2_t">飛行機に乗るとき</h3>
+      <div class="fd"><p data-k="f2_d">国内線は、どの品も機内に持ち込めます。国際線では、水羊羹はゼリーと同じ液体物の扱いになるため、預け荷物に入れてください。煉り羊羹は固形の菓子ですが、検査で止められることもあるため、預け荷物に入れると安心です。最中と干菓子は機内に持ち込めます。</p></div>
+      <figure class="ft" data-sp><img src="img/p2-mizu.webp" alt="" loading="lazy" width="1536" height="768"></figure>
+    </article>
+    <article class="frow rv" data-img="img/p5-higashi.webp">
+      <p class="num">( 03 )</p><h3 data-k="f3_t">海外へ持ち帰るとき</h3>
+      <div class="fd"><p data-k="f3_d">食品の持ち込みの決まりは、国や地域によって違います。豆や栗、卵、乳を使った菓子に制限のある国もありますので、お帰りの国の決まりをご確認ください。箱に英語の原材料表示をお付けできます。</p></div>
+      <figure class="ft" data-sp><img src="img/p5-higashi.webp" alt="" loading="lazy" width="1536" height="768"></figure>
+    </article>
+    <article class="frow rv" data-img="img/p3-monaka.webp">
+      <p class="num">( 04 )</p><h3 data-k="f4_t">包装と発送</h3>
+      <div class="fd"><p data-k="f4_d">贈答用の箱は100円から。包装紙とのしは無料です。発送は国内のみ、店頭で承ります。水羊羹と栗蒸し羊羹は冷蔵便になります。海外への発送はしていません。</p></div>
+      <figure class="ft" data-sp><img src="img/p3-monaka.webp" alt="" loading="lazy" width="1536" height="768"></figure>
+    </article>
+  </div>
+  <div class="cur" aria-hidden="true"><img src="img/p1-neri.webp" alt="" loading="lazy" width="1536" height="768"></div>
+</section>
+
+<div class="band" aria-hidden="true"><div class="band-tr">
+  <div class="tr"><b>YOKAN</b><span class="pill"><img src="img/p1-neri.webp" alt="" loading="lazy" width="1536" height="768"></span><b>MONAKA</b><span class="pill"><img src="img/p3-monaka.webp" alt="" loading="lazy" width="1536" height="768"></span><b>NAMAGASHI</b><span class="pill"><img src="img/p4-nama.webp" alt="" loading="lazy" width="1536" height="768"></span><b>HIGASHI</b><span class="pill"><img src="img/p5-higashi.webp" alt="" loading="lazy" width="1536" height="768"></span></div>
+  <div class="tr"><b>YOKAN</b><span class="pill"><img src="img/p1-neri.webp" alt="" loading="lazy" width="1536" height="768"></span><b>MONAKA</b><span class="pill"><img src="img/p3-monaka.webp" alt="" loading="lazy" width="1536" height="768"></span><b>NAMAGASHI</b><span class="pill"><img src="img/p4-nama.webp" alt="" loading="lazy" width="1536" height="768"></span><b>HIGASHI</b><span class="pill"><img src="img/p5-higashi.webp" alt="" loading="lazy" width="1536" height="768"></span></div>
+</div></div>
+
+<section class="visit" id="visit">
+  <h2 class="sh"><span class="lb" data-k="vs_lb">店舗のご案内</span><span class="bigh" lang="en">Visit</span></h2>
+  <div class="vgrid">
+    <dl class="tb rv">
+      <div><dt data-k="v1_k">営業時間</dt><dd data-k="v1_v">9:00–17:00（売り切れ次第、閉店します）</dd></div>
+      <div><dt data-k="v2_k">定休日</dt><dd data-k="v2_v">水曜</dd></div>
+      <div><dt data-k="v3_k">お取り置き</dt><dd data-k="v3_v">前日の17時までに、お電話でどうぞ。生菓子と水羊羹は、午後に売り切れる日があります。</dd></div>
+      <div><dt data-k="v4_k">試食</dt><dd data-k="v4_v">煉り羊羹と水羊羹は、ひと口お試しいただけます。</dd></div>
+      <div><dt data-k="v5_k">店内</dt><dd data-k="v5_v">お持ち帰りのみです。店内に席はありません。</dd></div>
+      <div><dt data-k="v6_k">お支払い</dt><dd data-k="v6_v">現金、クレジットカード（VISA・Mastercard・JCB・AMEX）、交通系ICカード、PayPay、Alipay+、WeChat Pay</dd></div>
+      <div><dt data-k="v7_k">免税</dt><dd data-k="v7_v">免税の手続きは行っていません。表示はすべて税込みです。</dd></div>
+      <div><dt data-k="v8_k">電話</dt><dd data-k="v8_v">+81 28X-XXX-XXXX（架空の番号です）</dd></div>
+      <div><dt data-k="v9_k">住所</dt><dd data-k="v9_v">栃木県日光市上鉢石町（架空の住所です）</dd></div>
+    </dl>
+    <div class="rv">
+      <div class="map"><iframe title="Map" src="https://www.google.com/maps?q=%E7%A5%9E%E6%A9%8B%20%E6%97%A5%E5%85%89&amp;z=16&amp;output=embed&amp;hl=ja" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <h3 class="ach" data-k="ac_h">行き方</h3>
+      <dl class="tb">
+        <div><dt data-k="ac1_k">バス</dt><dd data-k="ac1_v">東武日光駅・JR日光駅から東武バスで約5分、「神橋」で降りて歩いて4分。</dd></div>
+        <div><dt data-k="ac2_k">歩き</dt><dd data-k="ac2_v">東武日光駅から約25分。ゆるい上り坂です。</dd></div>
+        <div><dt data-k="ac3_k">車</dt><dd data-k="ac3_v">駐車場はありません。近くの有料駐車場をご利用ください。</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="lg"><b>TSUKISHIRO</b><i lang="ja">菓子舗 つきしろ</i></div>
+  <div><span class="tag" data-k="demo">見本</span></div>
+  <p data-k="foot">これは yama × yama. が作った多言語ページの見本です。「菓子舗 つきしろ」は架空の店で、実在の店とは関係ありません。料金・電話番号・住所もすべて架空です。</p>
+</footer>
+
+<script>
+const SHOP={key:"wagashi-tsukishiro",rest:["Wed"],open:540,close:1020};
+const LANGS=[["ja","日本語"],["en","EN"],["zh-Hant","繁"],["zh-Hans","简"],["ko","한"]];
+const T={
+"ja":{"n1":"品書き","n2":"原材料","n3":"持ち帰り","n4":"店舗","h1":"日光、神橋近くの羊羹屋","hours_s":"9:00–17:00・水曜定休","s_open":"営業中","s_shut":"本日は終了しました","s_rest":"本日は定休日です","s_wait":"9:00に開店します","i1_n":"煉り羊羹","i1_p":"一棹 ¥1,300","i1_s":"常温で3週間・通年","i2_n":"水羊羹","i2_p":"5切れ ¥950","i2_s":"要冷蔵 4日・通年","i3_n":"最中","i3_p":"1個 ¥230","i3_s":"常温で7日・通年","i4_n":"生菓子「寒椿」","i4_p":"1個 ¥380","i4_s":"本日中・12〜2月","i5_n":"干菓子","i5_p":"12粒 ¥680","i5_s":"常温で30日・通年","in1":"東照宮へ向かう坂の途中、神橋から歩いて四分の菓子屋です。<br>小豆と砂糖と寒天で、毎朝、羊羹を煉っています。","in2":"お持ち帰りの店です。店内に席はありません。","r1_k":"営業","r1_v":"9:00–17:00（売り切れ次第、閉店します）","r2_k":"定休日","r2_v":"水曜","r3_k":"場所","r3_v":"バス停「神橋」から歩いて4分","more":"店舗のご案内","sw_lb":"品書き","c1_r":"Neri-yokan","c1_n":"煉り羊羹","c1_d":"小豆のこしあんを銅鍋で煉り上げた、かための羊羹です。","c1_p":"一棹（約320g）¥1,300<br>小棹（約160g）¥700","c2_r":"Mizu-yokan","c2_n":"水羊羹","c2_d":"水分が多く、やわらかい口どけ。日光では冬にも食べる羊羹です。","c2_p":"一箱（5切れ）¥950","c3_r":"Monaka","c3_n":"最中","c3_d":"もち米の香ばしい皮に、粒あんを詰めています。","c3_p":"1個 ¥230<br>6個箱入り ¥1,480","c4_r":"Namagashi","c4_n":"季節の生菓子","c4_d":"月替わりで三種ほど。12月から2月は、寒椿、雪輪、柚子です。","c4_p":"1個 ¥380","c5_r":"Higashi","c5_n":"干菓子","c5_d":"和三盆糖を木型で打った、口どけのよい小さな菓子です。","c5_p":"小箱（12粒）¥680","ot_h":"ほかの品","o1_n":"くるみ羊羹","o1_p":"一棹 ¥1,500","o2_n":"栗蒸し羊羹（9〜12月）","o2_p":"一棹 ¥1,700／半棹 ¥900","o3_n":"栗まんじゅう","o3_p":"1個 ¥210","sw_note":"価格はすべて税込みです。生菓子と水羊羹は、午後に売り切れる日があります。","ig_lb":"原材料とアレルギー","ig1_h":"小豆、砂糖、寒天。","ig1_p":"煉り羊羹と水羊羹の材料は、小豆、砂糖、寒天、塩の四つです。最中の皮はもち米、干菓子は和三盆糖でつくります。","ig1_q":"この四品には、卵、乳、小麦、ゼラチンなど、動物性の材料を使っていません。","ig2_h":"卵・小麦・乳・くるみを使う品","a1_n":"くるみ羊羹","a1_v":"くるみ","a2_n":"栗蒸し羊羹","a2_v":"小麦","a3_n":"栗まんじゅう","a3_v":"卵・小麦・乳","a4_n":"季節の生菓子","a4_v":"品により卵・山芋（店頭の札に書いています）","ig2_p":"どの菓子も、これらの材料を扱う同じ工房でつくっています。アレルギーをお持ちの方は、お求めの前にお声がけください。ヴィーガンやハラールの認証は受けていません。","th_lb":"日持ちと持ち帰り","f1_t":"日持ち","f1_d":"つくった日からの目安です。開けたあとは冷蔵庫に入れ、早めにお召し上がりください。","d1_n":"煉り羊羹・くるみ羊羹","d1_v":"常温で3週間","d2_n":"水羊羹","d2_v":"要冷蔵・4日","d3_n":"栗蒸し羊羹","d3_v":"要冷蔵・5日","d4_n":"最中","d4_v":"常温で7日","d5_n":"季節の生菓子","d5_v":"本日中","d6_n":"栗まんじゅう","d6_v":"常温で10日","d7_n":"干菓子","d7_v":"常温で30日","f1_n":"水羊羹と栗蒸し羊羹には、保冷剤（約2時間ぶん）をお付けします。","f2_t":"飛行機に乗るとき","f2_d":"国内線は、どの品も機内に持ち込めます。国際線では、水羊羹はゼリーと同じ液体物の扱いになるため、預け荷物に入れてください。煉り羊羹は固形の菓子ですが、検査で止められることもあるため、預け荷物に入れると安心です。最中と干菓子は機内に持ち込めます。","f3_t":"海外へ持ち帰るとき","f3_d":"食品の持ち込みの決まりは、国や地域によって違います。豆や栗、卵、乳を使った菓子に制限のある国もありますので、お帰りの国の決まりをご確認ください。箱に英語の原材料表示をお付けできます。","f4_t":"包装と発送","f4_d":"贈答用の箱は100円から。包装紙とのしは無料です。発送は国内のみ、店頭で承ります。水羊羹と栗蒸し羊羹は冷蔵便になります。海外への発送はしていません。","vs_lb":"店舗のご案内","v1_k":"営業時間","v1_v":"9:00–17:00（売り切れ次第、閉店します）","v2_k":"定休日","v2_v":"水曜","v3_k":"お取り置き","v3_v":"前日の17時までに、お電話でどうぞ。生菓子と水羊羹は、午後に売り切れる日があります。","v4_k":"試食","v4_v":"煉り羊羹と水羊羹は、ひと口お試しいただけます。","v5_k":"店内","v5_v":"お持ち帰りのみです。店内に席はありません。","v6_k":"お支払い","v6_v":"現金、クレジットカード（VISA・Mastercard・JCB・AMEX）、交通系ICカード、PayPay、Alipay+、WeChat Pay","v7_k":"免税","v7_v":"免税の手続きは行っていません。表示はすべて税込みです。","v8_k":"電話","v8_v":"+81 28X-XXX-XXXX（架空の番号です）","v9_k":"住所","v9_v":"栃木県日光市上鉢石町（架空の住所です）","ac_h":"行き方","ac1_k":"バス","ac1_v":"東武日光駅・JR日光駅から東武バスで約5分、「神橋」で降りて歩いて4分。","ac2_k":"歩き","ac2_v":"東武日光駅から約25分。ゆるい上り坂です。","ac3_k":"車","ac3_v":"駐車場はありません。近くの有料駐車場をご利用ください。","demo":"見本","foot":"これは yama × yama. が作った多言語ページの見本です。「菓子舗 つきしろ」は架空の店で、実在の店とは関係ありません。料金・電話番号・住所もすべて架空です。","sl_prev":"前の品へ","sl_next":"次の品へ"},
+"en":{"n1":"Sweets","n2":"Ingredients","n3":"Take home","n4":"Visit","h1":"A yokan shop by Shinkyo Bridge, Nikko","hours_s":"9:00–17:00 · Closed Wed","s_open":"Open now","s_shut":"Closed for today","s_rest":"Closed today","s_wait":"Opens at 9:00","i1_n":"Neri-yokan","i1_p":"Bar ¥1,300","i1_s":"Keeps 3 weeks · All year","i2_n":"Mizu-yokan","i2_p":"5 pieces ¥950","i2_s":"Chilled, 4 days · All year","i3_n":"Monaka","i3_p":"¥230 each","i3_s":"Keeps 7 days · All year","i4_n":"Namagashi “Camellia”","i4_p":"¥380 each","i4_s":"Eat today · Dec–Feb","i5_n":"Higashi","i5_p":"12 pieces ¥680","i5_s":"Keeps 30 days · All year","in1":"We are a small sweet shop on the slope up to Toshogu Shrine, four minutes on foot from Shinkyo Bridge.<br> Every morning we cook yokan from azuki beans, sugar and agar.","in2":"Everything is to take away. There are no seats inside.","r1_k":"Hours","r1_v":"9:00–17:00 (we close early when sold out)","r2_k":"Closed","r2_v":"Wednesdays","r3_k":"Where","r3_v":"4 min walk from the Shinkyo bus stop","more":"Hours & access","sw_lb":"What we make","c1_r":"煉り羊羹","c1_n":"Neri-yokan","c1_d":"Smooth azuki bean paste cooked down in a copper pot and set with agar. Firm and dense.","c1_p":"Bar (about 320 g) ¥1,300<br>Small bar (about 160 g) ¥700","c2_r":"水羊羹","c2_n":"Mizu-yokan","c2_d":"A softer yokan with more water that melts in the mouth. In Nikko it is eaten in winter too.","c2_p":"Box of 5 pieces ¥950","c3_r":"最中","c3_n":"Monaka","c3_d":"Crisp rice wafers filled with chunky azuki bean paste.","c3_p":"¥230 each<br>Box of 6 ¥1,480","c4_r":"季節の生菓子","c4_n":"Seasonal namagashi","c4_d":"About three fresh sweets that change each month. December to February: camellia, snow ring and yuzu.","c4_p":"¥380 each","c5_r":"干菓子","c5_n":"Higashi","c5_d":"Small dry sweets pressed from wasanbon sugar in wooden moulds. They melt on the tongue.","c5_p":"Small box (12 pieces) ¥680","ot_h":"Also in the shop","o1_n":"Walnut yokan","o1_p":"Bar ¥1,500","o2_n":"Steamed chestnut yokan (Sep–Dec)","o2_p":"Bar ¥1,700 / Half ¥900","o3_n":"Chestnut manju","o3_p":"¥210 each","sw_note":"All prices include tax. Fresh sweets and mizu-yokan can sell out in the afternoon.","ig_lb":"What’s inside","ig1_h":"Azuki beans, sugar, agar.","ig1_p":"Neri-yokan and mizu-yokan are made from four things: azuki beans, sugar, agar and salt. Monaka wafers are made from glutinous rice, and higashi from wasanbon sugar.","ig1_q":"These four sweets contain no egg, milk, wheat, gelatin or other animal ingredients.","ig2_h":"Sweets with egg, wheat, milk or walnuts","a1_n":"Walnut yokan","a1_v":"Walnuts","a2_n":"Steamed chestnut yokan","a2_v":"Wheat","a3_n":"Chestnut manju","a3_v":"Egg, wheat, milk","a4_n":"Seasonal namagashi","a4_v":"Some contain egg or yam (shown on the card in the shop)","ig2_p":"Every sweet is made in the same kitchen where these ingredients are used. If you have an allergy, please tell us before you buy. We do not hold vegan or halal certification.","th_lb":"Shelf life & travel","f1_t":"Shelf life","f1_d":"Counted from the day we make them. Once opened, keep in the fridge and eat soon.","d1_n":"Neri-yokan, walnut yokan","d1_v":"3 weeks at room temperature","d2_n":"Mizu-yokan","d2_v":"Keep chilled, 4 days","d3_n":"Steamed chestnut yokan","d3_v":"Keep chilled, 5 days","d4_n":"Monaka","d4_v":"7 days at room temperature","d5_n":"Seasonal namagashi","d5_v":"Eat the same day","d6_n":"Chestnut manju","d6_v":"10 days at room temperature","d7_n":"Higashi","d7_v":"30 days at room temperature","f1_n":"Mizu-yokan and steamed chestnut yokan come with an ice pack (good for about 2 hours).","f2_t":"Flying with sweets","f2_d":"On flights within Japan you can carry any of our sweets on board. On international flights mizu-yokan is treated as a liquid, like jelly, so please pack it in checked baggage. Neri-yokan is solid, but security staff may still stop it, so checked baggage is safer. Monaka and higashi are fine in carry-on bags.","f3_t":"Taking sweets abroad","f3_d":"Rules on bringing food differ by country and region. Some restrict sweets made with beans, chestnuts, egg or milk, so please check the rules of the country you are returning to. We can add an ingredient label in English to the box.","f4_t":"Wrapping & shipping","f4_d":"Gift boxes from ¥100. Wrapping paper and noshi (a formal gift band) are free. We ship within Japan only, arranged at the shop; mizu-yokan and steamed chestnut yokan go by refrigerated delivery. We do not ship overseas.","vs_lb":"Hours & access","v1_k":"Hours","v1_v":"9:00–17:00 (we close early when sold out)","v2_k":"Closed","v2_v":"Wednesdays","v3_k":"Set aside","v3_v":"Call us by 17:00 the day before and we will keep your sweets for you. Fresh sweets and mizu-yokan can sell out in the afternoon.","v4_k":"Tasting","v4_v":"You can try a bite of neri-yokan and mizu-yokan.","v5_k":"Eating in","v5_v":"Takeaway only. There are no seats inside.","v6_k":"Payment","v6_v":"Cash, credit cards (VISA, Mastercard, JCB, AMEX), transport IC cards, PayPay, Alipay+, WeChat Pay","v7_k":"Tax-free","v7_v":"We do not offer tax-free shopping. All prices include tax.","v8_k":"Phone","v8_v":"+81 28X-XXX-XXXX (not a real number)","v9_k":"Address","v9_v":"Kamihatsuishi-machi, Nikko, Tochigi (not a real address)","ac_h":"Getting here","ac1_k":"Bus","ac1_v":"About 5 minutes by Tobu Bus from Tobu-Nikko or JR Nikko Station. Get off at Shinkyo, then walk 4 minutes.","ac2_k":"On foot","ac2_v":"About 25 minutes from Tobu-Nikko Station, up a gentle slope.","ac3_k":"By car","ac3_v":"We have no parking. Please use a paid car park nearby.","demo":"Sample","foot":"This is a sample multilingual page made by yama × yama. “Kashiho Tsukishiro” is a fictional shop with no connection to any real shop. Prices, phone number and address are all fictional.","sl_prev":"Previous sweets","sl_next":"Next sweets"},
+"zh-Hant":{"n1":"菓子","n2":"原料","n3":"保存與攜帶","n4":"店鋪資訊","h1":"日光・神橋旁的羊羹店","hours_s":"9:00–17:00・週三公休","s_open":"營業中","s_shut":"今日已打烊","s_rest":"今日公休","s_wait":"9:00 開店","i1_n":"煉羊羹","i1_p":"一條 ¥1,300","i1_s":"常溫 3 週・全年","i2_n":"水羊羹","i2_p":"5 塊 ¥950","i2_s":"需冷藏 4 天・全年","i3_n":"最中","i3_p":"1 個 ¥230","i3_s":"常溫 7 天・全年","i4_n":"生菓子「寒椿」","i4_p":"1 個 ¥380","i4_s":"當日食用・12–2 月","i5_n":"干菓子","i5_p":"12 粒 ¥680","i5_s":"常溫 30 天・全年","in1":"本店位在通往東照宮的坡道上，從神橋步行 4 分鐘。<br>每天早上用紅豆、砂糖和寒天熬煮羊羹。","in2":"僅供外帶，店內沒有座位。","r1_k":"營業時間","r1_v":"9:00–17:00（售完即提早打烊）","r2_k":"公休日","r2_v":"週三","r3_k":"位置","r3_v":"從「神橋」公車站步行 4 分鐘","more":"店鋪資訊","sw_lb":"菓子一覽","c1_r":"煉り羊羹","c1_n":"煉羊羹","c1_d":"將紅豆沙在銅鍋裡熬煮收乾，口感紮實的羊羹。","c1_p":"一條（約 320g）¥1,300<br>小條（約 160g）¥700","c2_r":"水羊羹","c2_n":"水羊羹","c2_d":"水分較多，入口即化。在日光，冬天也吃水羊羹。","c2_p":"一盒（5 塊）¥950","c3_r":"最中","c3_n":"最中","c3_d":"香脆的糯米餅殼，夾入帶顆粒的紅豆餡。","c3_p":"1 個 ¥230<br>6 個盒裝 ¥1,480","c4_r":"季節の生菓子","c4_n":"季節生菓子","c4_d":"每月更換約三款。12 月到 2 月是寒椿、雪輪、柚子。","c4_p":"1 個 ¥380","c5_r":"干菓子","c5_n":"干菓子","c5_d":"以和三盆糖用木模壓製的小點心，入口即化。","c5_p":"小盒（12 粒）¥680","ot_h":"其他品項","o1_n":"核桃羊羹","o1_p":"一條 ¥1,500","o2_n":"栗子蒸羊羹（9–12 月）","o2_p":"一條 ¥1,700／半條 ¥900","o3_n":"栗子饅頭","o3_p":"1 個 ¥210","sw_note":"價格皆為含稅價。生菓子和水羊羹有時下午就會售完。","ig_lb":"原料與過敏原","ig1_h":"紅豆、砂糖、寒天。","ig1_p":"煉羊羹和水羊羹的原料只有紅豆、砂糖、寒天、鹽四種。最中的餅殼是糯米，干菓子則用和三盆糖製作。","ig1_q":"這四款不使用蛋、乳製品、小麥、吉利丁等動物性原料。","ig2_h":"使用蛋、小麥、乳製品、核桃的品項","a1_n":"核桃羊羹","a1_v":"核桃","a2_n":"栗子蒸羊羹","a2_v":"小麥","a3_n":"栗子饅頭","a3_v":"蛋、小麥、乳製品","a4_n":"季節生菓子","a4_v":"部分使用蛋或山藥（標示在店內的品名牌上）","ig2_p":"所有菓子都在處理上述原料的同一個工坊製作。有過敏體質的顧客，請在購買前告訴我們。本店未取得純素或清真認證。","th_lb":"保存期限與攜帶","f1_t":"保存期限","f1_d":"以下是從製造日起算的大致天數。開封後請冷藏，並盡早食用。","d1_n":"煉羊羹・核桃羊羹","d1_v":"常溫 3 週","d2_n":"水羊羹","d2_v":"需冷藏・4 天","d3_n":"栗子蒸羊羹","d3_v":"需冷藏・5 天","d4_n":"最中","d4_v":"常溫 7 天","d5_n":"季節生菓子","d5_v":"當日食用","d6_n":"栗子饅頭","d6_v":"常溫 10 天","d7_n":"干菓子","d7_v":"常溫 30 天","f1_n":"水羊羹和栗子蒸羊羹會附保冷劑（約可維持 2 小時）。","f2_t":"搭飛機時","f2_d":"日本國內線，所有品項都可以帶上飛機。國際線的水羊羹和果凍一樣被視為液體，請放進託運行李。煉羊羹雖是固體，但安檢時仍可能被攔下，放託運行李比較放心。最中和干菓子可以隨身帶上飛機。","f3_t":"帶回國時","f3_d":"各國、各地區對攜帶食品入境的規定不同。有些國家會限制含豆類、栗子、蛋或乳製品的點心，請先確認回程國家的規定。我們可以在盒上貼英文的原料標示。","f4_t":"包裝與寄送","f4_d":"禮盒 ¥100 起，包裝紙和熨斗紙（送禮用的禮籤）免費。寄送僅限日本國內，請在店內辦理；水羊羹和栗子蒸羊羹以冷藏宅配寄送。不提供海外寄送。","vs_lb":"店鋪資訊","v1_k":"營業時間","v1_v":"9:00–17:00（售完即提早打烊）","v2_k":"公休日","v2_v":"週三","v3_k":"預留","v3_v":"請在前一天 17:00 前來電預留。生菓子和水羊羹有時下午就會售完。","v4_k":"試吃","v4_v":"煉羊羹和水羊羹可以試吃一小口。","v5_k":"內用","v5_v":"僅供外帶，店內沒有座位。","v6_k":"付款方式","v6_v":"現金、信用卡（VISA・Mastercard・JCB・AMEX）、交通 IC 卡、PayPay、Alipay+、WeChat Pay","v7_k":"免稅","v7_v":"本店不辦理免稅手續。標價皆為含稅價。","v8_k":"電話","v8_v":"+81 28X-XXX-XXXX（虛構的號碼）","v9_k":"地址","v9_v":"栃木縣日光市上鉢石町（虛構的地址）","ac_h":"交通方式","ac1_k":"公車","ac1_v":"從東武日光站或 JR 日光站搭東武巴士約 5 分鐘，在「神橋」下車後步行 4 分鐘。","ac2_k":"步行","ac2_v":"從東武日光站約 25 分鐘，一路是緩上坡。","ac3_k":"開車","ac3_v":"本店沒有停車場，請利用附近的收費停車場。","demo":"範例","foot":"這是 yama × yama. 製作的多語言網頁範例。「菓子舗 つきしろ」是虛構的店，與任何實際店家無關。價格、電話號碼和地址也都是虛構的。","sl_prev":"上一頁","sl_next":"下一頁"},
+"zh-Hans":{"n1":"商品","n2":"原料","n3":"保存与携带","n4":"店铺信息","h1":"日光・神桥旁的羊羹店","hours_s":"9:00–17:00・周三休息","s_open":"营业中","s_shut":"今日已结束营业","s_rest":"今日休息","s_wait":"9:00 开门","i1_n":"炼羊羹","i1_p":"一条 ¥1,300","i1_s":"常温 3 周・全年","i2_n":"水羊羹","i2_p":"5 块 ¥950","i2_s":"需冷藏 4 天・全年","i3_n":"最中","i3_p":"1 个 ¥230","i3_s":"常温 7 天・全年","i4_n":"生果子“寒椿”","i4_p":"1 个 ¥380","i4_s":"当天食用・12–2 月","i5_n":"干果子","i5_p":"12 粒 ¥680","i5_s":"常温 30 天・全年","in1":"本店位于通往东照宫的坡道上，从神桥步行 4 分钟。<br>每天早上用红豆、砂糖和琼脂熬制羊羹。","in2":"仅供外带，店内没有座位。","r1_k":"营业时间","r1_v":"9:00–17:00（售完即提前关门）","r2_k":"休息日","r2_v":"周三","r3_k":"位置","r3_v":"从“神桥”公交站步行 4 分钟","more":"店铺信息","sw_lb":"商品一览","c1_r":"煉り羊羹","c1_n":"炼羊羹","c1_d":"把红豆沙放在铜锅里熬煮收干，口感紧实的羊羹。","c1_p":"一条（约 320g）¥1,300<br>小条（约 160g）¥700","c2_r":"水羊羹","c2_n":"水羊羹","c2_d":"水分较多，入口即化。在日光，冬天也吃水羊羹。","c2_p":"一盒（5 块）¥950","c3_r":"最中","c3_n":"最中","c3_d":"香脆的糯米饼壳里，夹着带颗粒的红豆馅。","c3_p":"1 个 ¥230<br>6 个盒装 ¥1,480","c4_r":"季節の生菓子","c4_n":"当季生果子","c4_d":"每月更换，约三款。12 月到 2 月是寒椿、雪轮、柚子。","c4_p":"1 个 ¥380","c5_r":"干菓子","c5_n":"干果子","c5_d":"用和三盆糖以木模压制的小点心，入口即化。","c5_p":"小盒（12 粒）¥680","ot_h":"其他商品","o1_n":"核桃羊羹","o1_p":"一条 ¥1,500","o2_n":"栗子蒸羊羹（9–12 月）","o2_p":"一条 ¥1,700／半条 ¥900","o3_n":"栗子馒头","o3_p":"1 个 ¥210","sw_note":"价格均为含税价。生果子和水羊羹有时下午就会售完。","ig_lb":"原料与过敏原","ig1_h":"红豆、砂糖、琼脂。","ig1_p":"炼羊羹和水羊羹的原料只有红豆、砂糖、琼脂、盐四种。最中的饼壳用糯米，干果子用和三盆糖制作。","ig1_q":"这四款不使用鸡蛋、乳制品、小麦、明胶等动物性原料。","ig2_h":"使用鸡蛋、小麦、乳制品、核桃的商品","a1_n":"核桃羊羹","a1_v":"核桃","a2_n":"栗子蒸羊羹","a2_v":"小麦","a3_n":"栗子馒头","a3_v":"鸡蛋、小麦、乳制品","a4_n":"当季生果子","a4_v":"部分含鸡蛋或山药（写在店内的品名牌上）","ig2_p":"所有点心都在处理上述原料的同一个作坊里制作。有过敏的顾客，请在购买前告诉我们。本店没有取得纯素或清真认证。","th_lb":"保质期与携带","f1_t":"保质期","f1_d":"以下是从制作当天算起的大致天数。开封后请冷藏，并尽早食用。","d1_n":"炼羊羹・核桃羊羹","d1_v":"常温 3 周","d2_n":"水羊羹","d2_v":"需冷藏・4 天","d3_n":"栗子蒸羊羹","d3_v":"需冷藏・5 天","d4_n":"最中","d4_v":"常温 7 天","d5_n":"当季生果子","d5_v":"当天食用","d6_n":"栗子馒头","d6_v":"常温 10 天","d7_n":"干果子","d7_v":"常温 30 天","f1_n":"水羊羹和栗子蒸羊羹会附保冷剂（约可保持 2 小时）。","f2_t":"乘飞机时","f2_d":"日本国内航班，所有商品都可以带上飞机。国际航班上，水羊羹和果冻一样被视为液体，请放进托运行李。炼羊羹虽是固体，但安检时仍可能被拦下，放托运行李更放心。最中和干果子可以随身带上飞机。","f3_t":"带回国时","f3_d":"各国、各地区对携带食品入境的规定不同。有些国家会限制含豆类、栗子、鸡蛋或乳制品的点心，请先确认回程国家的规定。我们可以在盒子上贴英文的原料标签。","f4_t":"包装与邮寄","f4_d":"礼盒 ¥100 起，包装纸和熨斗纸（送礼用的礼签）免费。邮寄仅限日本国内，请在店内办理；水羊羹和栗子蒸羊羹以冷藏方式寄送。不提供海外邮寄。","vs_lb":"店铺信息","v1_k":"营业时间","v1_v":"9:00–17:00（售完即提前关门）","v2_k":"休息日","v2_v":"周三","v3_k":"预留","v3_v":"请在前一天 17:00 前来电预留。生果子和水羊羹有时下午就会售完。","v4_k":"试吃","v4_v":"炼羊羹和水羊羹可以试吃一小口。","v5_k":"堂食","v5_v":"仅供外带，店内没有座位。","v6_k":"支付方式","v6_v":"现金、信用卡（VISA・Mastercard・JCB・AMEX）、交通 IC 卡、PayPay、支付宝（Alipay+）、微信支付","v7_k":"免税","v7_v":"本店不办理免税手续。标价均为含税价。","v8_k":"电话","v8_v":"+81 28X-XXX-XXXX（虚构的号码）","v9_k":"地址","v9_v":"栃木县日光市上钵石町（虚构的地址）","ac_h":"交通方式","ac1_k":"巴士","ac1_v":"从东武日光站或 JR 日光站乘东武巴士约 5 分钟，在“神桥”下车后步行 4 分钟。","ac2_k":"步行","ac2_v":"从东武日光站出发约 25 分钟，一路是缓上坡。","ac3_k":"自驾","ac3_v":"本店没有停车场，请使用附近的收费停车场。","demo":"示例","foot":"这是 yama × yama. 制作的多语言网页示例。“菓子舗 つきしろ”是虚构的店铺，与任何真实店铺无关。价格、电话号码和地址也都是虚构的。","sl_prev":"上一页","sl_next":"下一页"},
+"ko":{"n1":"상품","n2":"원재료","n3":"보관・휴대","n4":"매장 안내","h1":"닛코 신쿄 다리 옆 양갱 가게","hours_s":"9:00–17:00・수요일 휴무","s_open":"영업 중","s_shut":"오늘 영업은 끝났습니다","s_rest":"오늘은 정기 휴일입니다","s_wait":"9:00에 문을 엽니다","i1_n":"연양갱","i1_p":"1개 ¥1,300","i1_s":"상온 3주・연중","i2_n":"물양갱","i2_p":"5조각 ¥950","i2_s":"냉장 4일・연중","i3_n":"모나카","i3_p":"1개 ¥230","i3_s":"상온 7일・연중","i4_n":"생과자 ‘동백’","i4_p":"1개 ¥380","i4_s":"당일・12~2월","i5_n":"히가시","i5_p":"12개 ¥680","i5_s":"상온 30일・연중","in1":"도쇼구로 올라가는 언덕길, 신쿄 다리에서 걸어서 4분 거리에 있는 과자 가게입니다.<br> 매일 아침 팥과 설탕, 한천으로 양갱을 만듭니다.","in2":"포장 판매만 합니다. 매장 안에 좌석은 없습니다.","r1_k":"영업시간","r1_v":"9:00–17:00 (다 팔리면 일찍 닫습니다)","r2_k":"휴무일","r2_v":"수요일","r3_k":"위치","r3_v":"‘신쿄’ 버스 정류장에서 걸어서 4분","more":"매장 안내","sw_lb":"상품 안내","c1_r":"煉り羊羹","c1_n":"연양갱 (네리요칸)","c1_d":"팥앙금을 구리 냄비에서 졸여 굳힌, 단단한 양갱입니다.","c1_p":"1개(약 320g) ¥1,300<br>작은 것(약 160g) ¥700","c2_r":"水羊羹","c2_n":"물양갱 (미즈요칸)","c2_d":"수분이 많아 부드럽게 녹습니다. 닛코에서는 겨울에도 먹는 양갱입니다.","c2_p":"1상자(5조각) ¥950","c3_r":"最中","c3_n":"모나카","c3_d":"고소한 찹쌀 과자 껍질에 통팥 앙금을 채웠습니다.","c3_p":"1개 ¥230<br>6개 상자 ¥1,480","c4_r":"季節の生菓子","c4_n":"계절 생과자","c4_d":"달마다 세 가지 정도가 바뀝니다. 12월부터 2월까지는 동백, 눈꽃, 유자입니다.","c4_p":"1개 ¥380","c5_r":"干菓子","c5_n":"히가시 (마른 과자)","c5_d":"와산본 설탕을 나무틀에 눌러 만든 작은 과자입니다. 입에서 사르르 녹습니다.","c5_p":"작은 상자(12개) ¥680","ot_h":"그 밖의 상품","o1_n":"호두 양갱","o1_p":"1개 ¥1,500","o2_n":"밤 찐양갱 (9~12월)","o2_p":"1개 ¥1,700 / 반 개 ¥900","o3_n":"밤 만주","o3_p":"1개 ¥210","sw_note":"가격은 모두 세금 포함입니다. 생과자와 물양갱은 오후에 다 팔리는 날이 있습니다.","ig_lb":"원재료와 알레르기","ig1_h":"팥, 설탕, 한천.","ig1_p":"연양갱과 물양갱의 재료는 팥, 설탕, 한천, 소금 네 가지입니다. 모나카 껍질은 찹쌀, 히가시는 와산본 설탕으로 만듭니다.","ig1_q":"이 네 가지에는 달걀, 우유, 밀, 젤라틴 등 동물성 재료를 쓰지 않습니다.","ig2_h":"달걀・밀・우유・호두가 들어가는 상품","a1_n":"호두 양갱","a1_v":"호두","a2_n":"밤 찐양갱","a2_v":"밀","a3_n":"밤 만주","a3_v":"달걀・밀・우유","a4_n":"계절 생과자","a4_v":"상품에 따라 달걀・마 (매장 이름표에 적혀 있습니다)","ig2_p":"모든 과자는 이 재료들을 다루는 같은 작업장에서 만듭니다. 알레르기가 있으신 분은 구입 전에 말씀해 주세요. 비건・할랄 인증은 받지 않았습니다.","th_lb":"보관 기간과 휴대","f1_t":"보관 기간","f1_d":"만든 날부터의 기준입니다. 개봉한 뒤에는 냉장고에 넣고 빨리 드세요.","d1_n":"연양갱・호두 양갱","d1_v":"상온 3주","d2_n":"물양갱","d2_v":"냉장 보관・4일","d3_n":"밤 찐양갱","d3_v":"냉장 보관・5일","d4_n":"모나카","d4_v":"상온 7일","d5_n":"계절 생과자","d5_v":"당일","d6_n":"밤 만주","d6_v":"상온 10일","d7_n":"히가시","d7_v":"상온 30일","f1_n":"물양갱과 밤 찐양갱에는 보냉제(약 2시간분)를 넣어 드립니다.","f2_t":"비행기를 탈 때","f2_d":"일본 국내선은 모든 상품을 기내에 가지고 탈 수 있습니다. 국제선에서 물양갱은 젤리처럼 액체류로 취급되므로 위탁 수하물에 넣어 주세요. 연양갱은 고체이지만 보안 검색에서 제지될 수 있어, 위탁 수하물에 넣는 편이 안심입니다. 모나카와 히가시는 기내에 가지고 탈 수 있습니다.","f3_t":"해외로 가져갈 때","f3_d":"식품 반입 규정은 나라와 지역마다 다릅니다. 콩, 밤, 달걀, 우유가 들어간 과자를 제한하는 나라도 있으니, 돌아가시는 나라의 규정을 확인해 주세요. 상자에 영어 원재료 표시를 붙여 드릴 수 있습니다.","f4_t":"포장과 배송","f4_d":"선물용 상자는 100엔부터입니다. 포장지와 노시(선물용 띠지)는 무료입니다. 배송은 일본 국내만 가능하며 매장에서 접수합니다. 물양갱과 밤 찐양갱은 냉장 택배로 보냅니다. 해외 배송은 하지 않습니다.","vs_lb":"매장 안내","v1_k":"영업시간","v1_v":"9:00–17:00 (다 팔리면 일찍 닫습니다)","v2_k":"휴무일","v2_v":"수요일","v3_k":"예약 보관","v3_v":"전날 17시까지 전화로 말씀해 주시면 맡아 둡니다. 생과자와 물양갱은 오후에 다 팔리는 날이 있습니다.","v4_k":"시식","v4_v":"연양갱과 물양갱은 한 입 맛보실 수 있습니다.","v5_k":"매장 내 취식","v5_v":"포장 판매만 합니다. 매장 안에 좌석은 없습니다.","v6_k":"결제","v6_v":"현금, 신용카드(VISA・Mastercard・JCB・AMEX), 교통카드(Suica 등), PayPay, Alipay+, WeChat Pay","v7_k":"면세","v7_v":"면세 수속은 하지 않습니다. 표시 가격은 모두 세금 포함입니다.","v8_k":"전화","v8_v":"+81 28X-XXX-XXXX (가상의 번호입니다)","v9_k":"주소","v9_v":"도치기현 닛코시 가미하쓰이시마치 (가상의 주소입니다)","ac_h":"오시는 길","ac1_k":"버스","ac1_v":"도부닛코역・JR 닛코역에서 도부 버스로 약 5분, ‘신쿄’에서 내려 걸어서 4분입니다.","ac2_k":"도보","ac2_v":"도부닛코역에서 약 25분. 완만한 오르막길입니다.","ac3_k":"자동차","ac3_v":"주차장이 없습니다. 가까운 유료 주차장을 이용해 주세요.","demo":"견본","foot":"이 페이지는 yama × yama.가 만든 다국어 페이지 견본입니다. ‘菓子舗 つきしろ’는 가상의 가게이며, 실제 가게와는 관계가 없습니다. 요금・전화번호・주소도 모두 가상입니다.","sl_prev":"이전 상품","sl_next":"다음 상품"}
+};
+const FONT={ko:"Noto+Serif+KR","zh-Hant":"Noto+Serif+TC","zh-Hans":"Noto+Serif+SC"};
+const N=5;
+let LANG="ja", CUR=0;
+function now(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",weekday:"short",month:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {wd:p.weekday,mo:+p.month,m:(+p.hour)*60+(+p.minute)};
+}
+function state(){
+  const n=now();
+  if(SHOP.rest.includes(n.wd)) return "rest";
+  if(n.m<SHOP.open) return "wait";
+  return n.m<SHOP.close ? "open" : "shut";
+}
+/* 枠の中の名前：動きありのときは1文字ずつ打つ */
+function type(el,text,anim){
+  clearTimeout(el._t);
+  if(!anim){ el.textContent=text; return; }
+  const cs=Array.from(text); let i=0; el.textContent="";
+  (function step(){ i++; el.textContent=cs.slice(0,i).join(""); if(i<cs.length) el._t=setTimeout(step,36); })();
+}
+function showItem(i,anim){
+  const t=T[LANG]||T.ja, k="i"+(i+1);
+  type(document.getElementById("bx1"),t[k+"_n"],anim);
+  type(document.getElementById("bx2"),t[k+"_p"],anim);
+  type(document.getElementById("bx3"),t[k+"_s"],anim);
+  document.getElementById("dn").textContent="0"+(i+1);
+  document.querySelector(".hero").style.setProperty("--f",((i+1)/N).toFixed(2));
+}
+function loadFont(code){
+  const f=FONT[code]; if(!f||document.getElementById("wf-"+code)) return;
+  const l=document.createElement("link"); l.id="wf-"+code; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap"; document.head.appendChild(l);
+}
+function apply(code){
+  if(!T[code]) code="ja";
+  const t=T[code];
+  LANG=code; loadFont(code);
+  document.querySelectorAll("[data-k]").forEach(n=>{ const v=t[n.dataset.k]; if(v!=null) n.textContent=v; });
+  document.querySelectorAll("[data-kh]").forEach(n=>{ const v=t[n.dataset.kh]; if(v!=null) n.innerHTML=v; });
+  document.querySelectorAll("[data-k-aria]").forEach(n=>{ const v=t[n.dataset.kAria]; if(v!=null) n.setAttribute("aria-label",v); });
+  const s=state(); document.querySelectorAll(".now").forEach(n=>{ n.dataset.s=s; n.querySelector(".now-t").textContent=t[{open:"s_open",shut:"s_shut",rest:"s_rest",wait:"s_wait"}[s]]; });
+  showItem(CUR,false);
+  const fr=document.querySelector(".map iframe"), hl={ja:"ja",en:"en","zh-Hant":"zh-TW","zh-Hans":"zh-CN",ko:"ko"}[code];
+  if(fr){ const u=new URL(fr.src); if(u.searchParams.get("hl")!==hl){ u.searchParams.set("hl",hl); fr.src=u.toString(); } }
+  document.documentElement.lang=code;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+  try{ localStorage.setItem(SHOP.key+"-lang",code); }catch(e){}
+}
+function firstLang(){
+  const ok=LANGS.map(l=>l[0]);
+  const q=new URLSearchParams(location.search).get("lang"); if(ok.includes(q)) return q;
+  try{ const s=localStorage.getItem(SHOP.key+"-lang"); if(ok.includes(s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||"ja"])){
+    const v=l.toLowerCase();
+    if(v.startsWith("ja")) return "ja";
+    if(v.startsWith("ko")) return "ko";
+    if(v.startsWith("zh")) return /hant|tw|hk|mo/.test(v) ? "zh-Hant" : "zh-Hans";
+    if(v.startsWith("en")) return "en";
+  }
+  return "en";
+}
+const lb=document.getElementById("lb");
+for(const [code,label] of LANGS){ const b=document.createElement("button"); b.type="button"; b.dataset.lang=code; b.lang=code; b.textContent=label; b.addEventListener("click",()=>apply(code)); lb.appendChild(b); }
+apply(firstLang());
+
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* 品書き：矢印で横へ送る */
+const track=document.getElementById("track"), prev=document.querySelector(".arr.prev"), next=document.querySelector(".arr.next");
+function arrows(){ prev.disabled=track.scrollLeft<=2; next.disabled=track.scrollLeft>=track.scrollWidth-track.clientWidth-2; }
+prev.addEventListener("click",()=>track.scrollBy({left:-track.clientWidth-20,behavior:REDUCE?"auto":"smooth"}));
+next.addEventListener("click",()=>track.scrollBy({left:track.clientWidth+20,behavior:REDUCE?"auto":"smooth"}));
+track.addEventListener("scroll",arrows,{passive:true}); addEventListener("resize",arrows); arrows();
+
+if(!REDUCE){
+  /* 最初の言葉を1文字ずつ（英語・韓国語は単語ずつ）に分ける */
+  const hh=document.querySelector(".hh"), tx=hh.textContent; let n=0;
+  hh.textContent="";
+  (/\s/.test(tx) ? tx.split(/(\s+)/) : Array.from(tx)).forEach(c=>{
+    if(/^\s+$/.test(c)){ hh.appendChild(document.createTextNode(" ")); return; }
+    const s=document.createElement("span"); s.className="ch"; s.style.setProperty("--n",n++); s.textContent=c; hh.appendChild(s);
+  });
+  /* 大きな欧文の見出しを1文字ずつの枠に分ける */
+  document.querySelectorAll(".bigh").forEach(h=>{
+    const t=h.textContent; h.textContent=""; let k=0;
+    for(const c of t){
+      if(c===" "){ h.appendChild(document.createTextNode(" ")); continue; }
+      const m=document.createElement("span"); m.className="cm";
+      const i=document.createElement("span"); i.className="ci"; i.style.setProperty("--n",k++); i.textContent=c; m.appendChild(i); h.appendChild(m);
+    }
+  });
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll(".rv,.sh,.sl-track").forEach(n=>io.observe(n));
+
+  /* スクロール連動：data-sp の要素に、画面内の進み具合 --p（0〜1）を入れる */
+  const SP=[...document.querySelectorAll("[data-sp]")];
+  const hero=document.querySelector(".hero"), its=[...document.querySelectorAll(".it")];
+  const scenes=[...document.querySelectorAll(".scene")], bgs=[...document.querySelectorAll(".ing-bg")];
+  const ease=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
+  function tick(){
+    const vh=innerHeight;
+    for(const n of SP){ const r=n.getBoundingClientRect(); if(!r.height) continue;
+      let p = n.dataset.sp==="pin" ? (-r.top)/Math.max(1,r.height-vh) : (vh-r.top)/(vh+r.height);
+      p=Math.max(0,Math.min(1,p)); n.style.setProperty("--p",p.toFixed(4));
+      if(n===hero){
+        /* 5つの菓子を斜めの線の上で送る。区間ごとに「止まる→動く→止まる」 */
+        const seg=p*(N-1), b=Math.min(N-2,Math.floor(seg)), c=b+ease((seg-b-.2)/.6);
+        hero.style.setProperty("--c",c.toFixed(4));
+        for(const el of its) el.style.setProperty("--d",Math.min(2,Math.abs(+el.dataset.i-c)).toFixed(3));
+        const idx=Math.round(c); if(idx!==CUR){ CUR=idx; showItem(idx,true); }
+      }
+    }
+    /* 原材料：右の文が上がってくると、左の写真が右上から丸く広がる */
+    for(let k=1;k<scenes.length;k++){ const r=scenes[k].getBoundingClientRect(); bgs[k].style.setProperty("--m",ease((vh*.9-r.top)/(vh*.75)).toFixed(4)); }
+  }
+  let q=false; addEventListener("scroll",()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; tick(); }); } },{passive:true}); addEventListener("resize",tick);
+  tick();
+
+  /* 持ち帰りの段：小さな写真がカーソルを遅れて追いかける */
+  if(matchMedia("(hover:hover) and (pointer:fine) and (min-width:901px)").matches){
+    const feat=document.querySelector(".feat"), cur=feat.querySelector(".cur"), ci=cur.querySelector("img");
+    let tx2=0,ty2=0,x=0,y=0,on=false,raf=0;
+    const aim=e=>{ const b=feat.getBoundingClientRect(); tx2=Math.min(b.width-240,e.clientX-b.left+26); ty2=e.clientY-b.top-60; };
+    const loop=()=>{ x+=(tx2-x)*.14; y+=(ty2-y)*.14; cur.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)"; raf=(on||Math.abs(tx2-x)>.5||Math.abs(ty2-y)>.5) ? requestAnimationFrame(loop) : 0; };
+    feat.querySelectorAll(".frow").forEach(r=>{
+      r.addEventListener("mouseenter",e=>{ if(ci.getAttribute("src")!==r.dataset.img) ci.src=r.dataset.img; aim(e); if(!on){ x=tx2; y=ty2; } on=true; cur.classList.add("on"); if(!raf) raf=requestAnimationFrame(loop); });
+      r.addEventListener("mousemove",aim);
+      r.addEventListener("mouseleave",()=>{ on=false; cur.classList.remove("on"); });
+    });
+  }
+}
+</script>
+</body>
+</html>
