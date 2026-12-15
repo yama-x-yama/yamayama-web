@@ -316,3 +316,9 @@ html{scroll-padding-top:72px}
 .pricetag .pt-words span{display:block;white-space:nowrap}
 /* ライムのボタンの文字は黒（.ib a の color:inherit に負けて白くなっていた） */
 .ib a.btn:not(.btn-ghost){color:#111}
+
+/* Safari系・幅360で見つけた折れの手当て */
+.nw{display:inline-block;white-space:nowrap}
+.mark{white-space:nowrap}
+.pill{white-space:nowrap}
+@media (max-width:380px){.pcs:not(.pcs-wide) .pill{padding:0 2px;font-size:11.5px;letter-spacing:-.01em}.nav-links{gap:10px}}
