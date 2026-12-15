@@ -282,3 +282,13 @@ html{scroll-padding-top:72px}
 }
 [hidden]{display:none!important}
 .nw{display:inline-block}
+
+/* 冒頭の見出し：3行に固定し、要の言葉だけライムにして読みやすく */
+.hero h1{font-size:clamp(28px,8vw,104px);line-height:1.22;text-wrap:initial}
+.hero h1 span{display:block;white-space:nowrap}
+.hero h1 em{font-style:normal;color:var(--accent)}
+@media (min-width:1000px){.hero h1{font-size:clamp(44px,4.4vw,84px)}}
+/* 見本カードのボタン：「動きなし版」も白く塗って、2つとも押せると分かるように */
+.pill:not(.pill-on){background:#f3f0e8;border-color:#f3f0e8;color:#111}
+.pill:not(.pill-on):hover{background:#fff;border-color:#fff}
+.pcs a.pill.pill-on,a.pill.pill-on{color:#111;font-weight:700}
