@@ -304,3 +304,9 @@ html{scroll-padding-top:72px}
   .price-sub{font-size:clamp(24px,2.6vw,40px)}
   .price-band .vs-list li{grid-template-columns:minmax(0,11.5rem) minmax(0,1fr)}
 }
+
+/* 料金を数字で出さない版：言葉を大きく */
+.pricetag .pt-words{font-size:clamp(24px,3vw,40px);line-height:1.25;letter-spacing:-.01em;font-feature-settings:"palt"}
+.price-words{font-size:clamp(52px,14.5vw,150px);letter-spacing:-.03em;line-height:1.08;margin-left:0}
+.price-words span{display:block;white-space:nowrap}
+@media (min-width:1000px){.price-words{font-size:clamp(64px,7.4vw,128px)}}
