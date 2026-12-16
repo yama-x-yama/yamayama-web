@@ -137,7 +137,8 @@ a{color:#0a0a0a}a:hover{color:#6e6e6e}
 .yx-svc .yx-cta{flex:none;margin:0}
 @media (max-width:999px){.yx-svc{border-radius:30px}}
 @media (min-width:1000px) and (min-height:700px){
-  .yx-card{position:sticky;top:calc(64px + var(--n,0) * 14px);min-height:0;height:clamp(520px,calc(100vh - 150px),580px);height:clamp(520px,calc(100svh - 150px),580px)}
+  /* 重なりのずれは3枚分まで。アプリが増えても、カードが画面の下にはみ出さない（15枚で最大260px下がり、ノートPCで見切れていた） */
+  .yx-card{position:sticky;top:calc(64px + min(var(--n,0),3) * 14px);min-height:0;height:clamp(520px,calc(100vh - 136px),580px);height:clamp(520px,calc(100svh - 136px),580px)}
 }
 @media (max-width:999px){
   .yx-card{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:30px}
