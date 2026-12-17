@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="./styles.css?v=20261216">
+<link rel="stylesheet" href="/games/games.css?v=1">
 <script src="./main.js" defer></script>
 </head>
 <body>
@@ -35,6 +36,7 @@
       </a>
       <nav class="yx-links" aria-label="メイン">
         <a class="yx-link" href="#apps">Apps</a>
+        <a class="yx-link" href="#games">Games</a>
         <a class="yx-link" href="#about">About</a>
         <a class="yx-link" href="#contact">Contact</a>
       </nav>
@@ -1040,6 +1042,33 @@
     </div>
   </section>
 
+  <section id="games" class="yx-apps game-list" aria-labelledby="games-title">
+    <div class="yx-wrap">
+      <div class="yx-apps-head">
+        <h2 id="games-title" class="yx-h2">Our Games<sup>(01)</sup></h2>
+        <a class="yx-site-link game-all" href="/games/">ゲーム一覧を見る <span aria-hidden="true">↗</span></a>
+      </div>
+      <article class="yx-card game-card" id="samurai">
+          <div class="yx-info">
+            <div class="yx-meta yx-label"><span>01</span><span>Party Game</span></div>
+            <div class="yx-body">
+              <h3 class="yx-name yx-jp">ちんちん侍 <span>Online</span></h3>
+              <p class="yx-desc yx-jp">「侍！」で刀を振るのは、指をさされた人だけ。「ちんちん侍！」なら、全員でシャキーン！<br>つられて動いたらライフをひとつ失います。最後まで立っていられるのは誰？</p>
+              <ul class="yx-chips"><li>3〜8人対戦</li><li>ひとり稽古</li><li>基本無料</li></ul>
+              <div class="yx-actions">
+                <a class="yx-cta" href="https://chinchin-samurai-online.pages.dev/">今すぐ遊ぶ <span aria-hidden="true">↗</span></a>
+                <a class="yx-site-link" href="/games/">ゲームの紹介 <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </div>
+          <a class="game-shot" href="https://chinchin-samurai-online.pages.dev/" aria-label="ちんちん侍 Online をプレイ">
+            <img src="/games/samurai.webp" alt="桜の道場で指名する青い着物の侍と、桜小町、かっぱ" width="1200" height="940" loading="lazy">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg></span>
+          </a>
+        </article>
+    </div>
+  </section>
+
   <!-- ═════════ 03 — About Us ═════════ -->
   <section id="about" class="yx-about">
     <div class="yx-wrap" style="display: flex; flex-direction: column; gap: clamp(64px, 7vw, 104px)">
@@ -1134,7 +1163,10 @@
           <a class="yx-flink" href="#medziq">Medziq.</a>
         </nav>
         <nav class="yx-fcol yx-rv" aria-label="SNS とスタジオ">
-          <span class="yx-label">Social</span>
+          <span class="yx-label"><a href="#games" class="yx-flink">Games</a></span>
+          <a class="yx-flink" href="/games/">ちんちん侍 Online</a>
+          <a class="yx-flink" href="/commerce/">特定商取引法に基づく表記</a>
+          <span class="yx-label" style="margin-top:22px">Social</span>
           <a class="yx-flink" href="https://www.instagram.com/yamaxyama.studio/">yama × yama. — Instagram ↗</a>
           <a class="yx-flink" href="https://www.instagram.com/ourpins.pr/">OurPins — Instagram ↗</a>
           <span class="yx-label" style="margin-top: 22px">Studio</span>
