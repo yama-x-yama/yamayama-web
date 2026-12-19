@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ゲーム一覧 | yama × yama.</title>
-<meta name="description" content="指名と掛け声をつなぐ「ちんちん侍 Online」と、集合写真の主役を奪い合う「写れ！」。スマホでもPCでも、登録なしで遊べる yama × yama. のブラウザゲーム。">
+<meta name="description" content="掛け声で勝負する「ちんちん侍 Online」、集合写真の主役を競う「写れ！」、修学旅行の夜に遊ぶ「枕投げ Online」。yama × yama. のブラウザゲームと遊び方を紹介します。">
 <link rel="canonical" href="https://yamaxyama.com/games/">
 <meta property="og:title" content="ゲーム一覧 | yama × yama.">
-<meta property="og:description" content="指名と掛け声をつなぐ「ちんちん侍 Online」と、集合写真の主役を奪い合う「写れ！」。スマホでもPCでも、登録なしで遊べる yama × yama. のブラウザゲーム。">
+<meta property="og:description" content="掛け声で勝負する「ちんちん侍 Online」、集合写真の主役を競う「写れ！」、修学旅行の夜に遊ぶ「枕投げ Online」。yama × yama. のブラウザゲームと遊び方を紹介します。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yamaxyama.com/games/">
 <meta property="og:image" content="https://yamaxyama.com/games/samurai.webp">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/games/games.css?v=2">
+<link rel="stylesheet" href="/games/games.css?v=3">
 </head>
 <body class="yx game-page games-dark">
   <header class="yx-nav">
@@ -26,9 +26,14 @@
   <main class="yx-apps">
     <div class="yx-wrap">
       <div class="yx-apps-head">
-        <h1 class="yx-h2" aria-label="ゲーム一覧">Our Games<sup>(02)</sup></h1>
-        <p class="yx-desc">スマホでも、パソコンでも。登録なしで遊べます。</p>
+        <h1 class="yx-h2" aria-label="ゲーム一覧">Our Games<sup>(03)</sup></h1>
+        <p class="yx-desc">登録なしで、ブラウザからすぐに遊べます。</p>
       </div>
+      <nav class="games-index" aria-label="ゲームを選ぶ">
+        <a href="#samurai"><span>01</span>ちんちん侍 Online <span aria-hidden="true">↓</span></a>
+        <a href="#utsure"><span>02</span>写れ！ <span aria-hidden="true">↓</span></a>
+        <a href="#makura"><span>03</span>枕投げ Online <span aria-hidden="true">↓</span></a>
+      </nav>
       <article class="yx-card game-card" id="samurai">
           <div class="yx-info">
             <div class="yx-meta yx-label"><span>01</span><span>Party Game</span></div>
@@ -65,6 +70,34 @@
             <span aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg></span>
           </a>
         </article>
+      <article class="yx-card game-card" id="makura" aria-labelledby="makura-title">
+          <div class="yx-info">
+            <div class="yx-meta yx-label"><span>03</span><span>3D Action</span></div>
+            <div class="yx-body">
+              <h2 class="yx-name yx-jp" id="makura-title">枕投げ <span>Online</span></h2>
+              <p class="yx-desc yx-jp">修学旅行の夜、消灯後の旅館で枕投げ。思いきり投げた枕が当たると、友達も座卓も吹っ飛びます。<br>廊下から足音が聞こえたら、布団に飛び込んで寝たふり！</p>
+              <ul class="yx-chips"><li>PCブラウザ</li><li>2〜4人対戦</li><li>ひとりでも</li><li>1試合3分</li></ul>
+              <div class="yx-actions">
+                <a class="yx-cta" href="https://makura-online.bottled-cosmos.workers.dev/">今すぐ遊ぶ <span aria-hidden="true">↗</span></a>
+                <a class="yx-site-link" href="#makura-play">遊び方を見る <span aria-hidden="true">↓</span></a>
+              </div>
+            </div>
+          </div>
+          <a class="game-shot" href="https://makura-online.bottled-cosmos.workers.dev/" aria-label="枕投げ Online をプレイ">
+            <img src="/games/makura.webp" alt="月明かりの差し込む旅館の和室で、白い枕を投げ合うジャージ姿の生徒たち" width="1200" height="940" loading="lazy">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg></span>
+          </a>
+        </article>
+      <section class="game-info" id="makura-play" aria-labelledby="makura-how">
+        <h2 id="makura-how"><small>枕投げ Online</small>遊び方</h2>
+        <div class="yx-jp">
+          <p>PCのキーボードとマウスで遊びます。「友達と遊ぶ」で部屋を作り、招待リンクを送りましょう。2〜4人が集まったら、部屋を作った人が「対戦を始める」を押します。「ひとりで遊ぶ」では、CPUの生徒3人が相手です。</p>
+          <figure><img src="/games/makura-play.webp" alt="旅館の和室を見下ろす対戦画面。手前の生徒が枕を構え、白い点線で投げる方向を狙っている" width="1366" height="768" loading="lazy"></figure>
+          <p><strong>枕を当てると1点。</strong> WASDキーで移動し、Eキーで近くの枕を拾います。マウスで狙い、左ボタンを長押しして離すと遠くまで投げられます。すぐそばの相手には右クリックでひと振り。</p>
+          <p><strong>先生に見つかると2点減点。</strong> 足音が近づいてきたら、空いている布団のそばでFキーを押して寝たふり。先生が去ると自動で起き上がります。3分間でいちばん得点が高い人の勝ちです。</p>
+          <a href="https://makura-online.bottled-cosmos.workers.dev/">枕投げ Online で遊ぶ <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
       <section class="game-info" aria-labelledby="utsure-how">
         <h2 id="utsure-how"><small>写れ！</small>遊び方</h2>
         <div class="yx-jp">

@@ -12,6 +12,19 @@
 .game-card,.game-info h2{scroll-margin-top:24px}
 #utsure .game-shot{background:#651f24}
 #utsure .game-shot img{object-position:46% 50%}
+#makura .game-shot{background:#192237}
+#makura .game-shot img{object-position:50% 53%}
+#makura-play{scroll-margin-top:24px}
+.games-index{display:flex;flex-wrap:wrap;align-items:center;gap:4px 32px;padding:0 clamp(6px,.6vw,12px);margin-bottom:22px}
+.games-index a{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:clamp(14px,1.3vw,18px);font-weight:500}
+.games-index a:hover{text-decoration:underline;text-underline-offset:5px}
+.games-index a span:first-child{color:#aaa;font-size:.8em;letter-spacing:.06em}
+.games-index a span:last-child{color:#ccc}
+@media(max-width:560px){
+  .games-index{display:grid;gap:0;margin-bottom:16px}
+  .games-index a{border-bottom:1px solid #333}
+  .games-index a span:last-child{margin-left:auto}
+}
 .game-card .yx-name{font-size:clamp(29px,4.2vw,72px);font-weight:700;line-height:1.22}
 .game-card .yx-name span{display:block;font-size:1.02em;font-weight:600;letter-spacing:-.035em}
 .game-card .yx-cta{background:#fff;color:#121212;font-weight:700}
