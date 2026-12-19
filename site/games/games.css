@@ -7,6 +7,11 @@
 .game-list .yx-h2,.game-page .yx-h2{font-size:clamp(40px,11.2vw,184px)}
 .yx .game-all{color:white;text-decoration:underline;text-underline-offset:6px;display:inline-flex;min-height:44px;align-items:center;gap:14px}
 .game-card.yx-card{height:auto;position:relative;top:auto}
+.game-info h2 small{display:block;font-size:16px;letter-spacing:0;color:#c4c4c4;margin-bottom:10px}
+.game-card+.game-card{margin-top:20px}
+.game-card,.game-info h2{scroll-margin-top:24px}
+#utsure .game-shot{background:#651f24}
+#utsure .game-shot img{object-position:46% 50%}
 .game-card .yx-name{font-size:clamp(29px,4.2vw,72px);font-weight:700;line-height:1.22}
 .game-card .yx-name span{display:block;font-size:1.02em;font-weight:600;letter-spacing:-.035em}
 .game-card .yx-cta{background:#fff;color:#121212;font-weight:700}
