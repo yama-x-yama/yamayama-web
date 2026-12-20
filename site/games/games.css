@@ -79,3 +79,15 @@
 }
 @media(max-width:415px){.game-card .yx-name{font-size:7vw}.game-card .yx-chips li{padding:6px 10px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.game-shot img{transition:none}.game-shot:hover img{transform:none}}
+
+.games-index .letter-nav span:first-child{color:#ff9888;font-size:1.1em}
+.creator-band{display:flex;align-items:center;justify-content:space-between;gap:2em;margin:clamp(28px,4vw,60px) 0 0;padding:clamp(26px,4vw,58px);border-radius:24px;border:1px solid #4f433e;background:radial-gradient(ellipse at right top,#412721 0%,transparent 70%),#171515;scroll-margin-top:24px}
+.creator-band h2{font-size:clamp(22px,2.8vw,44px);font-weight:700;line-height:1.3;letter-spacing:-.05em;margin:0 0 .45em}
+.creator-band p,.legal p{font-size:clamp(15px,1.35vw,20px);line-height:1.85;overflow-wrap:anywhere}
+.creator-band p{color:#ded8d6;margin:0}
+.creator-action{flex:none;text-align:center}
+.creator-action small{display:block;font-size:13px;line-height:1.75;margin-top:13px;color:#dfd4d0}
+.game-page a.letter-cta{display:inline-flex;align-items:center;justify-content:center;gap:.72em;border-radius:3em;padding:.85em 1.55em;color:#271612;background:#ffb5a4;font-size:clamp(16px,1.2vw,20px);font-weight:700;text-decoration:none;min-height:48px}
+.game-page .letter-cta span{font:500 1.32em/1 Arial}
+.game-page .letter-cta:is(:hover,:focus-visible){background:#ffe3dc}
+@media(max-width:810px){.creator-band{display:grid;gap:1.4em}.creator-band p br{display:none}.creator-band .letter-cta{width:100%;box-sizing:border-box}.creator-action small br{display:none}}

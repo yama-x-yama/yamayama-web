@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/games/games.css?v=4">
+<link rel="stylesheet" href="/games/games.css?v=5">
 </head>
 <body class="yx game-page games-dark">
   <header class="yx-nav">
@@ -34,6 +34,7 @@
         <a href="#utsure"><span>02</span>写れ！ <span aria-hidden="true">↓</span></a>
         <a href="#makura"><span>03</span>枕投げ Online <span aria-hidden="true">↓</span></a>
         <a href="#bazure"><span>04</span>バズれ！ <span aria-hidden="true">↓</span></a>
+        <a class="letter-nav" href="#support"><span aria-hidden="true">♥</span>開発を応援 <span aria-hidden="true">↓</span></a>
       </nav>
       <article class="yx-card game-card" id="samurai">
           <div class="yx-info">
@@ -41,7 +42,7 @@
             <div class="yx-body">
               <h2 class="yx-name yx-jp">ちんちん侍 <span>Online</span></h2>
               <p class="yx-desc yx-jp">「侍！」で刀を振るのは、指をさされた人だけ。「ちんちん侍！」なら、全員でシャキーン！<br>つられて動いたらライフをひとつ失います。最後まで立っていられるのは誰？</p>
-              <ul class="yx-chips"><li>3〜6人対戦</li><li>ひとり稽古</li><li>基本無料</li></ul>
+              <ul class="yx-chips"><li>3〜6人対戦</li><li>ひとり稽古</li><li>全衣装無料</li></ul>
               <div class="yx-actions">
                 <a class="yx-cta" href="https://chinchin-samurai-online.pages.dev/">今すぐ遊ぶ <span aria-hidden="true">↗</span></a>
                 <a class="yx-site-link" href="#outfits">スキンを見る <span aria-hidden="true">↓</span></a>
@@ -107,6 +108,16 @@
             <span aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg></span>
           </a>
         </article>
+      <section id="support" class="creator-band" aria-labelledby="creator-title">
+        <div>
+          <h2 id="creator-title">遊んでくれて、ありがとう。</h2>
+          <p>誰のどんな一言で笑ったか、どの瞬間に勝ちを逃したか。<br>遊んだゲームの名前と一緒に、OFUSEで教えてください。</p>
+        </div>
+        <div class="creator-action">
+          <a class="letter-cta" href="https://ofuse.me/yamaxyama/letter" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21C9 18 2 13 2 7.8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2C22 13 15 18 12 21Z" fill="currentColor"/></svg>OFUSEで応援する <span aria-hidden="true">↗</span></a>
+          <small>支援は任意です。金額と公開範囲は<br>送信前にOFUSEでご確認ください。</small>
+        </div>
+      </section>
       <section class="game-info" aria-labelledby="bazure-how">
         <h2 id="bazure-how"><small>バズれ！</small>遊び方</h2>
         <div class="yx-jp">
@@ -156,25 +167,25 @@
       <section id="outfits" class="game-info" aria-labelledby="costumes">
         <h2 id="costumes">着替えと声</h2>
         <div>
-          <p>8種類の無料スキンと8種類の掛け声を組み合わせて、自分の侍をつくれます。着替えても強さは変わりません。</p>
+          <p>最初から12着のスキンと8種類の掛け声を選べます。飲み会大学生、終電部長、歩く寿司、宇宙人もそのまま対戦に出られます。着替えても強さは変わりません。</p>
           <figure><img src="/games/wardrobe.webp" alt="左から飲み会大学生、終電部長、歩く寿司、宇宙人" width="1480" height="804" loading="lazy">
           <figcaption><span>飲み会大学生</span><span>終電部長</span><span>歩く寿司</span><span>宇宙人</span></figcaption></figure>
-          <p><strong>追加スキンは各100円（税込）・買い切り</strong><br>現在は販売準備中です。ゲームの「着替え・声」から4着とも無料で試着できます。</p>
-          <a href="/commerce/">販売条件・特定商取引法に基づく表記 →</a>
+          <p><strong>シークレットスキンは全4着。</strong><br>ひとり稽古と対戦を合わせて3・10・25・50戦で、1着ずつ解放されます。これまでに記録された試合も対象です。「着替え・声」でだるまを探してみてください。</p>
+          <p>どの衣装も無料です。支援の有無で、解放条件や試合の有利・不利は変わりません。</p>
         </div>
       </section>
       <section class="game-info" aria-labelledby="storage">
         <h2 id="storage">データについて</h2>
         <div>
           <p>「バズれ！」の投稿と成績はサーバーに保存されます。ゲストの記録はブラウザのCookieに結び付いています。Cookieを消す前にパスキーを登録してください。登録すると、認証用の公開鍵と識別子がサーバーに保存され、同じパスキーでログインできます。</p>
-          <p>「ちんちん侍 Online」の戦績と設定はこのブラウザに保存します。対戦時は名前・衣装・操作を同じ部屋のプレイヤーと共有します。公開する対戦統計は個人名を含まない集計値です。</p>
+          <p>「ちんちん侍 Online」の戦績と設定はこのブラウザに保存します。引き継ぎを設定すると、戦績や装備のバックアップをサーバーに保存します。対戦時は名前・衣装・操作を同じ部屋のプレイヤーと共有します。公開する対戦統計は個人名を含まない集計値です。</p>
           <p>戦績カードの画像は端末で作成します。カードへの名前の掲載と、SNSへの共有は自分で選べます。</p>
-          <p>販売開始後、カード情報はStripeの決済画面で入力します。購入した衣装を識別するためにゲーム側でCookieを使用します。</p>
+          <p>応援ボタンを押すと、外部サイトのOFUSEが開きます。ゲームの戦績や招待コードは送られません。</p>
           <a href="mailto:kajiyama@yamaxyama.com">ゲームについて問い合わせる ↗</a>
         </div>
       </section>
     </div>
   </main>
-  <footer class="game-foot"><a href="/">yama × yama.</a><nav aria-label="関連ページ"><a href="/games/">ゲーム一覧</a><a href="/commerce/">特定商取引法に基づく表記</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></footer>
+  <footer class="game-foot"><a href="/">yama × yama.</a><nav aria-label="関連ページ"><a href="/games/">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></footer>
 </body>
 </html>
