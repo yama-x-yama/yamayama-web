@@ -4,129 +4,233 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ゲーム一覧 | yama × yama.</title>
-<meta name="description" content="掛け声で勝負する「ちんちん侍 Online」、集合写真の主役を競う「写れ！」、修学旅行の夜に遊ぶ「枕投げ Online」、動画タイトル大喜利「バズれ！」、3Dサッカー「DIVISIÓN 4」。yama × yama. のブラウザゲームと遊び方を紹介します。">
+<meta name="description" content="yama × yama. のブラウザゲーム一覧。ひとりでも友達とでも、登録なしですぐ遊べます。マップやゲーム名、遊び方から探してみよう。">
 <link rel="canonical" href="https://yamaxyama.com/games/">
 <meta property="og:title" content="ゲーム一覧 | yama × yama.">
-<meta property="og:description" content="掛け声で勝負する「ちんちん侍 Online」、集合写真の主役を競う「写れ！」、修学旅行の夜に遊ぶ「枕投げ Online」、動画タイトル大喜利「バズれ！」、3Dサッカー「DIVISIÓN 4」。yama × yama. のブラウザゲームと遊び方を紹介します。">
+<meta property="og:description" content="yama × yama. のブラウザゲーム一覧。ひとりでも友達とでも、登録なしですぐ遊べます。マップやゲーム名、遊び方から探してみよう。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yamaxyama.com/games/">
-<meta property="og:image" content="https://yamaxyama.com/games/samurai.webp">
+<meta property="og:image" content="https://yamaxyama.com/games/map-landscape.webp">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/games/games.css?v=7">
+<link rel="stylesheet" href="/games/games.css?v=8">
+<link rel="stylesheet" href="/games/catalog.css?v=1">
+<meta name="theme-color" content="#0a0a0a">
+<script src="/games/catalog.js?v=1" defer></script>
 </head>
-<body class="yx game-page games-dark">
+<body class="yx game-page games-dark catalog">
+  <a class="yx-skiplink" href="#library">ゲーム一覧へ</a>
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="party" viewBox="0 0 16 16">
+      <path fill="#ffbd15" d="M7 0h2v2h1v3h5v3h-1v1h-1v1h-1v3h1v2h-3v-1H9v-1H7v1H6v1H3v-3h1v-2H3V9H2V8H1V5h5V2h1Z"/>
+      <path fill="#ffe45a" d="M7 1h2v2h1v3h4v2h-2v1h-1v3H9v-1H7v1H5V9H4V8H2V6h4V5h1Z"/>
+      <path fill="#161419" d="M6 6h1v4H6zm3 0h1v4H9z"/>
+    </symbol>
+    <symbol id="sports" viewBox="0 0 16 16">
+      <path fill="#eee" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2Z"/>
+      <path fill="#aaaec0" d="M14 6h1v5h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2h2v1h6v-1h2V9h2Z"/>
+      <path fill="#17171f" d="M7 5h2v1h2v3h-1v1H6V9H5V6h2ZM5 1h6v1h-1v1H6V2H5zM1 5h2v3H2v2H1zm12 0h2v5h-1V8h-1zM3 11h3v3H3zm7 0h3v3h-3z"/>
+    </symbol>
+    <symbol id="action" viewBox="0 0 16 16">
+      <path fill="#ff7c58" d="M8 0h6v1h-1v1h-1v1h-1v1h-1v1H9v1h5v1h-1v1h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H3v-2h1v-2h1v-2H1V9h1V8h1V7h1V6h1V5h1V4h1V2h1Z"/>
+      <path fill="#ffc448" d="M8 1h4v1h-1v1h-1v1H9v1H8v2h4v1h-2v1H8v1H7V9H3V8h1V7h1V6h1V5h1V3h1Z"/>
+    </symbol>
+    <symbol id="comedy" viewBox="0 0 16 16">
+      <path fill="#69dbca" d="M3 1h10v1h2v2h1v6h-1v1h-1v1H8v1H7v1H5v1H3v-3H2v-1H1v-1H0V4h1V2h2z"/>
+      <path fill="#bbfff0" d="M3 1h10v1h2v2h1v4h-1v1h-1v1H7v1H6v1H4v-2H2V9H1V8H0V4h1V2h2Z"/>
+      <path fill="#132130" d="M3 5h2v2H3zm4 0h2v2H7zm4 0h2v2h-2z"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z" fill="currentColor"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></symbol>
+  </svg>
   <header class="yx-nav">
-    <a class="yx-mark" href="/" aria-label="yama × yama. ホーム"><svg viewBox="0 0 590 228" width="46" height="18" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"></path><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"></path><path fill="#C8C8C8" d="M295 126L335 174L295 222L255 174Z"></path></svg></a>
-    <nav class="yx-links" aria-label="メイン"><a class="yx-link" href="/#apps">Apps</a><a class="yx-link" href="/games/">Games</a><a class="yx-link" href="/#contact">Contact</a></nav>
+    <a class="yx-mark" href="/" aria-label="yama × yama. ホーム">
+      <svg viewBox="0 0 590 228" width="46" height="18" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"></path><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"></path><path fill="#C8C8C8" d="M295 126L335 174L295 222L255 174Z"></path></svg>
+      yama × yama.
+    </a>
+    <nav class="yx-links" aria-label="メイン">
+      <a class="yx-link" href="/#apps">Apps</a>
+      <a class="yx-link" href="/games/" aria-current="page">Games</a>
+      <a class="yx-link" href="/#about">About</a>
+      <a class="yx-link" href="/#contact">Contact</a>
+    </nav>
   </header>
-  <main class="yx-apps">
-    <div class="yx-wrap">
-      <div class="yx-apps-head">
-        <h1 class="yx-h2" aria-label="ゲーム一覧">Our Games<sup>(05)</sup></h1>
-        <p class="yx-desc">登録なしで、ブラウザからすぐに遊べます。</p>
+  <main class="yx-wrap">
+    <section class="world" aria-labelledby="games-title">
+      <picture>
+        <source media="(max-width: 720px)" srcset="/games/map-portrait.webp" width="1254" height="1254">
+        <img src="/games/map-landscape.webp" width="2172" height="724" alt="雪山のふもとに、五重塔、遊園地、旅館、サッカー場が並ぶゲームマップ" fetchpriority="high">
+      </picture>
+      <div class="world-title">
+        <h1 id="games-title">Games.</h1>
+        <p id="map-hint" hidden>マップからジャンルを選ぼう。</p>
       </div>
-      <nav class="games-index" aria-label="ゲームを選ぶ">
-        <a href="#samurai"><span>01</span>ちんちん侍 Online <span aria-hidden="true">↓</span></a>
-        <a href="#utsure"><span>02</span>写れ！ <span aria-hidden="true">↓</span></a>
-        <a href="#makura"><span>03</span>枕投げ Online <span aria-hidden="true">↓</span></a>
-        <a href="#bazure"><span>04</span>バズれ！ <span aria-hidden="true">↓</span></a>
-        <a href="#division4"><span>05</span>DIVISIÓN 4 <span aria-hidden="true">↓</span></a>
-        <a class="letter-nav" href="#support"><span aria-hidden="true">♥</span>応援・フォロー <span aria-hidden="true">↓</span></a>
+      <nav class="map-pins" aria-label="ジャンルで絞り込む" hidden>
+        <button type="button" data-genre="party"><svg aria-hidden="true"><use href="#party"/></svg>パーティー</button>
+        <button type="button" data-genre="sports"><svg aria-hidden="true"><use href="#sports"/></svg>スポーツ</button>
+        <button type="button" data-genre="action"><svg aria-hidden="true"><use href="#action"/></svg>アクション</button>
+        <button type="button" data-genre="comedy"><svg aria-hidden="true"><use href="#comedy"/></svg>大喜利</button>
       </nav>
-      <article class="yx-card game-card" id="samurai">
-          <div class="yx-info">
-            <div class="yx-meta yx-label"><span>01</span><span>Party Game</span></div>
-            <div class="yx-body">
-              <h2 class="yx-name yx-jp">ちんちん侍 <span>Online</span></h2>
-              <p class="yx-desc yx-jp">「侍！」で刀を振るのは、指をさされた人だけ。「ちんちん侍！」なら、全員でシャキーン！<br>つられて動いたらライフをひとつ失います。最後まで立っていられるのは誰？</p>
-              <ul class="yx-chips"><li>3〜6人対戦</li><li>ひとり稽古</li><li>全衣装無料</li></ul>
-              <div class="yx-actions">
-                <a class="yx-cta" href="https://chinchin-samurai-online.pages.dev/">今すぐ遊ぶ <span aria-hidden="true">↗</span></a>
-                <a class="yx-site-link" href="#outfits">スキンを見る <span aria-hidden="true">↓</span></a>
-              </div>
-            </div>
-          </div>
-          <a class="game-shot" href="https://chinchin-samurai-online.pages.dev/" aria-label="ちんちん侍 Online をプレイ">
-            <img src="/games/samurai.webp" alt="桜の道場で指名する青い着物の侍と、桜小町、かっぱ" width="1200" height="940">
-            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg></span>
-          </a>
-        </article>
-      <article class="yx-card game-card" id="utsure">
-          <div class="yx-info">
-            <div class="yx-meta yx-label"><span>02</span><span>3D Party Game</span></div>
-            <div class="yx-body">
-              <h2 class="yx-name yx-jp">写れ！</h2>
-              <p class="yx-desc yx-jp">シャッター直前、笑顔でピースを決めたら、まさかの背負い投げ。<br>卒業式から新内閣の記念撮影まで、5つの会場で集合写真の主役を奪い合おう。</p>
-              <ul class="yx-chips"><li>1〜8人</li><li>オンライン対戦</li><li>無料</li></ul>
-              <div class="yx-actions">
-                <a class="yx-cta" href="https://utsure-photo.pages.dev/">今すぐ遊ぶ <span aria-hidden="true">↗</span></a>
-                <a class="yx-site-link" href="#utsure-how">遊び方を見る <span aria-hidden="true">↓</span></a>
-              </div>
-            </div>
-          </div>
-          <a class="game-shot" href="https://utsure-photo.pages.dev/" aria-label="写れ！をプレイ">
-            <img src="/games/utsure.jpg" alt="赤い階段でお辞儀する閣僚たちの横で、ひとりが逆さまに宙を舞う集合写真" width="1920" height="1080" loading="lazy">
-            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg></span>
-          </a>
-        </article>
-      <article class="yx-card game-card" id="makura" aria-labelledby="makura-title">
-          <div class="yx-info">
-            <div class="yx-meta yx-label"><span>03</span><span>3D Action</span></div>
-            <div class="yx-body">
-              <h2 class="yx-name yx-jp" id="makura-title">枕投げ <span>Online</span></h2>
-              <p class="yx-desc yx-jp">修学旅行の夜、消灯後の旅館で枕投げ。思いきり投げた枕が当たると、友達も座卓も吹っ飛びます。<br>騒ぐほど先生が近づいてきます。足音がしたら、空いた布団へダイブ！</p>
-              <ul class="yx-chips"><li>PCブラウザ</li><li>個人戦 2〜4人</li><li>チーム戦 最大8人</li><li>ひとりでも</li><li>1試合2分</li></ul>
-              <div class="yx-actions">
-                <a class="yx-cta" href="https://makura-online.bottled-cosmos.workers.dev/">今すぐ遊ぶ <span aria-hidden="true">↗</span></a>
-                <a class="yx-site-link" href="#makura-play">遊び方を見る <span aria-hidden="true">↓</span></a>
-              </div>
-            </div>
-          </div>
-          <a class="game-shot" href="https://makura-online.bottled-cosmos.workers.dev/" aria-label="枕投げ Online をプレイ">
-            <img src="/games/makura.webp" alt="月明かりの差し込む旅館の和室で、白い枕を投げ合うジャージ姿の生徒たち" width="1200" height="940" loading="lazy">
-            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg></span>
-          </a>
-        </article>
-      <article class="yx-card game-card" id="bazure" aria-labelledby="bazure-title">
-          <div class="yx-info">
-            <div class="yx-meta yx-label"><span>04</span><span>Title Game</span></div>
-            <div class="yx-body">
-              <h2 class="yx-name yx-jp" id="bazure-title">バズれ！</h2>
-              <p class="yx-desc yx-jp">記者会見に現れた柴犬。この動画に、どんなタイトルをつける？<br>投稿から1週間が、たったの9秒。めざせ100万再生！</p>
-              <ul class="yx-chips"><li>スマホ・PC</li><li>タイトル大喜利</li><li>お題650枚</li><li>全国ランキング</li></ul>
-              <div class="yx-actions">
-                <a class="yx-cta" href="https://bazure-game.bottled-cosmos.workers.dev/">今すぐ遊ぶ <span aria-hidden="true">↗</span></a>
-                <a class="yx-site-link" href="#bazure-how">遊び方を見る <span aria-hidden="true">↓</span></a>
-              </div>
-            </div>
-          </div>
-          <a class="game-shot" href="https://bazure-game.bottled-cosmos.workers.dev/" aria-label="バズれ！をプレイ">
-            <img src="/games/bazure.webp" alt="「バズれ！」のロゴと、スーツを着て緊急記者会見に臨む柴犬" width="1200" height="940" loading="lazy">
-            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg></span>
-          </a>
-        </article>
-      <article class="yx-card game-card" id="division4" aria-labelledby="division4-title">
-          <div class="yx-info">
-            <div class="yx-meta yx-label"><span>05</span><span>3D Football</span></div>
-            <div class="yx-body">
-              <h2 class="yx-name yx-jp" id="division4-title">DIVISIÓN 4<small>パラグアイ4部リーグ 2027</small></h2>
-              <p class="yx-desc yx-jp">赤土のピッチで、11対11の真剣勝負。<br>1点差を守り切った！ と思ったら、今度はチームバスまで逃げろ。</p>
-              <ul class="yx-chips"><li>スマホ横向き・PC</li><li>1〜2人</li><li>オンライン対戦</li><li>監督モード</li></ul>
-              <div class="yx-actions">
-                <a class="yx-cta" href="https://division4-2027.pages.dev/">今すぐ遊ぶ <span aria-hidden="true">↗</span></a>
-                <a class="yx-site-link" href="#division4-how">遊び方を見る <span aria-hidden="true">↓</span></a>
-              </div>
-            </div>
-          </div>
-          <a class="game-shot" href="https://division4-2027.pages.dev/" aria-label="DIVISIÓN 4 をプレイ">
-            <img src="/games/division4.webp" alt="赤土を蹴り上げ、相手のスライディングをかわす赤白のユニフォームの選手" width="1672" height="941" loading="lazy">
-            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg></span>
-          </a>
-        </article>
+    </section>
+
+    <section id="library" tabindex="-1" aria-labelledby="library-title">
+      <div class="library-bar">
+        <div class="library-heading">
+          <h2 id="library-title">ゲーム一覧</h2>
+          <span id="count" aria-live="polite" aria-atomic="true"></span>
+          <button type="button" id="unfilter" aria-label="ジャンルの絞り込みを解除" hidden><svg aria-hidden="true"><use href="#cross"/></svg></button>
+        </div>
+        <div class="tools" hidden>
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+            <input id="search" aria-label="ゲーム名・遊び方で検索" type="search" placeholder="ゲーム名・遊び方で検索" autocomplete="off">
+          </label>
+          <label class="sort">
+            <select id="sort" aria-label="並び順">
+              <option value="new">新着順</option>
+              <option value="old">古い順</option>
+              <option value="name">名前順</option>
+              <option value="recent">最近開いた順</option>
+            </select>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </label>
+          <button type="button" id="shuffle" aria-label="おまかせでゲームを選ぶ">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-14 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.01M16 8h.01M8 16h.01M16 16h.01M12 12h.01"/></g></svg>
+            おまかせ
+          </button>
+        </div>
+      </div>
+      <div id="results"></div>
+      <div class="empty" hidden>
+        <p>条件に合うゲームが見つかりません。</p>
+        <button type="button" id="reset">すべてのゲームを表示</button>
+      </div>
+      <template id="tile">
+        <a class="tile" aria-haspopup="dialog">
+          <div class="art"><span class="play-mark"><svg aria-hidden="true"><use href="#play"/></svg></span></div>
+          <div class="tile-meta"><span class="genre"></span></div>
+          <h3></h3>
+        </a>
+      </template>
+      <dialog id="game-dialog" aria-labelledby="detail-title">
+        <button type="button" id="close" autofocus aria-label="閉じる"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+        <header class="detail-head"></header>
+        <div class="detail-scroll"></div>
+        <div class="dialog-actions">
+          <button type="button" id="share">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 11H4v9h16v-9h-1"/></svg>
+            シェア
+          </button>
+        </div>
+        <p id="share-status" role="status"></p>
+        <input id="share-url" aria-label="シェア用リンク" readonly hidden>
+      </dialog>
+
+      <!-- 作品ごとに article を1つ追加。カード・詳細・検索はこの内容を共有する。 -->
+      <article class="entry" id="division4" data-genre="sports" data-reading="でぃびじょんふぉー" data-keywords="サッカー さっかー フットボール football division4 リーグ パラグアイ PK 1人 ひとり 2人 ふたり 対戦">
+        <time datetime="2026-12-22">2026.12.22</time>
+        <h2>DIVISIÓN 4<small>パラグアイ4部リーグ 2027</small></h2>
+        <img src="/games/division4.webp" alt="赤土を蹴り上げ、相手のスライディングをかわす赤白のユニフォームの選手" width="1672" height="941" loading="lazy">
+        <p>赤土のピッチで、11対11の真剣勝負。<br>1点差を守り切った！ と思ったら、今度はチームバスまで逃げろ。</p>
+        <ul class="yx-chips"><li>スマホ横向き・PC</li><li>1〜2人</li><li>オンライン対戦</li><li>監督モード</li></ul>
+        <a class="launch" href="https://division4-2027.pages.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
+        <details>
+          <summary id="division4-how">遊び方</summary>
+          <a href="https://division4-2027.pages.dev/#lastminute">後半87分30秒から遊ぶ <span aria-hidden="true">↗</span></a>
+          <p><strong>アウェーで1点リード。残りわずか。</strong> ボールをキープして時間を使う？ それとも、もう1点を狙う？ ここから始めると、戦績を気にせず試合の終盤とその後を体験できます。</p>
+          <figure><img src="/games/division4-play.webp" alt="後半88分、1点をリードする青いチームが中盤でボールをキープするスマホの操作画面" width="1240" height="660" loading="lazy"></figure>
+          <p><strong>まずはパスをつなごう。</strong> スマホは横向きで、左のパッドで移動、右のボタンでパスやシュート。PCはWASDか矢印キーで移動、Jでパス、Kでシュート。長く押すほど強いシュートになります。</p>
+          <p><strong>審判はどこを見ている？</strong> 相手と接触した直後に「マリーシア」（PCはE）で、両手を上げて無実をアピール。ボールを持っているときは自分から倒れることも。演技を見抜かれるとカードが出ることもあります。</p>
+          <figure><img src="/games/division4-whistle.webp" alt="試合終了直後、尻もちをついた相手の前で両手を広げる選手と、仲裁に入る味方" width="1152" height="648" loading="lazy"></figure>
+          <p><strong>試合終了。バスまで逃げろ！</strong> 乱闘を抜けたら、30秒以内に「SALIDA」の看板を通って場外へ。倒れた味方は「救助」（J）で起こせます。道に迷ったら「誘導」（I）を押そう。</p>
+          <p>最初から遊ぶなら「クイックマッチ」。友達とは「オンライン対戦」で6文字のルームコードを共有して対戦できます。「監督モード」では戦術と選手交代を指示して、架空のパラグアイ4部リーグで優勝を目指します。</p>
+        </details>
+      </article>
+
+      <article class="entry" id="bazure" data-genre="comedy" data-reading="ばずれ" data-keywords="おおぎり どうが 再生数 ランキング 動画 タイトル ひとり 1人">
+        <time datetime="2026-12-20">2026.12.20</time>
+        <h2>バズれ！</h2>
+        <img src="/games/bazure.webp" alt="「バズれ！」のロゴと、スーツを着て緊急記者会見に臨む柴犬" width="1200" height="940" loading="lazy">
+        <p>記者会見に現れた柴犬。この動画に、どんなタイトルをつける？<br>投稿から1週間が、たったの9秒。めざせ100万再生！</p>
+        <ul class="yx-chips"><li>スマホ・PC</li><li>タイトル大喜利</li><li>お題650枚</li><li>全国ランキング</li></ul>
+        <a class="launch" href="https://bazure-game.bottled-cosmos.workers.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
+        <details>
+          <summary id="bazure-how">遊び方</summary>
+          <a href="https://bazure-game.bottled-cosmos.workers.dev/?guide=1">猫のお寿司屋さんで遊び方を試す <span aria-hidden="true">↗</span></a>
+          <p><strong>① サムネを見る。</strong> 自分ならどんな動画を想像する？ まずは練習で2つのタイトルを比べてみよう。</p>
+          <figure><img src="/games/bazure-play.webp" alt="お題のサムネと動画タイトルの入力欄が並ぶフリープレイ画面" width="1366" height="857" loading="lazy"></figure>
+          <p><strong>② タイトルをつける。</strong> 本番では80文字以内で自由に書いて「動画を投稿する」をタップ。</p>
+          <p><strong>③ 9秒で1週間を見届ける。</strong> 朝夕の通勤中に二度バズる？ 炎上から大逆転？ イベントは128種類、伸び方は46パターン。右上のスピーカーでBGMと効果音を設定できます。</p>
+          <p>結果は「拡散の記録」から見返したり、画像にしてXでシェアしたりできます。</p>
+          <p><strong>「今日のお題」は1日3回まで。</strong> 毎日0時（日本時間）に全員共通のサムネイルが登場。自分のタイトルをひとつ投稿すると、ほかの人の回答が見られます。視聴者モードでは気になる動画に投票できます。</p>
+          <p>投稿したタイトル、チャンネル名と記録はゲーム内で公開されます。個人情報は入力しないでください。自分の動画は「マイチャンネル」から削除できます。</p>
+          <p><strong>続きはスマホでも。</strong> 「マイチャンネル」でパスキーを登録すると、別の端末でも同じ記録で遊べます。「ホーム画面に追加」でアイコンからすぐに起動できます。</p>
+        </details>
+      </article>
+
+      <article class="entry" id="makura" data-genre="action" data-reading="まくらなげ おんらいん" data-keywords="枕なげ まくら投げ 旅館 修学旅行 友達 対戦 チーム 1人 ひとり 2人 3人 4人 6人 8人">
+        <time datetime="2026-12-19">2026.12.19</time>
+        <h2>枕投げ Online</h2>
+        <img src="/games/makura.webp" alt="月明かりの差し込む旅館の和室で、白い枕を投げ合うジャージ姿の生徒たち" width="1200" height="940" loading="lazy">
+        <p>修学旅行の夜、消灯後の旅館で枕投げ。思いきり投げた枕が当たると、友達も座卓も吹っ飛びます。<br>騒ぐほど先生が近づいてきます。足音がしたら、空いた布団へダイブ！</p>
+        <ul class="yx-chips"><li>スマホ横向き・PC</li><li>個人戦 2〜4人</li><li>チーム戦 最大8人</li><li>ひとりでも</li><li>1試合2分</li></ul>
+        <a class="launch" href="https://makura-online.bottled-cosmos.workers.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
+        <details id="makura-play">
+          <summary id="makura-how">遊び方</summary>
+          <p>スマホは横向きで、PCはキーボードとマウスで遊びます。「友達と遊ぶ」で部屋を作り、招待リンクを送りましょう。個人戦は2〜4人。二部屋のチーム戦は2対2、3対3、4対4から選べます。2人集まれば開始でき、チーム戦の空き枠にはCPUが入ります。「ひとりで遊ぶ」でも全形式を選べます。</p>
+          <figure><img src="/games/makura-play.webp?v=2" alt="残り30秒の大枕合戦。巨大な枕が和室を飛び交い、4人の生徒が逃げ回っている" width="1366" height="768" loading="lazy"></figure>
+          <p><strong>「開始！」の合図から2分間の勝負。</strong> 枕を当てると1点。スマホは左スティックで移動し、「拾う」で枕を手に取り、「投げる」を押したまま狙いをつけて離します。</p>
+          <p>PCはWASDキーで移動し、Eキーで近くの枕を拾います。マウスで狙い、左ボタンを長押しして離すと遠くまで投げられます。すぐそばの相手には右クリックでひと振り。</p>
+          <p><strong>騒ぐほど先生が近づきます。</strong> 静かにしてやり過ごすか、走って空いた布団へFキーで飛び込むか。畳でも寝たふりはできますが、見つかりやすくなります。先生は6人。見つかると1〜5点減点です。消音時は足音が画面に表示されます。</p><p>Rでガード、素手ならタイミングよくキャッチ。Qで相手を掴んだり、掛け布団を剥がして盾にしたりできます。Gを押しながら移動すると布団を引っ張れます。チーム戦では中央の襖をXで開閉。先生が来るのは騒がしい方の部屋です。</p>
+          <p><strong>残り30秒は「大枕合戦」！</strong> 手に持った枕も、畳に転がった枕も一斉に巨大化。ここからはひと振りでも、遠投でも、命中すれば2点。「そこまで！」の合図で得点が確定。チーム戦は合計点で競います。</p>
+        </details>
+      </article>
+
+      <article class="entry" id="utsure" data-genre="party" data-reading="うつれ" data-keywords="集合写真 カメラ さつえい 1人 ひとり 2人 3人 4人 5人 6人 7人 8人">
+        <time datetime="2026-12-19">2026.12.19</time>
+        <h2>写れ！</h2>
+        <img src="/games/utsure.jpg" alt="赤い階段でお辞儀する閣僚たちの横で、ひとりが逆さまに宙を舞う集合写真" width="1920" height="1080" loading="lazy">
+        <p>シャッター直前、笑顔でピースを決めたら、まさかの背負い投げ。<br>卒業式から新内閣の記念撮影まで、5つの会場で集合写真の主役を奪い合おう。</p>
+        <ul class="yx-chips"><li>1〜8人</li><li>オンライン対戦</li><li>無料</li></ul>
+        <a class="launch" href="https://utsure-photo.pages.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
+        <details>
+          <summary id="utsure-how">遊び方</summary>
+          <p>初めての人は、校庭で移動やジャンプ、相手の押し方を練習して記念の一枚を撮ろう。タイトルの「操作練習」から何度でも試せます。</p>
+          <p>誰よりも目立って写った人が勝ち。顔がよく見える場所を探して、動くカメラに目線を合わせよう。ポーズも表情も自由です。</p>
+          <p>1会場で最長15秒。最後の3秒のどこかで撮る「一発勝負」と、序盤・中盤・終盤の合計点で競う「3枚連写」があります。好きな写真はその場で保存できます。</p>
+          <p>卒業式と結婚式は最大6人。新内閣発足と親戚の集まりは最大8人。4人で競う五輪の表彰台では、テレビカメラマンも選手を押しのけて1位の台を狙えます。</p>
+          <p>友達と遊ぶときは「ルームを作る」から招待URLを送り、集まったら「みんなでスタート」。空いた席にはCPUが入ります。主催者は対戦中、ゲーム画面を開いたままにしてください。</p>
+          <p>スマホは横向きで。ホーム画面に追加してアイコンから開くと、アドレスバーのない広い画面で遊べます。</p>
+        </details>
+      </article>
+
+      <article class="entry" id="samurai" data-genre="party" data-reading="ちんちんざむらい おんらいん" data-keywords="チンチン侍 ちんちんさむらい さむらい 反射神経 ジェスチャー スマホ PC 1人 ひとり 3人 4人 5人 6人">
+        <time datetime="2026-12-17">2026.12.17</time>
+        <h2>ちんちん侍 Online</h2>
+        <img src="/games/samurai.webp" alt="桜の道場で指名する青い着物の侍と、桜小町、かっぱ" width="1200" height="940" loading="lazy">
+        <p>「侍！」で刀を振るのは、指をさされた人だけ。「ちんちん侍！」なら、全員でシャキーン！<br>つられて動いたらライフをひとつ失います。最後まで立っていられるのは誰？</p>
+        <ul class="yx-chips"><li>3〜6人対戦</li><li>ひとり稽古</li><li>全衣装無料</li></ul>
+        <a class="launch" href="https://chinchin-samurai-online.pages.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
+        <details>
+          <summary id="how">遊び方</summary>
+          <p>友達と遊ぶなら「友達と対戦」から部屋をつくり、招待リンクか6桁の部屋番号を送ります。空いた席にはCPUが入ります。</p>
+          <p>自分の番では左の円で相手を指名し、右の語句をタップするか、つなげて発声します。指名されたら「おちんちん」で両指を広げ、「侍」で斜め上にひと振り。「ちんちん」なら次は自分が指名する番です。</p>
+          <p>ライフは3つ。試合が進むと、制限時間は2.8秒から最短0.7秒まで縮まります。</p>
+        </details>
+        <details id="outfits">
+          <summary id="costumes">着替えと声</summary>
+          <p>最初から12着のスキンと8種類の掛け声を選べます。飲み会大学生、終電部長、歩く寿司、宇宙人もそのまま対戦に出られます。着替えても強さは変わりません。</p>
+          <figure><img src="/games/wardrobe.webp" alt="左から飲み会大学生、終電部長、歩く寿司、宇宙人" width="1480" height="804" loading="lazy">
+          <figcaption><span>飲み会大学生</span><span>終電部長</span><span>歩く寿司</span><span>宇宙人</span></figcaption></figure>
+          <p><strong>シークレットスキンは全4着。</strong><br>ひとり稽古と対戦を合わせて3・10・25・50戦で、1着ずつ解放されます。これまでに記録された試合も対象です。「着替え・声」でだるまを探してみてください。</p>
+          <p>どの衣装も無料です。支援の有無で、解放条件や試合の有利・不利は変わりません。</p>
+        </details>
+      </article>
+    </section>
+
       <section id="support" class="creator-band" aria-labelledby="creator-title">
         <div>
           <h2 id="creator-title">遊んでくれて、ありがとう。</h2>
@@ -138,89 +242,17 @@
           <small>応援・フォローは任意です。<br>それぞれ外部サイトが開きます。</small>
         </div>
       </section>
-      <section class="game-info" aria-labelledby="division4-how">
-        <h2 id="division4-how"><small>DIVISIÓN 4</small>遊び方</h2>
-        <div class="yx-jp">
-          <a href="https://division4-2027.pages.dev/#lastminute">後半87分30秒から遊ぶ <span aria-hidden="true">↗</span></a>
-          <p><strong>アウェーで1点リード。残りわずか。</strong> ボールをキープして時間を使う？ それとも、もう1点を狙う？ ここから始めると、戦績を気にせず試合の終盤とその後を体験できます。</p>
-          <figure><img src="/games/division4-play.webp" alt="後半88分、1点をリードする青いチームが中盤でボールをキープするスマホの操作画面" width="1240" height="660" loading="lazy"></figure>
-          <p><strong>まずはパスをつなごう。</strong> スマホは横向きで、左のパッドで移動、右のボタンでパスやシュート。PCはWASDか矢印キーで移動、Jでパス、Kでシュート。長く押すほど強いシュートになります。</p>
-          <p><strong>審判はどこを見ている？</strong> 相手と接触した直後に「マリーシア」（PCはE）で、両手を上げて無実をアピール。ボールを持っているときは自分から倒れることも。演技を見抜かれるとカードが出ることもあります。</p>
-          <figure><img src="/games/division4-whistle.webp" alt="試合終了直後、尻もちをついた相手の前で両手を広げる選手と、仲裁に入る味方" width="1152" height="648" loading="lazy"></figure>
-          <p><strong>試合終了。バスまで逃げろ！</strong> 乱闘を抜けたら、30秒以内に「SALIDA」の看板を通って場外へ。倒れた味方は「救助」（J）で起こせます。道に迷ったら「誘導」（I）を押そう。</p>
-          <p>最初から遊ぶなら「クイックマッチ」。友達とは「オンライン対戦」で6文字のルームコードを共有して対戦できます。「監督モード」では戦術と選手交代を指示して、架空のパラグアイ4部リーグで優勝を目指します。</p>
-          <a href="https://division4-2027.pages.dev/">「DIVISIÓN 4」を遊ぶ <span aria-hidden="true">↗</span></a>
-        </div>
-      </section>
-      <section class="game-info" aria-labelledby="bazure-how">
-        <h2 id="bazure-how"><small>バズれ！</small>遊び方</h2>
-        <div class="yx-jp">
-          <a href="https://bazure-game.bottled-cosmos.workers.dev/?guide=1">猫のお寿司屋さんで遊び方を試す <span aria-hidden="true">↗</span></a>
-          <p><strong>① サムネを見る。</strong> 自分ならどんな動画を想像する？ まずは練習で2つのタイトルを比べてみよう。</p>
-          <figure><img src="/games/bazure-play.webp" alt="お題のサムネと動画タイトルの入力欄が並ぶフリープレイ画面" width="1366" height="857" loading="lazy"></figure>
-          <p><strong>② タイトルをつける。</strong> 本番では80文字以内で自由に書いて「動画を投稿する」をタップ。</p>
-          <p><strong>③ 9秒で1週間を見届ける。</strong> 朝夕の通勤中に二度バズる？ 炎上から大逆転？ イベントは128種類、伸び方は46パターン。右上のスピーカーでBGMと効果音を設定できます。</p>
-          <p>結果は「拡散の記録」から見返したり、画像にしてXでシェアしたりできます。</p>
-          <p><strong>「今日のお題」は1日3回まで。</strong> 毎日0時（日本時間）に全員共通のサムネイルが登場。自分のタイトルをひとつ投稿すると、ほかの人の回答が見られます。視聴者モードでは気になる動画に投票できます。</p>
-          <p>投稿したタイトル、チャンネル名と記録はゲーム内で公開されます。個人情報は入力しないでください。自分の動画は「マイチャンネル」から削除できます。</p>
-          <p><strong>続きはスマホでも。</strong> 「マイチャンネル」でパスキーを登録すると、別の端末でも同じ記録で遊べます。「ホーム画面に追加」でアイコンからすぐに起動できます。</p>
-          <a href="https://bazure-game.bottled-cosmos.workers.dev/">「バズれ！」を遊ぶ <span aria-hidden="true">↗</span></a>
-        </div>
-      </section>
-      <section class="game-info" id="makura-play" aria-labelledby="makura-how">
-        <h2 id="makura-how"><small>枕投げ Online</small>遊び方</h2>
-        <div class="yx-jp">
-          <p>PCのキーボードとマウスで遊びます。「友達と遊ぶ」で部屋を作り、招待リンクを送りましょう。個人戦は2〜4人。二部屋のチーム戦は2対2、3対3、4対4から選べます。2人集まれば開始でき、チーム戦の空き枠にはCPUが入ります。「ひとりで遊ぶ」でも全形式を選べます。</p>
-          <figure><img src="/games/makura-play.webp?v=2" alt="残り30秒の大枕合戦。巨大な枕が和室を飛び交い、4人の生徒が逃げ回っている" width="1366" height="768" loading="lazy"></figure>
-          <p><strong>「開始！」の合図から2分間の勝負。</strong> 枕を当てると1点。 WASDキーで移動し、Eキーで近くの枕を拾います。マウスで狙い、左ボタンを長押しして離すと遠くまで投げられます。すぐそばの相手には右クリックでひと振り。</p>
-          <p><strong>騒ぐほど先生が近づきます。</strong> 静かにしてやり過ごすか、走って空いた布団へFキーで飛び込むか。畳でも寝たふりはできますが、見つかりやすくなります。先生は6人。見つかると1〜5点減点です。消音時は足音が画面に表示されます。</p><p>Rでガード、素手ならタイミングよくキャッチ。Qで相手を掴んだり、掛け布団を剥がして盾にしたりできます。Gを押しながら移動すると布団を引っ張れます。チーム戦では中央の襖をXで開閉。先生が来るのは騒がしい方の部屋です。</p>
-          <p><strong>残り30秒は「大枕合戦」！</strong> 手に持った枕も、畳に転がった枕も一斉に巨大化。ここからはひと振りでも、遠投でも、命中すれば2点。「そこまで！」の合図で得点が確定。チーム戦は合計点で競います。</p>
-          <a href="https://makura-online.bottled-cosmos.workers.dev/">枕投げ Online で遊ぶ <span aria-hidden="true">↗</span></a>
-        </div>
-      </section>
-      <section class="game-info" aria-labelledby="utsure-how">
-        <h2 id="utsure-how"><small>写れ！</small>遊び方</h2>
-        <div class="yx-jp">
-          <p>初めての人は、校庭で移動やジャンプ、相手の押し方を練習して記念の一枚を撮ろう。タイトルの「操作練習」から何度でも試せます。</p>
-          <p>誰よりも目立って写った人が勝ち。顔がよく見える場所を探して、動くカメラに目線を合わせよう。ポーズも表情も自由です。</p>
-          <p>1会場で最長15秒。最後の3秒のどこかで撮る「一発勝負」と、序盤・中盤・終盤の合計点で競う「3枚連写」があります。好きな写真はその場で保存できます。</p>
-          <p>卒業式と結婚式は最大6人。新内閣発足と親戚の集まりは最大8人。4人で競う五輪の表彰台では、テレビカメラマンも選手を押しのけて1位の台を狙えます。</p>
-          <p>友達と遊ぶときは「ルームを作る」から招待URLを送り、集まったら「みんなでスタート」。空いた席にはCPUが入ります。主催者は対戦中、ゲーム画面を開いたままにしてください。</p>
-          <p>スマホは横向きで。ホーム画面に追加してアイコンから開くと、アドレスバーのない広い画面で遊べます。</p>
-          <a href="https://utsure-photo.pages.dev/">「写れ！」を遊ぶ <span aria-hidden="true">↗</span></a>
-        </div>
-      </section>
-      <section class="game-info" aria-labelledby="how">
-        <h2 id="how"><small>ちんちん侍 Online</small>遊び方</h2>
-        <div>
-          <p>友達と遊ぶなら「友達と対戦」から部屋をつくり、招待リンクか6桁の部屋番号を送ります。空いた席にはCPUが入ります。</p>
-          <p>自分の番では左の円で相手を指名し、右の語句をタップするか、つなげて発声します。指名されたら「おちんちん」で両指を広げ、「侍」で斜め上にひと振り。「ちんちん」なら次は自分が指名する番です。</p>
-          <p>ライフは3つ。試合が進むと、制限時間は2.8秒から最短0.7秒まで縮まります。</p>
-        </div>
-      </section>
-      <section id="outfits" class="game-info" aria-labelledby="costumes">
-        <h2 id="costumes">着替えと声</h2>
-        <div>
-          <p>最初から12着のスキンと8種類の掛け声を選べます。飲み会大学生、終電部長、歩く寿司、宇宙人もそのまま対戦に出られます。着替えても強さは変わりません。</p>
-          <figure><img src="/games/wardrobe.webp" alt="左から飲み会大学生、終電部長、歩く寿司、宇宙人" width="1480" height="804" loading="lazy">
-          <figcaption><span>飲み会大学生</span><span>終電部長</span><span>歩く寿司</span><span>宇宙人</span></figcaption></figure>
-          <p><strong>シークレットスキンは全4着。</strong><br>ひとり稽古と対戦を合わせて3・10・25・50戦で、1着ずつ解放されます。これまでに記録された試合も対象です。「着替え・声」でだるまを探してみてください。</p>
-          <p>どの衣装も無料です。支援の有無で、解放条件や試合の有利・不利は変わりません。</p>
-        </div>
-      </section>
-      <section class="game-info" aria-labelledby="storage">
-        <h2 id="storage">データについて</h2>
-        <div>
-          <p>「DIVISIÓN 4」の戦績や設定はブラウザに保存します。「データ連携」でパスキーを登録すると、戦績や監督モードの進行状況、操作ボタンの配置などをサーバーに保存し、別の端末でも引き継げます。試合のリプレイは端末に残ります。</p>
+      <details class="storage">
+        <summary id="storage">データについて</summary>
+        <p>この一覧からゲームを開いた日時を、「最近開いた順」の並び替えのためにこのブラウザに保存します。</p>
+        <p>「DIVISIÓN 4」の戦績や設定はブラウザに保存します。「データ連携」でパスキーを登録すると、戦績や監督モードの進行状況、操作ボタンの配置などをサーバーに保存し、別の端末でも引き継げます。試合のリプレイは端末に残ります。</p>
           <p>「バズれ！」の投稿と成績はサーバーに保存されます。ゲストの記録はブラウザのCookieに結び付いています。Cookieを消す前にパスキーを登録してください。登録すると、認証用の公開鍵と識別子がサーバーに保存され、同じパスキーでログインできます。</p>
           <p>「ちんちん侍 Online」の戦績と設定はこのブラウザに保存します。引き継ぎを設定すると、戦績や装備のバックアップをサーバーに保存します。対戦時は名前・衣装・操作を同じ部屋のプレイヤーと共有します。公開する対戦統計は個人名を含まない集計値です。</p>
           <p>戦績カードの画像は端末で作成します。カードへの名前の掲載と、SNSへの共有は自分で選べます。</p>
           <p>開発の応援はOFUSE、フォローはBuy Me a Coffeeで受け付けています。リンクを開いてもゲームの戦績や招待コードは送られません。</p>
           <a href="mailto:kajiyama@yamaxyama.com">ゲームについて問い合わせる ↗</a>
-        </div>
-      </section>
-    </div>
+      </details>
   </main>
-  <footer class="game-foot"><a href="/">yama × yama.</a><nav aria-label="関連ページ"><a href="/games/">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></footer>
+  <footer class="game-foot"><a href="/">yama × yama.</a><nav aria-label="関連ページ"><a href="#library">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></footer>
 </body>
 </html>

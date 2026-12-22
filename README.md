@@ -23,6 +23,14 @@ Gaelic Boardのページ（紹介・サポート・プライバシーポリシ�
 Floorball Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/floorball-board/` にあり、Gaelic Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/floorballboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Aussie Rules Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/aussie-rules-board/` にあり、Floorball Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/aussierulesboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 
+## ゲーム一覧に作品を追加する
+
+1. `site/games/` に作品画像を置き、`site/games/index.html` の `#library` 内にある `<article class="entry">` を1つ複製します。新しい作品を上に置くと、同日の作品がその順で並びます。
+2. `id` は他と重複しない英数字の名前にします。公開後は `/games/#その名前` が共有リンクになるので変更しません。遊び方の `summary` などにも固有のIDを付けます。
+3. `data-genre` は `party`（パーティー）、`sports`（スポーツ）、`action`（アクション）、`comedy`（大喜利）のいずれかです。`data-reading` に読み仮名、`data-keywords` に別名や検索語を記入します。
+4. 一覧への追加日を `time` の属性と表示に入れ、作品名、画像、紹介文、人数や対応端末、プレイ先、遊び方を更新します。画像は中央を横長に切り取っても主役が収まるものを使います。
+5. 一覧の件数、絞り込み、検索、詳細、シェアはこの作品情報を使います。公開前にスマホ幅でマップと一覧から作品を開き、プレイ先と共有リンクを確認します。トップページでも紹介する場合は `site/index.html` 内の Our Games とフッターも更新します。
+
 ## 初回のGitHub Pages設定
 
 1. GitHubで公開用の **Public** リポジトリ `yamayama-web` を作成します。Organizationを新しく作る場合はFreeプランで構いません。
