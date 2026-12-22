@@ -15,30 +15,31 @@
 .catalog .yx-skiplink { color:#0a0a0a }
 
 /* Map positions are relative to each illustration, not the viewport. */
-.world { position:relative; isolation:isolate; border-radius:clamp(20px,2.1vw,36px); overflow:hidden; background:#83e5fb; color:#090b0b; container-type:inline-size }
+.world { position:relative; isolation:isolate; border-radius:clamp(20px,2.1vw,36px); overflow:hidden; background:#0b0f15; color:#fff; container-type:inline-size }
+.world::after { content:""; position:absolute; inset:0; border:1px solid #ffffff21; border-radius:inherit; pointer-events:none }
 .world img { width:100%; display:block; height:auto; aspect-ratio:3 }
 .world-title { position:absolute; top:9%; left:4.3% }
 .world-title h1 { margin:0; font-size:9.8cqw; line-height:.94; letter-spacing:-.05em; font-weight:600 }
-.world-title p { margin:.82em 0 0 .25em; line-height:1.4; font-weight:700; font-size:clamp(13px,1.28cqw,22px); letter-spacing:.04em }
+.world-title p { margin:.82em 0 0 .25em; color:#d9dce1; line-height:1.4; font-weight:500; font-size:clamp(13px,1.28cqw,22px); letter-spacing:.04em }
 .map-pins button {
   position:absolute; left:var(--x); top:var(--y); transform:translate(-50%,-100%); isolation:isolate;
-  white-space:nowrap; background:#0d0d0d; color:white; border:2px solid white; border-radius:50px;
+  --rim:#c4c9d2; white-space:nowrap; background:#0b0e13; color:white; border:1px solid var(--rim); border-radius:50px;
   font-size:clamp(12px,1.14cqw,19px); padding:.64em 1.12em .65em .98em; line-height:1.25;
-  filter:drop-shadow(0 3px 0 #1119) drop-shadow(0 3px 6px #07111c30);
+  filter:drop-shadow(0 3px 5px #0009);
   transition:transform .3s var(--ease), background .2s;
 }
 .map-pins button::before, .map-pins button::after {
   content:""; position:absolute; left:50%; top:100%; width:1.26em; height:.76em; transform:translate(-50%,0);
-  background:white; clip-path:polygon(0 0,100% 0,50% 100%);
+  background:var(--rim); clip-path:polygon(0 0,100% 0,50% 100%);
 }
-.map-pins button::after { margin-top:-2px; width:1.1em; height:.68em; background:inherit }
-.map-pins button svg, .genre svg { shape-rendering:crispEdges; width:1.28em; height:1.28em }
+.map-pins button::after { margin-top:-1px; width:1.14em; height:.7em; background:inherit }
+.map-pins button svg, .genre svg { shape-rendering:crispEdges; width:1.28em; height:1.28em; filter:saturate(.48) }
 .map-pins button[data-genre=party] { --x:43.5%; --y:46% }
 .map-pins button[data-genre=sports] { --x:88.5%; --y:43% }
 .map-pins button[data-genre=action] { --x:13%; --y:61% }
 .map-pins button[data-genre=comedy] { --x:69%; --y:57% }
-.map-pins button[aria-pressed=true] { color:black; background:#fff; border-color:#fff }
-.map-pins button:focus-visible { outline:3px solid #101010; border-radius:50px }
+.map-pins button[aria-pressed=true] { --rim:#fff; color:black; background:#fff }
+.map-pins button:focus-visible { outline:3px solid #fff; border-radius:50px }
 .map-pins button:active { transform:translate(-50%,calc(-100% + 2px)) scale(.96) }
 
 /* Library and controls */
@@ -171,7 +172,7 @@ html:has(#game-dialog[open]) { overflow:hidden }
   .world img { aspect-ratio:1 }
   .world-title { top:5%; left:5.6% }
   .world-title h1 { font-size:16.4cqw }
-  .world-title p { font-size:clamp(12px,3.46cqw,19px); margin:.68em 0 0 .15em; letter-spacing:.015em }
+  .world-title p { font-size:clamp(12px,3.46cqw,19px); margin:.68em 0 0 .15em; letter-spacing:.015em; text-shadow:0 1px 3px #05080e }
   .map-pins button { font-size:clamp(12px,3.4cqw,18px); padding:.6em .96em; gap:.48em; min-height:36px }
   .map-pins button::before { height:.66em }
   .map-pins button[data-genre=party] { --x:25%; --y:43% }
