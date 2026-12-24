@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>おじゃまします｜一軒家に忍び込む3Dステルスゲーム</title>
+<meta name="description" content="ふつうの一軒家に忍び込んで、見つからずに帰ってくる一人称3Dステルスゲーム。足音の方向を聞き分け、開いている入口を探し、お宝を持って道路まで戻れば成功。無料、ブラウザだけで遊べます。">
+<link rel="canonical" href="https://yamaxyama.com/ojamashimasu/">
+<meta name="theme-color" content="#11131c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YAMAxYAMA">
+<meta property="og:title" content="おじゃまします｜一軒家に忍び込む3Dステルスゲーム">
+<meta property="og:description" content="ふつうの一軒家に忍び込んで、見つからずに帰ってこよう。毎日ちがう「今日の家」で金額を競えます。">
+<meta property="og:url" content="https://yamaxyama.com/ojamashimasu/">
+<meta property="og:image" content="https://yamaxyama.com/ojamashimasu/images/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ゲーム「おじゃまします」の画面。日本の一軒家と、忍び込む人の視点">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="おじゃまします｜一軒家に忍び込む3Dステルスゲーム">
+<meta name="twitter:description" content="ふつうの一軒家に忍び込んで、見つからずに帰ってこよう。毎日ちがう「今日の家」で金額を競えます。">
+<meta name="twitter:image" content="https://yamaxyama.com/ojamashimasu/images/ogp.jpg">
+<link rel="icon" href="./images/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="./images/icon.png">
+<meta name="claude:search" content="日本の一軒家に忍び込む一人称の3Dステルスゲーム。住人の足音の方向を聞き分け、鍵の開いた入口を探し、お宝を持って逃げた金額をXで共有する。泥棒ゲーム、空き巣ゲーム、かくれんぼ型ステルス。">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#11131c;color:#f4efe2;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  [hidden]{display:none!important}
+  button{font:inherit;cursor:pointer;touch-action:none}
+  #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<style>
+  .screen{position:fixed;inset:0;overflow:auto;display:flex;z-index:20;padding:20px 16px;background:radial-gradient(ellipse at 50% 20%,#2b3358,#0f111b 75%)}
+  .sheet{margin:auto;width:100%;max-width:560px;text-align:center}
+  h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(34px,9vw,54px);letter-spacing:.08em;color:#ffe9b0}
+  .lead{margin:6px 0 18px;line-height:1.8;font-size:15px}
+  .how{text-align:left;background:rgba(255,255,255,.07);border-radius:12px;padding:14px 18px;font-size:13.5px;line-height:1.9;margin-bottom:18px}
+  .how b{color:#ffe08a}
+  .big{display:block;width:100%;border:0;border-radius:12px;padding:15px;margin-top:10px;font-size:17px;font-weight:700;background:#ffd35a;color:#2a1f05;text-decoration:none;text-align:center;line-height:1.4}
+  .big small{display:block;font-weight:400;font-size:12px}
+  .big.sub{background:#39405e;color:#f4efe2}
+  .note{margin-top:14px;font-size:11.5px;opacity:.65}
+</style>
+<div id="title" class="screen">
+  <div class="sheet">
+    <h1>おじゃまします</h1>
+    <p class="lead">ふつうの一軒家に忍び込んで、<br>見つからずに帰ってこよう。</p>
+    <div class="how">
+      <b>入口を探す</b>：鍵の閉め忘れ、小窓、ベランダ、合鍵……毎回ちがう<br>
+      <b>戸は長押しでそっと</b>開く。ちょん押しは速いけど音が出る<br>
+      <b>画面の輪</b>が足音や声の方向。砂利・鳴る床・散らかった物に注意<br>
+      <b>姿を見られるか、隠れ場所を開けられたら通報</b>されて終わり<br>
+      <b>寄り道も自由</b>：ピンポンダッシュ、プリン、こたつ、段ボール……称号がつく<br>
+      <b>道路まで戻って</b>「帰る」を選べば成功
+    </div>
+    <p id="loading">読み込み中……</p>
+    <div id="buttons" hidden>
+      <button class="big" id="start-daily">今日の家に挑戦<small>全員同じ家。金額を競える</small></button>
+      <button class="big sub" id="start-random">ランダムな家<small>間取りは4種類。鍵・住人・時間・お宝も変わる</small></button>
+    </div>
+    <p class="note">音が出ます（イヤホン推奨）。登場する家と人物は架空です。現実の侵入・窃盗は犯罪です。</p>
+  </div>
+</div>
+
+<style>
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:0 1px 3px #000}
+  #top{position:absolute;left:12px;top:calc(8px + env(safe-area-inset-top))}
+  #money{font-size:34px;font-weight:800;color:#ffe27a;font-variant-numeric:tabular-nums}
+  #top .small,#right .small{font-size:12px}
+  #right{position:absolute;right:12px;top:calc(8px + env(safe-area-inset-top));text-align:right}
+  #clock{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  #hudbtns{margin-top:6px;display:flex;gap:6px;justify-content:flex-end;pointer-events:auto}
+  #hudbtns button{background:rgba(10,12,20,.6);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 9px;font-size:12px}
+  #map{position:absolute;right:10px;top:92px;width:150px;height:135px;border-radius:8px}
+  #map.off{display:none}
+  #targetdot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7)}
+  #targetdot.active{width:12px;height:12px;margin:-6px;background:#ffe27a}
+  #progress{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:conic-gradient(#ffe27a var(--p),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(circle,transparent 16px,#000 17px);mask:radial-gradient(circle,transparent 16px,#000 17px);display:none}
+  #ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  #prompt{position:absolute;left:50%;top:calc(50% + 38px);transform:translateX(-50%);text-align:center;background:rgba(10,12,20,.72);border-radius:10px;padding:7px 14px;white-space:nowrap;max-width:94vw}
+  #plabel{font-weight:700;font-size:15px;white-space:normal}
+  #psub{font-size:11px;opacity:.8}
+  #toasts{position:absolute;left:50%;top:17%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;align-items:center;width:min(92vw,520px)}
+  .toast{background:rgba(10,12,20,.75);padding:6px 14px;border-radius:999px;font-size:13.5px;text-align:center}
+  .toast.get{color:#bff5c8}
+  .toast.big{color:#1d1503;background:#ffd35a;font-weight:800;font-size:17px;text-shadow:none}
+  .toast.warn{background:#a8261e;font-weight:700;font-size:15px}
+  .toast.noise{color:#ffb454;font-weight:800}
+  #subtitle{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);font-size:15px;font-weight:700;color:#fff3c4;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:8px;width:max-content;max-width:92vw;text-align:center;opacity:0;transition:opacity .2s}
+  #subtitle:empty{display:none}
+  #bottom{position:absolute;left:12px;bottom:calc(10px + env(safe-area-inset-bottom));font-size:12px}
+  #noisebox{width:150px;height:7px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:4px;overflow:hidden}
+  #noise{height:100%;width:0}
+  #seen{position:absolute;left:50%;top:9%;transform:translateX(-50%);width:200px;text-align:center;font-weight:800;color:#ff7b6b;display:none}
+  #seen div{height:10px;border:1px solid #ff7b6b;border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}
+  #seenbar{display:block;height:100%;background:#ff3d2e;width:0}
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0}
+  #flash.on{animation:police .7s infinite}
+  @keyframes police{0%,100%{opacity:1;box-shadow:inset 0 0 120px 40px rgba(230,30,30,.85)}50%{opacity:1;box-shadow:inset 0 0 120px 40px rgba(40,90,240,.85)}}
+  #hidden{position:absolute;inset:0;display:none;background:repeating-linear-gradient(0deg,transparent 0 46vh,transparent 46vh),linear-gradient(180deg,#000 0 30%,rgba(0,0,0,.15) 42%,rgba(0,0,0,.15) 58%,#000 70%)}
+  #boxview{position:absolute;inset:0;background:linear-gradient(180deg,#a9825a 0 24%,#6d5134 26%,transparent 27% 71%,#6d5134 72%,#b08a60 74%)}
+  #boxview::before{content:'';position:absolute;left:0;right:0;top:0;height:24%;background:linear-gradient(90deg,transparent 46%,rgba(214,190,140,.55) 46% 54%,transparent 54%)}
+  #hinfo{position:absolute;left:0;right:0;top:66%;text-align:center}
+  #breathbox{width:220px;height:9px;margin:8px auto;background:rgba(255,255,255,.2);border-radius:5px;overflow:hidden}
+  #breath{height:100%;background:#8fd8ff}
+  #hinfo .keys{font-size:12px;opacity:.75}
+  #stick{position:absolute;width:104px;height:104px;margin:-52px;border-radius:50%;border:2px solid rgba(255,255,255,.4);display:none}
+  #knob{position:absolute;left:29px;top:29px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.55)}
+  #pad{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:190px;height:170px;display:none;pointer-events:none}
+  .touch #pad{display:block}
+  .touch .keys{display:none}
+  body:not(.touch) #hidebtns{display:none}
+  .round{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(10,12,20,.55);color:#fff;font-weight:700;font-size:13px;width:60px;height:60px;touch-action:none}
+  .round.on,.round.held{background:#ffd35a;color:#241b05;text-shadow:none}
+  #b-act{right:0;bottom:44px;width:84px;height:84px;font-size:15px}
+  #b-crouch{right:94px;bottom:0}
+  #b-run{right:104px;bottom:72px}
+  #b-torch{right:14px;bottom:134px;width:52px;height:52px;font-size:11px}
+  #hidebtns{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+  #hidebtns button{pointer-events:auto;border-radius:14px;border:2px solid #fff;background:rgba(20,20,30,.8);color:#fff;font-weight:700;padding:16px 20px;touch-action:none}
+  #hidebtns button.held{background:#8fd8ff;color:#06202c}
+  body:has(#hidden[style*="block"]) #pad{display:none}
+  @media (max-width:560px){#map{width:112px;height:101px;top:88px}#money{font-size:27px}}
+</style>
+<div id="hud" hidden>
+  <div id="hidden">
+    <div id="hinfo"><div id="hname" data-clear></div><div id="hmsg" data-clear></div><div id="breathbox"><div id="breath"></div></div><div class="keys">Space長押し：息を止める　／　E：出る　／　E長押し：ねこの鳴きまね</div></div>
+    <div id="hidebtns"><button id="b-breath">息を止める（長押し）</button><button id="b-meow">にゃ〜</button><button id="b-out">出る</button></div>
+  </div>
+  <div id="boxview" hidden></div>
+  <canvas id="ring"></canvas>
+  <div id="targetdot"></div>
+  <div id="progress"></div>
+  <div id="prompt"><div id="plabel" data-clear></div><div id="psub" data-clear></div></div>
+  <div id="top"><div class="small">盗った金額</div><div><span id="money">0</span> 円</div><div class="small" id="weight" data-clear></div></div>
+  <div id="right"><div class="small" id="where" data-clear></div><div id="clock" data-clear></div>
+    <div id="hudbtns"><button id="b-bag">バッグ</button><button id="b-mute">音 ON</button></div></div>
+  <canvas id="map" width="288" height="260"></canvas>
+  <div id="seen">見られている！<div><span id="seenbar"></span></div></div>
+  <div id="toasts"></div>
+  <div id="subtitle"></div>
+  <div id="bottom"><div id="stance" data-clear></div><div id="noisebox"><div id="noise"></div></div><div class="keys">E：調べる（長押しでそっと）　C：しのび足　Shift：走る　F：ライト　Tab：バッグ　M：間取り図</div></div>
+  <div id="pad">
+    <button class="round" id="b-act">調べる</button>
+    <button class="round" id="b-crouch">忍び足</button>
+    <button class="round" id="b-run">走る</button>
+    <button class="round" id="b-torch">ライト</button>
+  </div>
+  <div id="stick"><div id="knob"></div></div>
+</div>
+<div id="flash"></div>
+
+<style>
+  #bagpanel{position:fixed;inset:0;z-index:15;display:flex;background:rgba(5,6,12,.75);padding:16px}
+  #bagbox{margin:auto;width:100%;max-width:440px;max-height:100%;overflow:auto;background:#22263a;border-radius:14px;padding:16px}
+  .bagrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:13.5px}
+  .bagrow button{border:0;border-radius:8px;padding:5px 12px;background:#49507a;color:#fff}
+</style>
+<div id="bagpanel" hidden>
+  <div id="bagbox"><h3>バッグの中身</h3><div id="baglist"></div><button class="big sub" id="bagclose">閉じる</button></div>
+</div>
+
+<style>
+  #result{background:rgba(8,9,16,.93)}
+  #rtitle{font-size:34px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+  #rtitle.ok{color:#9ff0b5}
+  #rtitle.ng{color:#ff7b6b}
+  #deeds{margin:12px auto 2px;max-width:440px;text-align:left;font-size:13px;line-height:1.75;background:rgba(255,255,255,.07);border-radius:10px;padding:9px 14px}
+  #deeds b{color:#ffe08a}
+  #cardimg{display:block;width:min(100%,340px);margin:12px auto 4px;border-radius:10px;-webkit-touch-callout:default}
+  #sharetext{width:100%;height:132px;margin-top:10px;border-radius:10px;border:0;padding:10px;font:13px/1.6 inherit;background:#f4efe2;color:#222;resize:none;-webkit-user-select:text;user-select:text}
+</style>
+<div id="result" class="screen" hidden>
+  <div class="sheet">
+    <h2 id="rtitle"></h2>
+    <p id="rreason"></p>
+    <div id="deeds" hidden></div>
+    <a class="big" id="tweet" target="_blank" rel="noopener">Xにポストする</a>
+    <button class="big sub" id="share" hidden>画像つきで共有する</button>
+    <img id="cardimg" alt="今回の戦果">
+    <p class="note">画像は長押し（右クリック）で保存して、投稿に添付できます</p>
+    <textarea id="sharetext" readonly></textarea>
+    <button class="big sub" id="copy">文章をコピー</button>
+    <button class="big sub" id="again">同じ家でもう一度</button>
+    <button class="big sub" id="another">別の家へ</button>
+    <button class="big sub" id="totitle">タイトルへ</button>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
