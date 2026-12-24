@@ -1,0 +1,44 @@
+/* 「配信開始のお知らせを受け取る」を押すと開く画面。トップページと、9競技の日本語・英語のページで使う。 */
+.notify{box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:clamp(26px,4vw,44px);border:0;border-radius:32px;background:#fff;color:#0a0a0a;font-family:inherit;text-align:left;overflow-y:auto;overscroll-behavior:contain}
+.notify::backdrop{background:rgba(10,10,10,.72)}
+.notify:lang(ja){word-break:auto-phrase;line-break:strict}
+.notify :focus-visible{outline:2px solid #0a0a0a;outline-offset:4px;border-radius:6px}
+.notify h2{margin:0;font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.035em;line-height:1.4;text-wrap:pretty}
+.notify h2:lang(en){letter-spacing:-.025em;line-height:1.25}
+.notify h2 span{white-space:nowrap}
+.notify p{margin:12px 0 0;font-size:15px;line-height:1.85;color:#3a3a3a}
+.notify p:lang(en){line-height:1.65}
+.notify-mail{margin:22px 0 24px;padding:4px 20px;border-radius:20px;background:#ececec;font-size:14px;line-height:1.7}
+.notify-mail div{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:baseline;padding:11px 0}
+.notify-mail:lang(en) div{grid-template-columns:5em minmax(0,1fr)}
+.notify-mail div+div{border-top:1px solid #d2d2d2}
+.notify-mail dt{color:#5c5c5c}
+.notify-mail dd{margin:0;overflow-wrap:anywhere}
+.notify-mail button{min-height:44px;margin:-11px 0 -11px 4px;padding:0 6px 0 0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.notify-go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.notify .notify-open{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:99px;background:#0a0a0a;color:#fff;font-size:16px;font-weight:700;text-decoration:none}
+.notify .notify-open:hover{background:#3a3a3a}
+.notify .notify-open:focus-visible{border-radius:99px}
+.notify-go button{min-height:54px;padding:0 14px;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.notify .notify-alt{font-size:13px;line-height:1.75;color:#5c5c5c}
+a.soon{transition:background-color .2s}
+a.soon:hover{background:#fff}
+
+@media (max-width:719px){
+  .notify{width:100%;max-width:none;margin:auto 0 0;padding:28px 20px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0}
+  .notify-mail{margin:18px 0 20px;padding:2px 16px}
+  .notify-go{gap:6px 8px}
+  .notify .notify-open{padding:0 22px}
+  .notify-go button{padding:0 10px}
+}
+@media (max-width:359px){
+  .notify-mail:lang(en) div{grid-template-columns:minmax(0,1fr)}
+}
+/* 背の低い画面でも、ボタンはいつも見える */
+@media (max-height:640px){
+  .notify-go{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin-inline:-20px;padding:8px 20px;background:#fff}
+}
+@media (prefers-reduced-motion:no-preference){
+  .notify[open]{animation:notify-in .35s cubic-bezier(.22,.61,.36,1)}
+  @keyframes notify-in{from{opacity:0;transform:translateY(28px)}}
+}

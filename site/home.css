@@ -115,23 +115,6 @@
 .demos-all a{display:grid;place-items:center;aspect-ratio:1;border-radius:16px;background:#0a0a0a;color:#fff;font-weight:700;text-align:center}
 .demos-all a:hover{color:#fff;background:#2a2a2a}
 
-/* The mail people are about to send, shown before it opens */
-.notify{width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:clamp(26px,4vw,44px);border:0;border-radius:32px;background:#fff;color:#0a0a0a;overscroll-behavior:contain}
-.notify::backdrop{background:rgba(10,10,10,.72)}
-.notify h2{margin:0;font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.035em;line-height:1.4}
-.notify p{margin:12px 0 0;font-size:15px;line-height:1.85;color:#3a3a3a}
-.notify-mail{margin:22px 0 24px;padding:4px 20px;border-radius:20px;background:#ececec;font-size:14px;line-height:1.7}
-.notify-mail div{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:baseline;padding:11px 0}
-.notify-mail div+div{border-top:1px solid #d2d2d2}
-.notify-mail dt{color:#5c5c5c}
-.notify-mail dd{margin:0;overflow-wrap:anywhere}
-.notify-mail button{min-height:44px;margin:-11px 0 -11px 4px;padding:0 6px 0 0;border:0;background:none;color:inherit;font:700 14px/1.7 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.notify-go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-.notify-open{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:99px;background:#0a0a0a;color:#fff;font-size:16px;font-weight:700}
-.notify-open:hover{background:#3a3a3a;color:#fff}
-.notify-go button{min-height:54px;padding:0 14px;border:0;background:none;color:inherit;font:500 15px/1 inherit;font-family:inherit;cursor:pointer}
-.notify .notify-alt{font-size:13px;line-height:1.75;color:#5c5c5c}
-
 .yx-fgrid{grid-template-columns:minmax(0,1.9fr) repeat(3,minmax(0,1fr))}
 
 @media (max-width:1180px){
@@ -189,15 +172,6 @@
   .apps-2 .yx-phone{width:200px}
   .apps-2 .app-copy p{margin:8px 0 8px}
   .h-next span{display:block;margin-top:4px}
-  .notify{width:100%;max-width:none;margin:auto 0 0;padding:28px 20px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0}
-  .notify-mail{margin:18px 0 20px;padding:2px 16px}
-  .notify-go{gap:6px 8px}
-  .notify-open{padding:0 22px}
-  .notify-go button{padding:0 10px}
-  .g-map img{height:190px;object-position:60% 40%}
-  .shops-main{grid-template-columns:minmax(0,1fr)}
-  .shops-copy .app-links{gap:6px 20px}
-  .yx-links{gap:clamp(11px,3.6vw,22px);font-size:13.5px;letter-spacing:0}
 }
 @media (max-width:480px){
   .yx-hero .yx-link[href="#about"]{display:none}
@@ -209,14 +183,6 @@
 }
 @media (prefers-reduced-motion:reduce){
   .g-art img,.g-map img,.sports a,.boards-track{transition:none}
-}
-/* 背の低い画面でも、ボタンはいつも見える */
-@media (max-height:640px){
-  .notify-go{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin-inline:-20px;padding:8px 20px;background:#fff}
-}
-@media (prefers-reduced-motion:no-preference){
-  .notify[open]{animation:notify-in .35s var(--ease)}
-  @keyframes notify-in{from{opacity:0;transform:translateY(28px)}}
 }
 @media (hover:hover){
   .g-art:hover img,.g-map:hover img{transform:scale(1.03)}

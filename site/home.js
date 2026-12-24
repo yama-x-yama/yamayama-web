@@ -70,41 +70,6 @@
   addEventListener('hashchange', openLinked);
   openLinked();
 
-  // 配信開始のお知らせ。リンクはそのままでもメールが開く。ここでは、送る内容を先に見せる。
-  const notify = document.querySelector('#notify');
-  const part = name => notify.querySelector('[data-' + name + ']');
-  const hint = part('status').textContent;
-  document.querySelectorAll('[data-notify]').forEach(link => {
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !notify.showModal) return;
-      event.preventDefault();
-      const mail = new URL(link.href);
-      part('app').textContent = link.closest('article').querySelector('h4,h5').textContent;
-      part('to').textContent = mail.pathname;
-      part('subject').textContent = mail.searchParams.get('subject');
-      part('body').textContent = mail.searchParams.get('body');
-      part('status').textContent = hint;
-      notify.querySelector('.notify-open').href = link.href;
-      notify.showModal();
-    });
-  });
-  part('copy').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(part('to').textContent);
-      part('status').textContent = '宛先をコピーしました。アプリの名前を書いて送ってください。';
-    } catch {
-      getSelection().selectAllChildren(part('to'));
-      part('status').textContent = 'コピーできませんでした。選択した宛先を、手でコピーしてください。';
-    }
-  });
-  part('close').addEventListener('click', () => notify.close());
-  // 外側の暗い所を押したら閉じる。
-  notify.addEventListener('click', event => {
-    const box = notify.getBoundingClientRect();
-    if (event.target === notify && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) notify.close();
-  });
-
   // お品書きの見本。はじめて見えたときに一度だけ5言語をめくって見せ、日本語に戻る。
   const menu = document.querySelector('.menu');
   const buttons = [...menu.querySelectorAll('[data-lang]')];
