@@ -1,10 +1,10 @@
 /* Games lives on the studio's black canvas. Keep shared homepage card styles separate. */
-.catalog { --edge:clamp(16px,4vw,56px); --line:#383838; padding-inline:var(--edge); color-scheme:dark }
+.catalog { --edge:clamp(16px,4vw,56px); --line:#383838; --light:#ffd98a; --r:clamp(20px,2.1vw,36px); padding-inline:var(--edge); color-scheme:dark }
 .catalog [hidden] { display:none !important }
 .catalog button, .catalog input, .catalog select { background:none; color:inherit; font:inherit; margin:0; padding:0; border:0 }
 .catalog button, .catalog select, .catalog summary { cursor:pointer }
 .catalog button, .catalog .launch { display:inline-flex; justify-content:center; align-items:center; gap:.55em; font-weight:700 }
-.catalog button, .catalog .launch, .catalog .tile { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+.catalog button, .catalog .launch, .catalog .tile-link { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
 .catalog button svg, .catalog .launch svg { width:1.22em; height:1.22em; flex:none }
 .sprites { position:absolute; width:0; height:0; overflow:hidden }
 .catalog .yx-nav { max-width:1560px; margin:auto; padding:clamp(14px,1.7vw,28px) 0 }
@@ -43,6 +43,70 @@
 .map-pins button:focus-visible { outline:3px solid #fff; border-radius:50px }
 .map-pins button:active { transform:translate(-50%,calc(-100% + 2px)) scale(.96) }
 
+/* One star for every like. Stars sit on the picture, under the title and pins. */
+.stars { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.star-ring { position:absolute; width:34px; height:34px; margin:-17px; border:2px solid var(--light); border-radius:50%; pointer-events:none; animation:star-ring 1.1s var(--ease) .5s 3 both }
+@keyframes star-ring { from { transform:scale(.2); opacity:0 } 25% { opacity:1 } to { transform:scale(1.5); opacity:0 } }
+.sky-note { margin:14px 4px 0; color:#b4b8c0; font-size:clamp(13px,1vw,16px); line-height:1.6; font-variant-numeric:tabular-nums }
+
+/* Likes light up in the colour of the windows on the map. */
+.catalog .like { gap:.5em; min-height:44px; padding:0 14px; border:1px solid #555; border-radius:99px; color:#eee; font-size:14px; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; transition:border-color .2s,color .2s }
+.catalog .like svg { width:18px; height:18px; shape-rendering:crispEdges }
+.heart-rim { fill:var(--heart-rim,#c4c9d2) }
+.heart-fill { fill:var(--heart,#161616) }
+.heart-glint { fill:var(--heart-glint,none) }
+.catalog .like[aria-pressed=true] { --heart-rim:#c98a30; --heart:#ffc65c; --heart-glint:#fff4d6; border-color:#8d6d35; color:var(--light) }
+
+/* Pills: the pickup switch and the library view */
+.pills { display:flex; flex-wrap:wrap; gap:8px }
+.catalog .pills button { min-height:44px; padding:0 1.15em; border:1px solid var(--line); border-radius:99px; color:#c9c9c9; font-size:clamp(13px,.98vw,16px); transition:background .2s,color .2s,border-color .2s }
+.catalog .pills button[aria-pressed=true] { background:#fff; border-color:#fff; color:#101010 }
+#views { margin-bottom:clamp(20px,1.95vw,32px) }
+
+/* Lobby: one large game next to the news */
+.lobby { display:grid; grid-template-columns:minmax(0,1.62fr) minmax(0,1fr); gap:clamp(24px,3.4vw,60px); align-items:start; margin-top:clamp(28px,3.2vw,56px) }
+#pickup .pills { margin-bottom:16px }
+.pick { overflow:hidden; border:1px solid #2a2a2a; border-radius:var(--r); background:#161616 }
+.pick-art { display:block; overflow:hidden; aspect-ratio:1.95; background:#202020 }
+.pick-art img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 40%; transition:transform .65s var(--ease) }
+.pick-art[data-game=division4] img { object-position:70% 30% }
+.pick-copy { display:flex; align-items:flex-end; justify-content:space-between; gap:20px 28px; padding:clamp(18px,1.9vw,30px) }
+.pick-text { min-width:0 }
+.pick-text .genre { font-size:14px; font-weight:500 }
+.pick-text h2 { margin:.2em 0 0; font-size:clamp(25px,2.5vw,42px); line-height:1.3; letter-spacing:-.04em; font-weight:700; overflow-wrap:anywhere }
+.pick-text p { margin:.35em 0 0; color:#c9c9c9; font-size:clamp(14px,1.05vw,17px); line-height:1.75; text-wrap:pretty }
+.pick-actions { display:flex; flex:none; align-items:center; gap:10px }
+.catalog .pick-actions .launch { flex:none; min-height:48px; padding:0 1.35em }
+.catalog .pick-actions .like { min-height:48px }
+.catalog .guide { display:inline-flex; align-items:center; min-height:48px; padding:0 .5em; font-size:15px; font-weight:500; text-decoration:underline; text-underline-offset:5px }
+
+#news h2 { display:flex; align-items:center; min-height:44px; margin:0 0 4px; font-size:clamp(32px,3.1vw,50px); font-weight:600; line-height:1; letter-spacing:-.05em }
+.news-list { margin:0; padding:0; list-style:none }
+.news-list li { position:relative; display:grid; grid-template-columns:auto auto 1fr; column-gap:10px; align-items:center; padding:13px 0; border-bottom:1px solid #2a2a2a; font-size:13px; line-height:1.5 }
+.news-list li:has(.thumb) { grid-template-columns:88px auto auto 1fr; column-gap:12px }
+.news-list .thumb { grid-row:1/3; display:grid; place-items:center; width:88px; aspect-ratio:1.5; overflow:hidden; border-radius:10px; background:#202020 }
+.news-list .thumb img { width:100%; height:100%; object-fit:cover; object-position:50% 40% }
+.news-list .thumb svg { width:46px; height:auto }
+.news-list time { color:#aaa; font-variant-numeric:tabular-nums; letter-spacing:.04em }
+.news-list .kind { color:#e7e7e7; font-weight:700 }
+.news-list .unread { justify-self:start; color:var(--light); font-weight:700 }
+.news-list p { grid-column:1/-1; margin:2px 0 0; color:#e4e4e4; font-size:clamp(14px,1vw,16px); line-height:1.6; text-wrap:pretty }
+.news-list .thumb ~ p { grid-column:2/-1 }
+.news-list a::after { content:""; position:absolute; inset:0 }
+.news-list a:focus-visible { outline:none }
+.news-list li:has(a:focus-visible) { outline:2px solid #fff; outline-offset:2px; border-radius:8px }
+#news:has(#news-more:not([hidden])):not(.is-open) li:nth-child(n+7) { display:none }
+#news-more { min-height:48px; padding:0 .2em; font-size:14px; text-decoration:underline; text-underline-offset:5px }
+
+#resume { margin-top:clamp(36px,4vw,68px) }
+#resume h2 { margin:0 0 14px; font-size:clamp(19px,1.6vw,26px); font-weight:700; letter-spacing:-.03em }
+#resume ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,1.5vw,28px); margin:0; padding:0; list-style:none }
+#resume a { display:flex; align-items:center; gap:14px; padding:8px; border:1px solid #2a2a2a; border-radius:18px; background:#161616; transition:border-color .2s }
+#resume img { flex:none; width:84px; aspect-ratio:1.4; height:auto; border-radius:11px; object-fit:cover; object-position:50% 40% }
+#resume span { min-width:0 }
+#resume strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:15px; line-height:1.4 }
+#resume small { color:#aaa; font-size:13px }
+
 /* Library and controls */
 #library { margin:clamp(30px,3.65vw,64px) 0 clamp(56px,7vw,110px); scroll-margin-top:24px; outline:none }
 .library-bar, .library-heading, .tools, .search, .sort, .tile-meta, .genre { display:flex; align-items:center }
@@ -70,18 +134,23 @@
 .empty p { margin:0 0 12px }
 #reset { min-height:44px; color:white; text-decoration:underline; text-underline-offset:5px }
 
-#results { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:38px clamp(16px,1.5vw,28px) }
-.tile { display:block; min-width:0; border-radius:16px }
+#results { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(36px,3.4vw,56px) clamp(16px,1.7vw,32px) }
+.tile { display:flex; flex-direction:column; min-width:0 }
+.tile-link { display:block; border-radius:16px }
 .art { position:relative; overflow:hidden; border-radius:clamp(12px,1.25vw,22px); background:#202020; aspect-ratio:1.6 }
 .art img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 40%; transition:transform .65s var(--ease) }
-.tile[href="#bazure"] img { object-position:50% 50% }
+.tile-link[href="#bazure"] img { object-position:50% 50% }
+.badge { position:absolute; left:10px; top:10px; padding:.34em .8em; border-radius:99px; background:#fff; color:#0a0a0a; font-size:12px; font-weight:700; line-height:1.3 }
 .play-mark { display:grid; place-items:center; position:absolute; right:10px; bottom:10px; width:34px; height:34px; border-radius:50%; color:white; background:#0a0a0acc; border:1px solid #ffffff9c; transition:color .25s,background .25s }
 .play-mark svg { width:16px; height:16px }
 .tile-meta { justify-content:space-between; gap:4px; margin:14px 2px 6px; font-size:clamp(12px,.92vw,15px); font-weight:500 }
 .genre { gap:.48em; color:#e7e7e7 }
 .tile-meta time { color:#aaa; letter-spacing:.04em; font-variant-numeric:tabular-nums }
 .tile h3 { font-size:clamp(18px,1.55vw,27px); letter-spacing:-.025em; line-height:1.4; margin:0; overflow-wrap:anywhere }
-.tile:active { transform:scale(.98) }
+.tile-lead { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin:.3em 0 0; color:#b9b9b9; font-size:clamp(13px,.95vw,15px); line-height:1.7 }
+.tile-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:12px }
+.players { color:#c9c9c9; font-size:13px }
+.tile-link:active { transform:scale(.98) }
 
 /* Reuse the full article as a readable no-JS fallback and inside the dialog. */
 html:has(#game-dialog[open]) { overflow:hidden }
@@ -119,10 +188,22 @@ html:has(#game-dialog[open]) { overflow:hidden }
 .catalog details img { max-height:none; height:auto }
 .catalog details figcaption { display:grid; grid-template-columns:repeat(4,1fr); text-align:center; font-size:clamp(10px,2.5vw,13px); margin-top:.5em }
 .catalog details a { display:inline-block; padding:.55em 0; text-decoration:underline; text-underline-offset:4px }
+.entry-news { margin:0 0 20px; padding:0; list-style:none; font-size:14px; line-height:1.7 }
+.entry-news li { display:flex; gap:1em; padding:9px 0; border-top:1px solid var(--line) }
+.entry-news time { flex:none; color:#aaa; font-variant-numeric:tabular-nums }
+.entry-news p { margin:0; color:#dedede }
 .dialog-actions { border-top:1px solid var(--line); display:flex; gap:12px; padding:18px var(--pad); background:#161616; flex:none }
 .catalog a.launch, #share { min-height:50px; padding:0 1.3em; border:1px solid #555; border-radius:999px; transition:background .2s }
 .catalog a.launch { background:white; color:#111; border-color:white; flex:1 }
 .entry .launch { margin-bottom:22px }
+.catalog .dialog-actions .like { min-height:50px; font-size:15px }
+
+/* The toast floats on the page, and becomes a line above the buttons in the dialog. */
+#toast { display:none; align-items:center; justify-content:center; gap:4px 16px; margin:0; font-size:15px; line-height:1.5; font-variant-numeric:tabular-nums }
+#toast.is-open { display:flex }
+#toast button { min-height:44px; color:var(--light); text-decoration:underline; text-underline-offset:5px; white-space:nowrap }
+body > #toast { position:fixed; z-index:5; left:50%; bottom:max(20px,env(safe-area-inset-bottom)); translate:-50% 0; width:max-content; max-width:calc(100% - 28px); min-height:52px; padding:4px 24px; border:1px solid #555; border-radius:99px; background:#161616; color:#fff; box-shadow:0 12px 40px #000a }
+dialog #toast { flex:none; padding:6px var(--pad); border-top:1px solid var(--line) }
 #share-status { flex:none; margin:0; font-size:14px; text-align:center }
 #share-status:not(:empty) { padding:0 var(--pad) 14px }
 #share-url { flex:none; padding:10px; margin:0 var(--pad) 18px; background:#333; border-radius:8px }
@@ -133,15 +214,21 @@ html:has(#game-dialog[open]) { overflow:hidden }
 
 @media (hover:hover) {
   .map-pins button:hover { transform:translate(-50%,calc(-100% - 5px)) }
-  .tile:hover .art img { transform:scale(1.055) }
-  .tile:hover .play-mark { color:#111; background:white }
+  .tile-link:hover .art img, .pick-art:hover img { transform:scale(1.045) }
+  .tile-link:hover .play-mark { color:#111; background:white }
+  .catalog .like:hover, .catalog .pills button:hover, #resume a:hover { border-color:#999 }
+  .news-list li:hover a { text-decoration:underline; text-underline-offset:4px }
   .tools > :hover, #unfilter:hover { border-color:#888 }
   #shuffle:not(:disabled):hover, .catalog a.launch:hover { background:#d8f7ff }
   #shuffle:not(:disabled):hover svg { transform:rotate(95deg) }
   #share:hover, #close:hover { background:#303030 }
 }
+@media (max-width:1240px) {
+  .pick-copy { display:grid; justify-content:stretch }
+}
 @media (max-width:1160px) {
   #results { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #resume ul { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .tile h3 { font-size:21px }
 }
 @media (max-width:940px) {
@@ -154,6 +241,9 @@ html:has(#game-dialog[open]) { overflow:hidden }
   .map-pins button[data-genre=party] { --x:45% }
   .world-title h1 { font-size:9.4cqw }
   .world-title p { margin-top:.55em; font-size:12px }
+}
+@media (max-width:900px) {
+  .lobby { grid-template-columns:minmax(0,1fr); gap:36px }
 }
 @media (max-width:840px) {
   .library-bar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px 10px }
@@ -185,6 +275,18 @@ html:has(#game-dialog[open]) { overflow:hidden }
   .search input::placeholder { font-size:13px }
   #results { grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px clamp(12px,3.2vw,18px) }
   .tile h3 { font-size:clamp(16px,4.15vw,22px); line-height:1.34 }
+  .tile-lead { display:none }
+  .tile-foot { padding-top:8px }
+  .players { font-size:12px }
+  .badge { left:7px; top:7px; font-size:11px }
+  .sky-note { margin:10px 2px 0 }
+  .pick-actions { flex-wrap:wrap; gap:8px }
+  .catalog .pick-actions .launch { flex:1 1 auto; padding:0 1em; font-size:15px }
+  .catalog .pick-actions .like { padding:0 12px; font-size:13px }
+  .catalog .pick-actions .guide { padding:0 .2em; font-size:14px }
+  #news:has(#news-more:not([hidden])):not(.is-open) li:nth-child(n+4) { display:none }
+  #resume ul { display:flex; margin-inline:calc(-1 * var(--edge)); padding-inline:var(--edge); overflow-x:auto; scroll-snap-type:x proximity; scroll-padding-inline:var(--edge); scrollbar-width:none }
+  #resume li { flex:0 0 min(250px,72vw); scroll-snap-align:start }
   .tile-meta { margin:10px 0 5px; font-size:clamp(10px,2.82vw,14px) }
   .tile-meta time { letter-spacing:.01em }
   .play-mark { width:27px; height:27px; right:7px; bottom:7px }
@@ -235,9 +337,14 @@ html:has(#game-dialog[open]) { overflow:hidden }
 @media (prefers-reduced-motion:no-preference) {
   #game-dialog[open] { animation:show-game .32s var(--ease) both }
   @keyframes show-game { from { opacity:0; transform:translateY(14px) scale(.985) } }
+  .twinkle { animation:twinkle 4.8s steps(1) infinite }
+  @keyframes twinkle { 0%, 100% { opacity:1 } 46% { opacity:.35 } 54% { opacity:1 } }
+  .is-lit svg { animation:lit .5s steps(6) }
+  @keyframes lit { 30% { transform:scale(.7) } 60% { transform:scale(1.4) } }
 }
 @media (prefers-reduced-motion:reduce) {
   .catalog *, .catalog *::before, .catalog *::after { transition:none !important }
   .map-pins button:hover, .map-pins button:active { transform:translate(-50%,-100%) }
-  .tile:hover .art img, #shuffle:not(:disabled):hover svg { transform:none }
+  .star-ring { animation-iteration-count:1; animation-timing-function:steps(1); animation-duration:2.5s }
+  .tile-link:hover .art img, .pick-art:hover img, #shuffle:not(:disabled):hover svg { transform:none }
 }

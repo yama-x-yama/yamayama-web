@@ -1,0 +1,18 @@
+{
+  "name": "yamaxyama-games",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://yamaxyama.com",
+    "GAMES_PAGE": "https://yamaxyama.com/games/"
+  },
+  "durable_objects": { "bindings": [{ "name": "LIKES", "class_name": "Likes" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Likes"] }],
+  "ratelimits": [
+    { "name": "READS", "namespace_id": "46180501", "simple": { "limit": 120, "period": 60 } },
+    { "name": "WRITES", "namespace_id": "46180502", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "observability": { "enabled": false }
+}

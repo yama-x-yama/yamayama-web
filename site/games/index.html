@@ -17,9 +17,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css?v=20261216">
 <link rel="stylesheet" href="/games/games.css?v=8">
-<link rel="stylesheet" href="/games/catalog.css?v=3">
+<link rel="stylesheet" href="/games/catalog.css?v=4">
 <meta name="theme-color" content="#0a0a0a">
-<script src="/games/catalog.js?v=1" defer></script>
+<link rel="modulepreload" href="/games/likes.js?v=1">
+<link rel="modulepreload" href="/games/sky.js?v=1">
+<script src="/games/catalog.js?v=2" type="module"></script>
 </head>
 <body class="yx game-page games-dark catalog">
   <a class="yx-skiplink" href="#library">ゲーム一覧へ</a>
@@ -47,6 +49,11 @@
       <path fill="#b9a2ff" d="M1 2h5v1h4V2h5v11h-5v1H6v-1H1Z"/>
       <path fill="#f4eeff" d="M2 3h4v1h1v8H6v-1H2zm8 0h4v8h-4v1H9V4h1z"/>
       <path fill="#1b1727" d="M3 5h2v1H3zm0 2h3v1H3zm0 2h2v1H3zm8-4h2v1h-2zm-1 2h3v1h-3zm1 2h2v1h-2z"/>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 16 16">
+      <path class="heart-rim" d="M2 2h4v1h1v1h2v-1h1v-1h4v1h1v5h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-5h1Z"/>
+      <path class="heart-fill" d="M2 3h4v1h1v1h2v-1h1v-1h4v5h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1Z"/>
+      <path class="heart-glint" d="M3 4h2v1h-1v2h-1Z"/>
     </symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z" fill="currentColor"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></symbol>
@@ -81,6 +88,55 @@
         <button type="button" data-genre="story"><svg aria-hidden="true"><use href="#story"/></svg>ストーリー</button>
       </nav>
     </section>
+    <p id="sky-note" class="sky-note" hidden></p>
+
+    <div class="lobby">
+      <section id="pickup" aria-labelledby="pickup-title" hidden>
+        <div class="pills" role="group" aria-label="おすすめを切り替える">
+          <button type="button" data-pick="new">新作</button>
+          <button type="button" data-pick="today">今日の一本</button>
+          <button type="button" data-pick="liked" hidden>一番人気</button>
+        </div>
+        <div class="pick">
+          <a class="pick-art" tabindex="-1" aria-hidden="true"></a>
+          <div class="pick-copy">
+            <div class="pick-text" aria-live="polite">
+              <span class="genre"></span>
+              <h2 id="pickup-title"></h2>
+              <p></p>
+            </div>
+            <div class="pick-actions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- お知らせは新しいものを上に足す。data-game を書くと、画像とゲーム詳細にも出る。 -->
+      <section id="news" aria-labelledby="news-title">
+        <h2 id="news-title">News!</h2>
+        <ol class="news-list">
+          <li><time datetime="2026-12-25">12.25</time><span class="kind">お知らせ</span><p>Gamesが新しくなりました。気に入ったゲームに「いいね」すると、マップの夜空に星が増えます。</p></li>
+          <li data-game="ojamashimasu"><time datetime="2026-12-25">12.25</time><span class="kind">新作</span><p>「おじゃまします」を公開。ふつうの一軒家に忍び込んで、見つからずに帰ってこよう。</p></li>
+          <li data-game="division4"><time datetime="2026-12-24">12.24</time><span class="kind">更新</span><p>DIVISIÓN 4に6つの新会場。ナイターや牧場でも試合ができて、カーブシュートも蹴れます。</p></li>
+          <li data-game="fathers-navi"><time datetime="2026-12-24">12.24</time><span class="kind">新作</span><p>「父のカーナビ」を公開。もらった車のカーナビで、「自宅」が186キロ先になっていた。</p></li>
+          <li data-game="division4"><time datetime="2026-12-22">12.22</time><span class="kind">新作</span><p>「DIVISIÓN 4 パラグアイ4部リーグ 2027」を公開。勝ったらバスまで逃げろ。</p></li>
+          <li data-game="samurai"><time datetime="2026-12-20">12.20</time><span class="kind">更新</span><p>「ちんちん侍 Online」の衣装が全部無料に。歩く寿司も宇宙人も、最初から選べます。</p></li>
+          <li data-game="bazure"><time datetime="2026-12-20">12.20</time><span class="kind">更新</span><p>「バズれ！」のお題が650枚になりました。</p></li>
+          <li data-game="utsure"><time datetime="2026-12-20">12.20</time><span class="kind">更新</span><p>「写れ！」に操作練習を追加。校庭で動きを試してから本番へ。</p></li>
+          <li data-game="makura"><time datetime="2026-12-20">12.20</time><span class="kind">更新</span><p>「枕投げ Online」にチーム戦を追加。二部屋に分かれて、最大8人で投げ合えます。</p></li>
+          <li data-game="bazure"><time datetime="2026-12-20">12.20</time><span class="kind">新作</span><p>「バズれ！」を公開。動画にタイトルをつけて、100万再生をめざそう。</p></li>
+          <li data-game="makura"><time datetime="2026-12-19">12.19</time><span class="kind">新作</span><p>「枕投げ Online」を公開。消灯後の旅館で、先生に見つかるまで。</p></li>
+          <li data-game="utsure"><time datetime="2026-12-19">12.19</time><span class="kind">新作</span><p>「写れ！」を公開。集合写真で、誰よりも目立った人が勝ち。</p></li>
+          <li data-game="samurai"><time datetime="2026-12-18">12.18</time><span class="kind">更新</span><p>「ちんちん侍 Online」が最大6人で対戦できるようになりました。</p></li>
+          <li data-game="samurai"><time datetime="2026-12-17">12.17</time><span class="kind">新作</span><p>「ちんちん侍 Online」を公開。指をさされたら、刀を振れ。</p></li>
+        </ol>
+        <button type="button" id="news-more" aria-expanded="false" hidden>もっと見る</button>
+      </section>
+    </div>
+
+    <section id="resume" aria-labelledby="resume-title" hidden>
+      <h2 id="resume-title">つづきから</h2>
+      <ul></ul>
+    </section>
 
     <section id="library" tabindex="-1" aria-labelledby="library-title">
       <div class="library-bar">
@@ -97,6 +153,7 @@
           <label class="sort">
             <select id="sort" aria-label="並び順">
               <option value="new">新着順</option>
+              <option value="likes" disabled>いいねが多い順</option>
               <option value="old">古い順</option>
               <option value="name">名前順</option>
               <option value="recent">最近開いた順</option>
@@ -109,22 +166,35 @@
           </button>
         </div>
       </div>
+      <div class="pills" id="views" role="group" aria-label="表示するゲーム" hidden>
+        <button type="button" data-view="">すべて</button>
+        <button type="button" data-view="friends">友達と遊べる</button>
+        <button type="button" data-view="liked">いいねした</button>
+      </div>
       <div id="results"></div>
       <div class="empty" hidden>
-        <p>条件に合うゲームが見つかりません。</p>
+        <p></p>
         <button type="button" id="reset">すべてのゲームを表示</button>
       </div>
       <template id="tile">
-        <a class="tile" aria-haspopup="dialog">
-          <div class="art"><span class="play-mark"><svg aria-hidden="true"><use href="#play"/></svg></span></div>
-          <div class="tile-meta"><span class="genre"></span></div>
-          <h3></h3>
-        </a>
+        <article class="tile">
+          <a class="tile-link" aria-haspopup="dialog">
+            <div class="art"><span class="badge" hidden>NEW</span><span class="play-mark"><svg aria-hidden="true"><use href="#play"/></svg></span></div>
+            <div class="tile-meta"><span class="genre"></span></div>
+            <h3></h3>
+            <p class="tile-lead"></p>
+          </a>
+          <div class="tile-foot"><span class="players"></span></div>
+        </article>
+      </template>
+      <template id="like">
+        <button type="button" class="like" aria-pressed="false"><svg aria-hidden="true"><use href="#heart"/></svg><span></span></button>
       </template>
       <dialog id="game-dialog" aria-labelledby="detail-title">
         <button type="button" id="close" autofocus aria-label="閉じる"><svg aria-hidden="true"><use href="#cross"/></svg></button>
         <header class="detail-head"></header>
         <div class="detail-scroll"></div>
+        <p id="toast" role="status"><span></span><button type="button" hidden>星を見る</button></p>
         <div class="dialog-actions">
           <button type="button" id="share">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 11H4v9h16v-9h-1"/></svg>
@@ -136,7 +206,7 @@
       </dialog>
 
       <!-- 作品ごとに article を1つ追加。カード・詳細・検索はこの内容を共有する。 -->
-      <article class="entry" id="ojamashimasu" data-genre="action" data-reading="おじゃまします" data-keywords="ステルス 忍び込む しのびこむ 潜入 泥棒 どろぼう 家 一軒家 平屋 かくれんぼ ピンポンダッシュ ホラー 3D ひとり 1人 縦画面 スマホ PC">
+      <article class="entry" id="ojamashimasu" data-players="1人" data-genre="action" data-reading="おじゃまします" data-keywords="ステルス 忍び込む しのびこむ 潜入 泥棒 どろぼう 家 一軒家 平屋 かくれんぼ ピンポンダッシュ ホラー 3D ひとり 1人 縦画面 スマホ PC">
         <time datetime="2026-12-25">2026.12.25</time>
         <h2>おじゃまします</h2>
         <img src="/games/ojamashimasu.webp" alt="夕方のリビング。こたつに入ってテレビを見ているお母さんを、うしろの部屋の隅から見ている" width="1500" height="900" loading="lazy">
@@ -153,7 +223,7 @@
           <p>このゲームはフィクションです。現実の侵入・窃盗は犯罪です。</p>
         </details>
       </article>
-      <article class="entry" id="fathers-navi" data-genre="story" data-reading="ちちのかーなび" data-keywords="ミステリー ドラマ 家族 ドライブ 車 カーナビ 運転 物語 3D ひとり 1人 縦画面 スマホ PC">
+      <article class="entry" id="fathers-navi" data-players="1人" data-genre="story" data-reading="ちちのかーなび" data-keywords="ミステリー ドラマ 家族 ドライブ 車 カーナビ 運転 物語 3D ひとり 1人 縦画面 スマホ PC">
         <time datetime="2026-12-24">2026.12.24</time>
         <h2>父のカーナビ</h2>
         <img src="/games/fathers-navi.webp" alt="山あいの田んぼの道。ダッシュボードの古いカーナビに「自宅まで 186km」と出ている" width="1500" height="900" loading="lazy">
@@ -169,7 +239,7 @@
           <p>この物語はフィクションです。交通事故と、家族の死が出てきます。</p>
         </details>
       </article>
-      <article class="entry" id="division4" data-genre="sports" data-reading="でぃびじょんふぉー" data-keywords="サッカー さっかー フットボール football division4 リーグ パラグアイ PK 1人 ひとり 2人 ふたり 対戦">
+      <article class="entry" id="division4" data-players="1〜2人" data-genre="sports" data-reading="でぃびじょんふぉー" data-keywords="サッカー さっかー フットボール football division4 リーグ パラグアイ PK 1人 ひとり 2人 ふたり 対戦">
         <time datetime="2026-12-22">2026.12.22</time>
         <h2>DIVISIÓN 4<small>パラグアイ4部リーグ 2027</small></h2>
         <img src="/games/division4.webp" alt="赤土を蹴り上げ、相手のスライディングをかわす赤白のユニフォームの選手" width="1672" height="941" loading="lazy">
@@ -189,7 +259,7 @@
         </details>
       </article>
 
-      <article class="entry" id="bazure" data-genre="comedy" data-reading="ばずれ" data-keywords="おおぎり どうが 再生数 ランキング 動画 タイトル ひとり 1人">
+      <article class="entry" id="bazure" data-players="1人" data-genre="comedy" data-reading="ばずれ" data-keywords="おおぎり どうが 再生数 ランキング 動画 タイトル ひとり 1人">
         <time datetime="2026-12-20">2026.12.20</time>
         <h2>バズれ！</h2>
         <img src="/games/bazure.webp" alt="「バズれ！」のロゴと、スーツを着て緊急記者会見に臨む柴犬" width="1200" height="940" loading="lazy">
@@ -210,7 +280,7 @@
         </details>
       </article>
 
-      <article class="entry" id="makura" data-genre="action" data-reading="まくらなげ おんらいん" data-keywords="枕なげ まくら投げ 旅館 修学旅行 友達 対戦 チーム 1人 ひとり 2人 3人 4人 6人 8人">
+      <article class="entry" id="makura" data-players="1〜8人" data-genre="action" data-reading="まくらなげ おんらいん" data-keywords="枕なげ まくら投げ 旅館 修学旅行 友達 対戦 チーム 1人 ひとり 2人 3人 4人 6人 8人">
         <time datetime="2026-12-19">2026.12.19</time>
         <h2>枕投げ Online</h2>
         <img src="/games/makura.webp" alt="月明かりの差し込む旅館の和室で、白い枕を投げ合うジャージ姿の生徒たち" width="1200" height="940" loading="lazy">
@@ -228,7 +298,7 @@
         </details>
       </article>
 
-      <article class="entry" id="utsure" data-genre="party" data-reading="うつれ" data-keywords="集合写真 カメラ さつえい 1人 ひとり 2人 3人 4人 5人 6人 7人 8人">
+      <article class="entry" id="utsure" data-players="1〜8人" data-genre="party" data-reading="うつれ" data-keywords="集合写真 カメラ さつえい 1人 ひとり 2人 3人 4人 5人 6人 7人 8人">
         <time datetime="2026-12-19">2026.12.19</time>
         <h2>写れ！</h2>
         <img src="/games/utsure.jpg" alt="赤い階段でお辞儀する閣僚たちの横で、ひとりが逆さまに宙を舞う集合写真" width="1920" height="1080" loading="lazy">
@@ -246,7 +316,7 @@
         </details>
       </article>
 
-      <article class="entry" id="samurai" data-genre="party" data-reading="ちんちんざむらい おんらいん" data-keywords="チンチン侍 ちんちんさむらい さむらい 反射神経 ジェスチャー スマホ PC 1人 ひとり 3人 4人 5人 6人">
+      <article class="entry" id="samurai" data-players="1〜6人" data-genre="party" data-reading="ちんちんざむらい おんらいん" data-keywords="チンチン侍 ちんちんさむらい さむらい 反射神経 ジェスチャー スマホ PC 1人 ひとり 3人 4人 5人 6人">
         <time datetime="2026-12-17">2026.12.17</time>
         <h2>ちんちん侍 Online</h2>
         <img src="/games/samurai.webp" alt="桜の道場で指名する青い着物の侍と、桜小町、かっぱ" width="1200" height="940" loading="lazy">
@@ -283,7 +353,8 @@
       </section>
       <details class="storage">
         <summary id="storage">データについて</summary>
-        <p>この一覧からゲームを開いた日時を、「最近開いた順」の並び替えのためにこのブラウザに保存します。</p>
+        <p>この一覧からゲームを開いた日時、「いいね」したゲーム、News!をどこまで読んだかを、このブラウザに保存します。</p>
+        <p>「いいね」の数を数えるために、ゲームのIDと、このブラウザ用に作った無作為な番号と、押した日時をサーバーに保存します。取り消すとその記録を消します。続けて何度も送られるのを防ぐためにIPアドレスを確認しますが、保存はしません。</p>
         <p>「DIVISIÓN 4」の戦績や設定はブラウザに保存します。「データ連携」でパスキーを登録すると、戦績や監督モードの進行状況、操作ボタンの配置などをサーバーに保存し、別の端末でも引き継げます。試合のリプレイは端末に残ります。</p>
           <p>「バズれ！」の投稿と成績はサーバーに保存されます。ゲストの記録はブラウザのCookieに結び付いています。Cookieを消す前にパスキーを登録してください。登録すると、認証用の公開鍵と識別子がサーバーに保存され、同じパスキーでログインできます。</p>
           <p>「ちんちん侍 Online」の戦績と設定はこのブラウザに保存します。引き継ぎを設定すると、戦績や装備のバックアップをサーバーに保存します。対戦時は名前・衣装・操作を同じ部屋のプレイヤーと共有します。公開する対戦統計は個人名を含まない集計値です。</p>

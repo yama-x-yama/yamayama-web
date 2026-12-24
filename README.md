@@ -29,7 +29,35 @@ Aussie Rules Boardのページ（紹介・サポート・プライバシーポ�
 2. `id` は他と重複しない英数字の名前にします。公開後は `/games/#その名前` が共有リンクになるので変更しません。遊び方の `summary` などにも固有のIDを付けます。
 3. `data-genre` は `party`（パーティー）、`sports`（スポーツ）、`action`（アクション）、`comedy`（大喜利）、`story`（ストーリー）のいずれかです。`data-reading` に読み仮名、`data-keywords` に別名や検索語を記入します。
 4. 一覧への追加日を `time` の属性と表示に入れ、作品名、画像、紹介文、人数や対応端末、プレイ先、遊び方を更新します。画像は中央を横長に切り取っても主役が収まるものを使います。
-5. 一覧の件数、絞り込み、検索、詳細、シェアはこの作品情報を使います。公開前にスマホ幅でマップと一覧から作品を開き、プレイ先と共有リンクを確認します。トップページでも紹介する場合は `site/index.html` 内の Our Games とフッターも更新します。
+5. `data-players` に遊べる人数を「1人」「1〜8人」のように書きます。2人以上なら「友達と遊べる」に入ります。
+6. 下の「News!」にも「新作」を1件足します。
+7. 一覧の件数、絞り込み、検索、詳細、シェア、「新作」「今日の一本」はこの作品情報を使います。公開前にスマホ幅でマップと一覧から作品を開き、プレイ先と共有リンクを確認します。トップページでも紹介する場合は `site/index.html` 内の Our Games とフッターも更新します。
+
+## News! を足す
+
+`site/games/index.html` の `<ol class="news-list">` のいちばん上に `<li>` を1つ足します。`kind` は「新作」「更新」「お知らせ」のどれかです。`data-game` に作品の `id` を書くと、画像とリンクが付き、そのゲームの詳細にも新しい3件まで出ます。前に見た人には、増えた件数だけ「未読」が付きます。古いお知らせは消さずに残してください。
+
+## いいね
+
+- 数を数えるのは `likes/` のCloudflare Worker（`yamaxyama-games`）です。GitHub Pagesでは公開されないので、直したら別に公開します。保存するのは、ゲームのID、ブラウザごとの無作為な番号、日時だけです。
+- 作品を足してもWorkerは直しません。はじめて「いいね」された作品は、公開中のGamesページに `class="entry" id="作品のid"` があるかを見て数え始めます。
+- Workerにつながらないときも押せます。記録はブラウザに残り、次に開いたときに送ります。
+- 画面側は `site/games/likes.js`、マップの星は `site/games/sky.js` です。マップの絵を差し替えたら、`sky.js` の空の形（`SKYLINES`）と文字の場所（`WORDS`）も合わせます。
+
+公開（Cloudflareにログイン済みのwranglerが必要）:
+
+```
+cd likes
+npx wrangler deploy
+```
+
+手元で試すときは、`site/` を `http://localhost:8123` で開けるようにしてから次を実行します。`localhost` で開いたGamesページは、このWorkerにつながります。
+
+```
+cd likes
+npx wrangler dev --port 8787 --var ALLOWED_ORIGIN:http://localhost:8123 --var GAMES_PAGE:http://localhost:8123/games/
+node test.mjs
+```
 
 ## 初回のGitHub Pages設定
 
