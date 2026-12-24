@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css?v=20261216">
 <link rel="stylesheet" href="/games/games.css?v=8">
-<link rel="stylesheet" href="/games/catalog.css?v=2">
+<link rel="stylesheet" href="/games/catalog.css?v=3">
 <meta name="theme-color" content="#0a0a0a">
 <script src="/games/catalog.js?v=1" defer></script>
 </head>
@@ -42,6 +42,11 @@
       <path fill="#69dbca" d="M3 1h10v1h2v2h1v6h-1v1h-1v1H8v1H7v1H5v1H3v-3H2v-1H1v-1H0V4h1V2h2z"/>
       <path fill="#bbfff0" d="M3 1h10v1h2v2h1v4h-1v1h-1v1H7v1H6v1H4v-2H2V9H1V8H0V4h1V2h2Z"/>
       <path fill="#132130" d="M3 5h2v2H3zm4 0h2v2H7zm4 0h2v2h-2z"/>
+    </symbol>
+    <symbol id="story" viewBox="0 0 16 16">
+      <path fill="#b9a2ff" d="M1 2h5v1h4V2h5v11h-5v1H6v-1H1Z"/>
+      <path fill="#f4eeff" d="M2 3h4v1h1v8H6v-1H2zm8 0h4v8h-4v1H9V4h1z"/>
+      <path fill="#1b1727" d="M3 5h2v1H3zm0 2h3v1H3zm0 2h2v1H3zm8-4h2v1h-2zm-1 2h3v1h-3zm1 2h2v1h-2z"/>
     </symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z" fill="currentColor"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></symbol>
@@ -73,6 +78,7 @@
         <button type="button" data-genre="sports"><svg aria-hidden="true"><use href="#sports"/></svg>スポーツ</button>
         <button type="button" data-genre="action"><svg aria-hidden="true"><use href="#action"/></svg>アクション</button>
         <button type="button" data-genre="comedy"><svg aria-hidden="true"><use href="#comedy"/></svg>大喜利</button>
+        <button type="button" data-genre="story"><svg aria-hidden="true"><use href="#story"/></svg>ストーリー</button>
       </nav>
     </section>
 
@@ -130,6 +136,22 @@
       </dialog>
 
       <!-- 作品ごとに article を1つ追加。カード・詳細・検索はこの内容を共有する。 -->
+      <article class="entry" id="fathers-navi" data-genre="story" data-reading="ちちのかーなび" data-keywords="ミステリー ドラマ 家族 ドライブ 車 カーナビ 運転 物語 3D ひとり 1人 縦画面 スマホ PC">
+        <time datetime="2026-12-24">2026.12.24</time>
+        <h2>父のカーナビ</h2>
+        <img src="/games/fathers-navi.webp" alt="山あいの田んぼの道。ダッシュボードの古いカーナビに「自宅まで 186km」と出ている" width="1500" height="900" loading="lazy">
+        <p>父が死んだ。父の車を、もらった。<br>先月まで12キロ先だった「自宅」が、186キロ先になっていた。</p>
+        <ul class="yx-chips"><li>1人</li><li>約40分</li><li>スマホ縦画面</li><li>無料</li></ul>
+        <a class="launch" href="https://fathers-navi.pages.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
+        <details>
+          <summary id="fathers-navi-how">遊び方</summary>
+          <p><strong>親指一本で走る。</strong> 画面に触れて、上へなぞると進み、下で止まり、左右で曲がります。指を離しても、車は道なりに走ります。PCは矢印キーで運転できます。</p>
+          <figure><img src="/games/fathers-navi-play.webp" alt="スマホの縦画面。助手席の父の言葉に、二つの返事から選ぶところ" width="780" height="1688" loading="lazy"></figure>
+          <p><strong>走りながら、話す。</strong> 隣の人の言葉に、返事を選びます。黙っていてもかまいません。車を降りたら、気になるものに触れてみよう。古いカーナビには、父の走った跡が残っています。</p>
+          <p><strong>少しずつでも遊べます。</strong> 章ごとに区切りがあり、途中で閉じても続きから始められます。音が出せないところでも、言葉はすべて文字で出ます。</p>
+          <p>この物語はフィクションです。交通事故と、家族の死が出てきます。</p>
+        </details>
+      </article>
       <article class="entry" id="division4" data-genre="sports" data-reading="でぃびじょんふぉー" data-keywords="サッカー さっかー フットボール football division4 リーグ パラグアイ PK 1人 ひとり 2人 ふたり 対戦">
         <time datetime="2026-12-22">2026.12.22</time>
         <h2>DIVISIÓN 4<small>パラグアイ4部リーグ 2027</small></h2>

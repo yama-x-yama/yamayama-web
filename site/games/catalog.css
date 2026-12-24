@@ -38,6 +38,7 @@
 .map-pins button[data-genre=sports] { --x:88.5%; --y:43% }
 .map-pins button[data-genre=action] { --x:13%; --y:61% }
 .map-pins button[data-genre=comedy] { --x:69%; --y:57% }
+.map-pins button[data-genre=story] { --x:59%; --y:79% }
 .map-pins button[aria-pressed=true] { --rim:#fff; color:black; background:#fff }
 .map-pins button:focus-visible { outline:3px solid #fff; border-radius:50px }
 .map-pins button:active { transform:translate(-50%,calc(-100% + 2px)) scale(.96) }
@@ -179,6 +180,7 @@ html:has(#game-dialog[open]) { overflow:hidden }
   .map-pins button[data-genre=sports] { --x:76%; --y:43% }
   .map-pins button[data-genre=action] { --x:22%; --y:67% }
   .map-pins button[data-genre=comedy] { --x:78%; --y:67% }
+  .map-pins button[data-genre=story] { --x:51%; --y:83% }
   .search input { font-size:16px }
   .search input::placeholder { font-size:13px }
   #results { grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px clamp(12px,3.2vw,18px) }
