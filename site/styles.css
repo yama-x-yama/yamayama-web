@@ -36,14 +36,14 @@ a{color:#0a0a0a}a:hover{color:#6e6e6e}
 .yx-wm:hover .yx-x{transform:rotate(180deg)}
 .yx-dot{display:inline-block}
 .yx-hero-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 32px;padding:0 clamp(20px,4vw,56px) clamp(22px,2.8vw,40px)}
-.yx-cue{position:relative;display:block;width:1.5px;height:56px;background:#e0e0e0;overflow:hidden}
-.yx-cue::after{content:"";position:absolute;left:0;top:0;width:100%;height:40%;background:#0a0a0a;animation:yxCue 2.2s cubic-bezier(.65,0,.35,1) infinite}
+
+
 @keyframes yxCue{0%{transform:translateY(-110%)}100%{transform:translateY(260%)}}
 .yx-ghostbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;background:none;border:0;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:opacity .3s ease}
 .yx-ghostbtn:hover{opacity:.55}
 .yx-ghostbtn svg{transition:transform .8s var(--ease)}
 .yx-ghostbtn:hover svg{transform:rotate(-180deg)}
-.yx-ghostbtn.is-low{padding-top:30px;line-height:1}
+
 
 /* ───────── Brand intro: Kajiyama + Yamasaki → yama × yama. ───────── */
 .yx-curtain{position:absolute;inset:0;z-index:3;background:#000000}
@@ -97,61 +97,54 @@ a{color:#0a0a0a}a:hover{color:#6e6e6e}
 @keyframes yxMq{to{transform:translateX(-50%)}}
 
 /* ───────── Apps ───────── */
-.yx-apps{background:#0a0a0a;color:#ffffff;padding:clamp(72px,8vw,120px) clamp(14px,4vw,56px) clamp(64px,7vw,104px)}
-.yx-apps-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:28px 48px;margin-bottom:clamp(40px,5vw,80px);padding:0 clamp(6px,.6vw,12px)}
+
+
 .yx-h2{margin:0;font-size:clamp(60px,11.2vw,184px);font-weight:600;letter-spacing:-.05em;line-height:.9}
 .yx-h2 sup{display:inline-block;margin-left:.5em;font-size:.13em;font-weight:500;letter-spacing:.04em;vertical-align:top;line-height:1;transform:translateY(.9em);color:#9b9b9b}
-.yx-stack{display:flex;flex-direction:column;gap:20px}
-.yx-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px;min-height:560px;background:#141414;border:1px solid #2a2a2a;border-radius:36px;color:#ffffff;overflow:hidden;scroll-margin-top:72px}
-.yx-n1{--n:1}.yx-n2{--n:2}.yx-n3{--n:3}.yx-n4{--n:4}.yx-n5{--n:5}.yx-n6{--n:6}.yx-n7{--n:7}.yx-n8{--n:8}.yx-n9{--n:9}.yx-n10{--n:10}.yx-n11{--n:11}.yx-n12{--n:12}.yx-n13{--n:13}.yx-n14{--n:14}
-.yx-info{display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:clamp(18px,2.6vw,40px)}
-.yx-meta{display:flex;justify-content:space-between;align-items:center;gap:16px;color:#9b9b9b}
-.yx-body{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
-.yx-name{margin:0;font-size:clamp(40px,5.6vw,88px);font-weight:600;letter-spacing:-.04em;line-height:1}
-.yx-name small{display:block;margin-top:.9em;font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#9b9b9b}
-.yx-desc{margin:0;max-width:30em;font-size:16px;line-height:1.95;color:#c4c4c4}
+
+
+
+
+
+
+
+
+
 .yx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .yx-chips li{padding:7px 14px;border:1px solid #3a3a3a;border-radius:999px;font-size:12.5px;line-height:1.4;color:#d6d6d6}
 .yx-cta{display:inline-flex;align-items:center;gap:10px;min-height:50px;margin-top:6px;padding:0 24px;border:1px solid #ffffff;border-radius:999px;color:#ffffff;font-size:14px;font-weight:500;letter-spacing:.02em;transition:background-color .4s ease,color .4s ease}
 .yx-cta:hover{background:#ffffff;color:#0a0a0a}
-.yx-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
-.yx-actions .yx-cta{margin:0}
-.yx-actions .yx-site-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#d6d6d6;font-size:14px;text-decoration:underline;text-underline-offset:4px}
-.yx-actions .yx-site-link:hover{color:#fff}
+
+
+
+
 .yx-cta svg{transition:transform .5s var(--ease)}
 .yx-cta:hover svg{transform:translateX(5px)}
-.yx-stage{position:relative;display:flex;justify-content:center;align-items:flex-start;min-height:420px;border-radius:26px;background:#ECECEC;overflow:hidden;transition:background-color .6s ease}
-.yx-card:hover .yx-stage{background:#F6F6F6}
-.yx-ghost{position:absolute;left:0;right:0;bottom:-.1em;display:flex;justify-content:space-between;padding:0 1.5%;font-size:clamp(150px,19vw,290px);font-weight:700;letter-spacing:-.04em;line-height:.74;color:#DFDFDF;user-select:none;pointer-events:none;transition:color .6s ease}
-.yx-card:hover .yx-ghost{color:#E6E6E6}
+
+
+
+
 .yx-phone{position:relative;z-index:1;width:min(60%,326px);aspect-ratio:300/620;margin-top:clamp(34px,4.2vw,60px);border:clamp(6px,.62vw,9px) solid #0a0a0a;border-radius:clamp(30px,3.2vw,48px);background:#ffffff;overflow:hidden;box-shadow:0 44px 70px -34px rgba(0,0,0,.5);transition:transform 1s var(--ease)}
-.yx-card:hover .yx-phone{transform:translateY(-14px)}
+
 .yx-phone svg{display:block;width:100%;height:100%;font-family:'Outfit','Zen Kaku Gothic New',sans-serif}
-.yx-tablet-stage{align-items:center}
+
 .yx-tablet{position:relative;display:block;width:min(89%,650px);height:auto;border:clamp(6px,.65vw,10px) solid #141414;border-radius:clamp(16px,2vw,30px);background:#fff;box-shadow:0 30px 48px -28px rgba(0,0,0,.48)}
-.yx-next{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 40px;margin-top:24px;padding:clamp(28px,3.4vw,52px) clamp(24px,3.2vw,52px);border:1.5px dashed #3a3a3a;border-radius:36px;color:#9b9b9b}
-.yx-svc{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:26px clamp(32px,4vw,64px);margin-top:20px;padding:clamp(28px,3.4vw,52px) clamp(24px,3.2vw,52px);background:#141414;border:1px solid #2a2a2a;border-radius:36px;scroll-margin-top:72px}
-.yx-svc-copy{display:flex;flex-direction:column;gap:16px;min-width:0;max-width:34em}
-.yx-svc-copy h3{margin:0;font-size:clamp(22px,2.8vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.3;color:#ffffff;font-feature-settings:"palt"}
-.yx-svc-copy p{margin:0;font-size:15px;line-height:1.95;color:#c4c4c4}
-.yx-svc .yx-cta{flex:none;margin:0}
-@media (max-width:999px){.yx-svc{border-radius:30px}}
-@media (min-width:1000px) and (min-height:700px){
-  /* 重なりのずれは3枚分まで。アプリが増えても、カードが画面の下にはみ出さない（15枚で最大260px下がり、ノートPCで見切れていた） */
-  .yx-card{position:sticky;top:calc(64px + min(var(--n,0),3) * 14px);min-height:0;height:clamp(520px,calc(100vh - 136px),580px);height:clamp(520px,calc(100svh - 136px),580px)}
-}
+
+
+
+
+
+
+
+
 @media (max-width:999px){
-  .yx-card{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:30px}
-  .yx-info{gap:28px}
-  .yx-stage{min-height:0;height:clamp(330px,84vw,560px);border-radius:20px}
+
+
+
   .yx-phone{width:min(56%,300px)}
-  .yx-next{border-radius:30px}
+
 }
-@media (max-width:379px){
-  .yx-actions{column-gap:10px}
-  .yx-actions .yx-cta{padding-inline:12px;gap:6px;font-size:13px}
-  .yx-actions .yx-site-link{gap:4px;font-size:13px}
-}
+
 
 /* ───────── About ───────── */
 .yx-about{padding:clamp(88px,10vw,150px) clamp(20px,4vw,56px) clamp(72px,8vw,120px)}
@@ -227,12 +220,12 @@ a{color:#0a0a0a}a:hover{color:#6e6e6e}
 }
 @media (prefers-reduced-motion:reduce){
   .yx-curtain{display:none}
-  .yx-mq-track,.yx-cue::after{animation:none}
+  .yx-mq-track{animation:none}
   .yx-phone,.yx-x,.yx-bigwm span,.yx-pr-row h3{transition:none}
 }
 
 [hidden]{display:none!important}
-.yx-cta-pending{cursor:default;color:#9b9b9b;border-color:#3a3a3a}
+
 .yx-contact-pending{font-size:clamp(20px,3vw,40px);color:#9b9b9b}
 .yx-skiplink{position:fixed;top:12px;left:12px;z-index:10;padding:12px 20px;background:#fff;color:#000;transform:translateY(-200%)}
 .yx-skiplink:focus{transform:translateY(0)}

@@ -18,7 +18,7 @@
   function finish() {
     clear();
     // Restore focus if the Skip control is about to disappear.
-    if (curtain.contains(document.activeElement)) replayButtons[0].focus({ preventScroll: true });
+    if (curtain.contains(document.activeElement)) hero.querySelector('.yx-mark').focus({ preventScroll: true });
     hero.classList.remove('is-pre', 'is-idle', 'is-play', 'is-skip');
     curtain.hidden = true;
     marquee.classList.remove('is-wait');

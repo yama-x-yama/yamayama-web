@@ -5,6 +5,7 @@
 ## 編集するファイル
 
 - `site/index.html`: 文言、アプリ紹介、リンク、問い合わせ先
+- `site/home.css` / `site/home.js` / `site/home/`: トップページだけの見た目、動き、画像（共通の部品は `site/styles.css`）
 - `site/styles.css`: デザイン、レスポンシブ表示、アニメーション
 - `site/main.js`: 初回イントロ、スキップ、リプレイ。JavaScriptが無効でも本文を表示します。
 - `site/medziq/`: Medziq.の製品ページ、学習デモ、知識マップ、開発版の画面。
@@ -13,7 +14,9 @@
 
 公式Instagram: [@yamaxyama.studio](https://www.instagram.com/yamaxyama.studio/)
 
-OurPinsとほんのメモのカードにはApp Storeと公式サイトへのリンク、語録部のカードにはApp Storeへのリンクがあります。Day Maxer、Lacrosse Board、Rugby Board、Netball Board、Handball Board、Field Hockey Board、Water Polo Board、Ultimate Board、Gaelic Board、Floorball Board、Aussie Rules Board、Medziq.はComing soon表示です。Medziq.のカードからは[公式サイト](https://medziq.com/)、Rugby Boardのカードからは[公式サイト](https://yamaxyama.com/rugby-board/)を開けます。Rugby Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/rugby-board/` にあります（2026-12-09に ourpins.app から移しました）。グラウンドの線と駒の配置 `site/rugby-board/fields.js` は、アプリのリポジトリ（`yama-x-yama/rugbyboard`）の `docs/preview/export-fields.ts` で書き出したもので、手で編集しません。プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じなので、変えるときは両方を直します。
+トップページのAppsは「App Storeで配信中」と「開発中」の2段です。配信が始まったアプリは、`<article class="app">` を上の段（`apps-3`）に移し、App Storeのボタンを付けます。作戦ボードの競技を足すときは、`.sports` のリンクと `.boards-track` の `<article class="board">` を同じ順番で1つずつ足し、見出しの「10競技」、Our Appsと開始画面の本数、フッターの「10競技の作戦ボード」も直します。Our Gamesに新作を足すときは、いまの大きな枠を下の一覧の先頭に移し、新作を大きな枠に入れます。
+
+OurPinsとほんのメモのカードにはApp Storeと公式サイトへのリンク、語録部のカードにはApp Storeへのリンクがあります。Day Maxer、Lacrosse Board、Rugby Board、Netball Board、Handball Board、Field Hockey Board、Water Polo Board、Ultimate Board、Gaelic Board、Floorball Board、Aussie Rules Board、Medziq.は「開発中」の見出しの下にあります。Medziq.のカードからは[公式サイト](https://medziq.com/)、Rugby Boardのカードからは[公式サイト](https://yamaxyama.com/rugby-board/)を開けます。Rugby Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/rugby-board/` にあります（2026-12-09に ourpins.app から移しました）。グラウンドの線と駒の配置 `site/rugby-board/fields.js` は、アプリのリポジトリ（`yama-x-yama/rugbyboard`）の `docs/preview/export-fields.ts` で書き出したもので、手で編集しません。プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じなので、変えるときは両方を直します。
 Netball Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/netball-board/` にあり、Rugby Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/netballboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Handball Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/handball-board/` にあり、Netball Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/handballboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Field Hockey Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/field-hockey-board/` にあり、Handball Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/fieldhockeyboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
