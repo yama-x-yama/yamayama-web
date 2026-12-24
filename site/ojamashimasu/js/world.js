@@ -2,13 +2,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { segBox } from './util.js';
+import { segBox, makeRng } from './util.js';
+import { foliage, plantMats } from './nature.js';
 
 // ---------- 照明:点光源ごとに「照らしてよい部屋」の箱を持たせ、壁の向こうへ漏らさない ----------
 export const LIGHTS = 9; // 室内6 + 目の慣れ + 街灯 + センサーライト
 const v3 = (n, x) => Array.from({ length: n }, () => new THREE.Vector3(x, x, x));
-export const LIT = { roomMin: { value: v3(LIGHTS, -99) }, roomMax: { value: v3(LIGHTS, 99) }, inMin: { value: v3(2, 0) }, inMax: { value: v3(2, 0) }, indoor: { value: 0.6 } };
-function patch(shader) {
+export const LIT = { roomMin: { value: v3(LIGHTS, -99) }, roomMax: { value: v3(LIGHTS, 99) }, inMin: { value: v3(2, 0) }, inMax: { value: v3(2, 0) }, indoor: { value: new THREE.Vector3(1, 1, 1) }, wind: { value: 0 } };
+export function patch(shader) {
   Object.assign(shader.uniforms, LIT);
   const begin = THREE.ShaderChunk.lights_fragment_begin
     .replace('vec3 geometryNormal = normal;', 'vec3 geometryNormal = normal;\nvec3 wPos = geometryPosition * mat3( viewMatrix ) + cameraPosition;')
@@ -18,9 +19,10 @@ function patch(shader) {
 #if NUM_POINT_LIGHTS > 0
 uniform vec3 roomMin[ NUM_POINT_LIGHTS ]; uniform vec3 roomMax[ NUM_POINT_LIGHTS ];
 #endif
-uniform vec3 inMin[ 2 ]; uniform vec3 inMax[ 2 ]; uniform float indoor;
+uniform vec3 inMin[ 2 ]; uniform vec3 inMax[ 2 ]; uniform vec3 indoor;
 float inBox( vec3 p, vec3 a, vec3 b ) {
-  vec3 s = smoothstep( a - 0.02, a + 0.02, p ), e = 1.0 - smoothstep( b - 0.02, b + 0.02, p );
+  // 壁の厚みの分だけ広げる(戸や窓枠にも灯りを当てる。隣の部屋を向いた面は、灯りに背を向けているので照らされない)
+  const vec3 w = vec3( 0.07, 0.0, 0.07 ); vec3 s = smoothstep( a - w - 0.02, a - w + 0.02, p ), e = 1.0 - smoothstep( b + w - 0.02, b + w + 0.02, p );
   // 階段でつながる1階と2階の廊下は、境目をぼかす
   if ( a.y > 1.0 && a.y < 2.5 ) s.y = smoothstep( a.y, 3.2, p.y );
   if ( b.y > 3.5 && b.y < 5.0 ) e.y = 1.0 - smoothstep( 2.9, b.y, p.y );
@@ -28,7 +30,11 @@ float inBox( vec3 p, vec3 a, vec3 b ) {
 }`)
     .replace('#include <lights_fragment_begin>', `${begin}
 #if defined( RE_IndirectDiffuse )
-irradiance *= mix( 1.0, indoor, max( inBox( wPos, inMin[ 0 ], inMax[ 0 ] ), inBox( wPos, inMin[ 1 ], inMax[ 1 ] ) ) );
+irradiance *= mix( vec3( 1.0 ), indoor, max( inBox( wPos, inMin[ 0 ], inMax[ 0 ] ), inBox( wPos, inMin[ 1 ], inMax[ 1 ] ) ) );
+#ifdef PHONG
+// つやのある面は、浅い角度で見るほどまわりの明るさを映す
+{ float fr = pow( 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ), 4.0 ); reflectedLight.indirectSpecular += irradiance * RECIPROCAL_PI * fr * 0.55 * specularStrength; }
+#endif
 #endif`);
 }
 export function lit(m) { m.onBeforeCompile = patch; return m; }
@@ -40,6 +46,9 @@ export function mergeBy(list) { // [[geometry, material], ...] → 材質ごと�
   return [...by].map(([m, gs]) => new THREE.Mesh(mergeGeometries(gs, false), m));
 }
 
+const RELIEF = { floor: 1.2, floorLight: 1.2, floorDark: 1.2, engawa: 1.4, siding: 1.5, sidingBrick: 3, itakabe: 3, block: 2, roof: 5, roofBrown: 5, tatami: 1.6, gravel: 7, grass: 5, asphalt: 2, concrete: 1, plaster: 0.6, plasterGray: 0.6, juraku: 1.8, jurakuGreen: 1.8, shikkui: 1, wall: 0.5, wallWarm: 0.5, wallGreen: 0.5, wallBlue: 0.5, wallGray: 0.5, carpet: 2.6, rug: 2.2, tile: 1.4, walltile: 1.2, oldtile: 2, genkan: 2, cushion: 1.2 };
+const GLOSS = { floor: [38, 0x33302a], floorLight: [38, 0x33302a], floorDark: [46, 0x3c362e], engawa: [52, 0x40382e], tile: [60, 0x3a3e40], walltile: [80, 0x44484a], bathwall: [80, 0x44484a], oldtile: [70, 0x40484a], genkan: [26, 0x26241f], walnut: [34, 0x2a241e], oak: [30, 0x26221c], cherry: [48, 0x382a22], darkwood: [36, 0x2a2620], frontdoor: [40, 0x302a26] };
+
 let salt = 1;
 const jitter = () => { salt = (salt * 16807) % 2147483647; return salt / 2147483647; };
 
@@ -47,8 +56,8 @@ export class World {
   constructor(scene, tex) {
     this.scene = scene; this.tex = tex;
     this.colliders = []; this.surfaces = []; this.doors = []; this.hides = []; this.walls = [];
-    this.buckets = new Map(); this.mats = new Map();
-    salt = 1;
+    this.buckets = new Map(); this.mats = new Map(); this.movers = []; this.cap = null; this.plain = new Map();
+    salt = 1; this.leaves = plantMats(); this.leafRng = makeRng(3);
     this.ao = new THREE.MeshBasicMaterial({ map: tex.edge, transparent: true, opacity: 0.36, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     this.under = new THREE.MeshBasicMaterial({ map: tex.contact, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   }
@@ -61,7 +70,10 @@ export class World {
       if (typeof key === 'number') o.color = key;
       else if (this.tex[key]) o.map = this.tex[key];
       else throw new Error(`模様がない: ${key}`);
-      const m = lit(shine ? new THREE.MeshPhongMaterial({ ...o, shininess: shine, specular: 0x3a3a3a }) : new THREE.MeshLambertMaterial(o));
+      // 床板やタイルはつや、壁や地面はでこぼこを付ける
+      const relief = typeof key === 'string' ? RELIEF[key] : 0; if (relief) { o.bumpMap = o.map; o.bumpScale = relief; }
+      const gloss = typeof key === 'string' ? GLOSS[key] : 0;
+      const m = lit(gloss ? new THREE.MeshPhongMaterial({ ...o, shininess: gloss[0], specular: gloss[1] }) : shine ? new THREE.MeshPhongMaterial({ ...o, shininess: shine, specular: 0x3a3a3a }) : new THREE.MeshLambertMaterial(o));
       m.userData.scale = o.map?.userData.scale || 0; m.userData.grain = !!o.map?.userData.grain;
       this.mats.set(id, m);
     }
@@ -81,7 +93,18 @@ export class World {
     return g;
   }
 
-  addStatic(geo, mat) { if (!this.buckets.has(mat)) this.buckets.set(mat, []); this.buckets.get(mat).push(geo); }
+  // 動く物。build の中で置いた部品と当たり判定を、1つのまとまりとして覚える(動かすのは js/physics.js)
+  // o: name, kind(音と割れ方), mass(kg), hold(持てる), split(部品をこの番号で分けて、へこんだ形にする), foot(倒れにくくする足 [幅, 奥行])
+  movable(o, build) {
+    const cap = this.cap = { parts: [], cols: [], blob: null }; build(); this.cap = null;
+    if (o.at) { const [x, y, z, ry] = o.at; for (const [g] of cap.parts) { g.rotateY(ry || 0); g.translate(x, y, z); } }
+    const box = new THREE.Box3(); for (const [g] of cap.parts) { g.computeBoundingBox(); box.union(g.boundingBox); }
+    const rec = { mass: 1, kind: 'plastic', hold: false, ...o, id: this.movers.length, parts: cap.parts, cols: cap.cols, blob: cap.blob, box, home: box.getCenter(new THREE.Vector3()), matrix: new THREE.Matrix4(), gone: false };
+    for (const c of cap.cols) { c.dyn = rec; c.rest = [c.x0, c.x1, c.y0, c.y1, c.z0, c.z1]; }
+    this.movers.push(rec); return rec;
+  }
+
+  addStatic(geo, mat) { if (this.cap) { this.cap.parts.push([geo, mat]); return; } if (!this.buckets.has(mat)) this.buckets.set(mat, []); this.buckets.get(mat).push(geo); }
 
   // どんな形でも置ける。回転は rx → rz → ry の順
   geo(g, x, y, z, mat, o = {}) {
@@ -110,6 +133,7 @@ export class World {
 
   // 物の下のやわらかい影
   contact(x, y, z, w, d, grow = 0.16) {
+    if (this.cap) { this.cap.blob = [w + grow, d + grow]; return; }
     const g = new THREE.PlaneGeometry(w + grow * 2, d + grow * 2);
     this.geo(g, x, y + 0.004, z, this.under, { rx: -Math.PI / 2 });
   }
@@ -129,8 +153,9 @@ export class World {
   // 回して作る形(器・壺・電球のかさ)。pts は [半径, 高さ]
   lathe(x, y, z, pts, mat, o = {}) { this.geo(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), o.seg || 14), x, y, z, mat, o); }
 
-  // 茂み:でこぼこの球
+  // 茂み:でこぼこの球に、葉の束を散らす(葉の材質は js/nature.js)
   bush(x, y, z, r, mat, sy = 0.85) {
+    if (this.leaves) { const m = mat === this.leafDry ? this.leaves.leafDry : this.leaves.leaf; foliage(this, x, y, z, r, m, sy, this.leafRng); r *= 0.8; }
     const g = new THREE.IcosahedronGeometry(r, 2), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), k = 1 + 0.13 * Math.sin(a * 23 / r * 0.4 + 1) * Math.sin(b * 19 / r * 0.4) + 0.1 * Math.sin(c * 31 / r * 0.4 + a * 9); p.setXYZ(i, a * k, b * k * sy, c * k); const l = Math.hypot(a, b, c) || 1; g.attributes.normal.setXYZ(i, a / l, b / l, c / l); }
     const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 8 * r, uv.getY(i) * 4 * r);
@@ -177,8 +202,8 @@ export class World {
   }
 
   addCollider(x0, x1, y0, y1, z0, z1, opaque = true) {
-    const c = { x0, x1, y0, y1, z0, z1, opaque, door: null, wall: false };
-    this.colliders.push(c);
+    const c = { x0, x1, y0, y1, z0, z1, opaque, door: null, wall: false, dyn: null, top: null };
+    this.colliders.push(c); if (this.cap) this.cap.cols.push(c);
     return c;
   }
 
@@ -294,7 +319,47 @@ export class World {
     }
   }
 
+  // 模様も光りもしない材質は、色を頂点に焼いて1つの材質にまとめる(描画の回数を減らす)
+  bake(mat) {
+    if (mat.map || mat.transparent || mat.vertexColors || mat.side !== THREE.FrontSide || mat.emissive?.getHex() || !(mat.isMeshLambertMaterial || mat.isMeshPhongMaterial)) return null;
+    const id = mat.isMeshPhongMaterial ? (mat.shininess > 95 ? 115 : mat.shininess > 55 ? 75 : 40) : 0;
+    if (!this.plain.has(id)) this.plain.set(id, lit(id ? new THREE.MeshPhongMaterial({ vertexColors: true, shininess: id, specular: 0x3a3a3a }) : new THREE.MeshLambertMaterial({ vertexColors: true })));
+    return this.plain.get(id);
+  }
+  paint(g, color) { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = color.r; a[i * 3 + 1] = color.g; a[i * 3 + 2] = color.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
+
+  // 動く物をまとめて描く。物1つ = 骨1本
+  buildMovers() {
+    const by = new Map(), flat = (g) => (g.index ? g.toNonIndexed() : g), n = this.movers.length;
+    if (!n) return;
+    for (const r of this.movers) {
+      for (const [g0, m] of r.parts) {
+        const g = flat(g0), p = this.bake(m), key = p || m; if (p) this.paint(g, m.color);
+        const c = g.attributes.position.count, idx = new Uint16Array(c * 4), w = new Float32Array(c * 4); for (let i = 0; i < c; i++) { idx[i * 4] = r.id; w[i * 4] = 1; }
+        g.setAttribute('skinIndex', new THREE.BufferAttribute(idx, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4));
+        if (!by.has(key)) by.set(key, []); by.get(key).push(g);
+      }
+    }
+    const bones = this.movers.map((r) => { const b = new THREE.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; b.matrixWorld = r.matrix.makeTranslation(r.home); return b; });
+    this.skeleton = new THREE.Skeleton(bones, this.movers.map((r) => new THREE.Matrix4().makeTranslation(-r.home.x, -r.home.y, -r.home.z)));
+    const sphere = new THREE.Sphere(new THREE.Vector3(), 60);
+    for (const [m, gs] of by) {
+      const own = m.clone(); if (m.userData.wind) { own.onBeforeCompile = m.onBeforeCompile; const k = m.customProgramCacheKey(); own.customProgramCacheKey = () => k; } else lit(own); const mesh = new THREE.SkinnedMesh(mergeGeometries(gs, false), own); // 骨の有無で描き方が変わるので、材質は分ける
+      mesh.geometry.boundingSphere = sphere; mesh.boundingSphere = sphere; mesh.frustumCulled = false; mesh.castShadow = !m.transparent; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+      mesh.bind(this.skeleton, new THREE.Matrix4()); this.scene.add(mesh);
+    }
+    // 足元の影
+    const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); this.blobs = new THREE.InstancedMesh(g, this.under, n); this.blobs.frustumCulled = false; this.blobs.renderOrder = -1; this.scene.add(this.blobs);
+    for (const r of this.movers) this.blob(r, r.home.x, r.box.min.y + 0.004, r.home.z, r.blob ? r.blob[0] : 0, r.blob ? r.blob[1] : 0);
+  }
+  shardMat() { return this._shard || (this._shard = lit(new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 60, specular: 0x3a3a3a }))); }
+  blob(r, x, y, z, w, d) { const e = this.blobs.instanceMatrix.array, i = r.id * 16; e.fill(0, i, i + 16); e[i] = w; e[i + 5] = 1; e[i + 10] = d; e[i + 12] = x; e[i + 13] = y; e[i + 14] = z; e[i + 15] = 1; this.blobs.instanceMatrix.needsUpdate = true; }
+
   finalize() {
+    this.buildMovers();
+    const plain = new Map();
+    for (const [mat, geos] of this.buckets) { const p = this.bake(mat); if (!p) continue; if (!plain.has(p)) plain.set(p, []); for (const g of geos) plain.get(p).push(this.paint(g.index ? g.toNonIndexed() : g, mat.color)); this.buckets.delete(mat); }
+    for (const [p, geos] of plain) this.buckets.set(p, geos);
     for (const [mat, geos] of this.buckets) {
       const merged = mergeGeometries(geos.map((g) => (g.index ? g.toNonIndexed() : g)), false);
       if (!merged) throw new Error('結合できない形がある');
@@ -319,12 +384,28 @@ export class World {
     return best || { h: 0, kind: 'grass' };
   }
 
-  // 丸い体(半径r)が入れる位置かどうか
-  blocked(x, z, feet, height, r) {
-    const lo = feet + 0.46, hi = feet + height;
+  // プレイヤーが立てる高さ。床のほか、家具や塀の上にも乗れる。step = 足で上がれる段の高さ
+  stand(x, z, y, step, loose) {
+    let best = { h: -9, kind: 'grass' };
+    for (const s of this.surfaces) { if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue; const h = typeof s.h === 'function' ? s.h(x, z) : s.h; if (h <= y + step + 0.04 && h >= best.h - 0.001) best = { h, kind: s.kind }; }
+    if (best.h < -1) best = { h: 0, kind: 'grass' };
     for (const c of this.colliders) {
-      if (c.door && c.door.open > 0.72) continue;
-      if (c.y1 <= lo || c.y0 >= hi) continue;
+      if (c.door || c.pane || (c.dyn && !(loose && c.dyn.mass > 3))) continue;
+      const h = c.top ?? c.y1; if (h <= best.h + 0.02 || h > y + step || c.y0 > h - 0.02) continue;
+      if (x < c.x0 - 0.09 || x > c.x1 + 0.09 || z < c.z0 - 0.09 || z > c.z1 + 0.09) continue;
+      best = { h, kind: c.wall && h > 2.5 && c.y1 - c.y0 < 0.5 ? best.kind : c.fence ? 'wall' : 'furniture', on: c };
+    }
+    return best;
+  }
+  // 頭の上の空き。天井や棚の下面までの高さ
+  headroom(x, z, y) { let h = 99; for (const c of this.colliders) if (c.y0 > y + 0.7 && c.y0 < h && !c.dyn && x > c.x0 - 0.12 && x < c.x1 + 0.12 && z > c.z0 - 0.12 && z < c.z1 + 0.12) h = c.y0; return h; }
+
+  // 丸い体(半径r)が入れる位置かどうか。step より低い物はまたげる。loose = 動く物は物理で押すので無視する
+  blocked(x, z, feet, height, r, step = 0.46, loose = false) {
+    const lo = feet + step, hi = feet + height;
+    for (const c of this.colliders) {
+      if ((loose && c.dyn) || (c.door && c.door.open > 0.72)) continue;
+      if ((c.top ?? c.y1) <= lo || c.y0 >= hi) continue;
       const cx = x < c.x0 ? c.x0 : x > c.x1 ? c.x1 : x;
       const cz = z < c.z0 ? c.z0 : z > c.z1 ? c.z1 : z;
       if ((x - cx) ** 2 + (z - cz) ** 2 < r * r) return c;

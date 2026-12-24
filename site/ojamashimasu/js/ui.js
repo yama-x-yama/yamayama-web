@@ -1,51 +1,61 @@
-// 画面表示:お金、足音の輪、見つかりそうな気配、間取り図、結果
+// 画面表示:お金、足音の輪、見られ具合、間取り図、風呂敷、結果
 import { rankOf } from './loot.js';
+import { drawCard } from './card.js';
+import { duelUrl, banzuke, totals, seat } from './record.js';
 
 const $ = (id) => document.getElementById(id);
 export const SHARE_URL = 'https://yamaxyama.com/ojamashimasu/';
 const fmt = (n) => n.toLocaleString('ja-JP');
 const mmss = (t) => `${Math.floor(t / 60)}分${String(Math.floor(t % 60)).padStart(2, '0')}秒`;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+export const TIME = { day: '昼 14:00', evening: '夕方 18:30', night: '深夜 2:00' };
+const SURF = { wood: '板の間', tatami: '畳', carpet: 'じゅうたん', tile: 'タイル', stone: 'かたい地面', stairs: '階段', gravel: '砂利！', grass: '土と草', road: '道路', furniture: '家具の上', wall: '塀の上' };
 
 export class UI {
   constructor() {
     this.ring = $('ring'); this.map = $('map');
-    this.subT = 0; this.cache = {};
+    this.subT = 0; this.cache = {}; this.hintT = 0;
   }
 
   set(id, text) { if (this.cache[id] !== text) { this.cache[id] = text; $(id).textContent = text; } }
 
   toast(text, kind = '') {
-    const el = document.createElement('div');
-    el.className = 'toast ' + kind;
-    el.textContent = text;
-    $('toasts').appendChild(el);
-    while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
-    setTimeout(() => el.remove(), kind === 'big' || kind === 'warn' ? 3600 : 2300);
+    const box = $('toasts'), e = el('div', 'toast ' + kind, text);
+    for (const o of box.children) if (o.textContent === text) o.remove();
+    box.appendChild(e);
+    while (box.children.length > 4) box.firstChild.remove();
+    setTimeout(() => e.remove(), kind === 'big' || kind === 'warn' ? 3600 : kind === 'noise' ? 1500 : 2400);
   }
 
   subtitle(text, dur = 2.6) { $('subtitle').textContent = text; $('subtitle').style.opacity = 1; this.subT = dur; }
   flash(on) { $('flash').classList.toggle('on', on); }
-  clear() { $('toasts').textContent = ''; $('subtitle').textContent = ''; this.flash(false); this.cache = {}; document.querySelectorAll('#hud [data-clear]').forEach((e) => { e.textContent = ''; }); }
+  clear() { $('toasts').textContent = ''; $('subtitle').textContent = ''; this.flash(false); this.cache = {}; this.hintT = 0; $('hint').classList.remove('faded'); document.querySelectorAll('#hud [data-clear]').forEach((e) => { e.textContent = ''; }); }
 
   update(g, dt) {
     const p = g.player;
     this.subT -= dt;
     if (this.subT <= 0) $('subtitle').style.opacity = 0;
-    this.set('money', fmt(g.loot));
+    if (this.hintT < 50) { this.hintT += dt; if (this.hintT >= 50) $('hint').classList.add('faded'); }
+    this.set('money', fmt(g.loot)); $('money').classList.toggle('has', g.loot > 0);
     const w = g.bagWeight();
-    this.set('weight', `バッグ ${w.toFixed(1)} / 12kg・${g.bag.length}点`);
-    this.set('where', `${g.info.surname}さん家・${g.info.layoutName}・${{ day: '昼 14:00', evening: '夕方 18:30', night: '深夜 2:00' }[g.tod]}`);
+    this.set('weight', `風呂敷 ${w.toFixed(1)} / 12kg`);
+    $('kgbar').style.width = `${Math.min(1, w / 12) * 100}%`; $('kgbar').style.background = w > 10 ? 'var(--shu)' : w > 6 ? 'var(--akari)' : 'var(--kami)';
+    const goal = g.goal, left = goal ? goal.y - g.loot : 0;
+    this.set('goal', !goal ? '' : left > 0 ? `${goal.duel ? '挑戦状' : '自己最高'} ${fmt(goal.y)}円まで あと${fmt(left)}円` : goal.duel ? '挑戦状の金額を超えた。無事に帰れ！' : '自己最高を超えた。無事に帰れ！');
+    const tk = g.tasks.map((t) => t.id + (t.done ? 1 : t.gone ? 2 : 0)).join(); if (this.cache.tasks !== tk) { this.cache.tasks = tk; this.taskList($('tasks'), g.tasks); }
+    this.set('where', `${g.info.surname}さん家　${TIME[g.tod]}`);
     this.set('clock', mmss(g.time));
-    const surf = { wood: '板の間', tatami: '畳', carpet: 'じゅうたん', tile: 'タイル', stone: 'かたい地面', stairs: '階段', gravel: '砂利！', grass: '土と草', road: '道路' }[p.surface] || '道路';
-    this.set('stance', `${p.hidden ? '隠れている' : p.box ? '段ボール' : p.climbing ? 'よじ登り中' : p.crouch ? 'しのび足' : p.run ? '走っている' : '歩き'}・足元：${surf}${p.shoes ? '' : '・靴なし'}${g.masking() < 0.99 ? '・音がまぎれている' : ''}`);
+    this.set('pose', p.hidden ? '隠れている' : p.box ? '段ボール' : p.climbing ? 'よじ登り中' : p.air ? '空中' : p.crouch ? 'しのび足' : p.run ? '走っている' : '歩き');
+    this.set('foot', `${SURF[p.surface] || '道路'}${p.shoes ? '' : '、靴なし'}${g.masking() < 0.99 ? '、音がまぎれている' : ''}`);
     $('boxview').hidden = !p.box || !!p.hidden;
     $('noise').style.width = `${Math.min(100, g.noiseLevel * 11)}%`;
-    $('noise').style.background = g.noiseLevel > 5.5 ? '#ff5a4f' : g.noiseLevel > 2.8 ? '#ffc53d' : '#7fe0a0';
+    $('noise').style.background = g.noiseLevel > 5.5 ? 'var(--shu)' : g.noiseLevel > 2.8 ? 'var(--akari)' : 'var(--kami)';
 
     const t = g.target;
     $('prompt').style.display = t ? 'block' : 'none';
     if (t) { this.set('plabel', t.label); this.set('psub', t.sub || ''); }
-    this.set('b-act', t?.short || '調べる');
+    this.set('b-act', t?.short || '調べる'); $('b-act').classList.toggle('ready', !!t);
+    $('b-throw').hidden = !p.held;
     const a = g.act;
     let prog = 0;
     if (a) prog = a.t.type === 'door' ? (a.to ? a.t.door.open : 1 - a.t.door.open) : a.time / a.t.hold;
@@ -54,18 +64,19 @@ export class UI {
 
     $('hidden').style.display = p.hidden ? 'block' : 'none';
     if (p.hidden) {
-      $('breath').style.width = `${p.breath * 100}%`;
+      $('breath').style.width = `${p.breath * 100}%`; $('breath').classList.toggle('low', p.breath < 0.35);
       this.set('hname', `${p.hidden.name}に隠れている`);
-      this.set('hmsg', g.nearHide ? 'すぐ近くにいる……息を止めろ' : '足音が遠のくのを待とう');
+      this.set('hmsg', g.nearHide ? 'すぐ近くにいる。息を止めろ' : '足音が遠のくのを待とう');
     }
-    const seen = Math.max(0, ...g.residents.map((r) => r.seen), g.passer.seen, g.visitor?.seen || 0);
-    $('seen').style.display = seen > 0.03 ? 'block' : 'none';
-    $('seenbar').style.width = `${Math.min(1, seen) * 100}%`;
+    const seen = Math.min(1, Math.max(0, ...g.residents.map((r) => r.seen), g.passer.seen, g.visitor?.seen || 0));
+    $('seen').style.display = seen > 0.03 && !g.over ? 'block' : 'none'; $('seen').style.setProperty('--open', seen);
+    this.set('seenword', seen > 0.6 ? '見つかる！' : '見られている');
     $('targetdot').classList.toggle('active', !!t);
     this.drawRing(g);
     this.drawMap(g);
   }
 
+  // 音のした方向。はけ目のような弧で、遠いほど細く
   drawRing(g) {
     const c = this.ring, dpr = Math.min(2, window.devicePixelRatio || 1);
     const size = Math.min(window.innerWidth, window.innerHeight) * 0.7;
@@ -73,51 +84,80 @@ export class UI {
     const x = c.getContext('2d');
     x.clearRect(0, 0, c.width, c.height);
     const mid = c.width / 2, R = mid * 0.82, p = g.player;
-    const col = { step: '255,255,255', paw: '190,230,190', dog: '255,120,90', door: '255,170,60', car: '255,170,60', chime: '255,170,60', ring: '255,140,190', stone: '200,200,190', snore: '170,180,235', voice: '255,220,90', tv: '130,190,255' };
-    const names = { step: '足音', paw: 'ねこ？', dog: '犬', door: '戸', car: '車', chime: '呼び鈴', ring: '鳴る音', stone: '小石', snore: '寝息', voice: '声', tv: '生活音' };
+    const alarm = '255,112,84', lamp = '255,200,69', plain = '251,250,245', calm = '190,214,196';
+    const col = { step: plain, paw: calm, dog: alarm, door: lamp, car: lamp, chime: lamp, ring: lamp, stone: calm, crash: lamp, snore: calm, voice: lamp, tv: calm };
+    const names = { step: '足音', paw: 'ねこ？', dog: '犬', door: '戸', car: '車', chime: '呼び鈴', ring: '鳴る音', stone: '小石', crash: '物音', snore: '寝息', voice: '声', tv: '生活音' };
     const used = [];
     for (const m of g.markers) {
       const dx = m.x - p.x, dz = m.z - p.z;
       const rel = Math.atan2(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw), -dx * Math.sin(p.yaw) - dz * Math.cos(p.yaw));
-      const a = -Math.PI / 2 + rel, alpha = Math.min(1, m.t) * Math.min(1, 0.35 + m.str);
-      x.strokeStyle = `rgba(${col[m.type]},${alpha})`;
-      x.lineWidth = (3 + m.str * 11) * dpr;
-      x.lineCap = 'round';
-      const span = 0.12 + m.str * 0.22;
-      x.beginPath(); x.arc(mid, mid, R, a - span, a + span); x.stroke();
-      const label = names[m.type] + (m.df > 0 ? '↑' : m.df < 0 ? '↓' : '');
-      x.fillStyle = `rgba(${col[m.type]},${alpha})`;
-      x.font = `bold ${12 * dpr}px sans-serif`;
-      x.textAlign = 'center'; x.textBaseline = 'middle';
+      const a = -Math.PI / 2 + rel, alpha = Math.min(1, m.t) * Math.min(1, 0.4 + m.str), span = 0.12 + m.str * 0.22, wide = (2.5 + m.str * 11) * dpr;
+      // 真ん中が太く、両端が細い三日月
+      x.beginPath(); x.arc(mid, mid, R + wide / 2, a - span, a + span); x.arc(mid + Math.cos(a) * wide * 0.5, mid + Math.sin(a) * wide * 0.5, R - wide, a + span, a - span, true); x.closePath();
+      x.fillStyle = `rgba(${col[m.type]},${alpha})`; x.shadowColor = `rgba(0,0,0,${0.7 * alpha})`; x.shadowBlur = 5 * dpr; x.fill();
+      const label = names[m.type] + (m.df > 0 ? '（上）' : m.df < 0 ? '（下）' : '');
       // 近い向きの文字は重ねず、内側へずらす(同じ文字は1つだけ)
       const near = used.filter((u) => Math.abs(Math.atan2(Math.sin(u.a - a), Math.cos(u.a - a))) < 0.34);
       if (near.some((u) => u.label === label)) continue;
-      const q = R - (20 + 17 * near.length) * dpr; used.push({ a, label });
-      x.fillText(label, mid + Math.cos(a) * q, mid + Math.sin(a) * q);
+      const q = R - (23 + 18 * near.length) * dpr; used.push({ a, label });
+      x.font = `700 ${13 * dpr}px Zen, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(label, mid + Math.cos(a) * q, mid + Math.sin(a) * q); x.shadowBlur = 0;
     }
   }
 
+  // 不動産のチラシのような間取り図。入った部屋だけ色と名前が付く
   drawMap(g) {
-    const c = this.map, x = c.getContext('2d'), p = g.player, fl = p.y > 2.3 ? 1 : 0, R = g.info.rooms;
+    const c = this.map, x = c.getContext('2d'), p = g.player, fl = p.y > 2.3 ? 1 : 0, R = g.info.rooms, INK = '#17201b';
     const bx0 = Math.min(...R.map((r) => r.x0)), bx1 = Math.max(...R.map((r) => r.x1)), bz0 = Math.min(...R.map((r) => r.z0)), bz1 = Math.max(...R.map((r) => r.z1));
-    const s = Math.min((c.width - 24) / (bx1 - bx0), (c.height - 40) / (bz1 - bz0)), ox = (c.width - (bx1 - bx0) * s) / 2, oz = 26;
+    const s = Math.min((c.width - 34) / (bx1 - bx0), (c.height - 56) / (bz1 - bz0)), ox = (c.width - (bx1 - bx0) * s) / 2, oz = 36;
     const X = (v) => ox + (v - bx0) * s, Z = (v) => oz + (v - bz0) * s;
-    x.clearRect(0, 0, c.width, c.height);
-    x.fillStyle = 'rgba(10,12,18,.62)'; x.fillRect(0, 0, c.width, c.height);
-    x.font = 'bold 16px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 2;
-    const rooms = R.filter((r) => r.floor === fl);
-    for (const r of rooms) {
-      x.fillStyle = g.visited.has(r) ? 'rgba(235,222,190,.25)' : 'rgba(255,255,255,.04)';
-      x.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s); x.strokeRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s);
+    x.clearRect(0, 0, c.width, c.height); x.globalAlpha = 0.93;
+    x.fillStyle = '#fbfaf5'; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = 1;
+    const rooms = R.filter((r) => r.floor === fl), tone = (r) => (/和室|仏間|座敷|床の間|茶の間/.test(r.name) ? '#cfdcae' : /風呂|浴|洗面|脱衣|トイレ|WC/.test(r.name) ? '#bfdcd8' : /玄関|土間/.test(r.name) ? '#d5d2ca' : /ベランダ|縁側/.test(r.name) ? '#e2e8dd' : '#eed3a4');
+    x.lineWidth = 6; x.strokeStyle = INK; x.lineJoin = 'miter';
+    for (const r of rooms) { x.fillStyle = g.visited.has(r) ? tone(r) : '#f0eee7'; x.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s); }
+    for (const r of rooms) x.strokeRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s);
+    // 戸の所は壁を抜く
+    for (const d of g.world.doors) {
+      if ((d.y0 > 2.3 ? 1 : 0) !== fl) continue; const ax = d.axis === 'x', a = d.c - d.w / 2, px = ax ? X(a) : X(d.pos.x), pz = ax ? Z(d.pos.z) : Z(a), l = d.w * s;
+      x.fillStyle = '#fbfaf5'; if (ax) x.fillRect(px + 2, pz - 5, l - 4, 10); else x.fillRect(px - 5, pz + 2, 10, l - 4);
+      x.fillStyle = INK; const o = d.open > 0.5 ? l * 0.55 : 0; if (ax) x.fillRect(px + 2, pz - 1.5, l - 4 - o, 3); else x.fillRect(px - 1.5, pz + 2, 3, l - 4 - o);
     }
-    x.fillStyle = 'rgba(255,255,255,.9)';
-    for (const r of rooms) if (g.visited.has(r)) x.fillText(r.name.length * 16 > (r.x1 - r.x0) * s + 14 ? r.name.slice(0, 2) : r.name, X((r.x0 + r.x1) / 2), Z((r.z0 + r.z1) / 2));
-    if (g.shoes && (g.shoes.y > 2.3 ? 1 : 0) === fl) { x.fillStyle = '#8fd8ff'; x.fillText('靴', X(g.shoes.x), Z(g.shoes.z)); }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK;
+    for (const r of rooms) {
+      if (!g.visited.has(r)) continue;
+      const w = (r.x1 - r.x0) * s, h = (r.z1 - r.z0) * s, mx = X((r.x0 + r.x1) / 2), mz = Z((r.z0 + r.z1) / 2), jo = Math.round((r.x1 - r.x0) * (r.z1 - r.z0) / 1.62), size = 19, name = r.name.length * size > w - 6 ? r.name.slice(0, Math.max(2, Math.floor((w - 4) / size))) : r.name;
+      const two = h > 52 && w > 52 && jo >= 4; x.font = `700 ${size}px Zen, sans-serif`; x.fillText(name, mx, mz - (two ? 10 : 0)); if (two) { x.font = '500 16px Zen, sans-serif'; x.fillText(`${jo}帖`, mx, mz + 11); }
+    }
+    if (g.shoes && (g.shoes.y > 2.3 ? 1 : 0) === fl) { x.fillStyle = '#1f6148'; x.font = '700 18px Zen, sans-serif'; x.fillText('靴', X(g.shoes.x), Z(g.shoes.z)); }
     x.save();
-    x.translate(Math.max(8, Math.min(c.width - 8, X(p.x))), Math.max(8, Math.min(c.height - 8, Z(p.z))));
-    x.rotate(-p.yaw); x.fillStyle = '#ff6a5c'; x.beginPath(); x.moveTo(0, -10); x.lineTo(7, 8); x.lineTo(-7, 8); x.fill(); x.restore();
-    x.fillStyle = '#ffe9a8'; x.textAlign = 'left'; x.fillText(g.info.floors > 1 ? (fl ? '2階' : '1階') : g.info.layoutName, 8, 13);
+    x.translate(Math.max(11, Math.min(c.width - 11, X(p.x))), Math.max(11, Math.min(c.height - 11, Z(p.z))));
+    x.rotate(-p.yaw); x.fillStyle = '#d63a26'; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -14); x.lineTo(10, 11); x.lineTo(0, 6); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();
+    x.fillStyle = INK; x.textAlign = 'left'; x.font = '19px Dela, sans-serif'; x.fillText(g.info.floors > 1 ? (fl ? '2階' : '1階') : g.info.layoutName.slice(0, 9), 11, 18);
+  }
+
+  taskList(box, tasks, long) { box.replaceChildren(...tasks.map((t) => el('div', t.done ? 'done' : t.gone ? 'gone' : '', `${t.text}${long ? `（+${fmt(t.bonus)}円）` : ''}`))); }
+
+  // ---------- 番付 ----------
+  showBanzuke(enter) {
+    const list = banzuke(), t = totals(), man = (n) => (n >= 1000000 ? `${Math.floor(n / 10000)}万円` : n >= 100000 ? `${(Math.floor(n / 1000) / 10).toFixed(1)}万円` : `${fmt(n)}円`); $('banzuke').hidden = false; $('banzuke').scrollTop = 0; $('bzempty').hidden = !!list.length; $('sanyaku').hidden = !list.length;
+    $('bzsum').textContent = t.tries ? `入った家 ${t.houses}軒、挑戦 ${t.tries}回、通報 ${t.caught}回` : '';
+    $('sanyaku').replaceChildren(...list.slice(0, 5).map((h, i) => { const b = el('button'); b.append(el('small', '', seat(i).replace('筆頭', '')), el('b', '', h.name), el('em', '', man(h.best)), el('span', '', TIME[h.tod]?.split(' ')[0] || '')); b.setAttribute('aria-label', `${seat(i)} ${h.name}さん家 ${fmt(h.best)}円。もう一度入る`); b.onclick = () => enter(h.seed); return b; }));
+    $('hira').replaceChildren(...list.slice(5).map((h, i) => { const b = el('button'), n = el('span', '', `${h.name}さん家`); n.append(el('span', '', h.kind)); b.append(el('small', '', seat(i + 5)), n, el('em', '', `${fmt(h.best)}円`)); b.onclick = () => enter(h.seed); return b; }));
+  }
+
+  // ---------- 風呂敷 ----------
+  showBag(g, drop) {
+    const list = $('baglist'), w = g.bagWeight(); list.textContent = '';
+    $('bagsum').textContent = `${fmt(g.loot)}円`; $('bagkg').firstElementChild.textContent = `${w.toFixed(1)} / 12kg　重いほど足が遅くなる`; $('baggauge').firstElementChild.style.cssText = `width:${Math.min(1, w / 12) * 100}%;background:${w > 10 ? 'var(--shu)' : w > 6 ? 'var(--akari)' : 'var(--kami)'}`;
+    this.taskList($('bagtasks'), g.tasks, true);
+    if (!g.bag.length) list.append(el('p', '', 'まだ空っぽ。家の中で気になる物を探そう')), list.firstChild.id = 'bagempty';
+    g.bag.forEach((it, i) => {
+      const row = el('div', 'loot'), img = el('img'), t = el('div', '', it.name), b = el('button', '', 'ここに置く');
+      img.alt = ''; img.src = g.thumb(it.shape).toDataURL('image/jpeg', 0.9);
+      t.append(el('b', '', `${fmt(it.value)}円`), el('span', '', it.weight ? `${it.weight}kg` : '軽い')); b.onclick = () => drop(i);
+      row.append(img, t, b); list.append(row);
+    });
   }
 
   // ---------- 結果 ----------
@@ -132,6 +172,7 @@ export class UI {
       [`称号「${r.ok ? rankOf(r.total) : '現行犯'}」${title ? `「${title.title}」` : ''}`, 0],
       [title ? `やったこと：${title.text}` : '', 3],
       [r.onCam ? 'インターホンのカメラに映っていた模様' : '', 5],
+      ['↓同じ家に挑戦できます', 1],
       [`#おじゃましますゲーム${r.mode === 'daily' ? ` #今日の家${r.dayKey.slice(5).replace('-', '')}` : ''}`, 0],
     ].filter((q) => q[0]);
     const join = (l) => l.map((q) => q[0]).join('\n'), len = (t) => [...t].reduce((n, ch) => n + (ch.codePointAt(0) < 0x1100 ? 1 : 2), 0) + 24;
@@ -139,59 +180,47 @@ export class UI {
     return join(lines);
   }
 
-  card(r) {
-    const c = document.createElement('canvas');
-    c.width = 800; c.height = 1000;
-    const g = c.getContext('2d');
-    g.fillStyle = '#1c1f2b'; g.fillRect(0, 0, 800, 1000);
-    g.fillStyle = '#f6f1e3'; g.fillRect(50, 46, 700, 908);
-    g.fillStyle = '#23201b'; g.textAlign = 'center';
-    g.font = 'bold 52px serif'; g.fillText('おじゃまします', 400, 130);
-    g.font = '26px sans-serif'; g.fillText(`${r.surname}さん家（${r.layoutName}）・${r.tod}${r.mode === 'daily' ? `・今日の家 ${r.dayKey}` : ''}`, 400, 176, 640);
-    const line = (y) => { g.strokeStyle = '#8c8575'; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(80, y); g.lineTo(720, y); g.stroke(); g.setLineDash([]); };
-    line(204);
-    const items = r.items.slice().sort((a, b) => b.value - a.value);
-    g.font = '28px sans-serif';
-    items.slice(0, 10).forEach((it, i) => {
-      g.textAlign = 'left'; g.fillText(it.name, 92, 252 + i * 44);
-      g.textAlign = 'right'; g.fillText(`${fmt(it.value)}円`, 708, 252 + i * 44);
-    });
-    g.textAlign = 'center';
-    if (!items.length) g.fillText('（何も盗っていない）', 400, 300);
-    if (items.length > 10) g.fillText(`ほか ${items.length - 10} 点`, 400, 252 + 10 * 44);
-    line(720);
-    g.font = '30px sans-serif'; g.fillText(r.ok ? '持ち帰った金額' : '未遂（没収）', 400, 768);
-    g.font = 'bold 84px serif'; g.fillText(`${fmt(r.total)}円`, 400, 854);
-    g.font = '26px sans-serif'; g.fillText(`称号「${r.ok ? rankOf(r.total) : '現行犯'}」${r.deeds[0] ? `「${r.deeds[0].title}」` : ''}　${mmss(r.time)}`, 400, 906, 660);
-    g.save();
-    g.translate(610, 640); g.rotate(-0.25);
-    g.strokeStyle = g.fillStyle = r.ok ? 'rgba(40,120,80,.85)' : 'rgba(200,40,30,.88)';
-    g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 92, 0, 7); g.stroke();
-    g.font = 'bold 44px serif'; g.textBaseline = 'middle'; g.fillText(r.ok ? '脱出' : '通報', 0, 3);
-    g.restore();
-    g.fillStyle = '#c9c3b4'; g.font = '22px sans-serif'; g.fillText('これはフィクションのゲームです　yamaxyama.com/ojamashimasu/', 400, 984, 760);
-    return c.toDataURL('image/png');
-  }
 
-  showResult(r) {
+  showResult(r, photo, thumb) {
     document.exitPointerLock?.();
-    this.result = r;
-    $('result').hidden = false; $('result').scrollTop = 0; $('boxview').hidden = true;
-    $('rtitle').textContent = r.ok ? '脱出成功' : '通報されました';
-    $('rtitle').className = r.ok ? 'ok' : 'ng';
-    $('rreason').textContent = r.ok ? `${fmt(r.total)}円分を持ち帰った${r.bonus ? `（痕跡ゼロボーナス +${fmt(r.bonus)}円）` : ''}` : `${r.reason}　抱えていた ${fmt(r.total)}円分は没収`;
+    this.result = r; const n = r.items.length;
+    $('result').hidden = false; $('result').scrollTop = 0; $('boxview').hidden = true; $('hud').hidden = true; $('textbox').hidden = true;
+    $('rtitle').textContent = r.ok ? 'おじゃましました' : '通報されました';
+    $('rreason').textContent = r.ok ? `脱出成功。${n ? `${n}点を持ち帰った${!r.traces.length ? '（痕跡ゼロのボーナスつき）' : ''}` : '何も盗らずに帰った'}` : r.reason;
+    const amount = $('ramount'); amount.className = r.ok ? 'ok' : 'ng'; amount.hidden = !r.ok && !r.total; this.count(amount, r.total, r.ok ? '円' : '円は没収');
+    this.showRecord(r);
     $('deeds').textContent = '';
-    const row = (head, text) => { const e = document.createElement('div'), b = document.createElement('b'); b.textContent = head; e.append(b, text ? `　${text}` : ''); $('deeds').append(e); };
-    for (const d of r.deeds.slice(0, 6)) row(`「${d.title}」`, d.text);
-    if (r.ok && r.traces.length) row('残した痕跡：', r.traces.join('、'));
+    const row = (head, text) => { const e = el('div'); e.append(el('b', '', head), text || ''); $('deeds').append(e); };
+    if (r.ok) row(`「${rankOf(r.total)}」`, '今回の称号');
+    for (const d of r.deeds.slice(0, 5)) row(`「${d.title}」`, d.text);
+    if (r.ok && r.traces.length) row('残した痕跡', r.traces.join('、'));
     if (r.onCam) row('インターホンのカメラに映っていた');
     $('deeds').hidden = !$('deeds').children.length;
-    $('cardimg').src = this.card(r);
-    const text = this.shareText(r);
-    $('sharetext').value = `${text}\n${SHARE_URL}`;
-    $('tweet').href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_URL)}`;
+    $('cardimg').src = drawCard(r, photo, thumb).toDataURL('image/png');
+    const text = this.shareText(r), link = duelUrl(SHARE_URL, r.seed, r.ok ? r.total : 0);
+    $('sharetext').value = `${text}\n${link}`;
+    $('tweet').href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`;
     $('share').hidden = !this.canShare();
   }
+
+  // この家の記録(上位3つと今回)
+  showRecord(r) {
+    const box = $('record'), q = r.record; box.textContent = ''; box.hidden = !q || (!q.runs.length && !r.duel); if (box.hidden) return;
+    const h = el('h3', '', `${r.surname}さん家の記録`); h.append(el('span', '', '')); box.append(h);
+    q.runs.forEach((n, i) => { if (i > 2 && !n.now) return; const e = el('div', n.now ? 'now' : ''); e.append(el('span', '', `${i + 1}位`), el('b', '', `${fmt(n.y)}円`), el('span', '', n.now ? `今回 ${mmss(n.t)}` : `${new Date(n.d).getMonth() + 1}/${new Date(n.d).getDate()} ${mmss(n.t)}`)); box.append(e); });
+    if (r.duel?.y) box.append(el('p', '', !r.ok ? `挑戦状 ${fmt(r.duel.y)}円：失敗` : r.total > r.duel.y ? `挑戦状 ${fmt(r.duel.y)}円に勝った！` : `挑戦状 ${fmt(r.duel.y)}円まで、あと${fmt(r.duel.y - r.total)}円`));
+    const win = r.ok && r.duel?.y && r.total > r.duel.y; if (win || q.best) box.append(el('i', '', win ? '挑戦に勝利' : '自己最高'));
+  }
+
+  // 金額を数え上げる
+  count(e, to, unit) {
+    const t0 = performance.now(), still = matchMedia('(prefers-reduced-motion:reduce)').matches; e.textContent = `${fmt(to)}${unit}`;
+    if (still || to < 100) return;
+    const tick = () => { const k = Math.min(1, (performance.now() - t0) / 900), v = 1 - (1 - k) ** 3; e.textContent = `${fmt(k < 1 ? Math.round(to * v / 100) * 100 : to)}${unit}`; if (k < 1 && this.result && !$('result').hidden) requestAnimationFrame(tick); else e.textContent = `${fmt(to)}${unit}`; };
+    requestAnimationFrame(tick);
+  }
+
+  save() { const a = document.createElement('a'); a.href = $('cardimg').src; a.download = 'ojamashimasu.png'; a.click(); }
 
   // 画像つきで共有できる端末か(スマホの共有メニュー)
   file() {

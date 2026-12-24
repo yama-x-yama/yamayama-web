@@ -92,6 +92,19 @@ export class Sound {
         else N({ freq: 650, q: 1.5, gain: 0.5, dur: 0.06 });
         break;
       }
+      // ---------- 体と物 ----------
+      case 'jump': N({ freq: 420, q: 0.7, gain: 0.3, dur: 0.12, sweep: 500, attack: 0.03 }); break;
+      case 'land': N({ freq: arg === 'grass' ? 700 : 170, type: 'lowpass', gain: 1.0, dur: 0.13 }); N({ freq: 800, gain: 0.14, dur: 0.05 }); break;
+      case 'thud': T({ freq: 92, to: 42, gain: 0.8, dur: 0.24, attack: 0.004 }); N({ freq: 260, type: 'lowpass', gain: 1.0, dur: 0.16 }); break;
+      case 'mantle': N({ freq: 500, q: 0.8, gain: 0.35, dur: 0.16, attack: 0.03 }); N({ at: 0.26, freq: 210, type: 'lowpass', gain: 0.7, dur: 0.12 }); break;
+      case 'k_wood': T({ freq: 190 + Math.random() * 50, to: 120, type: 'triangle', gain: 0.5, dur: 0.1, attack: 0.002 }); N({ freq: 750, q: 2, gain: 0.6, dur: 0.055 }); if (arg > 0.5) { N({ at: 0.09, freq: 620, q: 2, gain: 0.4, dur: 0.05 }); T({ at: 0.09, freq: 150, to: 100, type: 'triangle', gain: 0.3, dur: 0.09 }); } break;
+      case 'k_metal': for (const [f, a] of [[1240, 0.2], [2130, 0.14], [3370, 0.09]]) T({ freq: f * (0.95 + Math.random() * 0.1), type: 'triangle', gain: a, dur: 0.34, attack: 0.002 }); N({ freq: 2600, q: 1, gain: 0.4, dur: 0.06 }); break;
+      case 'k_bike': for (let i = 0; i < 5; i++) { const at = i * 0.055 * (1 + Math.random() * 0.5); T({ at, freq: 900 + Math.random() * 2600, type: 'triangle', gain: 0.2, dur: 0.3, attack: 0.002 }); N({ at, freq: 1800 + Math.random() * 2400, q: 1.5, gain: 0.45, dur: 0.07 }); } T({ at: 0.12, freq: 2900, type: 'triangle', gain: 0.18, dur: 0.6 }); N({ freq: 200, type: 'lowpass', gain: 0.9, dur: 0.16 }); break;
+      case 'k_plastic': T({ freq: 330 + Math.random() * 160, to: 240, type: 'triangle', gain: 0.35, dur: 0.07, attack: 0.002 }); N({ freq: 1300, q: 2.5, gain: 0.5, dur: 0.05 }); break;
+      case 'k_box': N({ freq: 210, type: 'lowpass', gain: 1.0, dur: 0.14 }); N({ freq: 900, q: 0.6, gain: 0.16, dur: 0.1 }); break;
+      case 'k_soft': N({ freq: 240, type: 'lowpass', gain: 0.6, dur: 0.13, attack: 0.012 }); break;
+      case 'k_pot': T({ freq: 760 + Math.random() * 120, to: 690, type: 'triangle', gain: 0.3, dur: 0.12, attack: 0.002 }); N({ freq: 1500, q: 3, gain: 0.5, dur: 0.04 }); N({ freq: 220, type: 'lowpass', gain: 0.6, dur: 0.1 }); break;
+      case 'crash': N({ freq: 4200, q: 0.5, gain: 1.0, dur: 0.22, attack: 0.002 }); for (let i = 0; i < 11; i++) T({ at: 0.02 + Math.random() * 0.38, freq: 1900 + Math.random() * 4600, type: 'triangle', gain: 0.17, dur: 0.12 + Math.random() * 0.16, attack: 0.002 }); N({ at: 0.1, freq: 2800, q: 1, gain: 0.4, dur: 0.3 }); break;
       case 'paw': N({ freq: 300, type: 'lowpass', gain: 0.35, dur: 0.05 }); break;
       case 'door': N({ freq: 500, q: 0.8, gain: 0.45, dur: 0.35, sweep: 500, attack: 0.08 }); N({ at: 0.3, freq: 200, gain: 0.6, dur: 0.07 }); break;
       case 'slam': N({ freq: 250, q: 0.8, gain: 1.0, dur: 0.18 }); N({ freq: 1500, gain: 0.3, dur: 0.08 }); break;

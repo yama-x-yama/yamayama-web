@@ -1,6 +1,6 @@
 // 住人・犬・通行人:見た目、道順、見る・聞く・探す
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { F1, F2, floorOf, clamp, angleDiff } from './util.js';
 import { lambert } from './world.js';
 
@@ -116,9 +116,32 @@ const tinted = (mat, list) => {
   const mesh = new THREE.Mesh(mergeGeometries(list.map(([g, col]) => { const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, a = new Float32Array(n * 3); c.set(col); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); q.deleteAttribute('uv'); return q; })), mat);
   return mesh;
 };
-const ell = (rx, ry, rz, x = 0, y = 0, z = 0, n = 14) => new THREE.SphereGeometry(1, n, Math.round(n * 0.75)).scale(rx, ry, rz).translate(x, y, z);
+export const detail = { k: 1 }; // 軽い設定(スマホ)では、人の面の数を減らす
+const ell = (rx, ry, rz, x = 0, y = 0, z = 0, n = 14) => new THREE.SphereGeometry(1, Math.max(6, Math.round(n * 0.75 * detail.k)), Math.max(4, Math.round(n * 0.5 * detail.k))).scale(rx, ry, rz).translate(x, y, z);
 const cap = (r, len, x = 0, y = 0, z = 0, sx = 1, sz = 1) => new THREE.CapsuleGeometry(r, len, 4, 10).scale(sx, 1, sz).translate(x, y, z);
-const lat = (pts, sx = 1, sz = 1, n = 16) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), n).scale(sx, 1, sz);
+const lat = (pts, sx = 1, sz = 1, n = 16) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), Math.max(8, Math.round(n * (1 + detail.k) / 2))).scale(sx, 1, sz);
+
+// a から b へ太さの変わる棒(両端は丸い)。脚、指、毛の束に使う
+const UP = new THREE.Vector3(0, 1, 0);
+const rod = (a, b, r0, r1, n = 8, m = 2) => {
+  n = Math.max(5, Math.round(n * detail.k));
+  const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), l = d.length(), pts = [];
+  for (let i = 0; i <= 2; i++) { const t = i / 2 * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.0001, Math.sin(t) * r0), -Math.cos(t) * r0)); }
+  for (let i = 1; i < m; i++) pts.push(new THREE.Vector2(r0 + (r1 - r0) * i / m, l * i / m));
+  for (let i = 0; i <= 2; i++) { const t = i / 2 * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.0001, Math.cos(t) * r1), l + Math.sin(t) * r1)); }
+  return new THREE.LatheGeometry(pts, n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.divideScalar(l || 1))).translate(...a);
+};
+// 点をなめらかにつなぐ管。[x, y, z, 太さ] の並び。袖と脚に使う
+const tube = (list, n = 12, m = 12, fold = 0) => {
+  n = Math.max(4, Math.round(n * 0.75 * detail.k)); m = Math.max(2, Math.round(m * 0.7 * detail.k));
+  const c = new THREE.CatmullRomCurve3(list.map((q) => new THREE.Vector3(q[0], q[1], q[2]))), rs = new THREE.SplineCurve(list.map((q, i) => new THREE.Vector2(i, q[3]))), P = [], I = [], X = new THREE.Vector3(1, 0, 0);
+  for (let i = 0; i <= m; i++) {
+    const t = i / m, o = c.getPoint(t), d = c.getTangent(t), u = X.clone().addScaledVector(d, -d.x).normalize(), v = new THREE.Vector3().crossVectors(d, u), r = rs.getPoint(t).y;
+    for (let k = 0; k <= n; k++) { const a = k / n * 6.28318, w = r * (1 + fold * Math.sin(a * 3 + t * 21) * Math.sin(t * 37) * Math.min(1, (1 - t) * 6)); P.push(o.x + (u.x * Math.cos(a) + v.x * Math.sin(a)) * w, o.y + (u.y * Math.cos(a) + v.y * Math.sin(a)) * w, o.z + (u.z * Math.cos(a) + v.z * Math.sin(a)) * w); }
+    if (i) for (let k = 0; k < n; k++) { const a = (i - 1) * (n + 1) + k, b = a + n + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(P.length / 3 * 2).fill(0), 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+};
 
 export function buildBody(type, night, color) {
   const L = LOOK[type], mat = lambert({ vertexColors: true, side: THREE.DoubleSide }), root = new THREE.Group(), body = new THREE.Group(), rig = { legs: [], shins: [], arms: [], head: new THREE.Group() };
@@ -134,37 +157,79 @@ export function buildBody(type, night, color) {
     if (d) body.add(tinted(mat, [[new THREE.TorusGeometry(0.05, 0.008, 6, 14).rotateX(1.2).translate(0, 0.27, 0.165), 0xb5392f]]));
     root.scale.setScalar(s); return { root, body, rig };
   }
-  const shirt = night ? L.pj : L.shirt, pants = night ? L.pj : L.pants, skin = 0xeec3a0, hair = L.hair, sock = night ? 0x8a7a6a : 0xe4dfd2, hs = L.big || 1, out = type === 'passer' || type === 'neighbor';
-  const skirt = type === 'mother' && !night;
-  // 胴
-  const torso = [[lat([[0.001, 0.8], [0.15, 0.82], [0.165, 0.9], [0.142, 1.05], [0.168, 1.25], [0.172, 1.36], [0.12, 1.445], [0.055, 1.475]], 1.08, 0.74), shirt], [lat([[0.052, 1.44], [0.05, 1.54]], 1, 1, 10), skin], [lat([[0.075, 1.435], [0.062, 1.47]], 1.05, 0.9, 14), night ? 0xffffff : 0xf0ece0], [lat([[0.168, 0.93], [0.17, 0.88], [0.155, 0.8], [0.001, 0.78]], 1.08, 0.77), pants]];
-  if (skirt) torso.push([lat([[0.16, 0.93], [0.19, 0.75], [0.235, 0.46]], 1.05, 0.85), pants]);
-  if (L.apron && !night) torso.push([ell(0.15, 0.3, 0.03, 0, 0.78, 0.135, 12), 0xf0e6cf], [ell(0.085, 0.12, 0.02, 0, 1.17, 0.125, 10), 0xf0e6cf], [new THREE.BoxGeometry(0.34, 0.025, 0.262).translate(0, 0.985, 0), 0xe4d8bc]);
-  if (type === 'father' && !night) torso.push([new THREE.BoxGeometry(0.035, 0.28, 0.012).translate(0, 1.25, 0.128), 0x8a2f2f]);
-  if (night) for (let i = 0; i < 4; i++) torso.push([ell(0.009, 0.009, 0.006, 0, 1.02 + i * 0.1, 0.12 + (i > 1 ? 0.008 : 0), 6), 0xffffff]);
+  const shirt = night ? L.pj : L.shirt, pants = night ? L.pj : L.pants, skin = L.skin || 0xeec09c, hair = L.hair, hs = L.big || 1, out = type === 'passer' || type === 'neighbor', foot = out ? 0x2a2622 : night ? 0xd9cfc0 : L.foot || 0xe4dfd2;
+  const skirt = type === 'mother' && !night, sh = new THREE.Color(shirt), rib = sh.clone().multiplyScalar(0.8).getHex(), pale = new THREE.Color(skin).lerp(new THREE.Color(0xe58a74), 0.45).getHex(), hair2 = new THREE.Color(hair).lerp(new THREE.Color(0xffffff), 0.025).getHex();
+  // 布のしわ(前の真ん中と、すその近くは平らにする)
+  const crease = (g, k = 0.014, f = 5) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), an = Math.atan2(x, z), w = 1 + k * Math.min(1, Math.max(0, Math.abs(an) - 0.25) * 2) * Math.min(1, Math.max(0, y - 0.87) * 8) * (Math.sin(an * f + y * 17) * Math.sin(y * 31) + 0.4 * Math.sin(y * 52 + an * 3)); p.setX(i, x * w); p.setZ(i, z * w); } g.computeVertexNormals(); return g; };
+  const front = (pts, from, len, sx, sz) => new THREE.LatheGeometry(pts.map((q) => new THREE.Vector2(...q)), 12, from, len).scale(sx, 1, sz);
+  // 胴。すそはズボンより少し広く
+  const smooth = new THREE.SplineCurve([[0.176, 0.835], [0.178, 0.86], [0.164, 0.95], [0.152, 1.05], [0.158, 1.14], [0.17, 1.25], [0.172, 1.33], [0.155, 1.395], [0.108, 1.442], [0.06, 1.468]].map((q) => new THREE.Vector2(...q))).getPoints(14).map((q) => [q.x, q.y]);
+  const torso = [[crease(lat([[0.15, 0.832], ...smooth], 1.1, 0.74, 20)), shirt], [lat([[0.052, 1.42], [0.046, 1.48], [0.047, 1.56]], 1, 1, 12), skin]];
+  if (type === 'father' || (night && !out)) torso.push([front([[0.05, 1.49], [0.066, 1.478], [0.084, 1.44], [0.08, 1.434]], 0.32, 5.64, 1.05, 0.95), night ? rib : 0xeeeae0]); else torso.push([lat([[0.054, 1.488], [0.066, 1.482], [0.072, 1.462], [0.068, 1.45]], 1.05, 0.95, 16), rib]);
+  if (!skirt) torso.push([lat([[0.001, 0.76], [0.1, 0.77], [0.156, 0.8], [0.164, 0.86]], 1.08, 0.74, 18), pants]);
+  if (skirt) { const g = lat([[0.158, 0.95], [0.176, 0.86], [0.2, 0.72], [0.222, 0.58], [0.235, 0.47], [0.228, 0.466]], 1.05, 0.86, 44), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), w = 1 + 0.055 * Math.sin(Math.atan2(x, z) * 13) * (0.95 - y) * 2; p.setX(i, x * w); p.setZ(i, z * w); } g.computeVertexNormals(); torso.push([g, pants]); }
+  if (L.apron && !night) {
+    const c = 0xf2ead6, e = 0xd9806a; torso.push([front([[0.262, 0.5], [0.232, 0.62], [0.206, 0.78], [0.182, 0.92], [0.164, 1.03]], -0.95, 1.9, 1.05, 0.88), c], [front([[0.163, 1.03], [0.168, 1.12], [0.181, 1.24], [0.182, 1.3]], -0.5, 1.0, 1.1, 0.745), c], [front([[0.268, 0.5], [0.267, 0.515]], -0.95, 1.9, 1.05, 0.885), e], [front([[0.222, 0.7], [0.205, 0.82]], -0.42, 0.84, 1.06, 0.9), e], [lat([[0.166, 1.0], [0.169, 1.015], [0.166, 1.03]], 1.09, 0.76, 24), c]);
+    for (const q of [-1, 1]) torso.push([rod([q * 0.082, 1.295, 0.122], [q * 0.06, 1.452, 0.045], 0.011, 0.011), c]);
+  }
+  const plk = [[0.183, 0.838], [0.182, 0.87], [0.169, 0.95], [0.158, 1.05], [0.164, 1.14], [0.176, 1.25], [0.178, 1.33], [0.161, 1.395], [0.116, 1.44]], at = (y) => { let i = 0; while (i < plk.length - 2 && plk[i + 1][1] < y) i++; const [a, b] = [plk[i], plk[i + 1]]; return (a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])) * 0.74; };
+  const buttons = (list, c) => { for (const y of list) torso.push([ell(0.0075, 0.0075, 0.004, 0, y, at(y) + 0.001, 8), c]); };
+  if (type === 'father' && !night) { torso.push([front(plk, -0.09, 0.18, 1.1, 0.74), rib]); buttons([0.94, 1.05, 1.16, 1.27, 1.37], 0xe8e2d2); }
+  if (type === 'child' && !night) torso.push([front([[0.167, 1.12], [0.177, 1.24]], -0.66, 1.32, 1.1, 0.75), 0xf4efe2]);
+  if (type === 'gran' && !night) { torso.push([front(plk, -0.1, 0.2, 1.1, 0.74), 0x9a8aae]); buttons([0.94, 1.06, 1.18, 1.3], 0xefe7d8); }
+  if (night && !out) { torso.push([front(plk, -0.07, 0.14, 1.1, 0.74), rib]); buttons([0.95, 1.07, 1.19, 1.31], 0xffffff); }
+  if (out && night) { buttons([0.98, 1.1, 1.22, 1.34], 0xd9b13b); torso.push([lat([[0.166, 0.94], [0.17, 0.95], [0.166, 0.98]], 1.1, 0.745, 22), 0x14161c]); }
   rig.torso = tinted(mat, torso); rig.body = body; rig.stoop = (L.stoop || 0) * 0.6; body.add(rig.torso);
   if (L.board) body.add(tinted(mat, [[new THREE.BoxGeometry(0.24, 0.32, 0.02).rotateX(-0.4).translate(0.02, 1.08, 0.24), 0x3f7a5a], [new THREE.BoxGeometry(0.2, 0.26, 0.024).rotateX(-0.4).translate(0.02, 1.08, 0.243), 0xf4f0e2]]));
+  const cuff = new THREE.Color(pants).multiplyScalar(0.72).getHex(), sole = out ? 0x15120f : new THREE.Color(foot).multiplyScalar(0.78).getHex();
   for (const x of [-0.085, 0.085]) {
-    const leg = limb(x, 0.86, 0, [[cap(0.072, 0.3, 0, -0.2, 0), skirt ? skin : pants]]);
-    rig.shins.push(limb(0, -0.42, 0, [[cap(0.053, 0.28, 0, -0.18, 0), skirt ? skin : pants], [ell(0.043, 0.036, 0.115, 0, -0.4, 0.045, 10), out ? 0x2a2622 : sock]], leg)); rig.legs.push(leg);
+    const leg = limb(x, 0.86, 0, [[skirt ? tube([[0, 0.05, 0, 0.07], [0, -0.2, 0, 0.068], [0, -0.43, 0, 0.049]], 12, 6) : tube([[0, 0.05, 0, 0.078], [0, -0.1, 0.004, 0.081], [0, -0.28, 0, 0.07], [0, -0.45, 0, 0.061]], 12, 9, 0.03), skirt ? skin : pants]]);
+    rig.shins.push(limb(0, -0.42, 0, [[ell(skirt ? 0.049 : 0.061, 0.05, skirt ? 0.049 : 0.061, 0, 0, 0, 12), skirt ? skin : pants], [skirt ? tube([[0, 0.01, 0, 0.048], [0, -0.13, -0.012, 0.049], [0, -0.37, -0.004, 0.031]], 12, 7) : tube([[0, 0.01, 0, 0.061], [0, -0.16, -0.004, 0.058], [0, -0.375, -0.002, 0.052]], 12, 8, 0.03), skirt ? skin : pants], ...(skirt ? [] : [[lat([[0.054, -0.352], [0.056, -0.356], [0.056, -0.374], [0.048, -0.377]], 1, 1, 12), cuff]]), [tube([[0, -0.35, -0.004, 0.032], [0, -0.41, 0.0, 0.036]], 10, 2), foot], [ell(0.041, 0.033, 0.092, 0, -0.407, 0.042, 12), foot], [ell(0.043, 0.028, 0.048, 0, -0.411, 0.1, 10), foot], [ell(0.045, 0.009, 0.108, 0, -0.432, 0.046, 12), sole]], leg)); rig.legs.push(leg);
   }
-  for (const x of [-1, 1]) { const a = limb(x * 0.205, 1.385, 0, [[cap(0.05, 0.42, 0, -0.23, 0), shirt], [ell(0.036, 0.055, 0.026, 0, -0.53, 0.005, 8), skin]]); a.rotation.z = x * 0.09; rig.arms.push(a); }
-  // 頭
-  const H = [[ell(0.098, 0.122, 0.108), skin], [ell(0.012, 0.016, 0.016, 0, -0.012, 0.108, 6), skin]];
-  for (const q of [-1, 1]) H.push([ell(0.014, 0.022, 0.01, q * 0.098, -0.005, 0, 8), skin], [ell(0.0165, 0.012, 0.008, q * 0.037, 0.018, 0.094, 8), 0xffffff], [ell(0.0085, 0.0105, 0.006, q * 0.037, 0.018, 0.1, 8), 0x1a120e], [new THREE.BoxGeometry(0.036, 0.006, 0.006).rotateZ(-q * 0.1).translate(q * 0.037, 0.048, 0.099), hair]);
-  H.push([new THREE.BoxGeometry(0.036, 0.007, 0.006).translate(0, -0.056, 0.098), 0xb0605a]);
-  H.push([new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.52).scale(0.11, 0.135, 0.12).rotateX(-0.42).translate(0, 0.012, -0.006), hair], [ell(0.1, 0.09, 0.07, 0, 0.0, -0.05), hair]);
-  if (L.long) H.push([ell(0.105, 0.15, 0.06, 0, -0.07, -0.06), hair], [ell(0.028, 0.1, 0.045, -0.092, -0.02, 0.012, 8), hair], [ell(0.028, 0.1, 0.045, 0.092, -0.02, 0.012, 8), hair]);
-  if (L.bun) H.push([ell(0.048, 0.045, 0.045, 0, 0.1, -0.09, 10), hair]);
-  if (L.glasses) for (const q of [-1, 1]) H.push([new THREE.TorusGeometry(0.024, 0.0028, 5, 14).translate(q * 0.037, 0.016, 0.11), 0x4a3a2a]);
-  if (L.cap) H.push([new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(0.12, 0.11, 0.125).translate(0, 0.045, 0), night ? 0x14213d : 0x6a5a45], [ell(0.09, 0.008, 0.07, 0, 0.05, 0.13, 12), night ? 0x0c1426 : 0x584a38]);
-  if (L.cap && night) H.push([ell(0.016, 0.02, 0.006, 0, 0.095, 0.112, 8), 0xd9b13b]);
+  for (const x of [-1, 1]) {
+    const wr = [x * -0.006, -0.5, 0.058], P = [[tube([[x * -0.06, 0.02, 0, 0.046], [x * -0.012, 0.012, 0, 0.058], [x * 0.006, -0.05, 0, 0.056], [x * 0.012, -0.17, -0.008, 0.049], [x * 0.012, -0.275, -0.012, 0.047], [x * 0.004, -0.39, 0.022, 0.042], [wr[0], wr[1], wr[2], 0.036]], 12, 18, 0.035), shirt], [tube([[wr[0], wr[1] + 0.026, wr[2] - 0.009, 0.0385], [wr[0], wr[1] - 0.004, wr[2] + 0.001, 0.0385], [wr[0], wr[1] - 0.006, wr[2] + 0.002, 0.026]], 12, 4), rib], [rod([wr[0], wr[1] + 0.01, wr[2] - 0.004], [wr[0], wr[1] - 0.045, wr[2] + 0.012], 0.022, 0.024), skin], [ell(0.02, 0.037, 0.031, wr[0], wr[1] - 0.066, wr[2] + 0.017, 10), skin]];
+    for (let f = 0; f < 4; f++) P.push([rod([wr[0], wr[1] - 0.09, wr[2] + 0.041 - f * 0.0155], [wr[0] - x * 0.012, wr[1] - 0.138 + Math.abs(f - 1.4) * 0.008, wr[2] + 0.046 - f * 0.0155], 0.0088, 0.007, 6, 1), skin]); P.push([rod([wr[0] - x * 0.008, wr[1] - 0.05, wr[2] + 0.042], [wr[0] - x * 0.022, wr[1] - 0.094, wr[2] + 0.06], 0.0105, 0.008, 6, 1), skin]);
+    const q = limb(x * 0.196, 1.375, 0, P); q.rotation.z = x * 0.085; rig.arms.push(q);
+  }
+  // 頭:あごを細く、ほおをふっくら。顔は点のような目と小さな鼻で、あっさりと
+  const skull = new THREE.SphereGeometry(1, 22, 16); { const p = skull.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const d = Math.max(0, -y); x *= 1 - 0.27 * d ** 1.9 + 0.055 * Math.exp(-((y + 0.32) ** 2) * 14) * (z > 0 ? 1 : 0); z *= z > 0 ? 1 - 0.13 * d ** 2 : 1 - 0.32 * d ** 1.2; if (z > 0.55) z = 0.55 + (z - 0.55) * 0.84; p.setXYZ(i, x * 0.099, y * 0.122, z * 0.111); } skull.computeVertexNormals(); }
+  const old = type === 'gran', eye = old ? 0x3a2c24 : 0x1c1310, blush = new THREE.Color(skin).lerp(new THREE.Color(0xf07868), type === 'child' || L.long ? 0.3 : 0.16).getHex(), lash = old ? 0x6a5a50 : 0x1c1310;
+  // 顔の表面の z(部品を浮かせないため)
+  const fz = (x, y) => { const Y = y / 0.122, d = Math.max(0, -Y), w = 1 - 0.27 * d ** 1.9 + 0.055 * Math.exp(-((Y + 0.32) ** 2) * 14), X = x / 0.099 / w, z = Math.sqrt(Math.max(0, 1 - X * X - Y * Y)) * (1 - 0.13 * d * d); return (z > 0.55 ? 0.55 + (z - 0.55) * 0.84 : z) * 0.111; };
+  const H = [[skull, skin], [ell(0.0115, 0.0105, 0.0115, 0, -0.016, fz(0, -0.016) + 0.002, 10), skin], [tube([[-0.0165, -0.0525, fz(0.0165, -0.0525), 0.0019], [0, -0.0565, fz(0, -0.0565) + 0.0005, 0.0026], [0.0165, -0.0525, fz(0.0165, -0.0525), 0.0019]], 6, 8), 0xa04a40]];
+  for (const q of [-1, 1]) {
+    const ex = q * 0.037, ey = 0.006, ez = fz(ex, ey), big = type === 'child' ? 1.15 : L.long ? 1.08 : old ? 0.8 : 0.92, by = 0.036 + (type === 'father' ? -0.002 : 0);
+    H.push([ell(0.013, 0.025, 0.017, q * 0.098, -0.006, -0.004, 10), skin], [ell(0.0098 * big, 0.0142 * big, 0.0055, ex, ey, ez - 0.0005, 12), eye], [ell(0.0032, 0.0036, 0.0018, ex + 0.0028, ey + 0.0055, ez + 0.0046, 6), 0xffffff], [tube([[ex - q * 0.0125, ey + 0.0095 * big, fz(ex - q * 0.0125, ey + 0.0095) + 0.001, 0.0011], [ex, ey + 0.0165 * big, fz(ex, ey + 0.0165) + 0.0022, 0.0022], [ex + q * 0.0145, ey + 0.009 * big, fz(ex + q * 0.0145, ey + 0.009) + 0.001, 0.0015]], 6, 7), lash]);
+    H.push([tube([[q * 0.021, by, fz(0.021, by) + 0.001, 0.0021], [q * 0.038, by + 0.0055, fz(0.038, by + 0.0055) + 0.0015, type === 'father' || type === 'passer' ? 0.0042 : 0.0029], [q * 0.056, by - 0.0005, fz(0.056, by) + 0.001, 0.0013]], 6, 7), old ? 0xa8a298 : hair], [ell(0.0165, 0.0095, 0.004, q * 0.053, -0.027, fz(0.053, -0.027) - 0.0012, 10), blush]);
+    if (old) H.push([tube([[q * 0.021, -0.022, fz(0.021, -0.022), 0.0009], [q * 0.03, -0.04, fz(0.03, -0.04) + 0.0003, 0.0012], [q * 0.03, -0.054, fz(0.03, -0.054), 0.0007]], 4, 5), 0xc99a78]);
+  }
+  // 髪:地肌をおおう面(生え際より下は切り取る)と、毛の束
+  const line = (x, z) => (z > -0.12 ? 0.52 - 0.95 * Math.max(0, Math.abs(x) - 0.62) - Math.max(0, 0.35 - z) * 0.9 : -0.66), shell = new THREE.SphereGeometry(1, 24, 16).toNonIndexed(); { const p = shell.attributes.position, keep = []; for (let i = 0; i < p.count; i += 3) { let ok = false; for (let k = 0; k < 3; k++) if (p.getY(i + k) > line(p.getX(i + k), p.getZ(i + k))) ok = true; if (ok) for (let k = 0; k < 3; k++) { const x = p.getX(i + k), y = p.getY(i + k), z = p.getZ(i + k), d = Math.max(0, -y), w = 1 + 0.014 * Math.sin(Math.atan2(x, z + 0.3) * 24); keep.push(x * 0.1075 * w * (1 - 0.2 * d * d), y * 0.133 + 0.002, (z * 0.121 - 0.003) * w * (1 - 0.22 * d)); } } shell.setAttribute('position', new THREE.Float32BufferAttribute(keep, 3)); for (const k of ['normal', 'uv']) shell.deleteAttribute(k); const q = mergeVertices(shell, 1e-4); q.computeVertexNormals(); q.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(q.attributes.position.count * 2).fill(0), 2)); H.push([q, hair]); }
+  // 毛の束は頭の丸みに沿わせる
+  const lock = (x0, y0, z0, x1, y1, z1, r, c = hair, flat = 1) => H.push([tube([[x0, y0, z0, r * 0.7], [(x0 + x1) / 2 + (x0 + x1) * 0.1, (y0 + y1) / 2 + 0.006, (z0 + z1) / 2 + (z1 > 0 ? 0.013 : -0.006) * flat, r], [x1, y1, z1, r * 0.22]], 6, 7), c]);
+  const bangs = (cnt, y, wide, r, part = 0, jag = 0.006) => { for (let i = 0; i < cnt; i++) { const u = i / (cnt - 1) * 2 - 1, x = u * wide, yy = y - Math.abs(u) ** 2.4 * 0.034 + (i % 2 ? jag : 0); lock(part + x * 0.35, 0.122, 0.036, x, yy, Math.max(0.03, 0.111 - u * u * 0.055), r, i % 3 ? hair : hair2); } };
+  if (type === 'father') bangs(8, 0.07, 0.084, 0.017, -0.045); else if (type === 'passer') bangs(7, 0.066, 0.084, 0.017, 0.03);
+  else if (type === 'child') { bangs(9, 0.046, 0.09, 0.0175, 0.01, 0.01); for (let i = 0; i < 4; i++) lock(-0.02 + i * 0.012, 0.12, -0.03, -0.04 + i * 0.026, 0.152 - (i % 2) * 0.01, -0.06 + (i % 2) * 0.02, 0.011, hair, 0); }
+  else if (L.long) { bangs(9, 0.05, 0.088, 0.0175, 0.018, 0.004); for (const q of [-1, 1]) for (let i = 0; i < 3; i++) lock(q * 0.094, 0.05, 0.03 - i * 0.034, q * (0.094 - i * 0.006), -0.112 - (i % 2) * 0.012, 0.034 - i * 0.036, 0.024, i % 2 ? hair2 : hair, 0.3); for (let i = 0; i < 6; i++) { const u = i / 5 * 2 - 1; lock(u * 0.072, 0.02, -0.103 + u * u * 0.03, u * 0.07, -0.125 + Math.abs(u) * 0.012, -0.076 + u * u * 0.03, 0.029, i % 2 ? hair2 : hair); } }
+  else if (old) { for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1; lock(u * 0.03, 0.13, -0.03, u * 0.1, 0.075 - Math.abs(u) * 0.055, 0.088 - Math.abs(u) ** 1.6 * 0.07, 0.019, i % 2 ? hair : hair2); } }
+  if (L.bun) { H.push([ell(0.046, 0.042, 0.042, 0, 0.1, -0.105, 16), hair], [new THREE.TorusGeometry(0.036, 0.009, 8, 18).rotateX(0.75).translate(0, 0.09, -0.092), hair2], [rod([-0.06, 0.112, -0.1], [0.062, 0.1, -0.106], 0.003, 0.003, 6, 2), 0xa8452e]); }
+  if (L.glasses) { for (const q of [-1, 1]) H.push([new THREE.TorusGeometry(0.0235, 0.0021, 6, 22).scale(1.08, 0.92, 1).translate(q * 0.037, 0.005, 0.108), 0x5a4030], [rod([q * 0.061, 0.01, 0.105], [q * 0.104, 0.008, 0.0], 0.0019, 0.0019, 6, 2), 0x5a4030]); H.push([rod([-0.012, 0.009, 0.111], [0.012, 0.009, 0.111], 0.0019, 0.0019, 6, 2), 0x5a4030]); }
+  if (L.cap) H.push([new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(0.121, 0.112, 0.13).translate(0, 0.044, -0.002), night ? 0x14213d : 0x6a5a45], [ell(0.088, 0.007, 0.07, 0, 0.05, 0.135, 18), night ? 0x0c1426 : 0x584a38]);
+  if (L.cap && night) H.push([ell(0.016, 0.02, 0.006, 0, 0.095, 0.118, 8), 0xd9b13b]);
   // 閉じたまぶた(寝ているときだけ)
-  rig.lids = tinted(mat, [-1, 1].flatMap((q) => [[ell(0.0195, 0.0145, 0.0115, q * 0.037, 0.018, 0.0945, 8), skin], [new THREE.BoxGeometry(0.032, 0.0035, 0.004).translate(q * 0.037, 0.01, 0.106), hair]])); rig.lids.visible = false; rig.head.add(rig.lids);
+  rig.lids = tinted(mat, [-1, 1].flatMap((q) => [[ell(0.0165, 0.019, 0.0085, q * 0.037, 0.008, fz(0.037, 0.008) - 0.001, 12), skin], [tube([[q * 0.024, 0.004, fz(0.024, 0.004) + 0.0066, 0.0012], [q * 0.037, -0.002, fz(0.037, -0.002) + 0.0076, 0.0019], [q * 0.051, 0.003, fz(0.051, 0.003) + 0.0056, 0.0012]], 6, 7), lash]])); rig.lids.visible = false; rig.head.add(rig.lids);
   rig.head.position.set(0, 1.62, L.stoop ? 0.05 : 0); rig.head.scale.setScalar(hs); rig.head.add(tinted(mat, H));
   if (L.stoop) body.rotation.x = L.stoop * 0.6;
   // 寝ているときの掛け布団のふくらみ
-  rig.cover = tinted(mat, [[lat([[0.001, -0.05], [0.12, -0.05], [0.21, 0.02], [0.24, 0.14], [0.225, 0.4], [0.25, 0.8], [0.29, 1.15], [0.285, 1.34], [0.2, 1.46], [0.09, 1.51], [0.001, 1.52]], 1.3, 0.58, 22), { father: 0x5a7396, mother: 0xc48a92, child: 0x6f9ec0, gran: 0xb58aa0 }[type] || 0x888888]]); rig.cover.visible = false; root.add(rig.cover);
+  // 体の形にふんわり盛り上がって、端は布団になじむ
+  const quilt = (y0, y1, m, lift) => {
+    const N = 16, P = [], I = [], bump = (x, y) => { const s = (c, w, k) => k * Math.exp(-(((y - c) / w) ** 2)), top = s(1.12, 0.32, 0.2) + s(0.78, 0.26, 0.14) + s(0.36, 0.34, 0.1) + s(0.02, 0.12, 0.13), wide = 0.23 + 0.06 * Math.exp(-(((y - 1.1) / 0.35) ** 2)), q = Math.exp(-((Math.abs(x) / wide) ** 2.6)); return top * q + (0.007 * Math.sin(x * 34 + y * 7) * Math.sin(y * 13 + x * 5) + 0.006 * Math.sin((x + y) * 29)) * (0.35 + q) + 0.018 * (1 - ((x / 0.47) ** 4)); };
+    for (let j = 0; j <= m; j++) for (let i = 0; i <= N; i++) { const x = (i / N * 2 - 1) * 0.47, y = y0 + (y1 - y0) * j / m, e = Math.max(0, Math.abs(x) - 0.42) / 0.05; P.push(x, y, -0.085 + bump(x, y) * (1 - e * 0.7) - e * 0.05 + lift); }
+    for (let j = 0; j < m; j++) for (let i = 0; i < N; i++) { const k = j * (N + 1) + i; I.push(k, k + 1, k + N + 2, k, k + N + 2, k + N + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(P.length / 3 * 2).fill(0), 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+  };
+  const cloth = { father: 0x6f8bb0, mother: 0xd79aa2, child: 0x86b4d4, gran: 0xc79ab2 }[type] || 0x999999;
+  rig.cover = tinted(mat, [[quilt(-0.12, 1.24, 20, 0), cloth], [quilt(1.2, 1.4, 4, 0.012), 0xf6f1e6]]); rig.cover.visible = false; root.add(rig.cover);
   root.scale.setScalar(L.s);
   return { root, body, rig };
 }
@@ -266,12 +331,14 @@ export class Resident {
       return;
     }
     if (this.doze > 0) { if (this.alert > 0.7) { this.doze = 0; this.say('はっ……寝てた。今の音は？'); this.investigate(noise.x, nf, noise.z); } return; }
+    if (noise.kind === 'toss') this.alert = Math.max(1, this.alert); // 何かが飛んできた音は、必ず見に行く
     if (this.alert >= 1 && this.state !== 'investigate' && this.state !== 'check') {
       this.say(g.rng.pick(['……誰かいるの？', '今、音したよね？', 'なんの音だろう', 'ん？ だれ？'])); this.investigate(noise.x, nf, noise.z);
     } else if (this.alert > 0.45 && this.state === 'idle') { this.faceTo(noise.x, noise.z); if (!this.hmm) { this.say('ん？'); this.hmm = 6; } } else if (this.state === 'investigate' && this.alert > 1.3) { this.alert = 1; this.investigate(noise.x, nf, noise.z); }
   }
 
   investigate(x, floor, z) {
+    if (this.game.threw && Math.hypot(this.game.threw.x - x, this.game.threw.z - z) > 2) this.game.lured = true;
     this.invests = (this.invests || 0) + 1; this.alert = 0.6;
     this.goto(floor, x, z, () => { this.state = 'investigate'; this.timer = 3.6; this.scanH = this.h; }, this.speed * 0.85);
     if (this.state === 'walk') this.hunting = true;
@@ -335,6 +402,7 @@ export class Resident {
     const react = (add, text, pos) => { this.alert += add; this.say(text); if (this.alert >= 1) this.investigate(pos.x, this.floor, pos.z); };
     for (const d of g.world.doors) if (d.leftOpen && !d.noticed && d.open >= 0.25 && test(d.pos, floorOf(d.y0))) { d.noticed = true; react(d.exterior ? 1.1 : 0.55, d.exterior ? `えっ、${d.name}が開いてる……！` : `あれ？ ${d.name}、閉めたはず……`, d.pos); return; }
     for (const c of g.info.containers) if (c.opened && !c.noticed && test(c.pos, c.floor)) { c.noticed = true; react(0.8, `${c.name}が開けっぱなし……？`, c.pos); return; }
+    if (g.phys) for (const b of g.phys.bodies) if (b.rec && b.moved && !b.seen && !b.gone && !b.awake && b.mass > 1.5 && b !== p.held) { const t = b.body.translation(), lying = g.phys.tilt(b) < 0.7; if ((lying || Math.hypot(t.x - b.home.x, t.z - b.home.z) > 0.9) && test(t, floorOf(t.y - 0.2), 3.6)) { b.seen = true; react(lying ? 0.6 : 0.4, lying ? `あれ、${b.name}が倒れてる……` : `${b.name}、ここに置いたっけ？`, t); return; } }
     const s = g.shoes; if (s && !s.noticed && test(s, floorOf(s.y))) { s.noticed = true; react(1.2, '……この靴、誰の？', s); return; }
     if (g.prints.n && !g.prints.noticed) for (const q of g.prints.at) if (test(q, floorOf(q.y), 2.6)) { g.prints.noticed = true; react(1.0, 'え……土足の足跡！？', q); return; }
     if (this.station === 'kitchen' && this.state === 'idle' && g.did.has('pudding') && !g.puddingNoticed) { g.puddingNoticed = true; react(0.7, g.rng.pick(['プリンがない！！ 名前書いといたのに！', '誰よ、プリン食べたの……']), p.hidden ? this : p); }
@@ -360,6 +428,8 @@ export class Resident {
     this.alert = Math.max(0, this.alert - dt * 0.055);
     this.look(dt);
     if (g.over) return;
+    if (this.stun > 0) { this.stun -= dt; this.pose(false); return; }
+    if (this.person && this.state === 'walk' && !this.ouch) for (const n of g.info.noisy) if (n.kind === 'block' && n.floor === this.floor && Math.hypot(n.x - this.x, n.z - this.z) < 0.2) { this.ouch = true; this.stun = 2.6; this.say('いったぁ！！ ブロック踏んだ……'); g.sound.play('block', g.spatial(this)); break; }
     let moving = false;
     if (this.state === 'walk') {
       const next = this.path[0];
@@ -370,6 +440,7 @@ export class Resident {
         const wait = this.opened.some((q) => q.open < 0.6 && Math.hypot(q.pos.x - this.x, q.pos.z - this.z) < 0.55); // 目の前の戸が開くのを待つ
         if (!wait) {
           if (d <= step) { this.x = next[0]; this.z = next[1]; this.path.shift(); } else { this.x += dx / d * step; this.z += dz / d * step; }
+          if (d > 0.001) g.phys?.brush(this, dx / d, dz / d);
           moving = true; this.y = g.world.ground(this.x, this.z, this.y).h; this.stride += step;
           if (this.stride > (this.type === 'cat' ? 0.35 : 0.62)) { this.stride = 0; g.emit(this.type === 'cat' ? 'paw' : 'step', { x: this.x, y: this.y, z: this.z }, this); }
         }
@@ -453,12 +524,12 @@ export class Passer {
     this.mesh.position.set(this.x, 0, this.z); this.mesh.rotation.y = this.h;
     const sw = moving ? Math.sin(g.time * 7) * 0.45 : 0; this.rig.legs.forEach((l, i) => { const q = sw * (i ? -1 : 1); l.rotation.x = q; this.rig.shins[i].rotation.x = Math.max(0, -q) * 1.3; }); this.rig.arms.forEach((a, i) => { a.rotation.x = this.type === 'neighbor' ? -0.9 : -sw * (i ? -1 : 1); });
     // 庭・ベランダ・窓ぎわにいる姿を見られると通報される
-    const p = g.player, out = !g.inside(p) || p.climbing, odd = p.climbing || p.y > 2 || p.crouch || p.box || g.bagValue() > 0 || g.peekT > 0;
+    const p = g.player, out = !g.inside(p) || p.climbing, odd = p.climbing || p.y > 0.9 || p.crouch || !!p.held || p.box || g.bagValue() > 0 || g.peekT > 0;
     let see = false;
     if (out && !p.hidden && p.z < 9.3 && odd && !(p.box && !p.moving)) {
       const range = (g.tod === 'night' ? 8 : 10) + (g.sensorOn ? 3 : 0), t = { x: p.x, y: p.y + p.height - 0.15, z: p.z };
       if (Math.hypot(p.x - this.x, p.z - this.z) < range && g.world.los(this.head(), t)) see = true;
     }
-    if (see) { this.seen += dt * (p.climbing || p.y > 2 ? 0.75 : 0.4) * (g.tod === 'night' ? 0.8 : 1) * (g.peekT > 0 ? 1.5 : 1); if (this.seen >= 1) g.caught('passer', this); } else this.seen = Math.max(0, this.seen - dt * 0.4);
+    if (see) { this.seen += dt * (p.climbing || p.y > 0.9 ? 0.75 : 0.4) * (g.tod === 'night' ? 0.8 : 1) * (g.peekT > 0 ? 1.5 : 1); if (this.seen >= 1) g.caught('passer', this); } else this.seen = Math.max(0, this.seen - dt * 0.4);
   }
 }

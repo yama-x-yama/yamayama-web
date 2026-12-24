@@ -255,19 +255,34 @@ export function makeTextures() {
   return T;
 }
 
-// 空:時間帯ごとの色と雲
-export function skyTexture(tod) {
-  seed = 11;
-  const [a, b, c] = { day: ['#5d9bd6', '#a9cdec', '#e6eef2'], evening: ['#3f4a7d', '#d98a6c', '#ffcf94'], night: ['#060a1c', '#121a38', '#27304f'] }[tod];
-  return canvas(1024, 512, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h * 0.52); gr.addColorStop(0, a); gr.addColorStop(0.72, b); gr.addColorStop(1, c);
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    if (tod === 'night') { for (let i = 0; i < 320; i++) { g.fillStyle = `rgba(255,255,255,${rr(0.2, 0.9)})`; const s = rr(0.6, 1.7); g.fillRect(rnd() * w, rnd() * h * 0.45, s, s); } g.fillStyle = '#f4efd2'; g.beginPath(); g.arc(300, 130, 13, 0, 7); g.fill(); }
-    for (let i = 0; i < 26; i++) {
-      const x = rnd() * w, y = h * rr(0.2, 0.44), s = rr(20, 60);
-      for (let k = 0; k < 12; k++) { const px = x + rr(-s * 1.8, s * 1.8), py = y + rr(-s * 0.16, s * 0.16), r = s * rr(0.25, 0.6); const q = g.createRadialGradient(px, py, 0, px, py, r), col = tod === 'night' ? '70,80,120' : tod === 'evening' ? '255,196,160' : '255,255,255'; q.addColorStop(0, `rgba(${col},${tod === 'night' ? 0.07 : 0.2})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(px - r, py - r, r * 2, r * 2); }
+// 空:時間帯ごとの色と雲。球の向きから雲の層を計算して1枚に焼く(sun は日の向き)
+const skies = {};
+export function skyTexture(tod, sun) {
+  if (skies[tod]) return skies[tod];
+  const P = { day: { top: [58, 122, 200], mid: [138, 190, 232], low: [226, 236, 240], lit: [255, 255, 255], dim: [176, 194, 214], glow: [255, 246, 220], cut: 0.5, k: 0.92 }, evening: { top: [66, 74, 128], mid: [206, 122, 104], low: [255, 198, 132], lit: [255, 186, 138], dim: [118, 84, 112], glow: [255, 208, 120], cut: 0.46, k: 0.9 }, night: { top: [5, 9, 26], mid: [14, 22, 50], low: [40, 48, 78], lit: [58, 68, 104], dim: [18, 24, 48], glow: [60, 70, 110], cut: 0.55, k: 0.65 } }[tod];
+  const W = 1024, H = 512, N = 64, tab = new Float32Array(N * N); seed = 23; for (let q = 0; q < N * N; q++) tab[q] = rnd();
+  const n2 = (x, y) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, s = u * u * (3 - 2 * u), r = v * v * (3 - 2 * v), g = (p, q) => tab[((q & 63) << 6) + (p & 63)]; return (g(a, b) * (1 - s) + g(a + 1, b) * s) * (1 - r) + (g(a, b + 1) * (1 - s) + g(a + 1, b + 1) * s) * r; };
+  const fbm = (x, y) => n2(x, y) * 0.5 + n2(x * 2.1 + 7, y * 2.1 + 3) * 0.26 + n2(x * 4.3 + 1, y * 4.3 + 9) * 0.14 + n2(x * 9 + 5, y * 9 + 2) * 0.1, l = Math.hypot(sun.x, sun.y, sun.z), S = [sun.x / l, sun.y / l, sun.z / l], step = (a, b, v) => { const q = Math.min(1, Math.max(0, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data;
+  for (let y = 0; y < H; y++) {
+    const th = (y + 0.5) / H * Math.PI, dy = Math.cos(th), st = Math.sin(th);
+    for (let x = 0; x < W; x++) {
+      const ph = (x + 0.5) / W * 6.28318, dx = -Math.cos(ph) * st, dz = Math.sin(ph) * st, o = (y * W + x) * 4, up = Math.max(0, dy), k1 = step(0, 0.22, up), k2 = step(0.12, 0.85, up); let r = P.low[0] + (P.mid[0] - P.low[0]) * k1, G = P.low[1] + (P.mid[1] - P.low[1]) * k1, b = P.low[2] + (P.mid[2] - P.low[2]) * k1; r += (P.top[0] - r) * k2; G += (P.top[1] - G) * k2; b += (P.top[2] - b) * k2;
+      const s = Math.max(0, dx * S[0] + dy * S[1] + dz * S[2]), gl = tod === 'night' ? s ** 40 * 0.35 : s ** 7 * 0.4 + s ** 300; r += (P.glow[0] - r) * Math.min(1, gl); G += (P.glow[1] - G) * Math.min(1, gl); b += (P.glow[2] - b) * Math.min(1, gl);
+      if (dy > 0.005) {
+        const f = 1.5 / (dy + 0.16), u = dx * f * 1.25 + 11.3, v = dz * f * 1.25 + 4.1, den = fbm(u, v), a = step(P.cut, P.cut + 0.2, den) * P.k * step(0.01, 0.14, dy);
+        if (a > 0.004) { const sh = step(-0.09, 0.11, den - fbm(u + S[0] * 0.24, v + S[2] * 0.24) + 0.02), m = 0.25 + 0.75 * sh, cr = P.dim[0] + (P.lit[0] - P.dim[0]) * m, cg = P.dim[1] + (P.lit[1] - P.dim[1]) * m, cb = P.dim[2] + (P.lit[2] - P.dim[2]) * m; r += (cr - r) * a; G += (cg - G) * a; b += (cb - b) * a; }
+      }
+      d[o] = r; d[o + 1] = G; d[o + 2] = b; d[o + 3] = 255;
     }
-  });
+  }
+  g.putImageData(im, 0, 0);
+  if (tod === 'night') {
+    for (let q = 0; q < 420; q++) { const s = rr(0.5, 1.5); g.fillStyle = `rgba(${rr(200, 255)},${rr(215, 255)},255,${rr(0.15, 0.95) ** 1.5})`; g.fillRect(rnd() * W, rnd() * H * 0.46, s, s); }
+    const mx = 760, my = 128; g.fillStyle = '#f6f1da'; g.beginPath(); g.arc(mx, my, 11, 0, 7); g.fill(); g.fillStyle = 'rgba(190,182,150,.5)'; for (const [a, b, r] of [[-3, -2, 3], [4, 3, 2.2], [1, 6, 1.6]]) { g.beginPath(); g.arc(mx + a, my + b, r, 0, 7); g.fill(); }
+    const h = g.createRadialGradient(mx, my, 9, mx, my, 70); h.addColorStop(0, 'rgba(214,222,255,.4)'); h.addColorStop(1, 'rgba(214,222,255,0)'); g.fillStyle = h; g.fillRect(mx - 70, my - 70, 140, 140);
+  }
+  const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; q.userData = { keep: true }; return (skies[tod] = q);
 }
 
 // 文字入りの板(表札・ポスター・画面など)
