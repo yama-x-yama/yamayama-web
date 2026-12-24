@@ -16,6 +16,8 @@
 
 トップページのAppsは「App Storeで配信中」と「開発中」の2段です。配信が始まったアプリは、`<article class="app">` を上の段（`apps-3`）に移し、App Storeのボタンを付けます。作戦ボードの競技を足すときは、`.sports` のリンクと `.boards-track` の `<article class="board">` を同じ順番で1つずつ足し、見出しの「10競技」、Our Appsと開始画面の本数、フッターの「10競技の作戦ボード」も直します。Our Gamesに新作を足すときは、いまの大きな枠を下の一覧の先頭に移し、新作を大きな枠に入れます。
 
+開発中のアプリの「配信開始のお知らせを受け取る」は、下書き入りのメール（`mailto:`）を開きます。サイトにはアドレスを保存しません。届くメールの件名は「（アプリ名）の配信開始のお知らせを希望」です。宛先は、作戦ボード10本が `yamasaki@yamaxyama.com`、Day Maxerが `support@ourpins.app`、Medziq.が `support@medziq.com` です。配信が始まったら、この件名で受信箱を検索し、1人ずつ、またはBCCで一度だけお知らせします。そのあと、カードのボタンをApp Storeのリンクに替えます。
+
 OurPinsとほんのメモのカードにはApp Storeと公式サイトへのリンク、語録部のカードにはApp Storeへのリンクがあります。Day Maxer、Lacrosse Board、Rugby Board、Netball Board、Handball Board、Field Hockey Board、Water Polo Board、Ultimate Board、Gaelic Board、Floorball Board、Aussie Rules Board、Medziq.は「開発中」の見出しの下にあります。Medziq.のカードからは[公式サイト](https://medziq.com/)、Rugby Boardのカードからは[公式サイト](https://yamaxyama.com/rugby-board/)を開けます。Rugby Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/rugby-board/` にあります（2026-12-09に ourpins.app から移しました）。グラウンドの線と駒の配置 `site/rugby-board/fields.js` は、アプリのリポジトリ（`yama-x-yama/rugbyboard`）の `docs/preview/export-fields.ts` で書き出したもので、手で編集しません。プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じなので、変えるときは両方を直します。
 Netball Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/netball-board/` にあり、Rugby Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/netballboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Handball Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/handball-board/` にあり、Netball Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/handballboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
