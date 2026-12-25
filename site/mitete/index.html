@@ -195,7 +195,7 @@ function pad(id){return new Promise(ok=>{let c='';const cd=el('div');cd.id='cd';
 // 間違えると、映像が途切れる。その間はだれも見ていない
 async function pick(q,ok,bad,id,h){const stop=hint(id,h||[]);for(;;){const a=await ask(q,id);if(a==ok){stop();return}await say(bad[q.indexOf(a)],id);await new Promise(r=>{hiss(.5,1800,.4,.12);$('vw').textContent='0';blink(()=>{$('vw').textContent='1';approach();if(!S.end){pic();r()}},900)});await say('いま、映像、切れなかった？',id)}}
 
-async function story(){const id=++run,task=S.task||0;S={n:S.n+1,task,two:two()?'2時'+String(new Date().getMinutes()).padStart(2,'0')+'分':'',on:1,d:task,looks:0,away:0,end:'',extra:S.n?['また、見てて']:[]};ph='p';save({n:S.n});pre2();
+async function story(){const id=++run,task=S.task||0;S={n:S.n+1,task,two:two()?'2時'+String(new Date().getMinutes()).padStart(2,'0')+'分':'',on:1,d:task,looks:0,away:0,end:'',extra:S.n?['また、見てて']:[]};ph='p';save({n:S.n});pre2();loadSnd();
  for(const i of['lo','ch'])$(i).replaceChildren();for(const i of['kp','dk','en','me','in','dr','ban','bk'])$(i).hidden=true;$('ca').hidden=false;$('ca').classList.remove('k');$('vw').textContent='1';lids(0);clearInterval(awayT);pic();
  if(S.n>1){await say('……見えてる？',id,900);await say(task?'今度は、寝ないで。窓の番号は、開けたままだよ':'今度は、寝ないで',id)}
  else{await say('見えてる？',id,1200);if(S.two){await say('……ほんとに、二時に来てくれた',id,300);await say('いま、そっちも二時でしょ。だから、つながったんだと思う',id)}await ask(['めいなの？','どこにいるの'],id);await say('うちの居間。毛布かぶってるの、わたし',id);await say('三年、ずっと、あの夜の二時のまま',id);await say('うしろの廊下に、なにかいる。ふりむいても、わたしには見えない',id);await say('でも、だれかが見てる間は、動かないの',id);await say('だから、見てて。目、離さないで',id)}
@@ -217,33 +217,41 @@ async function story(){const id=++run,task=S.task||0;S={n:S.n+1,task,two:two()?'
 // 眠気：触らないとまぶたが下りる。閉じきると時計が進む
 async function hold(id){let t=0,e=0,q=0;S.quiet=1;const wake=()=>{e=0};$('ca').addEventListener('pointerdown',wake);
  setTimeout(()=>id==run&&$('lo').replaceChildren(),2500);
- const B=[[9,()=>blink(()=>{ph='w';pic()},260)],[20,()=>banner('お母さん','起きてる？')],[24,()=>banner('お母さん','いま、めいの夢を見た')],[35,()=>{S.extra.push('もう、見なくていいよ');banner('めい','もう、見なくていいよ',5200)}],[44,()=>{S.extra.push('おやすみ');banner('めい','おやすみ',5200)}]];
- await new Promise(ok=>{const k=setInterval(()=>{if(id!=run||S.end){clearInterval(k);lids(0);$('ca').removeEventListener('pointerdown',wake);return}if(!looking())return;t+=.1;e+=.1;const lim=9-t*.07;lids(Math.max(0,(e-1.6)/(lim-1.6)));
+ const B=[[5,()=>blink(()=>{ph='w';pic()},260)],[10,()=>banner('お母さん','起きてる？')],[13,()=>banner('お母さん','いま、めいの夢を見た')],[19,()=>{S.extra.push('もう、見なくていいよ');banner('めい','もう、見なくていいよ',5200)}],[25,()=>{S.extra.push('おやすみ');banner('めい','おやすみ',5200)}]];
+ await new Promise(ok=>{const k=setInterval(()=>{if(id!=run||S.end){clearInterval(k);lids(0);$('ca').removeEventListener('pointerdown',wake);return}if(!looking())return;t+=.1;e+=.1;const lim=6.2-t*.09;lids(Math.max(0,(e-1.2)/(lim-1.2)));
   while(q<B.length&&t>=B[q][0])B[q++][1]();if(e>=lim){e=0;S.slept=1;const d0=S.d;approach();returned(d0)}
-  if(t>=52){clearInterval(k);lids(0);$('ca').removeEventListener('pointerdown',wake);ok()}},100)});
+  if(t>=30){clearInterval(k);lids(0);$('ca').removeEventListener('pointerdown',wake);ok()}},100)});
  S.safe=1;$('ban').hidden=true;await new Promise(r=>blink(()=>{ph='g';pic();$('di').textContent='';r()},700));good(id)}
 
-// 間に合わなかったとき
-async function caught(){S.end='bad';const id=++run,sl=S.slept,app=!$('me').hidden;clearInterval(awayT);cut();$('ch').replaceChildren();$('kp').hidden=$('dk').hidden=true;$('ca').classList.remove('k');lids(0);
- const dr=$('dr'),put=n=>dr.replaceChildren(fr(n)),gap=async ms=>{dr.replaceChildren();hiss(.13,2200,.3,.2);await pause(ms,id)};
- const roll=async(k,L)=>{for(const [i,ms,f] of L){f&&f();put(k+two2(i));await pause(ms,id)}};
- if(app){$('ban').hidden=true;await pause(900,id);banner('めい','もう、いい',2600);await pause(2300,id)}
- $('ban').hidden=true;$('me').hidden=true;$('lo').replaceChildren();dr.replaceChildren();dr.hidden=false;await pause(800,id);
- // 近づききる
- hiss(4.2,420,1.2,.05,1.05);const st=v=>()=>tone(80,32,.5,v);
- await roll('a',[[0,700],[1,140],[2,140,st(.5)],[3,140],[4,140],[5,140,st(.65)],[6,140],[7,140],[8,140,st(.8)],[9,150],[10,150],[11,150,st(.95)],[12,170],[13,1300]]);
- await gap(150);
- // めいが、おそるおそる上を向く
- hiss(1.6,640,1.5,.06,1.2);await roll('k',[[0,900],[1,170],[2,420],[3,620],[4,150],[5,150],[6,150]]);hiss(1.1,700,1.8,.09,.7);await roll('k',[[7,260],[8,700]]);
- hiss(1.2,800,1.6,.4,2.4);await roll('k',[[9,120],[10,120],[11,120],[12,120],[13,120,()=>tone(58,24,2.4,.9)],[14,130],[15,170],[16,1300],[17,190],[16,520]]);
- // 瞳に、のぞき込むものが映っている
- tone(44,38,4.2,.5);await roll('e',[[0,130],[1,120],[2,120],[3,120],[4,120],[5,120],[6,220],[7,260],[8,900],[9,240,()=>tone(140,96,1.3,.16)],[10,240],[11,240],[12,260],[13,900]]);
- dr.replaceChildren();cut();await pause(620,id);
- // それが、こちらを見る
- hiss(.62,1500,.5,.5);tone(310,70,.6,.22);tone(52,26,.9,.7);await roll('x',[[0,110],[1,110],[2,330]]);
- dr.replaceChildren();cut();await pause(2600,id);
- dr.append(el('p','bu',sl?'また、寝てた？':'どこ、見てたの'));ping();await pause(3400,id);
+// 録音ずみの音。声の一部は HTS Voice "Mei"（(c) 名古屋工業大学 MMDAgent、CC BY 3.0）を加工
+const SN={};let fails=0;
+const loadSnd=()=>['kuru','iru','doko','mata'].forEach(n=>SN[n]||fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,x=>SN[n]=x,()=>{})).catch(()=>{}));
+const play=n=>{try{ac.resume();const s=ac.createBufferSource();s.buffer=SN[n];s.connect(ac.destination);s.start();return s}catch(e){}};
+const buzz=v=>{try{navigator.vibrate?.(v)}catch(e){}};
+// 音の頭を0秒として、決めた秒に決めたことをする
+const seq=(L,id)=>new Promise(ok=>{const t0=performance.now();let i=0;const k=setInterval(()=>{if(id!=run)return clearInterval(k);const t=(performance.now()-t0)/1000;let j=i;while(j<L.length&&t>=L[j][0])j++;if(j>i){for(let q=i;q<j;q++)if(q==j-1||typeof L[q][1]!='string')typeof L[q][1]=='string'?$('dr').replaceChildren(...(L[q][1]?[fr(L[q][1])]:[])):L[q][1]();i=j}if(i>=L.length){clearInterval(k);ok()}},16)});
+const RUN=[[.5,'a00'],...[.62,.72,.8,.88,.96,1.03,1.1,1.16,1.22,1.28,1.33,1.43,1.52].map((t,i)=>[t,'a'+two2(i+1)])];
+// 間に合わなかったとき。二回目からは、のぞき込む前に来る
+async function caught(){S.end='bad';const id=++run,sl=S.slept,app=!$('me').hidden,again=fails++>0;clearInterval(awayT);cut();$('ch').replaceChildren();$('kp').hidden=$('dk').hidden=true;$('ca').classList.remove('k');lids(0);
+ const dr=$('dr');if(app){$('ban').hidden=true;await pause(250,id);banner('めい','もう、いい',2600);await pause(1250,id)}
+ $('ban').hidden=true;$('me').hidden=true;$('lo').replaceChildren();dr.replaceChildren();dr.hidden=false;
+ const a=play('kuru');buzz([0,620,40,140,50,110,60,80,70,60,80,50,90]);
+ if(again)await seq([...RUN,[1.62,'']],id);
+ else await seq([...RUN,
+  // 真上で止まる。めいが、おそるおそる上を向く
+  [2.35,'k00'],[3.02,'k01'],[3.36,'k02'],[3.62,'k03'],[3.95,'k04'],[4.18,'k05'],[4.42,'k06'],[4.6,'k07'],[4.74,'k08'],
+  ...[9,10,11,12,13,14,15,16].map((n,i)=>[4.93+i*.055,'k'+two2(n)]),[5.72,'k17'],
+  // 瞳に、のぞき込むものが映っている
+  ...[0,1,2,3,4,5,6].map(n=>[5.95+n*.075,'e0'+n]),[6.7,'e07'],[6.95,'e08'],[7.3,'e09'],[7.5,'e10'],[7.68,'e11'],[7.84,'e12'],[7.98,'e13'],[8.14,'']],id);
+ try{a.stop()}catch(e){}
+ const word=async()=>{play(sl?'mata':'doko');await pause(440,id);dr.replaceChildren(el('p','bu',sl?'また、寝てた？':'どこ、見てたの'));await pause(again?2300:1750,id)};
+ if(!again){await pause(1000,id);await word()}
+ await lunge(id);dr.replaceChildren();await pause(1500,id);if(again)await word();
  card([['p','三年前と同じ、午前二時十四分。'],['p','めいから、リンクが届いている。']],[['リンクを開く','go',()=>{audio();story()}]]);dr.hidden=true}
+// それが、口をあけて飛びかかってくる。画面が口の中で埋まって終わる
+function lunge(id){return new Promise(ok=>{const dr=$('dr'),t0=performance.now();play('iru')||hiss(.8,1500,.5,.6);buzz(880);let now='';(function f(){if(id!=run)return;const t=(performance.now()-t0)/1000;if(t>=.88){for(const n of['x01','x02'])fr(n).style.cssText='';return ok()}
+ const n=t<.07?'x01':'x02',m=fr(n),u=Math.max(0,(t-.3)/.58),z=1.12+t*.5+u**2.6*7,q=still?0:9+t*10;if(n!=now){dr.replaceChildren(m);now=n}
+ m.style.cssText=`transform-origin:24% 65%;filter:contrast(1.28) brightness(1.1);transform:translate(${12+18*u+(Math.random()-.5)*q/4}%,${(Math.random()-.5)*q/6}%) scale(${z})`;requestAnimationFrame(f)})()})}
 // 「見てて」を人に送る
 async function pass(b){try{if(navigator.share)await navigator.share({text:'見てて',url:URL0});else{await navigator.clipboard.writeText('見てて\n'+URL0);const t=b.textContent;b.textContent='コピーしました';setTimeout(()=>b.textContent=t,2200)}return 1}catch(e){return 0}}
 const tweet=()=>open('https://x.com/intent/post?text='+encodeURIComponent('三年前に消えた妹から、「見てて」とリンクが届いた。\n\n#見てて')+'&url='+encodeURIComponent(URL0),'_blank','noopener');
@@ -256,7 +264,7 @@ async function good(id){S.quiet=0;$('lo').replaceChildren();await say('出られ
  await pause(1500,id);$('me').hidden=true;$('lo').replaceChildren();$('bk').hidden=false;await pause(1500,id);$('bk').hidden=true;foot();amb(.4);$('im').src='img/bed.jpg';$('di').textContent='2:00';$('vw').textContent='1';
  for(const x of['そっちの部屋が、映ってる','スマホ見てるでしょ。うしろは、見なくていいからね','大丈夫。動いてないよ','今度は、わたしが見てる']){await pause(2600,id);log(x);ping();await pause(1500+x.length*60,id)}
  await pause(3600,id);$('bk').hidden=false;await pause(1200,id);$('bk').hidden=true;amb(0);save({n:0,task:0,clear:today(),m:0,md:today()});
- card([['p','めいが寝てしまう前に、だれかに代わってもらわなければならない。']],[['だれかに「見てて」と送る','go',pass],['Xに書く','sub',tweet],['最初から','sub',()=>{audio();S={n:0,task:0};story()}]],'人物と出来事はすべて架空です。このページは、明日の朝も見られます。')}
+ card([['p','めいが寝てしまう前に、だれかに代わってもらわなければならない。']],[['だれかに「見てて」と送る','go',pass],['Xに書く','sub',tweet],['最初から','sub',()=>{audio();S={n:0,task:0};story()}]],'人物と出来事はすべて架空です。このページは、明日の朝も見られます。声の一部：HTS Voice Mei（名古屋工業大学 MMDAgent、CC BY 3.0）を加工')}
 // 助けたあとの朝。開いた日ごとに、少しずつ近くなる
 const MO=[,['夜の映像、送るね','n1','ちゃんと見てたよ。一回だけ、うとうとしちゃったけど','まだ遠いから、大丈夫'],['きのうは、三回、寝ちゃった','n2','コーヒー、効かなくなってきた','でも、見てるから'],['……ねえ、起きてる？','n3','今夜は、ひとりだと、もう無理かも','だれか、代わりに見ててくれる人、いない？'],['ごめん、ちょっとだけ','n4']];
 async function morning(){const id=++run,d=load();let m=d.m||0;if(d.md!=today()){m=Math.min(4,m+1);save({m,md:today()})}m=m||1;S={n:0,task:0,on:0,end:'morning',extra:[]};
