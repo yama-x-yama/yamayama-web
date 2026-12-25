@@ -123,7 +123,7 @@ const words = {
   '>今すぐ遊ぶ<': '>Play now<',
   '>ゲームの紹介<': '>About the game<',
   '親友が消えた。最後に会っていた誰かを、同じマッチングアプリで探す。スマホの画面だけで進む物語。': 'Your best friend has vanished. Join the dating app she used and find whoever saw her last. A story told entirely on a phone screen. In Japanese.',
-  '暗い部屋のベッドで、スマホの画面だけが光っている。窓の外の街灯の下に、人影が立っている': 'A phone glowing on a bed in a dark room. Outside the window, a figure stands under a streetlight',
+  '左は「マッチしました！」と祝うアプリの画面。右は深夜0時12分、「この方とはマッチしていません」と表示された相手から届いたメッセージ': 'Two in-game screens. Left: the dating app celebrating a new match. Right: at 0:12 a.m., messages from someone marked as not a match',
   'レストランの席。飛び出す絵本から、赤いメガネのマナー講師が大きな口をあけて現れ、向かいの人がかたまっている': 'A restaurant table. A manners teacher in red glasses bursts out of a pop-up book, mouth wide open, while the other diner freezes',
   '夜明けの町の道。自転車の荷台に、帆布をかけた白い牛乳瓶が並んでいる': 'A town road at dawn. White milk bottles under a canvas sheet in the crate of a bicycle',
   '暗い廊下の白黒の映像。奥の居間で、毛布をかぶった人が背を向けて座っている': 'Black-and-white footage of a dark hallway. In the room beyond, someone sits under a blanket, facing away',
