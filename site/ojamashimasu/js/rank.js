@@ -1,4 +1,4 @@
-// ニックネームと、みんなの番付(全体、家ごと)。サーバーの中身は server/worker.mjs
+// ニックネームと、みんなの番付。サーバーの中身は server/worker.mjs
 // 送るのは、ブラウザごとの無作為な番号、ニックネーム、家の番号、金額、秒数だけ。名前を決めるまでは何も送らない
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = LOCAL ? 'http://127.0.0.1:8787/ranking' : 'https://ojamashimasu-ranking.bottled-cosmos.workers.dev/ranking';
@@ -21,7 +21,7 @@ export async function setName(raw) {
   const name = trim(raw); if (!name) return false; who.name = name; write(ME, who);
   try { const r = await ask({ op: 'name', name }); if (r.name) { who.name = r.name; write(ME, who); } return true; } catch { return true; }
 }
-export const board = (seed) => ask({ op: 'board', ...(seed !== undefined && { ie: seed.toString(36) }) });
+export const board = () => ask({ op: 'board' });
 // 1回分をのせる。つながらなかった分は取っておき、次に送れたときにいっしょに送る
 export async function submit(run) {
   const list = read(WAIT, []).filter((q) => q && Number.isInteger(q.y)), at = list.findIndex((q) => q.ie === run.ie); if (at < 0) list.push(run); else if (list[at].y < run.y) list[at] = run; write(WAIT, list.slice(-20));

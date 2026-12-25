@@ -2,7 +2,6 @@
 import { rankOf } from './loot.js';
 import { drawCard } from './card.js';
 import { duelUrl, banzuke, totals, seat } from './record.js';
-import { today, TOWN, townSeed, placeName } from './town.js';
 import { myName, setName, trim, board, submit, runOf, forget } from './rank.js';
 
 const $ = (id) => document.getElementById(id);
@@ -149,27 +148,24 @@ export class UI {
   taskList(box, tasks, long) { box.replaceChildren(...tasks.map((t) => el('div', t.done ? 'done' : t.gone ? 'gone' : '', `${t.text}${long ? `（+${fmt(t.bonus)}円）` : ''}`))); }
 
   // ---------- 番付 ----------
-  // 番付は3枚:みんなの最高額、家ごと、この端末の記録
-  showBanzuke(enter, tab = 'all', seed) {
-    $('banzuke').hidden = false; $('banzuke').scrollTop = 0; this.enter = enter; this.bz = { tab, seed: seed ?? today() };
-    const pick = $('hpick'), rec = new Map(banzuke().map((h) => [h.seed, h.name])), list = [today(), ...Array.from({ length: TOWN }, (_, i) => townSeed(i + 1))]; if (!list.includes(this.bz.seed)) list.unshift(this.bz.seed);
-    pick.replaceChildren(...list.map((s) => { const o = el('option', '', placeName(s) + (rec.has(s) ? `（${rec.get(s)}さん家）` : '')); o.value = s; return o; }));
-    for (const b of $('bztabs').children) b.onclick = () => { this.bz.tab = b.dataset.tab; this.drawBanzuke(); };
-    pick.onchange = () => { this.bz.seed = Number(pick.value); this.drawBanzuke(); }; const step = (d) => () => { pick.selectedIndex = (pick.selectedIndex + d + pick.length) % pick.length; pick.onchange(); }; $('hprev').onclick = step(-1); $('hnext').onclick = step(1); $('henter').onclick = () => enter(this.bz.seed);
+  // 番付は2枚:みんなの最高額と、この端末の記録
+  showBanzuke(enter, tab = 'all') {
+    $('banzuke').hidden = false; $('banzuke').scrollTop = 0; this.enter = enter; this.tab = tab;
+    for (const b of $('bztabs').children) b.onclick = () => { this.tab = b.dataset.tab; this.drawBanzuke(); };
     $('bzrename').onclick = () => this.askName(() => this.drawBanzuke()); this.drawBanzuke();
   }
   async drawBanzuke() {
-    const { tab, seed } = this.bz, turn = this.bzTurn = (this.bzTurn || 0) + 1, say = (t) => { $('bzempty').textContent = t; $('bzempty').hidden = !t; };
-    for (const b of $('bztabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === tab)); $('bzhouse').hidden = tab !== 'house'; $('hpick').value = seed; $('bzwho').firstElementChild.textContent = myName() || 'まだない'; $('bzrename').textContent = myName() ? '変える' : '決める'; $('bzwho').hidden = tab === 'mine'; $('bzme').hidden = true; $('bzsum').textContent = '';
+    const tab = this.tab, turn = this.bzTurn = (this.bzTurn || 0) + 1, say = (t) => { $('bzempty').textContent = t; $('bzempty').hidden = !t; };
+    for (const b of $('bztabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === tab)); $('bzwho').firstElementChild.textContent = myName() || 'まだない'; $('bzrename').textContent = myName() ? '変える' : '決める'; $('bzwho').hidden = tab === 'mine'; $('bzme').hidden = true; $('bzsum').textContent = '';
     if (tab === 'mine') {
-      const list = banzuke(), t = totals(); $('bzsum').textContent = t.tries ? `入った家 ${t.houses}軒、挑戦 ${t.tries}回、通報 ${t.caught}回` : ''; $('bznote').textContent = 'この端末にだけ残る記録です。家を選ぶと、同じ家にもう一度入れます。';
-      this.rows(list.map((h) => ({ name: h.name, y: h.best, foot: placeName(h.seed), sub: `${placeName(h.seed)}　${h.kind}`, wide: `${h.name}さん家`, go: () => this.enter(h.seed) }))); say(list.length ? '' : 'まだ白紙です。どこかの家から無事に帰ると、その家の最高額がここに載ります。'); return;
+      const list = banzuke(), t = totals(), when = (h) => TIME[h.tod]?.split(' ')[0] || ''; $('bzsum').textContent = t.tries ? `入った家 ${t.houses}軒、挑戦 ${t.tries}回、通報 ${t.caught}回` : ''; $('bznote').textContent = 'この端末にだけ残る記録です。家を選ぶと、同じ家にもう一度入れます。';
+      this.rows(list.map((h) => ({ name: h.name, y: h.best, foot: when(h), sub: `${h.kind}　${when(h)}`, wide: `${h.name}さん家`, go: () => this.enter(h.seed) }))); say(list.length ? '' : 'まだ白紙です。どこかの家から無事に帰ると、その家の最高額がここに載ります。'); return;
     }
-    $('bznote').textContent = tab === 'all' ? 'ひとり1行、いちばん高い1回の金額です。行を選ぶと、その家の番付を見られます。' : '同じ家に入った人どうしの番付です。';
-    this.rows([]); say('番付を取り寄せています……'); let d; try { d = await board(tab === 'house' ? seed : undefined); } catch { if (turn === this.bzTurn) say('番付につながりません。少し待って、もう一度開いてください。この端末の記録は「この端末」で見られます。'); return; }
-    if (turn !== this.bzTurn) return; const q = tab === 'house' ? d.house : d.all; $('bzsum').textContent = q.n ? `${fmt(q.n)}人` : '';
-    this.rows(q.rows.map((r) => { const s = parseInt(r.ie, 36), where = tab === 'house' ? mmss(r.t) : placeName(s); return { name: r.name, y: r.y, foot: where, sub: tab === 'house' ? where : `${where}　${mmss(r.t)}`, wide: r.name, me: r.me, go: tab === 'house' ? null : () => { this.bz = { tab: 'house', seed: s }; if (![...$('hpick').options].some((o) => o.value === String(s))) { const o = el('option', '', placeName(s)); o.value = s; $('hpick').prepend(o); } this.drawBanzuke(); } }; }));
-    say(q.rows.length ? '' : tab === 'house' ? 'この家から帰った人は、まだいません。いちばん乗りになれます。' : 'まだ白紙です。最初に名前をのせるのは、だれ？');
+    $('bznote').textContent = 'ひとり1行、いちばん高い1回の金額です。行を選ぶと、その人が入った家に自分も入れます。';
+    this.rows([]); say('番付を取り寄せています……'); let d; try { d = await board(); } catch { if (turn === this.bzTurn) say('番付につながりません。少し待って、もう一度開いてください。この端末の記録は「この端末」で見られます。'); return; }
+    if (turn !== this.bzTurn) return; const q = d.all; $('bzsum').textContent = q.n ? `${fmt(q.n)}人` : '';
+    this.rows(q.rows.map((r) => ({ name: r.name, y: r.y, foot: mmss(r.t), sub: mmss(r.t), wide: r.name, me: r.me, go: () => this.enter(parseInt(r.ie, 36)) })));
+    say(q.rows.length ? '' : 'まだ白紙です。最初に名前をのせるのは、だれ？');
     if (q.me) { $('bzme').hidden = false; $('bzme').textContent = `あなたは${fmt(q.me.rank)}位（${fmt(q.me.y)}円）`; }
   }
   // 上位5人は縦書きで大きく、あとは一覧で
@@ -191,9 +187,12 @@ export class UI {
     const box = $('rank'); box.textContent = ''; box.hidden = !(r.ok && r.total > 0); if (box.hidden) return; const turn = this.rankTurn = (this.rankTurn || 0) + 1;
     if (!myName()) { const p = el('p', '', '泥棒名を決めると、みんなの番付にのせられます。'), b = el('button', 'btn main', '名前を決めてのせる'); b.onclick = () => this.askName(() => { if (this.result === r && myName()) this.showRank(r); }); box.append(p, b); return; }
     box.append(el('p', '', '番付にのせています……')); let d; try { d = await submit(runOf(r)); } catch { if (turn === this.rankTurn) box.replaceChildren(el('p', '', '番付につながりませんでした。記録は取ってあり、次に帰ったときにいっしょに送ります。')); return; }
-    if (turn !== this.rankTurn || this.result !== r) return; const row = (label, q) => { const e = el('div'); e.append(el('span', '', label), el('b', '', q.me ? `${fmt(q.me.rank)}位` : '圏外'), el('span', '', `${fmt(q.n)}人中`)); return e; }, more = el('button', 'btn moji', '番付を見る'); more.onclick = () => this.showBanzuke(this.enterHouse, 'house', r.seed);
-    box.replaceChildren(el('h3', '', `${myName()}の順位`), row(placeName(r.seed), d.house), row('全体', d.all), more);
+    if (turn !== this.rankTurn || this.result !== r) return; const row = (label, q) => { const e = el('div'); e.append(el('span', '', label), el('b', '', q.me ? `${fmt(q.me.rank)}位` : '圏外'), el('span', '', `${fmt(q.n)}人中`)); return e; }, more = el('button', 'btn moji', '番付を見る'); more.onclick = () => this.showBanzuke(this.enterHouse);
+    box.replaceChildren(el('h3', '', `${myName()}の順位`), row('全体', d.all), more);
   }
+
+  // 小さく見せる絵は、まわりの余白を切り落とす
+  crop(src) { const c = document.createElement('canvas'), h = src.height * 0.88, w = Math.min(src.width, h * 8 / 7); c.width = 160; c.height = 140; c.getContext('2d').drawImage(src, (src.width - w) / 2, (src.height - h) / 2, w, h, 0, 0, 160, 140); return c.toDataURL('image/jpeg', 0.9); }
 
   // ---------- 風呂敷 ----------
   // 金庫の番号を押す画面。ゲームは止まらない
@@ -203,16 +202,16 @@ export class UI {
   }
 
   showBag(g, drop) {
-    const list = $('baglist'), w = g.bagWeight(); list.textContent = '';
-    $('bagsum').textContent = `${fmt(g.loot)}円`; $('bagkg').firstElementChild.textContent = `${w.toFixed(1)} / 12kg　重いほど足が遅くなる`; $('baggauge').firstElementChild.style.cssText = `width:${Math.min(1, w / 12) * 100}%;background:${w > 10 ? 'var(--shu)' : w > 6 ? 'var(--akari)' : 'var(--kami)'}`;
-    this.taskList($('bagtasks'), g.tasks, true);
-    if (!g.bag.length) list.append(el('p', '', 'まだ空っぽ。家の中で気になる物を探そう')), list.firstChild.id = 'bagempty';
-    g.bag.forEach((it, i) => {
-      const row = el('div', 'loot'), img = el('img'), t = el('div', '', it.name), b = el('button', '', 'ここに置く');
-      img.alt = ''; img.src = g.thumb(it.shape).toDataURL('image/jpeg', 0.9);
-      t.append(el('b', '', `${fmt(it.value)}円`), el('span', '', it.weight ? `${it.weight}kg` : '軽い')); b.onclick = () => drop(i);
-      row.append(img, t, b); list.append(row);
-    });
+    const list = $('baglist'), w = g.bagWeight(), slow = w > 10 ? 'かなり遅い' : w > 6 ? '足が遅くなっている' : '重いほど足が遅くなる', from = $('bagscroll').scrollTop;
+    $('bagsum').textContent = `${fmt(g.loot)}円`; $('bagkg').firstElementChild.replaceChildren(el('b', '', `${w.toFixed(1)} / 12kg`), el('span', '', slow)); $('baggauge').firstElementChild.style.cssText = `width:${Math.min(1, w / 12) * 100}%;background:${w > 10 ? 'var(--shu)' : w > 6 ? '#d99a12' : 'var(--kusa)'}`;
+    $('bagtasks').replaceChildren(el('h3', '', 'お題'), ...g.tasks.map((t) => { const e = el('div', t.done ? 'done' : t.gone ? 'gone' : ''); e.append(el('span', '', t.text), el('b', '', `+${fmt(t.bonus)}円`)); return e; })); $('bagtasks').hidden = !g.tasks.length;
+    if (!g.bag.length) { const p = el('p', '', 'まだ空っぽ。家の中で気になる物を探そう'); p.id = 'bagempty'; list.replaceChildren(p); return; }
+    // 新しく盗った物が上
+    list.replaceChildren(...g.bag.map((it, i) => {
+      const row = el('div', 'loot'), img = el('img'), t = el('div', '', it.name), b = el('button', '', '置く'), p = el('p');
+      img.alt = ''; img.src = this.crop(g.thumb(it.shape)); p.append(el('b', '', `${fmt(it.value)}円`), el('span', '', it.weight ? `${it.weight}kg` : '軽い')); t.append(p);
+      b.setAttribute('aria-label', `${it.name}をここに置く`); b.onclick = () => drop(i); row.append(img, t, b); return row;
+    }).reverse()); $('bagscroll').scrollTop = from;
   }
 
   // ---------- 結果 ----------
@@ -260,8 +259,8 @@ export class UI {
 
   // この家の記録(上位3つと今回)
   showRecord(r) {
-    const box = $('record'), q = r.record; box.textContent = ''; box.hidden = !q || (!q.runs.length && !r.duel); if (box.hidden) return;
-    const h = el('h3', '', `${r.surname}さん家（${placeName(r.seed)}）の記録`); h.append(el('span', '', '')); box.append(h);
+    const box = $('record'), q = r.record; box.textContent = ''; box.hidden = !q || (q.runs.length < 2 && !r.duel); if (box.hidden) return;
+    const h = el('h3', '', `${r.surname}さん家での自分の記録`); h.append(el('span', '', '')); box.append(h);
     q.runs.forEach((n, i) => { if (i > 2 && !n.now) return; const e = el('div', n.now ? 'now' : ''); e.append(el('span', '', `${i + 1}位`), el('b', '', `${fmt(n.y)}円`), el('span', '', n.now ? `今回 ${mmss(n.t)}` : `${new Date(n.d).getMonth() + 1}/${new Date(n.d).getDate()} ${mmss(n.t)}`)); box.append(e); });
     if (r.duel?.y) box.append(el('p', '', !r.ok ? `挑戦状 ${fmt(r.duel.y)}円：失敗` : r.total > r.duel.y ? `挑戦状 ${fmt(r.duel.y)}円に勝った！` : `挑戦状 ${fmt(r.duel.y)}円まで、あと${fmt(r.duel.y - r.total)}円`));
     const win = r.ok && r.duel?.y && r.total > r.duel.y; if (win || q.best) box.append(el('i', '', win ? '挑戦に勝利' : '自己最高'));

@@ -8,7 +8,7 @@ import { Sound } from './audio.js';
 import { Look } from './look.js';
 import { meow } from './actions.js';
 import { saveRun, houseRecord, readDuel } from './record.js';
-import { dayKey, today, placeName, pickHouse } from './town.js';
+import { dayKey, today } from './town.js';
 import { myName } from './rank.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,7 +51,7 @@ ui.showResult = (r, ...rest) => { r.duel = duel && duel.seed === r.seed ? duel :
 const mute = new Proxy({}, { get: () => () => {} });
 function openTitle() {
   document.body.classList.add('title'); $('b-name').textContent = myName() ? `泥棒名：${myName()}` : '泥棒名を決める';
-  $('title').hidden = false; $('result').hidden = true; $('hud').hidden = true; paused = true;
+  $('title').hidden = false; $('result').hidden = true; $('hud').hidden = true; $('menu').hidden = true; $('bagpanel').hidden = true; paused = true; offPlay();
   if (game) { stale?.dispose(); stale = game; game.disposed = true; game = null; sound.quiet(); }
   try {
     const key = dayKey(), seed = duel ? duel.seed : today(); demo = new Game({ renderer, sound: mute, ui: mute, seed, mode: 'daily', dayKey: key, force: { still: true } }); demo.clock = 0; demo.passer.wait = 1e9;
@@ -84,17 +84,17 @@ function start(mode, seed, force = {}) {
   if (game) { stale?.dispose(); stale = game; game.disposed = true; sound.quiet(); }
   ui.clear();
   const key = dayKey();
-  const s = seed ?? (mode === 'daily' ? today() : pickHouse(houseRecord, current?.seed));
+  const s = seed ?? (mode === 'daily' ? today() : Math.floor(Math.random() * 4294967295));
   current = { mode, seed: s };
   game = new Game({ renderer, sound, ui, seed: s, mode, dayKey: key, force });
   photo.forget(); window.__game = game; game.thumb = (shape) => photo.thumb(game, shape); game.shoot = () => { const m = game.hands?.mesh, v = m?.visible; if (m) m.visible = false; draw(); const s = photo.snap(); if (m) m.visible = v; return s; };
   resize();
   document.body.classList.remove('title');
-  $('title').hidden = true; $('result').hidden = true; $('bagpanel').hidden = true; $('how').hidden = true; $('banzuke').hidden = true;
+  $('title').hidden = true; $('result').hidden = true; $('bagpanel').hidden = true; $('how').hidden = true; $('banzuke').hidden = true; $('menu').hidden = true; onPlay();
   $('hud').hidden = false;
   paused = false;
   if (touch) ui.toast('左で歩く、右をなぞって見回す');
-  ui.toast(`${placeName(s)}、${game.info.surname}さん家。入れる場所を探そう`);
+  ui.toast(`${game.info.surname}さん家。入れる場所を探そう`);
   const rec = houseRecord(s), mine = duel && duel.seed === s && duel.y ? { y: duel.y, duel: true } : rec?.best ? { y: rec.best } : null; game.goal = mine;
   lock();
 }
@@ -104,8 +104,32 @@ function lock() {
   try { const r = canvas.requestPointerLock(); r?.catch?.(() => {}); } catch { /* ドラッグ操作にする */ }
 }
 
+// ひと休み:続ける、やり直す、はじめの画面へ
+let menuAt = 0;
+function letGo() { keys.clear(); game?.release(); input.move.x = input.move.y = 0; input.touchRun = input.touchBreath = false; sticks.move = sticks.look = null; stickEl.style.display = 'none'; }
+function toggleMenu(open) {
+  if (!game || game.over || busy) return;
+  $('bagpanel').hidden = true; $('menu').hidden = !open; paused = open; letGo();
+  if (!open) { lock(); return; }
+  menuAt = performance.now(); sound.quiet(); document.exitPointerLock?.(); $('menusum').textContent = game.bag.length ? `いまの風呂敷は${game.loot.toLocaleString('ja-JP')}円。途中でやめると、記録には残りません。` : 'まだ何も盗っていません。'; draw();
+}
+// マウスの固定が外れたとき(Escなど)は、休みたいとみなす
+let locked = false;
+document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === canvas; if (was && !locked && !paused && game && !game.over && !game.pad) toggleMenu(true); });
+// スマホの「戻る」で、いきなりページを出ない。プレイ中はひと休み、結果からは、はじめの画面へ
+let leaving = false;
+if (history.state?.ojama) history.replaceState(null, '');
+function onPlay() { if (!history.state?.ojama) history.pushState({ ojama: 1 }, ''); }
+function offPlay() { if (history.state?.ojama) { leaving = true; history.back(); } }
+addEventListener('popstate', () => {
+  if (leaving) { leaving = false; return; }
+  if (!$('title').hidden) return;
+  onPlay(); const open = ['namebox', 'banzuke', 'how'].find((id) => !$(id).hidden);
+  if (open) $(open).hidden = true; else if (busy) return; else if (!$('result').hidden) $('totitle').click(); else if (!$('bagpanel').hidden) toggleBag(false); else toggleMenu($('menu').hidden);
+});
+
 function toggleBag(open) {
-  if (!game || game.over) return;
+  if (!game || game.over || !$('menu').hidden) return;
   const panel = $('bagpanel');
   const show = open ?? panel.hidden;
   panel.hidden = !show;
@@ -123,11 +147,25 @@ const act = {
 // ボタンに残ったフォーカスで Space が押し直されないようにする
 addEventListener('click', (e) => e.target.closest?.('button')?.blur());
 
+// 指でなぞった直後や、画面が重くて長押しとみなされたとき、ブラウザが click を出さないことがある。指を離して少し待っても来なければ、代わりに押す
+{
+  let down = null, made = null;
+  const spot = (e) => e.target.closest?.('button');
+  addEventListener('pointerdown', (e) => { down = e.pointerType === 'touch' && e.isPrimary && spot(e) ? { el: spot(e), x: e.clientX, y: e.clientY, t: e.timeStamp } : null; }, true);
+  addEventListener('pointerup', (e) => {
+    const d = down; down = null; if (!d || spot(e) !== d.el || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || e.timeStamp - d.t > 2000) return;
+    d.el.addEventListener('click', () => { d.done = true; }, { once: true, capture: true });
+    setTimeout(() => { if (d.done || !d.el.isConnected || d.el.disabled || document.elementFromPoint(d.x, d.y)?.closest('button') !== d.el) return; made = { el: d.el, t: performance.now() }; d.el.click(); }, 320);
+  }, true);
+  // 遅れて本物の click が来たら、2回押したことにしない
+  addEventListener('click', (e) => { if (e.isTrusted && made && spot(e) === made.el && performance.now() - made.t < 900) { made = null; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+}
+
 addEventListener('keydown', (e) => {
   if (!game || game.over || $('hud').hidden) return;
   if (game.pad) { const k = /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1]; if (k) { e.preventDefault(); if (!e.repeat) game.padPress(k); return; } if (e.code === 'Backspace') { game.padPress('back'); return; } if (e.code === 'Escape' || e.code === 'KeyE') { game.closePad(); lock(); return; } }
   if (e.code === 'Tab') { e.preventDefault(); toggleBag(); return; }
-  if (e.code === 'Escape' && !$('bagpanel').hidden) toggleBag(false);
+  if (e.code === 'Escape') { if (!$('how').hidden) $('how').hidden = true; else if (!$('bagpanel').hidden) toggleBag(false); else if ($('menu').hidden) toggleMenu(true); else if (performance.now() - menuAt > 300) toggleMenu(false); return; }
   if (paused) return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   keys.add(e.code);
@@ -219,6 +257,11 @@ holdButton('b-out', () => game.unhide());
 holdButton('b-meow', () => meow(game));
 $('b-bag').onclick = () => toggleBag();
 $('bagclose').onclick = () => toggleBag(false);
+$('b-menu').onclick = () => toggleMenu(true);
+$('menuback').onclick = () => toggleMenu(false);
+$('menuagain').onclick = () => through(() => start(current.mode, current.seed));
+$('menuhow').onclick = () => { $('how').hidden = false; };
+$('menuhome').onclick = () => through(openTitle);
 $('b-mute').onclick = () => { sound.setMuted(!sound.muted); $('b-mute').classList.toggle('off', sound.muted); };
 
 for (const b of document.querySelectorAll('#safekeys button')) b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (game?.pad && !paused) game.padPress(b.dataset.k); });
