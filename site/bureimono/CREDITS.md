@@ -1,0 +1,14 @@
+# 使っているもの
+- Three.js 0.170（MIT License）：`vendor/`
+- BGM（`js/music.js`）：録音は使わず、楽譜のデータを WebAudio の合成音で演奏。作曲者は全員没後100年以上（著作権は切れている）。編曲は自作
+  - ロッシーニ「ウィリアム・テル」序曲より スイス軍の行進。確認した楽譜：19世紀のハープ用の版（archive.org `guillaumetellouv00ross`）
+  - ボッケリーニ 弦楽五重奏曲 作品11-5 第3楽章 メヌエット。確認した楽譜：Venier 版（1775年ごろ）の第1ヴァイオリンと第2チェロのパート譜（IMSLP／archive.org `imslp-string-quintets-g271-276-op11-boccherini-luigi`）
+  - グリーグ「山の魔王の宮殿にて」作品46-4。確認した楽譜：作曲者自身のピアノ版（Mutopia Project、パブリックドメイン）
+  - オッフェンバック「地獄のオルフェ（天国と地獄）」地獄のギャロップ。確認した楽譜：Bote & Bock のボーカルスコア（IMSLP／archive.org `imslp-aux-enfers-offenbach-jacques`）
+  - ヴェルディ「レクイエム」怒りの日。確認した楽譜：Schirmer のボーカルスコア（1895年、archive.org `requiemcomposedi00verd`）
+  - ヘンデル「メサイア」ハレルヤ・コーラス。確認した楽譜：Mutopia Project
+  - ショパン ピアノソナタ第2番 作品35 第3楽章 葬送行進曲。確認した楽譜：Troupenas 初版の電子版（GitHub `pl-wnifc/humdrum-chopin-first-editions`）
+  - ベートーヴェン 交響曲第5番 作品67 第1楽章の冒頭。確認した楽譜：Mutopia Project
+- フォント（SIL Open Font License 1.1。使う文字だけを取り出したもの。作り直しは `python tools/fonts.py`）：`fonts/`
+  - Dela Gothic One：artakana（The Dela Gothic Project Authors）。本文 `fonts/OFL-DelaGothicOne.txt`
+  - Zen Kaku Gothic New：Yoshimichi Ohira（The Zen Kaku Gothic Project Authors）。本文 `fonts/OFL-ZenKakuGothicNew.txt`

@@ -1,0 +1,155 @@
+/* テレビのバラエティ番組のテロップを手本にした画面 */
+@font-face { font-family: "Dela"; src: url(fonts/dela.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Zen"; src: url(fonts/zen.woff2) format("woff2"); font-display: block; font-weight: 900; }
+:root { --ink: #1a1410; --red: #e3122d; --blue: #1457d6; --green: #0c9a43; --yel: #ffd800; --navy: #1d2f5e; --paper: #fffdf5; --top: max(12px, env(safe-area-inset-top)); --bot: max(14px, env(safe-area-inset-bottom)); }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #1b2150; color: var(--ink); font-family: "Zen", "Hiragino Sans", "Yu Gothic", sans-serif; font-weight: 900; user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: none; }
+[hidden] { display: none !important; }
+#gl, #gl canvas { position: fixed; inset: 0; display: block; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 4px solid var(--yel); outline-offset: 2px; }
+
+/* ふちつき文字：うしろに太い線の写しを置く */
+.t { position: relative; display: inline-block; font-family: "Dela"; font-weight: 400; line-height: 1.14; white-space: pre-line; color: #fff; isolation: isolate; }
+.t::before { content: attr(data-t); position: absolute; inset: 0; z-index: -1; white-space: pre-line; color: var(--ink); -webkit-text-stroke: var(--sw, 9px) var(--sc, var(--ink)); }
+
+#flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 20; }
+#load { position: fixed; inset: 0; display: grid; place-items: center; background: #1b2150; color: #fff; font-size: 20px; z-index: 50; transition: opacity .3s; text-align: center; }
+
+/* 上：怒りゲージと、スタジオの講師 */
+#hud { position: fixed; top: var(--top); left: 12px; right: 12px; height: 78px; z-index: 5; pointer-events: none; }
+.gauge { position: absolute; left: 0; right: 70px; top: 4px; height: 30px; background: #2a1c18; border: 4px solid var(--ink); box-shadow: inset 0 0 0 2px #fff; border-radius: 4px 0 0 4px; overflow: hidden; }
+.gauge i { position: absolute; inset: 2px auto 2px 2px; width: 0; background: repeating-linear-gradient(-55deg, #ffb300 0 12px, #ff8a00 12px 24px); transition: width .45s cubic-bezier(.2, 1.6, .4, 1); }
+.gauge[data-lv="2"] i { background: repeating-linear-gradient(-55deg, #ff6a00 0 12px, #ff3b1a 12px 24px); }
+.gauge[data-lv="3"] i { background: repeating-linear-gradient(-55deg, #e3122d 0 12px, #ff4d5e 12px 24px); }
+.gauge b { position: absolute; left: 10px; top: 50%; translate: 0 -50%; font-size: 14px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 3px #000; }
+.wipe { position: absolute; right: 0; top: 0; width: 76px; height: 76px; border: 5px solid var(--yel); outline: 4px solid var(--ink); outline-offset: -1px; border-radius: 14px; box-shadow: inset 0 0 0 3px var(--ink); }
+.hot .wipe { animation: jit .09s steps(2) infinite; border-color: var(--red); }
+@keyframes jit { 50% { transform: translate(2px, -2px); } }
+.side { position: absolute; left: -12px; top: 43px; background: var(--red); color: #fff; border: 3px solid #fff; border-left: 0; outline: 2px solid var(--ink); font-size: 14px; padding: 2px 14px 3px 14px; transform: skewX(-10deg); transform-origin: bottom left; }
+.side time { margin-left: 10px; color: var(--yel); font-family: "Dela"; font-weight: 400; }
+
+/* 質問 */
+#ask { position: fixed; left: 12px; right: 12px; bottom: var(--bot); z-index: 6; max-width: 560px; margin: 0 auto; text-align: center; }
+#ask h2 { font-size: clamp(24px, 7.6vw, 38px); margin-bottom: 10px; animation: slam .22s cubic-bezier(.2, 1.7, .4, 1) both; }
+@keyframes slam { from { transform: scale(1.9) rotate(-4deg); opacity: 0; } }
+.timer { height: 14px; background: var(--ink); border: 3px solid #fff; outline: 2px solid var(--ink); margin-bottom: 10px; }
+.timer i { display: block; height: 100%; width: 100%; background: var(--yel); transform-origin: left; }
+.timer.hurry i { background: var(--red); }
+.opts { display: grid; gap: 8px; }
+.opts button { display: flex; align-items: stretch; min-height: 56px; background: #fff; border: 4px solid var(--ink); text-align: left; font-size: clamp(17px, 5vw, 21px); line-height: 1.25; animation: fly .32s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 55ms + 60ms); }
+.opts button:nth-child(odd) { --from: -110vw; } .opts button:nth-child(even) { --from: 110vw; }
+@keyframes fly { from { transform: translateX(var(--from)) rotate(6deg); } }
+.opts button > b { flex: none; width: 50px; display: grid; place-items: center; background: var(--c); color: var(--k, #fff); border-right: 4px solid var(--ink); font-size: 21px; }
+.opts button > span { flex: 1; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; align-self: center; padding: 6px 12px; }
+.opts button:active { transform: translateY(3px); }
+.opts.done button { pointer-events: none; opacity: .28; animation: none; }
+.opts.done button.sel { opacity: 1; background: var(--yel); animation: pick .3s; }
+@keyframes pick { 40% { transform: scale(1.05); } }
+.opts .big { justify-content: center; align-items: center; text-align: center; animation: none; width: 100%; min-height: 92px; background: var(--red); color: #fff; border: 5px solid var(--ink); box-shadow: 0 7px 0 var(--ink), inset 0 0 0 3px #fff; font-family: "Dela"; font-weight: 400; font-size: 34px; border-radius: 12px; margin-bottom: 7px; }
+.opts .big:active, .opts .big.on { transform: translateY(6px); box-shadow: 0 1px 0 var(--ink), inset 0 0 0 3px #fff; }
+.opts .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .pair .big { font-size: 23px; } .pair .big + .big { background: var(--blue); }
+
+/* 部屋の中をえらぶ札 */
+#spots { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+#spots button { position: absolute; translate: -50% -100%; pointer-events: auto; background: var(--yel); border: 4px solid var(--ink); padding: 8px 11px; font-size: 16px; white-space: nowrap; min-height: 44px; animation: slam .25s cubic-bezier(.2, 1.7, .4, 1) both; animation-delay: calc(var(--i) * 60ms); }
+#spots button::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: 10px solid transparent; border-top: 14px solid var(--ink); }
+
+/* 人のせりふ */
+#bubble { position: fixed; z-index: 4; width: max-content; max-width: min(74vw, 340px); translate: -50% -100%; background: #fff; border: 4px solid var(--ink); border-radius: 26px; padding: 11px 17px; font-size: 19px; line-height: 1.35; animation: pop .2s cubic-bezier(.2, 1.7, .4, 1); pointer-events: none; }
+#bubble p { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+#bubble.dn { translate: -50% 0; } #bubble.dn::after { bottom: auto; top: -17px; transform: translateX(-50%) skewX(18deg) rotate(218deg); }
+#bubble::after { content: ""; position: absolute; left: var(--tail, 50%); bottom: -17px; width: 20px; height: 20px; background: #fff; border: solid var(--ink); border-width: 0 4px 4px 0; transform: translateX(-50%) skewX(18deg) rotate(38deg); }
+@keyframes pop { from { transform: scale(.4); } }
+
+/* 無礼者！！ */
+#shout { position: fixed; left: 50%; top: 50%; z-index: 8; pointer-events: none; translate: -50% -50%; }
+#shout .t { font-size: clamp(66px, 20.5vw, 132px); color: var(--red); --sw: 26px; --sc: #fff; white-space: nowrap; rotate: -7deg; animation: shout .5s cubic-bezier(.15, 1.5, .4, 1) both; filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(4px 5px 0 var(--ink)); }
+@keyframes shout { 0% { transform: scale(4.5); opacity: 0; } 45% { transform: scale(.9); opacity: 1; } 65% { transform: scale(1.08); } }
+#cap { position: fixed; left: 0; right: 0; bottom: calc(var(--bot) + 12px); z-index: 8; padding: 0 14px; text-align: center; pointer-events: none; }
+#cap .t { font-size: clamp(22px, 6.8vw, 34px); animation: slam .2s both; }
+#cap .t + .t { margin-top: 8px; color: var(--yel); animation-delay: .1s; }
+#cap small { display: block; margin-top: 10px; }
+#cap small span { background: var(--ink); color: #fff; display: inline-block; max-width: 100%; padding: 5px 12px; font-size: 13px; line-height: 1.5; word-break: auto-phrase; text-wrap: balance; }
+#stamp { position: fixed; left: 50%; top: 40%; translate: -50% -50%; z-index: 7; pointer-events: none; }
+#shout:lang(en) .t { font-size: clamp(60px, 18vw, 120px); } #cap:lang(en) .t { font-size: clamp(19px, 5.6vw, 30px); } #ask:lang(en) h2 { font-size: clamp(21px, 6.4vw, 34px); } .opts:lang(en) button { font-size: clamp(16px, 4.4vw, 19px); } .btns:lang(en) > * { font-size: 16px; text-align: center; } .btns:lang(en) .again { font-size: 27px; }
+#stamp .t { white-space: nowrap; font-size: clamp(38px, 12vw, 64px); color: #fff; --sc: var(--green); --sw: 16px; animation: slam .24s cubic-bezier(.2, 1.7, .4, 1) both; }
+
+/* 題名 */
+#title { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+#title button { pointer-events: auto; }
+#title .top { position: absolute; top: var(--top); left: 12px; right: 12px; display: flex; gap: 8px; } #title .top span { flex: 1; }
+.plate { background: var(--navy); color: #fff; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px #fff; border-radius: 8px; min-width: 48px; min-height: 48px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 16px; }
+.plate.y { background: var(--yel); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); font-family: "Dela"; font-weight: 400; } .plate:active { transform: translateY(2px); }
+.plate svg { width: 23px; height: 23px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+/* 題名の字：黒いふち・白いふち・赤い字の3枚重ね。1文字ずつ飛んでくる */
+#title h1 { position: absolute; top: calc(var(--top) + 58px); left: 0; right: 0; text-align: center; font-weight: 400; line-height: 1; }
+#title .logo { position: relative; font: 400 clamp(64px, 21.5vw, 124px)/1.06 "Dela"; white-space: nowrap; padding-left: .3em; }
+#title .logo > .k, #title .logo > .w { position: absolute; inset: 0; padding-left: .3em; } #title .logo > .w, #title .logo > .r { z-index: 1; } #title .logo > .r { position: relative; }
+#title .ch { display: inline-block; } #title .ch + .ch { margin-left: -.05em; } #title .ch i { display: block; font-style: normal; transform: rotate(var(--t)); }
+#title .k i { color: var(--ink); -webkit-text-stroke: .42em var(--ink); paint-order: stroke; stroke-linejoin: round; } #title .w i { color: #fff; -webkit-text-stroke: .27em #fff; } #title .r i { color: var(--red); }
+#title .l2 { position: relative; z-index: 2; margin-top: .1em; } #title .l2 .t { font-size: clamp(28px, 9.2vw, 56px); --sw: 12px; }
+#title h1 p { position: relative; z-index: 2; display: inline-block; margin-top: 7px; background: var(--yel); border: 3px solid var(--ink); padding: 4px 13px 5px; font-size: 15px; font-family: "Dela"; line-height: 1.2; rotate: -1.5deg; }
+#title.motion:not(.hit) .hint { opacity: 0; } #title.hit h1 { animation: thud .3s; } @keyframes thud { 25% { transform: translateY(11px) scale(1.03, .95); } 60% { transform: translateY(-5px); } }
+/* ばらばらに飛んできて、はまる */
+.fly { animation: scatter .62s cubic-bezier(.18, 1.32, .35, 1) both; animation-delay: calc(var(--d) * 1ms); }
+#title.motion .fly { animation-duration: .62s; animation-delay: calc(var(--d) * 1ms); }
+@keyframes scatter { from { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s)); } }
+#title .menu { position: absolute; left: 12px; right: 12px; bottom: var(--bot); display: flex; gap: 8px; max-width: 560px; margin: 0 auto; transition: translate .25s, opacity .2s; } .menu .plate { flex: 1; min-height: 54px; }
+#title .menu .go { background: var(--red); border-width: 5px; border-radius: 12px; box-shadow: 0 6px 0 var(--ink), inset 0 0 0 3px #fff; margin-bottom: 6px; font-family: "Dela"; font-weight: 400; font-size: 32px; min-height: 78px; } #title .menu .go:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink), inset 0 0 0 3px #fff; }
+#title .hint { position: absolute; left: 0; right: 0; bottom: calc(var(--bot) + 60px); text-align: center; color: #fff; font: 400 17px/1.3 "Dela"; text-shadow: 0 0 4px #000, 0 0 4px #000, 0 2px 4px #000; }
+.stall { position: absolute; translate: -50% 0; bottom: calc(var(--bot) + 92px); background: var(--paper); border: 4px solid var(--ink); padding: 8px 6px 9px; width: 46vw; max-width: 230px; min-height: 66px; text-align: center; font-size: 13px; line-height: 1.35; }
+.stall.l { left: 26%; box-shadow: inset 0 7px 0 var(--red); } .stall.r { left: 74%; box-shadow: inset 0 7px 0 var(--blue); } .stall:active { translate: -50% 3px; }
+.stall b { display: block; margin-top: 5px; font-family: "Dela"; font-weight: 400; font-size: clamp(17px, 5.6vw, 24px); line-height: 1.2; white-space: nowrap; } .stall.r b { font-size: clamp(12px, 3.6vw, 20px); line-height: 1.85; } .stall.l b { color: var(--red); } .stall.r b { color: var(--blue); }
+/* 射的：提灯の形のボタン */
+.cats { position: absolute; left: 8px; right: 8px; top: calc(var(--top) + 58px); display: flex; justify-content: center; gap: 7px; }
+.cats button { position: relative; flex: 1 1 0; max-width: 104px; background: #ff5a3a; color: #fff; border: 4px solid var(--ink); border-radius: 40% / 34%; min-height: 62px; margin: 5px 0; padding: 2px; font-family: "Dela"; font-weight: 400; font-size: clamp(14px, 4.1vw, 18px); line-height: 1.15; }
+.cats button::before, .cats button::after { content: ""; position: absolute; left: 24%; right: 24%; height: 9px; background: var(--ink); } .cats button::before { top: -9px; } .cats button::after { bottom: -9px; } .cats button[aria-pressed="true"] { background: var(--yel); color: var(--ink); scale: 1.07; }
+.cats.one p { padding-top: 12px; } .cats.one .t { white-space: nowrap; font-size: clamp(24px, 7.8vw, 44px); --sc: var(--blue); --sw: 13px; }
+#title .name { position: absolute; left: 0; right: 0; bottom: calc(var(--bot) + 94px); text-align: center; transition: opacity .15s; } .name .t { font-size: clamp(32px, 9.8vw, 44px); --sw: 12px; } .name p { width: fit-content; margin: 1px auto 0; background: var(--ink); color: #fff; font-size: 13px; padding: 4px 11px; } .name p.ok { background: var(--yel); color: var(--ink); outline: 3px solid var(--ink); }
+#title.firing .go { opacity: .55; } #title.firing .name { opacity: 0; } #title.gone > * { opacity: 0; pointer-events: none; } #title.gone button { pointer-events: none; }
+#title.gone > .menu { translate: 0 120px; } #title > * { transition: opacity .2s; }
+#panel li.sel { background: var(--yel); } #panel li small { font-size: 12px; } #panel h3 { margin: 12px 0 4px; font: 400 16px "Dela"; } #panel .cr { font-size: 13px; line-height: 1.55; } #panel .how { padding-left: 1.5em; display: grid; gap: 8px; font-size: 17px; line-height: 1.5; }
+@media (min-aspect-ratio: 1/1) {
+  #title h1 { top: 8px; } #title .logo { font-size: clamp(56px, 17vh, 130px); } #title .l2 .t { font-size: clamp(25px, 7.4vh, 58px); }
+  #title.street .menu { max-width: 400px; } #title.street .menu .plate { min-height: 48px; font-size: 15px; padding: 0 6px; } #title .hint { bottom: calc(var(--bot) + 54px); }
+  .stall { bottom: var(--bot); min-height: 78px; translate: 0; width: min(25vw, 230px); } .stall:active { translate: 0 3px; } .stall.l { left: max(12px, env(safe-area-inset-left)); } .stall.r { left: auto; right: max(12px, env(safe-area-inset-right)); } .stall.r b { font-size: clamp(12px, 1.6vw, 17px); line-height: 1.7; }
+  .cats:not(.one) { flex-direction: column; right: auto; left: max(12px, env(safe-area-inset-left)); width: 104px; gap: 9px; } .cats:not(.one) button { flex: none; min-height: 52px; margin: 0; font-size: 15px; } .cats:not(.one) button::before, .cats:not(.one) button::after { height: 6px; } .cats:not(.one) button::before { top: -7px; } .cats:not(.one) button::after { bottom: -7px; } .cats.one { right: auto; left: max(12px, env(safe-area-inset-left)); width: 24vw; max-width: 260px; } .cats.one p { padding: 6px 0 0 8px; } .cats.one .t { white-space: pre-line; font-size: clamp(22px, 3.5vw, 40px); }
+  #title.booth .menu { left: auto; right: max(12px, env(safe-area-inset-right)); width: min(25vw, 230px); } #title.booth .menu .go { font-size: 25px; min-height: 66px; padding: 0 4px; } #title .name { left: auto; right: max(12px, env(safe-area-inset-right)); width: min(25vw, 230px); bottom: calc(var(--bot) + 84px); } #title .name .t { font-size: clamp(22px, 3.4vw, 38px); } #title .name p { font-size: 12px; padding: 4px 6px; }
+}
+
+/* 結果 */
+#result { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--bg, var(--blue)); color: #fff; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; user-select: text; -webkit-user-select: text; }
+#result[data-type="gag"] { --bg: #b90f6a; } #result[data-type="clear"] { --bg: #b3121f; }
+#result .in { max-width: 520px; margin: 0 auto; padding: 0 0 calc(var(--bot) + 14px); }
+#result .shot { display: block; width: 100%; height: auto; border-bottom: 5px solid var(--ink); -webkit-touch-callout: default; animation: tv .3s; } @keyframes tv { from { transform: scaleY(.02); filter: brightness(4); } }
+#result .body { position: relative; padding: 12px 12px 0; display: grid; gap: 12px; }
+#result .news { position: absolute; left: 8px; top: -27px; display: flex; gap: 8px; font-family: "Dela"; } .news b { background: var(--yel); color: var(--ink); border: 3px solid var(--ink); outline: 2px solid #fff; padding: 2px 10px 3px; font-size: 16px; font-weight: 400; rotate: -3deg; animation: slam .3s .35s cubic-bezier(.2, 1.7, .4, 1) both; } .news b.r { background: var(--red); color: #fff; rotate: 2deg; animation-delay: .55s; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .btns > * { min-height: 58px; border: 4px solid var(--ink); display: grid; place-items: center; font-size: 17px; line-height: 1.25; color: #fff; background: #000; text-decoration: none; } .btns .x { border-color: #000; box-shadow: inset 0 0 0 2px #fff; } .btns .img { background: #fff; color: var(--ink); } .btns > :active { transform: translateY(3px); }
+.btns .again { background: var(--yel); color: var(--ink); grid-column: 1 / -1; font-family: "Dela"; font-weight: 400; font-size: 29px; min-height: 76px; box-shadow: inset 0 0 0 3px #fff; }
+#result .sub { display: flex; justify-content: center; gap: 26px; } .sub button { min-height: 44px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+#result .score { background: var(--ink); text-align: center; padding: 8px; font-size: 15px; } .score b { font-family: "Dela"; font-weight: 400; font-size: 21px; color: var(--yel); }
+#result h3 { font-family: "Dela"; font-weight: 400; font-size: 22px; margin-top: 12px; line-height: 1.2; }
+.fix { list-style: none; display: grid; gap: 10px; } .fix li, #result .praise { background: #fff; color: var(--ink); border: 4px solid var(--ink); font-size: 17px; line-height: 1.4; } #result .praise { padding: 14px; text-align: center; font-size: 18px; word-break: auto-phrase; text-wrap: balance; }
+.fix h4 { background: var(--ink); color: #fff; font-size: 15px; padding: 3px 10px 5px; } .fix p { display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px 0; } .fix p:last-child { padding-bottom: 12px; } .fix p b { flex: none; width: 68px; text-align: center; font-size: 13px; line-height: 1.85; color: #fff; background: var(--red); } .fix .ok { padding-bottom: 10px; } .fix .ok b { background: var(--green); } .fix .ng span { text-decoration: underline wavy var(--red) 2px; text-underline-offset: 5px; } .fix span, .fix small, .zk small { word-break: auto-phrase; }
+.fix small { display: block; border-top: 3px dashed #cfc6b8; margin: 0 10px; padding: 6px 0 8px; font-size: 13px; }
+.links { display: grid; gap: 8px; } .links a { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 54px; background: var(--navy); color: #fff; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px #fff; padding: 8px 14px; text-decoration: none; font-size: 16px; } .links small { font-size: 12px; color: var(--yel); white-space: nowrap; } .mini { font-size: 13px; line-height: 1.6; } #result .mini { text-align: center; margin-top: 6px; }
+@media (min-aspect-ratio: 1/1) { #result .in { max-width: 940px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } #result .shot { position: sticky; top: 0; width: auto; max-width: 100%; max-height: 100vh; margin: 0 auto; } #result .news { position: static; } }
+/* 図鑑 */
+.zk h2 { display: flex; align-items: center; gap: 8px; } .zk h2 svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; } .zk .count { background: var(--ink); color: #fff; text-align: center; font-family: "Dela"; font-weight: 400; font-size: 18px; margin-bottom: 10px; } .zk .count b { font-size: 30px; font-weight: 400; color: var(--yel); }
+.zk details { margin-bottom: 8px; } .zk summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 12px; background: var(--navy); color: #fff; font-family: "Dela"; font-weight: 400; font-size: 18px; cursor: pointer; list-style: none; } .zk summary::-webkit-details-marker { display: none; } .zk summary span { color: var(--yel); } .zk details[open] summary { margin-bottom: 8px; }
+#panel .zk li { display: grid; align-content: center; gap: 4px; min-height: 86px; border-top-width: 9px; border-top-color: var(--blue); } .zk li b { font-family: "Dela"; font-weight: 400; font-size: 17px; line-height: 1.2; } .zk li small { font-size: 12px; line-height: 1.35; } #panel .zk li[data-type="gag"] { border-top-color: #d6187f; } #panel .zk li[data-type="clear"] { border-top-color: #e9a800; } #panel .zk li.no { border-top: 3px dashed var(--ink); } .zk .mini { margin-top: 10px; text-align: center; }
+
+#panel { margin: auto; width: min(92vw, 460px); max-height: 82vh; overflow: auto; background: var(--paper); border: 5px solid var(--ink); padding: 18px 16px 12px; font-size: 16px; line-height: 1.6; color: var(--ink); } #panel::backdrop { background: #000a; }
+#panel h2 { font-family: "Dela"; font-weight: 400; font-size: 24px; margin-bottom: 10px; } #panel .plate { width: 100%; margin-top: 12px; } #panel [data-close] { position: sticky; bottom: 0; z-index: 2; } #panel ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } #panel li { border: 3px solid var(--ink); padding: 8px 6px; text-align: center; font-size: 15px; background: #fff; } #panel li.no { color: #a49c90; border-style: dashed; background: none; } #panel label { display: flex; justify-content: space-between; align-items: center; min-height: 48px; } #panel input { width: 26px; height: 26px; }
+@media (prefers-reduced-motion: reduce) { .fly, .opts button, #shout .t, #ask h2, .hot .wipe { animation-duration: .01s; animation-delay: 0s; } }
+@media (min-aspect-ratio: 1/1) { #ask { max-width: 640px; } .opts { grid-template-columns: 1fr 1fr; } }
+/* 本番モードの入口：3Dのドアの下に置く、金ぶちの看板。屋台2軒の札のすぐ上 */
+.stall { white-space: nowrap; font-size: clamp(11px, 3.4vw, 13px); }
+.honban { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--bot) + 173px); width: min(66vw, 300px); min-width: 218px; min-height: 52px; padding: 6px 10px 8px; text-align: center; color: #fff; background: linear-gradient(#8a1836, #5c1024); border: 4px solid var(--ink); border-radius: 10px; box-shadow: inset 0 0 0 2px #f2c230, inset 0 0 0 5px #5c1024, inset 0 0 0 6px #c98a1e, 0 5px 0 var(--ink), 0 0 22px 6px #ffcf7a99; overflow: hidden; }
+.honban b { display: block; font: 400 clamp(20px, 6.6vw, 27px)/1.15 "Dela"; color: #ffd97a; } .honban span { display: block; font-size: clamp(12px, 3.5vw, 14px); line-height: 1.3; white-space: nowrap; }
+.honban::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 26%; background: linear-gradient(100deg, #fff0, #fff6, #fff0); animation: shine 4s 1.6s infinite; pointer-events: none; } @keyframes shine { 0% { left: -40%; } 22%, 100% { left: 120%; } }
+.honban:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px #f2c230, 0 1px 0 var(--ink); }
+@media (max-aspect-ratio: 1/1) and (max-height: 600px) { #title.street .hint { display: none; } .stall { bottom: calc(var(--bot) + 66px); } .honban { bottom: calc(var(--bot) + 146px); padding: 4px 10px 5px; } } /* 小さい画面：講師の顔をかくさない */
+@media (min-aspect-ratio: 1/1) { .stall { white-space: normal; } .honban { bottom: calc(var(--bot) + 82px); width: 270px; min-height: 48px; padding: 3px 10px 5px; } .honban b { font-size: 20px; } .honban span { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .honban::after { animation: none; opacity: 0; } }
