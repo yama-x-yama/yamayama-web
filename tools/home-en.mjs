@@ -8,7 +8,7 @@ const at = path => new URL('../site/' + path, import.meta.url);
 
 // ゲームの名前。一覧では、日本語の名前も小さく添える。
 const games = {
-  'また今度ね': 'Some Other Time',
+  'マッチしました': 'It’s a Match',
   '無礼者！マナーサバイバル': 'Japan Manners',
   '十五年目の空き瓶': 'The Empty Bottle',
   '見てて': 'Keep Watching',

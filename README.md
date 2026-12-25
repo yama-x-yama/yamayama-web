@@ -58,9 +58,9 @@ node tools/home-en.mjs --check  # 最新かどうかだけを見る
 
 中身は `yama-x-yama/bureimono` で作り、そこの `python tools/site.py <このフォルダ>` で書き出したものです。手で編集しないでください（次の書き出しで消えます）。`site/bureimono/images/` と、`site/games/bureimono*.webp`、一覧の紹介文は、こちらで直してかまいません。
 
-## また今度ね（site/matakondone/）
+## マッチしました（site/match/）
 
-このフォルダが元データです。ビルドはありません。会話、章、結末の文章は `story.js`、動きと画面は `game.js`、見た目は `style.css`、写真（AIで生成）は `img/`、音は `audio/`（出どころは `CREDITS.txt`）にあります。直したら、`index.html` の `?v=` の数字を1つ上げます。進み具合は、遊んだ人のブラウザ（`localStorage` の `matakondone.v1`）だけに保存します。
+このフォルダが元データです。ビルドはありません。会話、章、結末の文章は `story.js`、動きと画面は `game.js`、見た目は `style.css`、写真（AIで生成）は `img/`、音は `audio/`（出どころは `CREDITS.txt`）にあります。直したら、`index.html` の `?v=` の数字を1つ上げます。進み具合は、遊んだ人のブラウザ（`localStorage` の `matakondone.v1`。旧題の名前のまま変えない）だけに保存します。
 
 ## News! を足す
 

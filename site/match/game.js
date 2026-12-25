@@ -1,4 +1,4 @@
-/* また今度ね の動き。文章は story.js。外部には何も送らない（保存はこの端末の localStorage だけ） */
+/* マッチしました の動き。文章は story.js。外部には何も送らない（保存はこの端末の localStorage だけ） */
 const $=s=>document.querySelector(s), app=$('#ph'), v=$('#v');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS='matakondone.v1', copy=o=>JSON.parse(JSON.stringify(o));
@@ -94,7 +94,7 @@ function finish(id){const d=DONE[id];if(!d||S.hd[id])return;d[2]?.();later(()=>{
 
 /* ---------- 第1章の夜 ---------- */
 function checkNight(){if(S.ch!==1||S.night)return;if(KEY.every(k=>S.hit.includes(k))&&!S.deck.length&&S.hit.every(k=>S.gone.includes(k)||th(k).done)){S.night=1;later(startNight,wait(3500))}}
-function startNight(){if(S.night===2)return;S.night=2;S.goal='c1b';snd('hum');start('misaki','misaki',[[4,''],[2,'0:12　この方とはマッチしていません。あなたの表示対象にも含まれていません。']]);toast('美咲','メッセージが届いています',()=>open('misaki'));draw()}
+function startNight(){if(S.night===2)return;if(!S.nr){S.nr=1;toast('チカコイ','あなたに「いいね」した人が、近くにいます');later(startNight,wait(5000));return}S.night=2;S.goal='c1b';snd('hum');start('misaki','misaki',[[4,''],[2,'0:12　この方とはマッチしていません。あなたの表示対象にも含まれていません。']]);toast('美咲','メッセージが届いています',()=>open('misaki'));draw()}
 
 /* ---------- 章 ---------- */
 const FLOW={gap:()=>{S.reg=1;go('quiz')},c2:()=>{S.goal='mom';go('home');later(()=>{start('mom','mom',[[2,'10月22日']]);draw()},wait(1500))},
@@ -171,7 +171,7 @@ const near=(r)=>`<div class="lk" style="color:inherit"><span>${r[0]}<br><small s
 
 /* ---------- 画面 ---------- */
 const V={
- title(){const c=DB.S&&DB.S.scr!=='end';return `<div class="full">${img('cover').replace('<img','<img class="sc top"')}<div class="sh"></div><h1>また今度ね</h1><p style="margin:10px 0 auto;max-width:16em">親友が消えた。最後に会っていた誰かを、同じアプリで探す。</p><div class="menu">${c?`<button class="btn" data-a="cont">つづきから（第${DB.S.ch}章）</button>`:''}<button class="btn ${c?'d':''}" data-a="new">はじめから</button>${Object.keys(DB.snap).length||DB.ends.length?'<button class="btn d" data-v="arch">章と結末</button>':''}</div><p style="font-size:13px;margin-top:12px;opacity:.85">全5章、30分ほど。イヤホン推奨。つきまとい、監視、監禁を扱います。大きな音で驚かせる演出はありません。</p><p style="font-size:13px;opacity:.7;margin-top:4px">登場する人物とアプリはすべてフィクションです。<a href="/games/#matakondone" style="color:inherit">ほかのゲーム</a></p></div>`},
+ title(){const c=DB.S&&DB.S.scr!=='end';return `<div class="full">${img('cover').replace('<img','<img class="sc top"')}<div class="sh"></div><h1 class="t7">マッチしました</h1><p style="margin:10px 0 auto;max-width:16em">親友が消えた。最後に会っていた誰かを、同じアプリで探す。</p><div class="menu">${c?`<button class="btn" data-a="cont">つづきから（第${DB.S.ch}章）</button>`:''}<button class="btn ${c?'d':''}" data-a="new">はじめから</button>${Object.keys(DB.snap).length||DB.ends.length?'<button class="btn d" data-v="arch">章と結末</button>':''}</div><p style="font-size:13px;margin-top:12px;opacity:.85">全5章、30分ほど。イヤホン推奨。つきまとい、監視、監禁を扱います。大きな音で驚かせる演出はありません。</p><p style="font-size:13px;opacity:.7;margin-top:4px">登場する人物とアプリはすべてフィクションです。<a href="/games/#match" style="color:inherit">ほかのゲーム</a></p></div>`},
  arch:()=>`<div class="scrl"><div style="padding:6px 0 10px"><button data-v="title" style="font-weight:700">戻る</button></div><h2>章</h2><div class="menu"><button class="btn d" data-a="new">第1章　12m</button>${[2,3,4,5].map(n=>`<button class="btn d" data-c="${n}" ${DB.snap[n]?'':'disabled'}>第${n}章　${DB.snap[n]?CARDS['c'+n].t:'？？？'}</button>`).join('')}</div><h2 style="margin-top:28px">結末 ${DB.ends.length} / 5</h2><ul class="ends">${ORDER.map(k=>DB.ends.includes(k)?`<li><b>${ENDS[k].n}</b><small>${ENDS[k].h}</small></li>`:'<li><b>？？？</b><small>まだ見ていない</small></li>').join('')}</ul>${DB.ends.some(x=>x!=='next')?`<details style="margin-top:22px"><summary style="min-height:44px;cursor:pointer;font-weight:700">見落とした伏線（ネタバレ）</summary><ul style="padding-left:20px">${CLUES.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}<p style="margin-top:24px"><button data-a="wipe" style="font-size:14px;text-decoration:underline">${S.wipe?'本当に消す。もう一度押す':'記録をすべて消す'}</button></p></div>`,
  card(){const c=CARDS[S.card];return `<div class="cardv">${c.c?`<p>${c.c}</p>`:''}<h1>${c.t}</h1>${c.p.map(x=>`<p>${typeof x==='function'?x():x}</p>`).join('')}<button class="btn" data-a="card">${c.b}</button></div>`},
  quiz(){const i=S.q,q=Q[i];return `<div class="hd" style="border:0"><div>${LOGO}</div></div>`+(q?`<div class="qz"><div class="pg" role="img" aria-label="5問中${i+1}問目">${Q.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><p style="color:var(--sub);font-size:14px">30秒の相性診断。直感でどうぞ</p><h2>${q[0]}</h2><button data-q="0">${q[1]}</button><button data-q="1">${q[2]}</button></div>`:`<div class="qz" style="justify-content:center"><h2>診断ができました</h2><p>あなたは「距離をゆっくり縮めるタイプ」です。</p><p style="color:var(--sub);font-size:15px">答えは、お相手には公開されません。相手との距離は端末から自動で計算され、運営でも変更できません。</p><p style="color:var(--sub);font-size:15px">返信に迷わないよう「チカコイキーボード」をオンにしました。すべてのアプリで、候補から選ぶだけで返信できます。</p><div><button class="btn" data-a="qend">相手をさがす</button></div></div>`)},
@@ -264,7 +264,7 @@ const A={mtgo(){const id=S.mt;S.mt=0;t0=Date.now();if(S.ch===1)start(id,id);open
  pick(){(S.did??={})[S.rg]=1;call(S.rg)},hang(){HANG[S.cl.id]()},bed:bedTouch,
  read(){S.read=1;draw()},fileok(){S.file=0;S.goal='m5';go('home');later(()=>{start('m5','m',[[2,'11月2日']]);draw()},wait(1500))},mir(){S.mir=1;draw()},
  phx(){S.scr=S.pb;draw()},mute(){mute=DB.mute=mute?0:1;if(out)out.gain.value=mute?0:.8;draw();store()},speed(){DB.sp=DB.sp===1?2.2:1;store();draw()},
- async share(){const t='「また今度ね」で結末「'+ENDS[S.end].n+'」を見た。',url='https://yamaxyama.com/matakondone/';try{if(navigator.share)await navigator.share({title:'また今度ね',text:t,url});else{await navigator.clipboard.writeText(t+' '+url);$('#shs').textContent='コピーしました'}}catch(e){if(e.name!=='AbortError')$('#shs').textContent=t+' '+url}}};
+ async share(){const t='「マッチしました」で結末「'+ENDS[S.end].n+'」を見た。',url='https://yamaxyama.com/match/';try{if(navigator.share)await navigator.share({title:'マッチしました',text:t,url});else{await navigator.clipboard.writeText(t+' '+url);$('#shs').textContent='コピーしました'}}catch(e){if(e.name!=='AbortError')$('#shs').textContent=t+' '+url}}};
 function mdr(){if(S.ch===2&&S.rd.ren&&S.rd.near&&S.goal!=='mdr'){S.goal='mdr';toast('美咲のアカウント','下書きが保存されました',()=>go('draft'));draw()}}
 app.addEventListener('click',e=>{AU.on();const b=e.target.closest('button,[data-hs],[data-a="bed"]');
  if(!b){if(e.target.closest('.log')){if(S.scr==='chat'&&cur(S.p))hurry(cur(S.p));if(S.scr==='call'&&timers.call){clearTimeout(timers.call.h);timers.call.f()}}return}

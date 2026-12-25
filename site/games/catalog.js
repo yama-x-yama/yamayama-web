@@ -432,7 +432,7 @@ function main() {
   // Keep shared links and the original guide anchors addressable. Back closes a
   // detail opened here, while closing a direct visit stays in the catalog.
   function syncDialog() {
-    if (location.hash === '#kyori12m') history.replaceState(history.state, '', '#matakondone'); // 旧題のリンク
+    if (['#kyori12m', '#matakondone'].includes(location.hash)) history.replaceState(history.state, '', '#match'); // 旧題のリンク
     const route = routes.get(location.hash.slice(1));
     closeToast();
     if (!route) {
