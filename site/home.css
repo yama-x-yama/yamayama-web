@@ -74,6 +74,8 @@
 .g-shelf img{display:block;width:100%;height:auto;aspect-ratio:1.35;object-fit:cover;border-radius:18px;transition:opacity .3s}
 .g-shelf b{display:block;margin-top:12px;font-size:clamp(16px,1.35vw,20px);letter-spacing:-.025em;line-height:1.4}
 .g-shelf span{color:#9b9b9b;font-size:13px}
+.g-shelf span{display:inline-block}
+.g-shelf span:not(:last-child){margin-right:.6em}
 .g-map{position:relative;grid-column:1/-1;display:block;min-height:clamp(170px,17vw,250px);border-radius:28px;overflow:hidden;color:#fff}
 .g-map:hover{color:#fff}
 .g-map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:43% 16%;transition:transform 1.2s var(--ease)}
@@ -206,3 +208,19 @@
 
 /* 自動の文節区切りが途中で切ってしまう語 */
 .nb{white-space:nowrap}
+
+/* 英語版（/en/）。日本語より字が細かいので、行間をつめ、折り返しは英語のきまりにする */
+html:lang(en) p.yx-jp,html:lang(en) .shops-facts{word-break:normal;line-break:auto}
+html:lang(en) p.yx-jp:not(.yx-lead){line-height:1.65!important}
+html:lang(en) .hero-line .yx-jp{letter-spacing:.01em}
+html:lang(en) .yx-pr-row p{font-size:17px}
+html:lang(en) .shops h2,html:lang(en) .yx-lead{letter-spacing:-.04em;line-height:1.12}
+.app h4 small,.g-copy h3 small{display:inline-block;font-size:.55em;font-weight:500;letter-spacing:0;color:#9b9b9b}
+@media (max-width:480px){
+  html:lang(en) .yx-hero .yx-link[href="/inbound/"]{display:none}
+}
+@media (max-width:359px){
+  .yx-hero .yx-link[href="#apps"]{display:none}
+  .h-head .yx-h2{font-size:15vw}
+  html:lang(en) .apps-3 h4{font-size:23px}
+}

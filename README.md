@@ -5,6 +5,7 @@
 ## 編集するファイル
 
 - `site/index.html`: 文言、アプリ紹介、リンク、問い合わせ先
+- `site/en/index.html`: トップページの英語版。`tools/home-en.mjs` が作るので、手で直しません（下の「英語版を作り直す」）
 - `site/home.css` / `site/home.js` / `site/home/`: トップページだけの見た目、動き、画像（共通の部品は `site/styles.css`）
 - `site/styles.css`: デザイン、レスポンシブ表示、アニメーション
 - `site/main.js`: 初回イントロ、スキップ、リプレイ。JavaScriptが無効でも本文を表示します。
@@ -28,6 +29,17 @@ Gaelic Boardのページ（紹介・サポート・プライバシーポリシ�
 Floorball Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/floorball-board/` にあり、Gaelic Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/floorballboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 Aussie Rules Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/aussie-rules-board/` にあり、Floorball Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/aussierulesboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 
+## 英語版を作り直す
+
+トップページの英語版（https://yamaxyama.com/en/ ）は、`site/index.html` と、`tools/home-en.mjs` にある訳の表から作ります。**`site/index.html` を直したら、必ず作り直して一緒にコミットします。**
+
+```
+node tools/home-en.mjs          # 作り直す
+node tools/home-en.mjs --check  # 最新かどうかだけを見る
+```
+
+訳のない日本語があると、その文を並べて止まり、英語版は前のまま残ります。出てきた文を `words` に足してください。ゲームを足したときは `games` に英語の名前を、新しいジャンルなら `genres` にも足します。英語の名前は、一覧で日本語の名前と並べて出ます。リンク先に英語のページがあるもの（作戦ボードの9競技、OurPins、Medziq.、お店の見本）は、英語のほうを開きます。
+
 ## ゲーム一覧に作品を追加する
 
 1. `site/games/` に作品画像を置き、`site/games/index.html` の `#library` 内にある `<article class="entry">` を1つ複製します。新しい作品を上に置くと、同日の作品がその順で並びます。
@@ -36,7 +48,7 @@ Aussie Rules Boardのページ（紹介・サポート・プライバシーポ�
 4. 一覧への追加日を `time` の属性と表示に入れ、作品名、画像、紹介文、人数や対応端末、プレイ先、遊び方を更新します。画像は中央を横長に切り取っても主役が収まるものを使います。
 5. `data-players` に遊べる人数を「1人」「1〜8人」のように書きます。2人以上なら「友達と遊べる」に入ります。
 6. 下の「News!」にも「新作」を1件足します。
-7. 一覧の件数、絞り込み、検索、詳細、シェア、「新作」「今日の一本」はこの作品情報を使います。公開前にスマホ幅でマップと一覧から作品を開き、プレイ先と共有リンクを確認します。トップページでも紹介する場合は `site/index.html` 内の Our Games とフッターも更新します。新作は大きな枠（`g-lead`）に置き、それまでの新作は `.g-shelf` の先頭に `<li>` で移します。PC幅では、最後の段の空きをGamesページへのマップが自動で埋めるので、何本になっても並びは直さなくて大丈夫です。
+7. 一覧の件数、絞り込み、検索、詳細、シェア、「新作」「今日の一本」はこの作品情報を使います。公開前にスマホ幅でマップと一覧から作品を開き、プレイ先と共有リンクを確認します。トップページでも紹介する場合は `site/index.html` 内の Our Games とフッターも更新し、英語版を作り直します。新作は大きな枠（`g-lead`）に置き、それまでの新作は `.g-shelf` の先頭に `<li>` で移します。PC幅では、最後の段の空きをGamesページへのマップが自動で埋めるので、何本になっても並びは直さなくて大丈夫です。
 
 ## 無礼者！マナーサバイバル（site/bureimono/）
 
