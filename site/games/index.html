@@ -17,11 +17,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css?v=20261216">
 <link rel="stylesheet" href="/games/games.css?v=8">
-<link rel="stylesheet" href="/games/catalog.css?v=4">
+<link rel="stylesheet" href="/games/catalog.css?v=5">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="modulepreload" href="/games/likes.js?v=1">
 <link rel="modulepreload" href="/games/sky.js?v=1">
-<script src="/games/catalog.js?v=2" type="module"></script>
+<script src="/games/catalog.js?v=3" type="module"></script>
 </head>
 <body class="yx game-page games-dark catalog">
   <a class="yx-skiplink" href="#library">ゲーム一覧へ</a>
@@ -54,6 +54,28 @@
       <path class="heart-rim" d="M2 2h4v1h1v1h2v-1h1v-1h4v1h1v5h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-5h1Z"/>
       <path class="heart-fill" d="M2 3h4v1h1v1h2v-1h1v-1h4v5h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1Z"/>
       <path class="heart-glint" d="M3 4h2v1h-1v2h-1Z"/>
+    </symbol>
+    <symbol id="sort-new" viewBox="0 0 16 16">
+      <path fill="#ffbd15" d="M7 1h2v3h-2zM6 4h4v2h-4zM4 6h8v1h-8zM1 7h14v2h-14zM4 9h8v1h-8zM6 10h4v2h-4zM7 12h2v3h-2z"/>
+      <path fill="#ffe9b0" d="M7 4h2v8h-2zM4 7h8v2h-8z"/>
+    </symbol>
+    <symbol id="sort-likes" viewBox="0 0 16 16">
+      <path fill="#e9455f" d="M2 2h4v1h-4zM10 2h4v1h-4zM1 3h6v1h-6zM9 3h6v1h-6zM1 4h14v4h-14zM2 8h12v1h-12zM3 9h10v1h-10zM4 10h8v1h-8zM5 11h6v1h-6zM6 12h4v1h-4zM7 13h2v1h-2z"/>
+      <path fill="#ff9aa9" d="M3 4h2v1h-2zM3 5h1v2h-1z"/>
+    </symbol>
+    <symbol id="sort-old" viewBox="0 0 16 16">
+      <path fill="#8b93ad" d="M3 1h10v2h-10zM3 13h10v2h-10z"/>
+      <path fill="#a9dcff" d="M4 3h8v2h-8zM5 5h6v1h-6zM6 6h4v1h-4zM7 7h2v2h-2zM6 9h4v1h-4zM5 10h6v1h-6zM4 11h8v2h-8z"/>
+      <path fill="#ffbd15" d="M5 4h6v1h-6zM6 5h4v1h-4zM7 6h2v3h-2zM6 11h4v1h-4zM5 12h6v1h-6z"/>
+    </symbol>
+    <symbol id="sort-name" viewBox="0 0 16 16">
+      <path fill="#69dbca" d="M3 2h10v1h-10zM2 3h12v11h-12zM3 14h10v1h-10zM1 3h14v11h-14z"/>
+      <path fill="#132130" d="M6 4h1v1h-1zM4 5h7v1h-7zM6 6h1v1h-1zM6 7h4v1h-4zM5 8h2v1h-2zM8 8h1v1h-1zM10 8h1v1h-1zM4 9h1v1h-1zM6 9h1v1h-1zM8 9h1v1h-1zM11 9h1v1h-1zM3 10h1v1h-1zM6 10h2v1h-2zM11 10h1v1h-1zM3 11h1v1h-1zM6 11h1v1h-1zM10 11h1v1h-1zM4 12h2v1h-2zM8 12h2v1h-2z"/>
+    </symbol>
+    <symbol id="sort-recent" viewBox="0 0 16 16">
+      <path fill="#9c80f5" d="M5 1h6v1h-6zM3 2h10v1h-10zM2 3h12v2h-12zM1 5h14v6h-14zM2 11h12v2h-12zM3 13h10v1h-10zM5 14h6v1h-6z"/>
+      <path fill="#f4eeff" d="M5 3h6v1h-6zM4 4h8v1h-8zM3 5h10v6h-10zM4 11h8v1h-8zM5 12h6v1h-6z"/>
+      <path fill="#1b1727" d="M7 4h2v5h-2zM9 7h3v2h-3z"/>
     </symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z" fill="currentColor"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></symbol>
@@ -153,8 +175,9 @@
           <label class="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
             <input id="search" aria-label="ゲーム名・遊び方で検索" type="search" placeholder="ゲーム名・遊び方で検索" autocomplete="off">
+            <button type="button" id="search-clear" aria-label="検索の文字を消す" hidden><svg aria-hidden="true"><use href="#cross"/></svg></button>
           </label>
-          <label class="sort">
+          <div class="sort">
             <select id="sort" aria-label="並び順">
               <option value="new">新着順</option>
               <option value="likes" disabled>いいねが多い順</option>
@@ -163,13 +186,14 @@
               <option value="recent">最近開いた順</option>
             </select>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </label>
+          </div>
           <button type="button" id="shuffle" aria-label="おまかせでゲームを選ぶ">
             <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-14 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.01M16 8h.01M8 16h.01M16 16h.01M12 12h.01"/></g></svg>
             おまかせ
           </button>
         </div>
       </div>
+      <div id="sort-list" role="listbox" aria-label="並び順" popover></div>
       <div class="pills" id="views" role="group" aria-label="表示するゲーム" hidden>
         <button type="button" data-view="">すべて</button>
         <button type="button" data-view="friends">友達と遊べる</button>

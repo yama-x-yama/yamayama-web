@@ -9,6 +9,8 @@ function main() {
   const results = $('#results');
   const search = $('#search');
   const sort = $('#sort');
+  const sortList = $('#sort-list');
+  const searchClear = $('#search-clear');
   const pins = [...document.querySelectorAll('.map-pins button')];
   const shuffle = $('#shuffle');
   const scrollArea = $('.detail-scroll');
@@ -288,12 +290,108 @@ function main() {
       : '条件に合うゲームが見つかりません。';
     views.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
     shuffle.disabled = !visible.length;
+    searchClear.hidden = !search.value;
+    paintSort();
     $('#unfilter').hidden = !genre;
     $('#library-title').textContent = 'ゲーム一覧';
     for (const pin of pins) {
       const selected = pin.dataset.genre === genre;
       pin.setAttribute('aria-pressed', String(selected));
       if (selected) $('#library-title').textContent = pin.textContent;
+    }
+  }
+
+  // Each browser draws its own picker for <select>, so draw one that belongs here.
+  // The select stays as the single source of the options and the current value,
+  // and is still what older browsers without popovers show.
+  let sortButton;
+  function dressSort() {
+    if (!sortList.showPopover) return;
+    sortButton = document.createElement('button');
+    sortButton.type = 'button';
+    sortButton.id = 'sort-open';
+    sortButton.setAttribute('aria-haspopup', 'listbox');
+    sortButton.setAttribute('aria-expanded', 'false');
+    sortButton.popoverTargetElement = sortList;
+    sort.before(sortButton);
+    sort.hidden = true;
+
+    sortList.append(...[...sort.options].map(option => {
+      const row = document.createElement('div');
+      row.role = 'option';
+      row.tabIndex = -1;
+      row.dataset.value = option.value;
+      row.innerHTML = '<svg aria-hidden="true"><use href="#sort-' + option.value + '"/></svg>';
+      row.append(option.text);
+      return row;
+    }));
+    const rows = [...sortList.children];
+    const usable = () => rows.filter(row => row.ariaDisabled !== 'true');
+    const place = () => {
+      const box = sortButton.getBoundingClientRect();
+      const room = 290;
+      const up = innerHeight - box.bottom < room && box.top > room;
+      sortList.classList.toggle('is-up', up);
+      sortList.style.top = scrollY + (up ? box.top - 8 : box.bottom + 8) + 'px';
+      sortList.style.right = document.documentElement.clientWidth - box.right + 'px';
+    };
+    const choose = row => {
+      if (!row || row.ariaDisabled === 'true') return;
+      sortList.hidePopover();
+      if (sort.value === row.dataset.value) return;
+      sort.value = row.dataset.value;
+      render();
+    };
+
+    sortList.addEventListener('beforetoggle', event => {
+      if (event.newState === 'open') { paintSort(); place(); }
+    });
+    sortList.addEventListener('toggle', event => {
+      const open = event.newState === 'open';
+      sortButton.setAttribute('aria-expanded', String(open));
+      if (open) rows.find(row => row.ariaSelected === 'true').focus({ preventScroll: true });
+    });
+    window.addEventListener('resize', () => {
+      if (sortList.matches(':popover-open')) place();
+    });
+    // A press outside only closes the list; it must not open the game underneath.
+    let dismissing = false;
+    document.addEventListener('pointerdown', event => {
+      dismissing = sortList.matches(':popover-open') && !sortList.contains(event.target) && !sortButton.contains(event.target);
+    }, true);
+    document.addEventListener('pointercancel', () => dismissing = false, true);
+    document.addEventListener('click', event => {
+      if (!dismissing) return;
+      dismissing = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+    sortList.addEventListener('click', event => choose(event.target.closest('[role=option]')));
+    sortList.addEventListener('keydown', event => {
+      const list = usable();
+      const at = list.indexOf(document.activeElement);
+      const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: list.length - 1 }[event.key];
+      if (next !== undefined) list[(next + list.length) % list.length].focus();
+      else if (event.key === 'Enter' || event.key === ' ') choose(document.activeElement);
+      else if (event.key === 'Tab') return sortList.hidePopover();
+      else return;
+      event.preventDefault();
+    });
+    sortButton.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      sortList.showPopover();
+    });
+  }
+  function paintSort() {
+    if (!sortButton) return;
+    const label = sort.selectedOptions[0].text;
+    sortButton.textContent = label;
+    sortButton.setAttribute('aria-label', '並び順：' + label);
+    for (const row of sortList.children) {
+      const option = sort.querySelector(`[value=${row.dataset.value}]`);
+      row.ariaSelected = String(option.selected);
+      row.ariaDisabled = String(option.disabled);
     }
   }
 
@@ -317,6 +415,12 @@ function main() {
     render();
   }));
   search.addEventListener('input', render);
+  searchClear.addEventListener('click', event => {
+    event.preventDefault();
+    search.value = '';
+    render();
+    search.focus();
+  });
   sort.addEventListener('change', render);
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
@@ -420,6 +524,7 @@ function main() {
   });
 
   const sky = createSky($('.world'));
+  dressSort();
   render();
   setUpNews();
   showPick('new');

@@ -1,10 +1,13 @@
 /* Games lives on the studio's black canvas. Keep shared homepage card styles separate. */
-.catalog { --edge:clamp(16px,4vw,56px); --line:#383838; --light:#ffd98a; --r:clamp(20px,2.1vw,36px); padding-inline:var(--edge); color-scheme:dark }
+html:has(> .catalog) { color-scheme:dark; scrollbar-color:#5a5a5a #0a0a0a }
+.catalog { --edge:clamp(16px,4vw,56px); --line:#383838; --light:#ffd98a; --r:clamp(20px,2.1vw,36px); padding-inline:var(--edge); color-scheme:dark; -webkit-tap-highlight-color:transparent }
+.catalog ::selection { background:var(--light); color:#101010 }
 .catalog [hidden] { display:none !important }
 .catalog button, .catalog input, .catalog select { background:none; color:inherit; font:inherit; margin:0; padding:0; border:0 }
 .catalog button, .catalog select, .catalog summary { cursor:pointer }
 .catalog button, .catalog .launch { display:inline-flex; justify-content:center; align-items:center; gap:.55em; font-weight:700 }
-.catalog button, .catalog .launch, .catalog .tile-link { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+.catalog button, .catalog .launch, .catalog .tile-link, #sort-list { touch-action:manipulation }
+.catalog .yx-link:active, .catalog summary:active, .news-list li:active, #resume a:active, .catalog .guide:active { opacity:.65 }
 .catalog button svg, .catalog .launch svg { width:1.22em; height:1.22em; flex:none }
 .sprites { position:absolute; width:0; height:0; overflow:hidden }
 .catalog .yx-nav { max-width:1560px; margin:auto; padding:clamp(14px,1.7vw,28px) 0 }
@@ -121,12 +124,27 @@
 .search { gap:.67em; padding:0 1.3em; color:#ddd; width:clamp(245px,23vw,365px); min-width:0 }
 .search input { min-width:0; width:100%; outline:0 !important; height:100%; color:white }
 .search input::placeholder { color:#acacac; opacity:1 }
-.search input::-webkit-search-cancel-button { cursor:pointer }
-.search:focus-within, .sort:focus-within { border-color:white; outline:1px solid white }
+.search input::-webkit-search-cancel-button { display:none }
+#search-clear { flex:none; width:44px; height:44px; margin:0 -1em 0 -.4em; color:#bdbdbd }
+#search-clear svg { width:15px; height:15px }
+.search:focus-within, .sort:has(select:focus) { border-color:white; outline:1px solid white }
 .sort { position:relative }
 .sort select { appearance:none; padding:0 2.65em 0 1.25em; width:100%; height:100%; outline:none !important; field-sizing:content }
 .sort option { background:#191919; color:white }
-.sort svg { position:absolute; right:.95em; width:1.08em; pointer-events:none }
+#sort-open { width:100%; height:100%; padding:0 2.65em 0 1.25em; border-radius:inherit; justify-content:flex-start; font-weight:500; white-space:nowrap }
+.sort:has([aria-expanded=true]) { border-color:#fff }
+.sort svg { position:absolute; right:.95em; width:1.08em; pointer-events:none; transition:rotate .25s var(--ease) }
+.sort:has([aria-expanded=true]) svg { rotate:180deg }
+#sort-list { position:absolute; inset:auto; box-sizing:border-box; width:max-content; min-width:236px; margin:0; padding:7px; border:1px solid #494949; border-radius:25px; background:#161616; color:#ececec; box-shadow:0 16px 44px #0009; transform-origin:calc(100% - 40px) 0; overflow:hidden }
+#sort-list:empty { display:none }
+@media (max-height:600px) { #sort-list [role=option] { min-height:44px !important } }
+#sort-list.is-up { translate:0 -100%; transform-origin:calc(100% - 40px) 100% }
+#sort-list [role=option] { display:flex; align-items:center; gap:12px; min-height:50px; padding:0 20px 0 14px; border-radius:18px; font-size:15px; font-weight:500; cursor:pointer; user-select:none; outline:none; transition:background .15s }
+#sort-list svg { flex:none; width:24px; height:24px; shape-rendering:crispEdges }
+#sort-list [role=option]:focus-visible { box-shadow:inset 0 0 0 2px var(--light) }
+#sort-list [role=option]:active { background:#303030 }
+#sort-list [aria-selected=true] { background:#fff !important; color:#101010; font-weight:700 }
+#sort-list [aria-disabled=true] { opacity:.4; cursor:default }
 #shuffle { color:#101010; background:#fff; padding:0 1.32em; white-space:nowrap; transition:background .2s }
 #shuffle:disabled { opacity:.48; cursor:default }
 #shuffle svg { transition:transform .45s var(--ease) }
@@ -206,7 +224,7 @@ body > #toast { position:fixed; z-index:5; left:50%; bottom:max(20px,env(safe-ar
 dialog #toast { flex:none; padding:6px var(--pad); border-top:1px solid var(--line) }
 #share-status { flex:none; margin:0; font-size:14px; text-align:center }
 #share-status:not(:empty) { padding:0 var(--pad) 14px }
-#share-url { flex:none; padding:10px; margin:0 var(--pad) 18px; background:#333; border-radius:8px }
+#share-url { flex:none; min-height:46px; padding:0 16px; margin:0 var(--pad) 18px; border:1px solid #494949; border-radius:16px; background:#0d0d0d; font-size:16px }
 .catalog .creator-band { margin-top:0 }
 .storage { margin:clamp(36px,5vw,72px) 0; padding:12px 0; border-bottom:1px solid var(--line) }
 .storage p { max-width:66em }
@@ -219,6 +237,8 @@ dialog #toast { flex:none; padding:6px var(--pad); border-top:1px solid var(--li
   .catalog .like:hover, .catalog .pills button:hover, #resume a:hover { border-color:#999 }
   .news-list li:hover a { text-decoration:underline; text-underline-offset:4px }
   .tools > :hover, #unfilter:hover { border-color:#888 }
+  #sort-list [role=option]:not([aria-disabled=true]):hover { background:#2a2a2a }
+  #search-clear:hover { color:#fff }
   #shuffle:not(:disabled):hover, .catalog a.launch:hover { background:#d8f7ff }
   #shuffle:not(:disabled):hover svg { transform:rotate(95deg) }
   #share:hover, #close:hover { background:#303030 }
@@ -235,7 +255,7 @@ dialog #toast { flex:none; padding:6px var(--pad); border-top:1px solid var(--li
   .tools { gap:8px }
   .search { width:218px; padding-inline:14px }
   #shuffle { padding:0 1em }
-  .sort select { padding-left:1em }
+  .sort select, #sort-open { padding-left:1em }
   .map-pins button { padding:.55em .85em; gap:.4em }
   .map-pins button[data-genre=action] { --y:64% }
   .map-pins button[data-genre=party] { --x:45% }
@@ -308,6 +328,10 @@ dialog #toast { flex:none; padding:6px var(--pad); border-top:1px solid var(--li
   .sort { min-width:110px }
   .entry .yx-chips li { font-size:11px }
   .catalog a.launch, #share { padding:0 .8em }
+  /* Keep the play button on one line; it takes a row of its own when there is no room. */
+  .dialog-actions { flex-wrap:wrap; gap:8px }
+  .catalog .dialog-actions .launch { flex:99 0 auto; white-space:nowrap }
+  .catalog .dialog-actions :is(.like, #share) { flex:1 0 auto; padding:0 .65em; font-size:14px }
 }
 @media (max-width:370px) {
   .library-heading h2 { font-size:20px }
@@ -318,7 +342,7 @@ dialog #toast { flex:none; padding:6px var(--pad); border-top:1px solid var(--li
   .search { gap:5px; padding:0 8px }
   .search input::placeholder { font-size:11px }
   .sort { min-width:0; font-size:12px }
-  .sort select { padding:0 2em 0 .75em }
+  .sort select, #sort-open { padding:0 2em 0 .75em }
   .sort svg { right:.64em }
   .library-bar { grid-template-columns:1fr auto }
   .library-heading { grid-area:1/1/2/-1; padding-right:54px }
@@ -336,6 +360,8 @@ dialog #toast { flex:none; padding:6px var(--pad); border-top:1px solid var(--li
 }
 @media (prefers-reduced-motion:no-preference) {
   #game-dialog[open] { animation:show-game .32s var(--ease) both }
+  #sort-list:popover-open { animation:show-sort .2s var(--ease) }
+  @keyframes show-sort { from { opacity:0; transform:scale(.92) } }
   @keyframes show-game { from { opacity:0; transform:translateY(14px) scale(.985) } }
   .twinkle { animation:twinkle 4.8s steps(1) infinite }
   @keyframes twinkle { 0%, 100% { opacity:1 } 46% { opacity:.35 } 54% { opacity:1 } }
@@ -347,4 +373,14 @@ dialog #toast { flex:none; padding:6px var(--pad); border-top:1px solid var(--li
   .map-pins button:hover, .map-pins button:active { transform:translate(-50%,-100%) }
   .star-ring { animation-iteration-count:1; animation-timing-function:steps(1); animation-duration:2.5s }
   .tile-link:hover .art img, .pick-art:hover img, #shuffle:not(:disabled):hover svg { transform:none }
+}
+/* On narrow phones the share button is its icon alone, so all three stay on one row. */
+@media (max-width:389px) {
+  .dialog-actions { gap:6px }
+  .catalog .dialog-actions .like { font-size:13px }
+  .catalog .dialog-actions #share { flex:none; width:46px; padding:0; font-size:0 }
+  #share svg { font-size:14px }
+}
+@media (max-width:339px) {
+  .catalog .dialog-actions :is(.launch, .like) { padding-inline:.4em; gap:.4em }
 }

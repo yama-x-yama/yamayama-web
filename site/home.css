@@ -226,3 +226,8 @@ html:lang(en) .shops h2,html:lang(en) .yx-lead{letter-spacing:-.04em;line-height
   .h-head .yx-h2{font-size:15vw}
   html:lang(en) .apps-3 h4{font-size:23px}
 }
+
+/* Browser defaults that would show through: the white scrollbar on PCs, the blue flash when a link is tapped, and the blue text selection. */
+html{scrollbar-color:#5a5a5a #0a0a0a;-webkit-tap-highlight-color:transparent}
+::selection{background:#ffd98a;color:#101010}
+@media (hover:none){a:active,button:active{opacity:.65}}
