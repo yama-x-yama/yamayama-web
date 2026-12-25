@@ -17,7 +17,7 @@ const shown = o => { while (o) { if (!o.visible) return false; if (o === S) retu
 const world = p => p?.isObject3D ? p.getWorldPosition(new V3()) : p?.root ? p.head.getWorldPosition(new V3()) : Array.isArray(p) ? new V3(...p) : p;
 
 export const E = {
-  me: { x: 0, z: 0, yaw: 0, pitch: 0, h: STAND, mode: 'still', base: 0 }, clock: 0, rate: 0, idle: 0, busy: false, paused: false, dead: null, anger: 0, log: new Map(), armed: new Map(), trail: [], things, where: null, drag: null, onAct: null, onTalk: null, ch: null, fast: false,
+  me: { x: 0, z: 0, yaw: 0, pitch: 0, h: STAND, mode: 'still', base: 0 }, clock: 0, rate: 0, idle: 0, busy: false, paused: false, dead: null, anger: 0, log: new Map(), armed: new Map(), trail: [], things, where: null, drag: null, onAct: null, onTalk: null, ch: null, fast: false, only: null, // only＝いま、さわってよい物か（guide.js が決める。null なら何でも）
   get X() { return X; }, get mem() { return X.mem; },
   /** はじめに1回 */
   init(x) { X = x; sets = { home: x.home, rest: x.rest }; },
@@ -52,7 +52,7 @@ export const E = {
   pick(x, y, but) {
     let best = null, bs = 1e9; ray.setFromCamera(v2.set(x / view.W * 2 - 1, 1 - y / view.H * 2, 0), cam);
     for (const t of things.values()) {
-      if (!t.on || t === but || !t.o || !shown(t.o)) continue; if (t.seg) { const [d, dep] = thin(t.seg(), x, y); if (d > 24 || dep > t.reach) continue; const s = d * 5 + 3 + dep * 12 - (t.first ?? 0) - (d < 9 ? 60 : 0); if (s < bs) { bs = s; best = t; } continue; }
+      if (!t.on || t === but || !t.o || !but && E.only && !E.only(t.id) || !shown(t.o)) continue; if (t.seg) { const [d, dep] = thin(t.seg(), x, y); if (d > 24 || dep > t.reach) continue; const s = d * 5 + 3 + dep * 12 - (t.first ?? 0) - (d < 9 ? 60 : 0); if (s < bs) { bs = s; best = t; } continue; }
       const b = rect(t); if (!b) continue;
       const dx = Math.max(b.x0 - x, 0, x - b.x1), dy = Math.max(b.y0 - y, 0, y - b.y1), d = Math.hypot(dx, dy); if (d > 24 || b.depth > t.reach) continue;
       let s = d * 5 + Math.sqrt((b.x1 - b.x0) * (b.y1 - b.y0)) * 0.3 + b.depth * 12 - (t.first ?? 0); if (!t.at && d < 12 && s - 60 < bs) { const hit = t.hit ? t.hit(ray.ray) : ray.intersectObject(t.o, true).find(i => !i.object.userData.ink); if (hit) s -= 60; }
@@ -72,17 +72,19 @@ export const E = {
     if (old?.state === 'miss') old.n = (old.n ?? 1) + 1; else E.log.set(id, { id, state: P.bonus ? 'blind' : 'miss', did: o.did, clock: E.clock, ch: E.ch, n: 1 });
     E.anger = big ? E.anger + 24 : P.bonus ? E.anger : Math.min(92, E.anger + (old ? 3 : 7));
     const lv = Math.min(4, E.anger / 20 | 0); if (lv !== E.lv) { E.lv = lv; try { X.sensei?.lurk?.(lv, E.spot()); } catch (e) { console.error(e); } }
-    if (!big) return;
+    if (!big) { E.slip(id, o.did); return; }
     E.busy = true; letGo(); if (peekTo) { peek = 0; peekTo = null; aim(); } for (const s of ['L', 'R']) want[s] = null; X.UI?.vignette?.(0); const me = { ...E.me }; X.snd?.chatter?.(0); X.snd?.piano?.(false);
     try {
       let shot = null; if (E.anger >= 100) { E.dead = { id, did: o.did, P }; await X.sensei?.scold?.({ teach: P.teach, note: P.how, place: E.spot(), last: true, id }); await X.sensei?.blast?.(E.spot()); E.dead.shot = shot; E.trail.push({ t: 'dead', id }); E.onDead?.(); return; }
       await X.sensei?.scold?.({ teach: P.teach, note: P.how, place: E.spot(), id });
       await o.undo?.(); Object.assign(E.me, { x: me.x, z: me.z, yaw: me.yaw, pitch: me.pitch, h: me.h }, o.back ?? {}); aim();
-    } finally { if (!E.dead) { E.busy = false; X.snd?.chatter?.(0.6); if (E.where === 'rest' && E.me.z < 5) X.snd?.piano?.(true); } E.idle = 0; }
+    } finally { if (!E.dead) { E.busy = false; E.slip(id, o.did); X.snd?.chatter?.(0.6); if (E.where === 'rest' && E.me.z < 5) X.snd?.piano?.(true); } E.idle = 0; }
   },
+  /** 失礼を、その場で見せる（何をしたか → どうすればよいか） */
+  slip(id, did) { const P = X.P?.[id]; if (P) X.UI?.slip?.({ did: did ?? P.did, right: P.title, soft: !!P.bonus }); },
   spot: () => E.where === 'home' ? 'home' : E.me.z > 5 ? 'street' : E.me.z > 0 ? 'foyer' : 'hall',
   /** 場面の終わり：起きえたのに何も記録がない要所は「気づかなかった」 */
-  close() { for (const [id, c] of E.armed) if (!E.log.has(id)) { E.log.set(id, { id, state: 'blind', clock: c, ch: E.ch }); note('blind', id); if (!X.P?.[id]?.bonus) E.anger = Math.min(92, E.anger + 4); } E.armed.clear(); },
+  close() { const lost = []; for (const [id, c] of E.armed) if (!E.log.has(id)) { E.log.set(id, { id, state: 'blind', clock: c, ch: E.ch }); note('blind', id); if (X.P?.[id] && !X.P[id].bonus) lost.push(X.P[id].title); if (!X.P?.[id]?.bonus) E.anger = Math.min(92, E.anger + 4); } E.armed.clear(); if (lost.length) X.UI?.slip?.({ lost: lost.slice(0, 3) }); },
 
   // ------------------------------------------------ 時間（講師が出ている間は止まる）
   wait: sec => job({ t: sec }),
@@ -109,6 +111,20 @@ export const E = {
   doSwipe(id, d) { const t = things.get(id); if (!t?.on || !t.swipe) { note('NOSWIPE', id); return false; } E.idle = 0; note('swipe', id, d); return E.bg(Promise.resolve(t.swipe(d, { len: 90 }))); },
   async doDrag(id, to = {}) { const t = things.get(id); if (!t?.on || !t.drag) { note('NODRAG', id); return false; } E.idle = 0; note('drag', id, JSON.stringify(to)); begin(t, view.W / 2, view.H / 2); if (!E.drag) return false; const d = E.drag; d.sim = to; await E.wait(to.sec ?? 0.35); if (E.drag !== d) return false; const over = to.over && things.get(to.over); const p = to.p ? new V3(...to.p) : over ? world(over.o) : world(t.o); return finish({ self: !!to.self, up: !!to.up, out: !!to.out, fast: !!to.fast, over: to.over ?? null, p: p.toArray(), v: p }); },
   doAct: id => E.bg(E.act(id)), doTalk: id => E.bg(E.talk(id)),
+
+  // ------------------------------------------------ ボタンの手（guide.js）
+  /** 目の前にあって、手がとどく物なら、まん中からのずれ（0〜1）。そうでなければ null */
+  ahead(t) { if (!t.o || !shown(t.o)) return null; const b = rect(t); if (!b || b.depth > t.reach) return null; const W = view.W, H = view.H, x = clamp(W / 2, b.x0, b.x1), y = clamp(H * 0.48, b.y0, b.y1), dx = Math.abs(x - W / 2) / W, dy = Math.abs(y - H * 0.48) / H; if (dx > 0.46 || dy > 0.5) return null; return dx + dy * 0.5 + b.depth * 0.12 + Math.abs((b.x0 + b.x1) / 2 - W / 2) / W * 0.2; },
+  /** 指のかわりに、物を持って動かす。本物の指と同じ道を通る。keys＝[{ p:[x,y,z], self:0〜1, up, sec, dy:指の動き(px), wig:行き来の回数, amp }]。はじめの1つは、つかむ所 */
+  async puppet(id, keys, end = {}) {
+    const t = things.get(id); if (!live || !t?.on || !t.drag || E.drag || E.busy) return false; E.idle = 0; note('puppet', id); const a = new V3(...keys[0].p), o = eye(), q0 = E.px(a), W = view.W, H = view.H, x = clamp(q0[0], 0, W), y = clamp(q0[1], 0, H * 0.7);
+    begin(t, x, y, x, y, 400, new THREE.Ray(o, a.clone().sub(o).normalize())); const d = E.drag; if (!d) return false; const s = d.sim = { auto: 1, p: a.toArray(), self: 0, up: false };
+    for (const k of keys.slice(1)) { const p0 = [...s.p], s0 = s.self, x0 = d.x, y0 = d.y, to = k.self ?? 0, dy = k.dy ?? (to - s0) * 230; s.up = !!k.up; await E.tween(k.sec ?? 0.35, e => { if (E.drag !== d) return; const P = typeof k.p === 'function' ? k.p() : k.p ?? p0; for (let i = 0; i < 3; i++) s.p[i] = lerp(p0[i], P[i], e); s.self = lerp(s0, to, e); const w = Math.sin(e * PI * 2 * (k.wig ?? 0)) * (k.amp ?? 24); d.x = x0 + (k.dx ?? 0) * e; d.y = y0 + dy * e + w; }, k.wig ? z => z : undefined); if (E.drag !== d) return false; }
+    const v = new V3(...s.p); return finish({ self: s.self > 0.5, up: s.up, out: false, fast: false, over: null, p: s.p.slice(), v, ...end });
+  },
+  pointOf: o => world(o).toArray(),
+  /** 目の前の、画面で見た場所（右・上・前。m） */
+  seen: (x, y, z) => new V3(x, y, -z).applyMatrix4(cam.matrixWorld).toArray(),
 };
 export const note = (t, ...a) => { E.trail.push({ t, a, c: +E.clock.toFixed(2) }); if (E.trail.length > 900) E.trail.splice(0, 200); };
 
@@ -176,8 +192,8 @@ const back = (m, p, now) => { if (m.s === 0) { if (Math.abs(p - m.a) > 14) { m.s
 /** 指をはなさずに、講師が出た・電話が来た時など */
 function letGo() { const d = E.drag; E.drag = null; if (!d) return; try { d.t.cancel?.(d); } catch (e) { console.error(e); } if (!d.t.fixed && d.t.o.parent) E.home(d.t.o, d.home); }
 function where(d) {
-  const raw = d.sim ? (d.sim.self ? 1 : 0) : low(d), self = d.t.noself?.() ? 0 : raw; d.raw = raw; d.ey = d.y - (d.sim ? 0 : d.lift); ray.setFromCamera(v2.set(d.x / view.W * 2 - 1, 1 - d.ey / view.H * 2, 0), cam); const r = ray.ray, up = d.sim ? !!d.sim.up : r.direction.y > -0.16;
-  const p = new V3(); if (d.sim && !d.sim.self && !d.sim.up) { const o = d.sim.over && things.get(d.sim.over); if (d.sim.p) p.set(...d.sim.p); else if (o) p.copy(world(o.o)); else p.copy(d.w); p.y += 0.05; } else { const h = (d.t.plane ?? (E.me.mode === 'sit' ? TY : null)); let ok = false; if (h !== null && !up) { plane.constant = -(h + (d.t.lift ?? 0.05)); ok = !!r.intersectPlane(plane, p) && p.distanceTo(r.origin) < 1.7; } if (!ok) p.copy(r.origin).addScaledVector(r.direction, d.t.hold ?? 0.72); }
+  const raw = d.sim ? +d.sim.self || 0 : low(d), self = d.t.noself?.() ? 0 : raw; d.raw = raw; d.ey = d.y - (d.sim ? 0 : d.lift); ray.setFromCamera(v2.set(d.x / view.W * 2 - 1, 1 - d.ey / view.H * 2, 0), cam); const r = ray.ray, up = d.sim ? !!d.sim.up : r.direction.y > -0.16;
+  const p = new V3(); if (d.sim?.auto) p.set(...d.sim.p); else if (d.sim && !d.sim.self && !d.sim.up) { const o = d.sim.over && things.get(d.sim.over); if (d.sim.p) p.set(...d.sim.p); else if (o) p.copy(world(o.o)); else p.copy(d.w); p.y += 0.05; } else { const h = (d.t.plane ?? (E.me.mode === 'sit' ? TY : null)); let ok = false; if (h !== null && !up) { plane.constant = -(h + (d.t.lift ?? 0.05)); ok = !!r.intersectPlane(plane, p) && p.distanceTo(r.origin) < 1.7; } if (!ok) p.copy(r.origin).addScaledVector(r.direction, d.t.hold ?? 0.72); }
   if (self > 0) { v.set(...(d.t.mouth ?? [0, -0.17, -0.3])).applyMatrix4(cam.matrixWorld); p.lerp(v, self); }
   return { p, self, up };
 }

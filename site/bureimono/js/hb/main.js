@@ -13,6 +13,7 @@ import { buildHome } from './set-home.js';
 import { buildRest } from './set-rest.js';
 import { buildCast } from './cast.js';
 import * as sensei from './sensei.js';
+import { makeGuide } from './guide.js';
 
 const qs = new URLSearchParams(location.search);
 // 店（コース）ごとの場面、要所、部品。イタリアンは、選んだ時に読む
@@ -64,26 +65,27 @@ async function play(ids, from = null, full = ids.length > 1) {
   const x = X; x.tone = null; x.mem = from ? structuredClone(from.mem) : {}; E.log = new Map(from ? from.log : []); E.armed.clear(); E.anger = from?.anger ?? 0; E.lv = 0; E.dead = null; E.busy = E.paused = false; E.trail.length = 0; E.err = null; E.clock = from?.clock ?? 0; E.idle = 0; E.raise = 0;
   fresh(x); let quit = false, stopped = null, was = false;
   const bail = new Promise((_, rej) => { stopped = rej; }); bail.catch(() => {}); E.onDead = () => stopped('dead');
-  await UI.initUI({ onQuit: () => { quit = true; stopped('quit'); }, onPause: on => { E.paused = on; } });
+  const gd = x.guide = makeGuide(x); let now1 = null; /* 席では、お題とボタンのぶん、景色を少し上へ（view.shift） */ await UI.initUI({ onMove: id => gd.press(id), onQuit: () => { quit = true; stopped('quit'); }, onPause: on => { E.paused = on; } });
   E.start(); UI.body(UI.ACTIONS, id => E.bg(E.act(id))); UI.bodyShow(false); UI.fade(true, 0); await UI.help();
   const off = onFrame((E.guard ?? (f => f))(dt => {
     x.home?.g.visible && x.home.update?.(dt); if (x.rest.g.visible) { x.rest.update?.(dt); x.cast.update?.(dt); const din = x.rest.o.areas?.dining?.visible !== false; if (din !== off.din) { off.din = din; for (const d of x.cast.others ?? []) if (d.on !== undefined ? d.on || d.hid : true) { d.hid = !din; d.root.visible = din; } } }
+    if (E.me.mode !== 'still' || E.busy) gd.tick(dt, now1); else gd.still?.();
     light(x.tone ?? (E.where === 'home' ? 'home' : E.me.z > 5 ? 'street' : 'rest'), dt); UI.clock(E.clock > 0 ? E.clock : null); sleeve(x.mem.wear?.top ?? 'jacket');
-    if (E.busy !== was) { was = E.busy; UI.quiet(was); } const sit = E.me.mode === 'sit'; if (sit !== off.sit) { off.sit = sit; document.getElementById('hb-root')?.classList.toggle('hb-sit', sit); } const show = E.me.mode !== 'still' && !E.busy; if (show !== off.show) { off.show = show; UI.bodyShow(show); }
+    if (E.busy !== was) { was = E.busy; UI.quiet(was); } const sit = E.me.mode === 'sit'; if (sit !== off.sit) { off.sit = sit; document.getElementById('hb-root')?.classList.toggle('hb-sit', sit); } view.shift = sit && !E.busy ? Math.min(view.H * 0.075, UI.guideH?.() * 0.42) : 0; const dr = !!E.drag && !E.drag.sim; if (dr !== off.dr) { off.dr = dr; document.getElementById('hb-root')?.classList.toggle('hb-dragging', dr); } const show = E.me.mode !== 'still' && !E.busy; if (show !== off.show) { off.show = show; UI.bodyShow(show); }
   }));
   let end = 'clear', shot = null, seen = [];
   try {
     for (const id of ids) {
       const m = await chapter(id), c = m.default; E.ch = id; seen.push(id); x.D.offAll?.(); for (const [k, t] of [...E.things]) if (!(x.D.KEEP ?? DINE).test(k)) t.remove(); E.onAct = E.onTalk = null; if (id === 'meal' && !x.mem.trouble) (await chapter('trouble')).plan?.(x.mem);
       if (c.clock && (!full || !E.clock || id === ids[0] && !from)) E.clock = c.clock; note('chapter', id); UI.fade(true, 0.01);
-      await Promise.race([(async () => { await c.start(x); if (UI.place && c.title !== false) E.bg(UI.place(c.place ?? c.name, 2.4)); UI.fade(false, 0.9); await c.run(x); })(), bail]);
-      E.close(); if (id === ids.at(-1)) { try { shot = snapshot(720, 960); } catch { /* なくてもよい */ } } c.end?.(x); UI.fade(true, 0.5); await Promise.race([E.wait(0.55), bail]); E.cancel();
+      await Promise.race([(async () => { await c.start(x); if (UI.place && c.title !== false) E.bg(UI.place(c.place ?? c.name, 2.4)); UI.fade(false, 0.9); now1 = c; await c.run(x); })(), bail]);
+      now1 = null; gd.reset(); E.close(); if (id === ids.at(-1)) { try { shot = snapshot(720, 960); } catch { /* なくてもよい */ } } c.end?.(x); UI.fade(true, 0.5); await Promise.race([E.wait(0.55), bail]); E.cancel();
       const s = load(), next = full ? ids[ids.indexOf(id) + 1] : null; s.ch ??= {}; s.ch[id] = { ...s.ch[id], done: true, ...tally(PARTS[id]) }; if (full) s.save = next ? { ch: next, mem: plain(x.mem), log: [...E.log], anger: E.anger, clock: E.clock } : null; store(s);
     }
   } catch (e) {
     if (e === 'quit') end = 'quit'; else if (e === 'dead') { end = 'dead'; E.close(); try { shot = snapshot(720, 960); } catch { /* なくてもよい */ } } else { console.error(e); throw e; }
     for (const id of seen) try { chs[id].default.end?.(x); } catch (q) { if (q !== CANCEL) console.error(q); }
-  } finally { off(); sleeve(null); E.cancel(); E.stop(); cancelAll(); x.D.end?.(); x.snd.stopAll?.(); if (x.snd !== snd) snd.stopAll?.(); x.sensei.lurk?.(0); E.onDead = null; E.busy = E.paused = false; hands.L.root.visible = hands.R.root.visible = false; }
+  } finally { off(); view.shift = 0; sleeve(null); E.cancel(); E.stop(); cancelAll(); x.D.end?.(); x.snd.stopAll?.(); if (x.snd !== snd) snd.stopAll?.(); x.sensei.lurk?.(0); E.onDead = null; E.busy = E.paused = false; hands.L.root.visible = hands.R.root.visible = false; }
   if (end === 'quit') return null;
   const parts = full ? CHS.map(c => c.id) : PARTS[ids[0]], t = tally(parts), s = load(); if (full && end === 'clear') { s.full = true; if (!s.best || t.got / t.all > s.best.got / s.best.all) s.best = t; } if (full) s.save = end === 'dead' ? s.save : null; store(s);
   return { ...name(end, t), score: t, shot, full, diary: full || end === 'dead' ? diary(end, x.mem) : null, chapters: CHS.filter(c => parts.includes(c.id)).map(c => ({ ...c, items: Object.entries(PT).filter(([, p]) => p.ch === c.id).map(([id, p]) => { const l = E.log.get(id), soft = p.bonus && l && l.state !== 'ok'; return { id, state: soft ? 'none' : l?.state ?? 'none', title: p.title, short: p.short, w: p.w, n: l?.n, ok: p.ok, did: l?.state === 'blind' ? p.blind ?? '気づかないまま、過ぎていった' : l?.did ?? p.did, why: p.why, how: p.how, note: p.note, clock: l?.clock ?? 0 }; }).sort((a, b) => a.clock - b.clock) })) };

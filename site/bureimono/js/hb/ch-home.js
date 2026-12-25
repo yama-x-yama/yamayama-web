@@ -4,6 +4,7 @@ import { THREE, G, part, group, bake, canvasTex } from '../toon.js';
 import { shake } from '../core.js';
 import { audio } from '../audio.js';
 import { hhmm } from './ui.js';
+import { front } from './guide.js';
 
 const WAKE = 18 * 60 + 5, LIMIT = 18 * 60 + 30, LAST = 18 * 60 + 55, GRACE = 3, CALL = 5, RATE = 0.1; // 1秒で6秒ぶん。18:30 まで約4分。スマホを見るまで（長くて40秒）、時計は進まない
 const NAME = { tee: 'Tシャツ', shorts: '短パン', jeans: 'ひざに穴のジーンズ', sandal: 'サンダル' }; // 運動ぐつは、店で答えが分かれるのでミスにしない
@@ -370,8 +371,21 @@ const DREAM = [
   ['……むにゃ。……もう、食べられません……。', '無礼者!! まだ、前菜だ!!'],
 ];
 
+/** お題と、目の前の物のボタン（guide.js） */
+function guide(X) {
+  if (!st?.ready || st.leaving || st.out || st.phone) return null; const { E, home, mem } = X, w = mem.wear, o = home.o, has = id => st.has.has(id), on = (id, a, b) => () => w[SLOT[id]] === VAL(id) ? BASE[SLOT[id]] === VAL(id) ? null : b : a, take = (id, a) => () => has(id) ? `${a}を、もどす` : `${a}を、持つ`;
+  const rubs = async () => { for (const d of ['left', 'right']) { await rub(d); if (!st) return; } };
+  return { id: 'home', goal: '食事に行く、支度をしろ！', sub: 'フランス料理店に、ミナトさんを招いた夜。\nできたら、玄関のドアから出発', moves: front({
+    phone: () => E.dist(at(o.phone).x, at(o.phone).z) < 1.75 && 'スマホを見る', closet: () => st.sliding ? null : st.open ? 'クローゼットを閉める' : 'クローゼットを開ける',
+    jacket: on('jacket', 'ジャケットを着る', 'ジャケットをぬぐ'), tee: on('tee', 'Tシャツを着る'), slacks: on('slacks', '長ズボンをはく', '長ズボンをぬぐ'), jeans: on('jeans', '穴あきジーンズをはく', 'ジーンズをぬぐ'), shorts: on('shorts', '短パンをはく'),
+    mirror: '鏡を見る', perfume: '香水をつける', hanky: take('hanky', 'ハンカチ'), coat: () => has('coat') ? 'コートを、もどす' : 'コートを着る', bagSmall: take('bagSmall', '小さなかばん'), bagBig: take('bagBig', '大きなリュック'),
+    sneaker: on('sneaker', '運動ぐつをはく', '運動ぐつをぬぐ'), sandal: on('sandal', 'サンダルをはく', 'サンダルをぬぐ'), shoesLeather: () => st.brush ? [st.shine < 1 ? 'ごしごし、みがく' : 'ブラシをもどす', () => st.shine < 1 ? rubs() : brushTo(false)] : on('shoesLeather', '革ぐつをはく', '革ぐつをぬぐ')(), brush: () => st.brush ? null : ['ブラシを、革ぐつへ', () => brushTo(true)],
+    door: () => st.ajar ? 'これで、出発する' : 'ドアを開ける',
+  }, 4) };
+}
+
 export default {
-  id: 'home', name: '家を出る前', clock: WAKE,
+  guide, id: 'home', name: '家を出る前', clock: WAKE,
 
   async start(X) {
     const { E, UI, home, mem } = X, o = home.o;
