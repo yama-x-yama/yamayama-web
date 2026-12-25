@@ -8,6 +8,7 @@ const at = path => new URL('../site/' + path, import.meta.url);
 
 // ゲームの名前。一覧では、日本語の名前も小さく添える。
 const games = {
+  '距離 12m': '12 Meters Away',
   '無礼者！マナーサバイバル': 'Japan Manners',
   '十五年目の空き瓶': 'The Empty Bottle',
   '見てて': 'Keep Watching',
@@ -121,7 +122,8 @@ const words = {
   '>新作<': '>New<',
   '>今すぐ遊ぶ<': '>Play now<',
   '>ゲームの紹介<': '>About the game<',
-  'まちがえると、マナー講師がとんでもない所から出てくる。笑っているうちに、ちょっとだけ作法が身につく3Dゲーム。': 'Get a custom wrong and the manners teacher bursts in from somewhere absurd. Choose EN on the title screen for nine stages in English, from sushi to onsen.',
+  '親友が消えた。最後に会っていた誰かを、同じマッチングアプリで探す。スマホの画面だけで進む、人が怖いホラー。': 'Your best friend has vanished. Join the dating app she used and find whoever saw her last. Horror told entirely on a phone screen. In Japanese.',
+  '暗い部屋のベッドで、スマホの画面だけが光っている。窓の外の街灯の下に、人影が立っている': 'A phone glowing on a bed in a dark room. Outside the window, a figure stands under a streetlight',
   'レストランの席。飛び出す絵本から、赤いメガネのマナー講師が大きな口をあけて現れ、向かいの人がかたまっている': 'A restaurant table. A manners teacher in red glasses bursts out of a pop-up book, mouth wide open, while the other diner freezes',
   '夜明けの町の道。自転車の荷台に、帆布をかけた白い牛乳瓶が並んでいる': 'A town road at dawn. White milk bottles under a canvas sheet in the crate of a bicycle',
   '暗い廊下の白黒の映像。奥の居間で、毛布をかぶった人が背を向けて座っている': 'Black-and-white footage of a dark hallway. In the room beyond, someone sits under a blanket, facing away',

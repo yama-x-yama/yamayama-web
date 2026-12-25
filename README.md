@@ -58,6 +58,10 @@ node tools/home-en.mjs --check  # 最新かどうかだけを見る
 
 中身は `yama-x-yama/bureimono` で作り、そこの `python tools/site.py <このフォルダ>` で書き出したものです。手で編集しないでください（次の書き出しで消えます）。`site/bureimono/images/` と、`site/games/bureimono*.webp`、一覧の紹介文は、こちらで直してかまいません。
 
+## 距離 12m（site/kyori12m/）
+
+このフォルダが元データです。ビルドはありません。会話、章、結末の文章は `story.js`、動きと画面は `game.js`、見た目は `style.css`、写真（AIで生成）は `img/` にあります。直したら、`index.html` の `?v=` の数字を1つ上げます。進み具合は、遊んだ人のブラウザ（`localStorage` の `kyori12m.v1`）だけに保存します。
+
 ## News! を足す
 
 `site/games/index.html` の `<ol class="news-list">` のいちばん上に `<li>` を1つ足します。`kind` は「新作」「更新」「お知らせ」のどれかです。`data-game` に作品の `id` を書くと、画像とリンクが付き、そのゲームの詳細にも新しい3件まで出ます。前に見た人には、増えた件数だけ「未読」が付きます。古いお知らせは消さずに残してください。
