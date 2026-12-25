@@ -5,7 +5,7 @@ import { S, view, cam } from '../core.js';
 import { C, full } from '../stage.js';
 import * as T from './table.js';
 import { front } from './guide.js';
-import { H, holding, restMoves } from './hands.js';
+import { H, holding, touchEat, restMoves } from './hands.js';
 
 const PI = Math.PI, TY = 0.74, SEAT = [0, -5.27], UP = [0, -5.19];
 const WAIT = [-3.3, -6.7], SIDE = [-0.98, -6.1], KITCHEN = [-5.3, -7]; // 給仕の待つ所、机の横、厨房
@@ -508,9 +508,9 @@ function guide() {
     if (Z.gone) return { id: 'walk', goal: '入口まで、歩け！', moves: [] }; return { ...goal, moves: [!Z.paid && near(cast.maitre, 4) && w('kaikei', '「お会計を、お願いします」'), off < 1.4 && goal.id === 'pay' && a('stand', 'すわる')] };
   }
   const c = Z.course; if (c && !Z.empty && !Z.ate) {
-    const h = holding(), full = D.chewing; return { id: 'sweet', goal: 'デザートを、味わえ！', moves: h.length ? [{ id: 'eat', label: full ? 'もぐもぐ……' : 'ひと口、食べる', off: full, run: () => h.some(k => /spoon/.test(k)) ? H.spoon() : H.bite(0.25) }, tap('cof', 'x.coffee', '') && { id: 'cof', label: 'コーヒーを飲む', run: () => E.doDrag('x.coffee', { self: 1, sec: 0.8 }) }] : [D.tool('dessertspoon') && { id: 'sp', label: 'スプーンを持つ', run: () => H.take('dessertspoon') }, D.tool('dessertfork') && { id: 'fk', label: 'フォークとスプーンを持つ', run: () => H.take('dessertfork', 'dessertspoon') }, w('nani', '「これは何ですか？」')] };
+    const h = holding(), full = D.chewing; return { id: 'sweet', goal: 'デザートを、味わえ！', touch: touchEat('cake'), moves: h.length ? [{ id: 'eat', label: full ? 'もぐもぐ……' : 'ひと口、食べる', off: full, run: () => h.some(k => /spoon/.test(k)) ? H.spoon() : H.bite(0.25) }, tap('cof', 'x.coffee', '') && { id: 'cof', label: 'コーヒーを飲む', run: () => E.doDrag('x.coffee', { self: 1, sec: 0.8 }) }] : [D.tool('dessertspoon') && { id: 'sp', label: 'スプーンを持つ', run: () => H.take('dessertspoon') }, D.tool('dessertfork') && { id: 'fk', label: 'フォークとスプーンを持つ', run: () => H.take('dessertfork', 'dessertspoon') }, w('nani', '「これは何ですか？」')] };
   }
-  if (Z.empty && !Z.ate) return { id: 'sweet', goal: 'デザートを、味わえ！', moves: [...(holding().length ? restMoves(holding().length > 1) : []), E.get('x.coffee') && { id: 'cof', label: 'コーヒーを飲む', run: () => E.doDrag('x.coffee', { self: 1, sec: 0.8 }) }] };
+  if (Z.empty && !Z.ate) return { id: 'sweet', goal: 'デザートを、味わえ！', touch: touchEat('cake'), moves: [...(holding().length ? restMoves(holding().length > 1) : []), E.get('x.coffee') && { id: 'cof', label: 'コーヒーを飲む', run: () => E.doDrag('x.coffee', { self: 1, sec: 0.8 }) }] };
   if (!Z.ate) return { id: 'wait', side: true, goal: 'デザートを、待て！', moves: [tap('cr', 'x.crumbs', 'パンくずを見る'), E.get('x.crumbs')?.swipe && { id: 'sw', label: 'パンくずを、手ではらう', run: () => { E.doSwipe('x.crumbs', 'right'); } }] };
   if (Z.asking) return { id: 'pay', goal: '会計を、スマートにすませろ！', moves: [w('kaikei', '「お会計を、お願いします」'), w('arigato', '「ありがとうございます」')] };
   if (!Z.paid) return { id: 'pay', goal: '会計を、スマートにすませろ！', moves: [Z.staff === 'away' && a('hand', '店の人に、手をあげる'), w('kaikei', '「お会計を、お願いします」'), a('stand', 'レジを、さがしに行く')] };

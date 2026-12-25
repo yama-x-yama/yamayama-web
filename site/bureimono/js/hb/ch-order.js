@@ -426,7 +426,9 @@ async function endPart(X) {
 }
 
 /** お題と、その場のボタン（guide.js） */
-function guide(X) {
+const TOUCH = { aperitif: /^(napkin|glass:champagne)$/, toast: /^(napkin|glass:champagne|guestglass)$/, taste: /^(napkin|glass:wine)$/, fill: /^(napkin|glass:.*)$/, chat: /^(napkin|glass:.*)$/ };
+function guide(X) { const g = task(X); if (g) g.touch ??= TOUCH[S.step]; return g; }
+function task(X) {
   if (!S?.live || S.end || S.reading) return null; const { E, D, cast } = X, w = (id, label) => ({ id: 'w.' + id, label, talk: id }), a = (id, label) => ({ id: 'a.' + id, label, run: () => { E.doAct(id); } }), nap = napkinMoves(), menu = { id: 'menu', label: 'メニューを開く', run: () => { openMenu(X); } };
   if (S.wait4) return { id: 'talk', side: true, goal: 'ミナトさんの話に、こたえろ！', moves: [a('bow', 'うなずく'), w('arigato', 'ありがとうございます'), w(Object.keys(S.wait4.by ?? {})[0] ?? 'nani', { nani: 'これは何ですか？', oishii: 'おいしいですね', dozo: 'お先にどうぞ', arigato: 'お礼を言う', name: '予約した者です', onegai: 'お願いします' }[Object.keys(S.wait4.by ?? {})[0] ?? 'nani'])] };
   switch (S.step) {

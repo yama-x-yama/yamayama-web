@@ -56,6 +56,15 @@
 .hb-task h2 { margin-top: 12px; font-weight: 400; font-size: clamp(27px, 8.3vw, 46px); line-height: 1.25; } .hb-task h2 .hb-t { color: var(--yel); --sw: 10px; }
 .hb-task p { margin-top: 9px; color: #fff; font-size: clamp(15px, 4.2vw, 18px); line-height: 1.5; text-wrap: balance; word-break: auto-phrase; }
 .hb-task .done { font-size: clamp(38px, 12vw, 66px); transform: rotate(-7deg); animation: hb-pon .3s cubic-bezier(.2, 1.7, .4, 1); } .hb-task .done .hb-t { color: #fff; --sc: #1f7a54; --sw: 13px; } .hb-task .hm { transform: rotate(4deg); } .hb-task .hm .hb-t { --sc: #57476e; }
+.hb-task .done small { display: block; width: fit-content; margin: 8px auto 0; padding: 2px 12px 3px; background: var(--red); color: #fff; border: 3px solid var(--ink); font-size: 17px; }
+/* 失礼の札：何をしたか → どうすればよいか。遊びは止めない */
+.hb-slip { position: fixed; z-index: 13; left: 14px; right: 14px; top: max(calc(var(--hbt) + 128px), 30vh); display: grid; justify-items: center; pointer-events: none; }
+.hb-slip .card { position: relative; max-width: 400px; padding: 21px 16px 11px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 0 0 0 4px var(--red); text-align: center; animation: hb-slip .3s cubic-bezier(.2, 1.7, .4, 1); }
+.hb-slip b { position: absolute; left: 50%; top: -21px; transform: translateX(-50%) rotate(-4deg); padding: 3px 15px 5px; background: var(--red); color: #fff; border: 3px solid var(--ink); font: 400 21px/1.2 "Dela"; white-space: nowrap; }
+.hb-slip p, .hb-slip li { font-size: clamp(15px, 4.3vw, 18px); line-height: 1.4; text-wrap: balance; word-break: auto-phrase; }
+.hb-slip .ok { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 3px dotted #1a141055; color: #1f7a54; } .hb-slip svg { flex: none; width: 21px; height: 21px; stroke-width: 3.6; }
+.hb-slip .soft { box-shadow: 0 0 0 4px #d9a63a; } .hb-slip .soft b { background: #d9a63a; color: var(--ink); } .hb-slip .lost { box-shadow: 0 0 0 4px #57476e; } .hb-slip .lost b { background: #57476e; }
+@keyframes hb-slip { from { transform: scale(1.5) rotate(3deg); opacity: 0; } }
 @keyframes hb-pon { from { opacity: 0; transform: scale(2) rotate(-14deg); } }
 
 /* 腕時計：左のはしから、ベルトが少しだけ見える */
@@ -86,7 +95,7 @@
 @keyframes hb-type { from { opacity: 0; transform: scale(1.5); } }
 .hb-place p { margin-top: 9px; font-size: 19px; text-shadow: 0 0 6px #000, 0 0 12px #000; animation: hb-soft .7s .8s both; } .hb-place.out { opacity: 0; }
 
-.hb-quiet :is(.hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say), :is(#shout, #cap):not([hidden]) ~ #hb-root :is(.hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say) { visibility: hidden; pointer-events: none; }
+.hb-quiet :is(.hb-slip, .hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say), :is(#shout, #cap):not([hidden]) ~ #hb-root :is(.hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say) { visibility: hidden; pointer-events: none; }
 
 /* 言葉の一覧 */
 .hb-sheet { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; padding: 0 10px var(--hbb); background: #1a1410d9; border-top: 3px solid #ffffff73; animation: hb-up .2s cubic-bezier(.2, .9, .3, 1); max-height: 64vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }

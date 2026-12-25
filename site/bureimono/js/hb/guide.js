@@ -1,6 +1,7 @@
 // 本番モードのお題とボタン：いまの小さなゴールと、その場でできる動きだけを出す。
 // 場面は export default { guide(X) } で { id, goal, sub, side, moves } を返す（0.2秒ごとに呼ぶ。状態を見るだけで、何も変えない）。
 //   goal＝最後にどうなればよいか（やり方は書かない）。moves＝[{ id, label, run, talk, sub, off, end }]（talk＝言葉の id）。まちがいも混ぜる。どれが正しいかは、出さない
+//   touch＝指でさわってよい物の id（正規表現）。関係ない時に、食器などを持てないようにする。ボタンの動きは、これに関係なく動く
 //   side＝話しかけられた時など、とちゅうに割りこむお題（終わっても「クリア」を出さない）。sub（関数）＝押すと、次のボタンに変わる。end＝いつも最後にならべる
 import { CANCEL } from '../core.js';
 import { E, note } from './engine.js';
@@ -16,6 +17,8 @@ export function front(names, max = 3) {
   } return out.sort((a, b) => a.s - b.s).slice(0, max);
 }
 
+/** touch（正規表現）が無い時：席では、机の食器にさわれない。歩いている時も同じ */
+const SEAT = /^(napkin$|x\.|btl-|menu$|phone$|bag$|tr-|floor:)/, TABLE = /^(tool:|glass:|guestglass$|dish$|bread$|piece$|butter$)/;
 export function makeGuide(X) {
   const UI = X.UI; let t = 0, cur = null, base = null, from = 0, sub = null, subT = 0, lock = 0, turn = 0, talk = 0, talkN = 0, off = false; const seed = Math.random() * 1e9 | 0, G = { moves: [], goal: null, press, get talking() { return talk > 0; } };
   function press(id) {
@@ -25,15 +28,16 @@ export function makeGuide(X) {
     const k = ++turn; lock = m.lock ?? 6; let p; try { p = m.run(); } catch (e) { console.error(e); } Promise.resolve(p).catch(e => { if (e !== CANCEL) console.error(e); }).finally(() => { if (turn === k) lock = Math.min(lock, 0.12); }); return true;
   }
   /** 場面のかわり目 */
-  G.reset = () => { cur = base = sub = null; lock = talk = 0; talkN++; turn++; G.moves = []; G.goal = null; UI.guide?.(null); };
+  G.reset = () => { cur = base = sub = null; lock = talk = 0; E.only = null; talkN++; turn++; G.moves = []; G.goal = null; UI.guide?.(null); };
   /** 体が勝手に動いている間は、ボタンをしまう */
   G.still = () => { sub = null; if (G.moves.length || !G.quiet) { G.quiet = true; G.moves = []; UI.guide?.({ goal: G.goal ?? '', moves: [] }); } };
   G.tick = (dt, ch) => {
     G.quiet = false;
     if (E.busy || E.dead) { sub = null; lock = 0; if (!off) { off = true; UI.guideShow?.(false); } return; } if (off) { off = false; UI.guideShow?.(true); }
     if (lock > 0) lock -= dt; if ((t += dt) < 0.2) return; t = 0; if (talk > 0) talk -= 0.2; const r = (ch?.guide && E.me.mode !== 'none' ? ch.guide(X) : null) ?? {}, M = (r.moves ?? []).filter(Boolean); G.goal = r.goal ?? null; G.id = r.id ?? null;
+    { const re = r.touch, sit = E.me.mode === 'sit'; E.only = !ch?.guide ? null : re ? id => re.test(id) : sit ? id => SEAT.test(id) : id => !TABLE.test(id); }
     if (r.goal && r.id !== cur) {
-      const done = base && !r.side && base !== r.id; if (done) UI.stamp?.(misses() === from); cur = r.id; if (!r.side && base !== r.id) { base = r.id; from = misses(); UI.task?.(r.goal, r.sub, done ? 0.95 : 0); note('goal', r.id, r.goal); } sub = null;
+      const done = base && !r.side && base !== r.id; if (done) UI.stamp?.(misses() - from); cur = r.id; if (!r.side && base !== r.id) { base = r.id; from = misses(); UI.task?.(r.goal, r.sub, done ? 0.95 : 0); note('goal', r.id, r.goal); } sub = null;
     } else if (!r.goal) cur = null;
     if (sub) { subT += 0.2; if (subT > 9 || !M.some(m => m.id === sub.id)) sub = null; }
     let L = sub ? sub.sub() : M; const key = r.id ?? ''; L = L.filter(Boolean).map(m => ({ ...m, o: m.end ? 1e10 : hash(seed + key + m.id) })).sort((a, b) => a.o - b.o); if (sub) L.push({ id: 'back', label: 'もどる', back: 1, run: () => {}, lock: 0.1 });

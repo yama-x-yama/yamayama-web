@@ -17,7 +17,7 @@ const shown = o => { while (o) { if (!o.visible) return false; if (o === S) retu
 const world = p => p?.isObject3D ? p.getWorldPosition(new V3()) : p?.root ? p.head.getWorldPosition(new V3()) : Array.isArray(p) ? new V3(...p) : p;
 
 export const E = {
-  me: { x: 0, z: 0, yaw: 0, pitch: 0, h: STAND, mode: 'still', base: 0 }, clock: 0, rate: 0, idle: 0, busy: false, paused: false, dead: null, anger: 0, log: new Map(), armed: new Map(), trail: [], things, where: null, drag: null, onAct: null, onTalk: null, ch: null, fast: false,
+  me: { x: 0, z: 0, yaw: 0, pitch: 0, h: STAND, mode: 'still', base: 0 }, clock: 0, rate: 0, idle: 0, busy: false, paused: false, dead: null, anger: 0, log: new Map(), armed: new Map(), trail: [], things, where: null, drag: null, onAct: null, onTalk: null, ch: null, fast: false, only: null, // only＝いま、さわってよい物か（guide.js が決める。null なら何でも）
   get X() { return X; }, get mem() { return X.mem; },
   /** はじめに1回 */
   init(x) { X = x; sets = { home: x.home, rest: x.rest }; },
@@ -52,7 +52,7 @@ export const E = {
   pick(x, y, but) {
     let best = null, bs = 1e9; ray.setFromCamera(v2.set(x / view.W * 2 - 1, 1 - y / view.H * 2, 0), cam);
     for (const t of things.values()) {
-      if (!t.on || t === but || !t.o || !shown(t.o)) continue; if (t.seg) { const [d, dep] = thin(t.seg(), x, y); if (d > 24 || dep > t.reach) continue; const s = d * 5 + 3 + dep * 12 - (t.first ?? 0) - (d < 9 ? 60 : 0); if (s < bs) { bs = s; best = t; } continue; }
+      if (!t.on || t === but || !t.o || !but && E.only && !E.only(t.id) || !shown(t.o)) continue; if (t.seg) { const [d, dep] = thin(t.seg(), x, y); if (d > 24 || dep > t.reach) continue; const s = d * 5 + 3 + dep * 12 - (t.first ?? 0) - (d < 9 ? 60 : 0); if (s < bs) { bs = s; best = t; } continue; }
       const b = rect(t); if (!b) continue;
       const dx = Math.max(b.x0 - x, 0, x - b.x1), dy = Math.max(b.y0 - y, 0, y - b.y1), d = Math.hypot(dx, dy); if (d > 24 || b.depth > t.reach) continue;
       let s = d * 5 + Math.sqrt((b.x1 - b.x0) * (b.y1 - b.y0)) * 0.3 + b.depth * 12 - (t.first ?? 0); if (!t.at && d < 12 && s - 60 < bs) { const hit = t.hit ? t.hit(ray.ray) : ray.intersectObject(t.o, true).find(i => !i.object.userData.ink); if (hit) s -= 60; }
@@ -72,17 +72,19 @@ export const E = {
     if (old?.state === 'miss') old.n = (old.n ?? 1) + 1; else E.log.set(id, { id, state: P.bonus ? 'blind' : 'miss', did: o.did, clock: E.clock, ch: E.ch, n: 1 });
     E.anger = big ? E.anger + 24 : P.bonus ? E.anger : Math.min(92, E.anger + (old ? 3 : 7));
     const lv = Math.min(4, E.anger / 20 | 0); if (lv !== E.lv) { E.lv = lv; try { X.sensei?.lurk?.(lv, E.spot()); } catch (e) { console.error(e); } }
-    if (!big) return;
+    if (!big) { E.slip(id, o.did); return; }
     E.busy = true; letGo(); if (peekTo) { peek = 0; peekTo = null; aim(); } for (const s of ['L', 'R']) want[s] = null; X.UI?.vignette?.(0); const me = { ...E.me }; X.snd?.chatter?.(0); X.snd?.piano?.(false);
     try {
       let shot = null; if (E.anger >= 100) { E.dead = { id, did: o.did, P }; await X.sensei?.scold?.({ teach: P.teach, note: P.how, place: E.spot(), last: true, id }); await X.sensei?.blast?.(E.spot()); E.dead.shot = shot; E.trail.push({ t: 'dead', id }); E.onDead?.(); return; }
       await X.sensei?.scold?.({ teach: P.teach, note: P.how, place: E.spot(), id });
       await o.undo?.(); Object.assign(E.me, { x: me.x, z: me.z, yaw: me.yaw, pitch: me.pitch, h: me.h }, o.back ?? {}); aim();
-    } finally { if (!E.dead) { E.busy = false; X.snd?.chatter?.(0.6); if (E.where === 'rest' && E.me.z < 5) X.snd?.piano?.(true); } E.idle = 0; }
+    } finally { if (!E.dead) { E.busy = false; E.slip(id, o.did); X.snd?.chatter?.(0.6); if (E.where === 'rest' && E.me.z < 5) X.snd?.piano?.(true); } E.idle = 0; }
   },
+  /** 失礼を、その場で見せる（何をしたか → どうすればよいか） */
+  slip(id, did) { const P = X.P?.[id]; if (P) X.UI?.slip?.({ did: did ?? P.did, right: P.title, soft: !!P.bonus }); },
   spot: () => E.where === 'home' ? 'home' : E.me.z > 5 ? 'street' : E.me.z > 0 ? 'foyer' : 'hall',
   /** 場面の終わり：起きえたのに何も記録がない要所は「気づかなかった」 */
-  close() { for (const [id, c] of E.armed) if (!E.log.has(id)) { E.log.set(id, { id, state: 'blind', clock: c, ch: E.ch }); note('blind', id); if (!X.P?.[id]?.bonus) E.anger = Math.min(92, E.anger + 4); } E.armed.clear(); },
+  close() { const lost = []; for (const [id, c] of E.armed) if (!E.log.has(id)) { E.log.set(id, { id, state: 'blind', clock: c, ch: E.ch }); note('blind', id); if (X.P?.[id] && !X.P[id].bonus) lost.push(X.P[id].title); if (!X.P?.[id]?.bonus) E.anger = Math.min(92, E.anger + 4); } E.armed.clear(); if (lost.length) X.UI?.slip?.({ lost: lost.slice(0, 3) }); },
 
   // ------------------------------------------------ 時間（講師が出ている間は止まる）
   wait: sec => job({ t: sec }),

@@ -67,10 +67,10 @@ export function initUI(o = {}) {
   E = {
     vig: add('vig', 'hb-vig'), stick: add('stick', 'hb-stick', '<i></i>'), body: add('body', 'hb-body'),
     watch: add('watch', 'hb-watch', '<b></b>'), tools: add('tools', 'hb-tools', `<button data-k="help" aria-label="操作の説明">${icon('q')}</button><button data-k="quit" aria-label="やめる">やめる</button>`),
-    guide: add('guide', 'hb-guide', '<p></p><div></div>'), task: add('task', 'hb-task'), line: add('line', 'hb-line'), inner: add('inner', 'hb-inner'), fade: add('fade', 'hb-fade'), place: add('place', 'hb-place'),
+    guide: add('guide', 'hb-guide', '<p></p><div></div>'), task: add('task', 'hb-task'), slip: add('slip', 'hb-slip'), line: add('line', 'hb-line'), inner: add('inner', 'hb-inner'), fade: add('fade', 'hb-fade'), place: add('place', 'hb-place'),
     say: add('say', 'hb-say'), phone: add('phone', 'hb-phone'), menu: add('menu', 'hb-menu'), help: add('help', 'hb-help'), quit: add('quit', 'hb-quit'), review: add('review', 'hb-review'), chap: add('chap', 'hb-chap'),
   };
-  for (const k of ['guide', 'task', 'stick', 'body', 'watch', 'tools', 'line', 'inner', 'fade', 'place', 'say', 'phone', 'menu', 'help', 'quit', 'review', 'chap']) E[k].hidden = true;
+  slips = []; slipping = false; for (const k of ['guide', 'task', 'slip', 'stick', 'body', 'watch', 'tools', 'line', 'inner', 'fade', 'place', 'say', 'phone', 'menu', 'help', 'quit', 'review', 'chap']) E[k].hidden = true;
   E.line.setAttribute('role', 'status'); E.watch.setAttribute('role', 'timer');
   initStick(); tap(E.tools, 'button', b => { click(); b.dataset.k === 'help' ? help(true) : quit(); });
   E.tools.hidden = false; acts = []; onAct = null;
@@ -139,8 +139,20 @@ export async function task(goal, sub = '', delay = 0) {
   if (!root) return; const n = ++taskN; if (delay) await wait(delay); if (n !== taskN) return; const e = E.task;
   e.innerHTML = `<div class="new"><em>お題</em><h2>${String(goal).split('、').map((s, i, a) => T(s + (i < a.length - 1 ? '、' : ''))).join('<br>')}</h2>${sub ? `<p>${br(sub)}</p>` : ''}</div>`; e.hidden = false; again(e); sfx('drum'); await wait(sub ? 2.4 : 1.7); if (n !== taskN) return; e.firstChild.classList.add('out'); await wait(0.25); if (n === taskN) e.hidden = true;
 }
-/** お題が終わった。clean＝その間に、失礼がなかった。何がいけなかったかは、ふり返りで */
-export function stamp(clean) { if (!root) return; const e = E.task, n = ++taskN; e.innerHTML = `<div class="done ${clean ? '' : 'hm'}">${T(clean ? 'クリア！' : 'クリア……？')}</div>`; e.hidden = false; again(e); sfx(clean ? 'correct' : 'awkward'); wait(0.95).then(() => { if (n === taskN) e.hidden = true; }).catch(() => {}); }
+/** お題が終わった。n＝その間の失礼の回数 */
+export function stamp(n = 0) { if (!root) return; const e = E.task, k = ++taskN; e.innerHTML = `<div class="done ${n ? 'hm' : ''}">${T('クリア！')}${n ? `<small>失礼 ${n}回</small>` : ''}</div>`; e.hidden = false; again(e); if (!n) sfx('correct'); wait(0.95).then(() => { if (k === taskN) e.hidden = true; }).catch(() => {}); }
+/** 失礼があったら、すぐ見せる。{ did, right, soft } か、場面の終わりに気づかなかった事 { lost: [文] }。続いたら、順番に */
+let slips = [], slipping = false;
+export async function slip(o) {
+  if (!root || slips.length > 3) return; slips.push(o); if (slipping) return; slipping = true;
+  try {
+    while (slips.length && root) {
+      while (root?.classList.contains('hb-quiet')) await wait(0.15); const q = slips.shift(), e = E.slip; if (!root) return;
+      e.innerHTML = q.lost ? `<div class="card lost"><b>見のがし</b><ul>${q.lost.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : `<div class="card ${q.soft ? 'soft' : ''}"><b>${q.soft ? 'おしい！' : '失礼！'}</b><p>${esc(q.did)}</p><p class="ok">${icon('ok')}<span>${esc(q.right)}</span></p></div>`;
+      e.hidden = false; again(e.firstChild); sfx(q.soft || q.lost ? 'tap' : 'awkward'); await wait(q.lost ? 2.6 : slips.length ? 2.1 : 3.2); if (root) e.hidden = true;
+    }
+  } catch (x) { if (x !== CANCEL) throw x; } finally { slipping = false; }
+}
 
 // ---------------------------------------------------------------- 言葉の一覧
 let sayEnd = null;
@@ -240,7 +252,7 @@ const finger = (x, y) => `<g transform="translate(${x} ${y})"><path class="sk" d
 /** 操作の言葉。土台の動きに合わせて、進行役が変えてよい（1つ2行まで。7つで 320×568 に入る） */
 export const HELP = [
   { t: 'お題', d: '画面の下に出る。1つずつ、やりきる', a: art('<path class="kn" d="M6 14h52v28H6z"/><path class="ar" d="M14 28l8 8 18-17"/>') },
-  { t: 'その場のボタン', d: 'いま、できる事。わなも、まじっている', a: art(`<path class="wh" d="M5 6h25v17H5zM34 6h25v17H34zM5 28h25v17H5z"/>${finger(44, 26)}`) },
+  { t: 'その場のボタン', d: 'いま、できる事。失礼なわなも、まじっている', a: art(`<path class="wh" d="M5 6h25v17H5zM34 6h25v17H34zM5 28h25v17H5z"/>${finger(44, 26)}`) },
   { t: '見回す', d: '画面を、指でなぞる。止めたまま待つと、よく見える', a: art(`<path class="ar" d="M8 16h48M8 16l7-6M8 16l7 6M56 16l-7-6M56 16l-7 6"/>${finger(32, 22)}`) },
   { t: '歩く', d: '左下の丸を、行きたい方へ', a: art('<circle class="rg" cx="32" cy="28" r="22"/><circle class="kn" cx="38" cy="19" r="10"/><path class="ar" d="M46 10l7-6M53 4h-7M53 4v7"/>') },
   { t: '自分の指でも、できる', d: '物は、さわってもよい。つかんで動かす、画面の下へ運ぶと口へ', a: art(`<path class="mt" d="M12 6v9c0 4 6 4 6 0V6M15 6v8M15 18v30"/><path class="ar" d="M26 14h22M48 14l-6-6M48 14l-6 6"/>${finger(24, 26)}`) },

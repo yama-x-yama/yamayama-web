@@ -5,7 +5,7 @@ import { THREE } from '../toon.js';
 import * as T from './table.js';
 import { pickTalk, nextStory } from './talk.js';
 import { guide as troubleGuide } from './ch-trouble.js';
-import { H, holding, napkinMoves, drinkMoves, breadMoves, restMoves } from './hands.js';
+import { H, holding, touchEat, WAITING, napkinMoves, drinkMoves, breadMoves, restMoves } from './hands.js';
 
 const { CANCEL } = K, rnd = Math.random, pick = a => a[rnd() * a.length | 0];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -102,7 +102,8 @@ export function eatMoves(X, c, sp, st) {
   if (st.way) return [go('bite', 'もうひと口', () => H.bite()), c.left < 0.7 && !E.has('m.knife') && lick];
   return [go('bite', '左はしから、ひと口', () => { st.way = 1; return H.bite(); }), go('mid', 'まん中から、大きく', () => { st.way = 1; return H.bite(0.5); }), go('all', '先に、全部切っておく', async () => { st.way = 1; for (let i = 0; i < 3; i++) { await H.cut(); await E.wait(0.1); const p = c.spot?.(); if (p?.small) c.loose = null; } })];
 }
-function guide(X) {
+function guide(X) { const st = R0, g = task(X); if (g && !st.hold) g.touch ??= X.E.get('fingerbowl') ? /^(fingerbowl|napkin)$/ : st.c && !st.clearing ? touchEat(st.sp.dish) : WAITING; return g; }
+function task(X) {
   const st = R0; if (!st?.live) return null; const { E, D } = X, { sp, c } = st, w = (id, label) => ({ id: 'w.' + id, label, talk: id });
   if (st.hold) return troubleGuide(X); if (E.get('fingerbowl')) return { id: 'finger', goal: '指を、きれいにしろ！', moves: [{ id: 'one', label: '片手ずつ、指先を', run: async () => { E.doTap('fingerbowl'); await E.wait(1.2); } }, { id: 'both', label: '両手いっぺんに', run: async () => { E.doTap('fingerbowl'); await E.wait(0.12); E.doTap('fingerbowl'); await E.wait(0.8); } }, { id: 'gulp', label: 'レモン水を、飲む', run: () => E.puppet('fingerbowl', [{ p: [0, 0.78, -5.79] }, { self: 1, sec: 0.7 }], { self: true }) }] };
   const two = sp?.tools.length > 1, talk = st.ask && { id: 'talk', side: true, goal: 'ミナトさんに、返事をしろ！', moves: [{ id: 'say', label: 'すぐに、返事をする', talk: 'oishii' }, { id: 'nod', label: 'だまって、うなずく', run: () => { E.doAct('bow'); } }, ...restMoves(two)] };

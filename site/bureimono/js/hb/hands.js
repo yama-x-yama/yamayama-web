@@ -5,6 +5,10 @@ import { D, C } from './dine.js';
 const L = { L: 8, R: 4 }, P0 = [C[0], TY + 0.03, C[1]], down = async () => { if (E.me.pitch > -0.44 || Math.abs(E.me.yaw - E.me.base) > 0.3) await E.turn(E.me.base, -0.5, 0.28); };
 const isKnife = k => /knife/.test(k ?? ''), course = () => D.current;
 export const holding = () => [D.held.L, D.held.R].filter(k => k && k !== 'butterknife');
+/** 指でさわってよい物。料理を食べている間は、その料理に使いうる物を全部。ほかの時は、机の食器はただの景色 */
+const AROUND = 'napkin$|edge$|bread$|piece$|butter$|tool:butterknife$|glass:|floor:';
+export const WAITING = new RegExp(`^(${AROUND})`);
+export const touchEat = dish => new RegExp(`^(${AROUND}|dish$|x\\.coffee$|${dish === 'soup' ? 'tool:soupspoon$' : /cake|sorbet/.test(dish) ? 'tool:dessert' : 'tool:(fish)?(fork|knife)$'})`);
 const at = (g, y = 0.02) => { const v = E.pointOf(g); return [v[0], v[1] + y, v[2]]; };
 
 export const H = {
