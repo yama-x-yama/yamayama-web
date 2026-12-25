@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>おじゃまします｜一軒家に忍び込む3Dステルスゲーム</title>
 <meta name="description" content="ふつうの一軒家に忍び込んで、見つからずに帰ってくる一人称3Dステルスゲーム。足音の方向を聞き分け、開いている入口を探し、お宝を持って道路まで戻れば成功。無料、ブラウザだけで遊べます。">
 <link rel="canonical" href="https://yamaxyama.com/ojamashimasu/">
@@ -32,13 +32,13 @@
   /* 書体は使う文字だけに絞って同梱(tools/fonts.mjs で作り直す) */
   @font-face{font-family:Dela;src:url(./fonts/dela.woff2) format("woff2");font-display:swap;unicode-range:U+0-33FF}
   @font-face{font-family:Dela;src:url(./fonts/dela-k.woff2) format("woff2");font-display:swap;unicode-range:U+3400-FFFF}
-  @font-face{font-family:Dela;src:url(./fonts/dela-k2.woff2) format("woff2");font-display:swap;unicode-range:U+934b,U+9375,U+93ae,U+93e1,U+9451,U+9577,U+9589,U+958b,U+9593,U+95a2,U+9632,U+964d,U+9650,U+9664,U+9670,U+967a,U+968e,U+969c,U+96a0,U+96a3,U+96c6,U+96d1,U+96e2,U+96e8,U+96ea,U+96fb,U+9732,U+9759,U+9762,U+9774,U+97f3,U+97ff,U+9806,U+9808,U+982d,U+984c-984d,U+98a8,U+98db,U+98df,U+98ef,U+98f2,U+98fc,U+9903,U+9999,U+99c4,U+99d2,U+9aa8,U+9ad8,U+9aea,U+9b54,U+9cf4,U+9ea6,U+9eba,U+ff01,U+ff08-ff0a,U+ff0f,U+ff1a,U+ff1f,U+ff5c,U+ff5e}
+  @font-face{font-family:Dela;src:url(./fonts/dela-k2.woff2) format("woff2");font-display:swap;unicode-range:U+91ce,U+91d1,U+9234,U+9244,U+9262,U+9280,U+92ad,U+9332,U+934b,U+9375,U+93ae,U+93e1,U+9451,U+9577,U+9580,U+9589,U+958b,U+9593,U+95a2,U+9632,U+964d,U+9650,U+9664,U+9670,U+967a,U+968e,U+969c,U+96a0,U+96a3,U+96c6,U+96d1,U+96e2-96e3,U+96e8,U+96ea,U+96fb,U+9732,U+9759,U+9762,U+9774,U+97f3,U+97ff,U+9806,U+9808,U+982d,U+984c-984d,U+98a8,U+98db,U+98df,U+98ef,U+98f2,U+98f4,U+98fc,U+9903,U+9999,U+99c4,U+99d2,U+9aa8,U+9ad8,U+9aea,U+9b54,U+9cf4,U+9ea6,U+9eba,U+9ed2,U+ff01,U+ff08-ff0a,U+ff0f,U+ff1a,U+ff1f,U+ff5c,U+ff5e}
   @font-face{font-family:Zen;font-weight:500;src:url(./fonts/zen500.woff2) format("woff2");font-display:swap;unicode-range:U+0-33FF}
   @font-face{font-family:Zen;font-weight:500;src:url(./fonts/zen500-k.woff2) format("woff2");font-display:swap;unicode-range:U+3400-FFFF}
-  @font-face{font-family:Zen;font-weight:500;src:url(./fonts/zen500-k2.woff2) format("woff2");font-display:swap;unicode-range:U+934b,U+9375,U+93ae,U+93e1,U+9451,U+9577,U+9589,U+958b,U+9593,U+95a2,U+9632,U+964d,U+9650,U+9664,U+9670,U+967a,U+968e,U+969c,U+96a0,U+96a3,U+96c6,U+96d1,U+96e2,U+96e8,U+96ea,U+96fb,U+9732,U+9759,U+9762,U+9774,U+97f3,U+97ff,U+9806,U+9808,U+982d,U+984c-984d,U+98a8,U+98db,U+98df,U+98ef,U+98f2,U+98fc,U+9903,U+9999,U+99c4,U+99d2,U+9aa8,U+9ad8,U+9aea,U+9b54,U+9cf4,U+9ea6,U+9eba,U+ff01,U+ff08-ff0a,U+ff0f,U+ff1a,U+ff1f,U+ff5c,U+ff5e}
+  @font-face{font-family:Zen;font-weight:500;src:url(./fonts/zen500-k2.woff2) format("woff2");font-display:swap;unicode-range:U+91ce,U+91d1,U+9234,U+9244,U+9262,U+9280,U+92ad,U+9332,U+934b,U+9375,U+93ae,U+93e1,U+9451,U+9577,U+9580,U+9589,U+958b,U+9593,U+95a2,U+9632,U+964d,U+9650,U+9664,U+9670,U+967a,U+968e,U+969c,U+96a0,U+96a3,U+96c6,U+96d1,U+96e2-96e3,U+96e8,U+96ea,U+96fb,U+9732,U+9759,U+9762,U+9774,U+97f3,U+97ff,U+9806,U+9808,U+982d,U+984c-984d,U+98a8,U+98db,U+98df,U+98ef,U+98f2,U+98f4,U+98fc,U+9903,U+9999,U+99c4,U+99d2,U+9aa8,U+9ad8,U+9aea,U+9b54,U+9cf4,U+9ea6,U+9eba,U+9ed2,U+ff01,U+ff08-ff0a,U+ff0f,U+ff1a,U+ff1f,U+ff5c,U+ff5e}
   @font-face{font-family:Zen;font-weight:700;src:url(./fonts/zen700.woff2) format("woff2");font-display:swap;unicode-range:U+0-33FF}
   @font-face{font-family:Zen;font-weight:700;src:url(./fonts/zen700-k.woff2) format("woff2");font-display:swap;unicode-range:U+3400-FFFF}
-  @font-face{font-family:Zen;font-weight:700;src:url(./fonts/zen700-k2.woff2) format("woff2");font-display:swap;unicode-range:U+934b,U+9375,U+93ae,U+93e1,U+9451,U+9577,U+9589,U+958b,U+9593,U+95a2,U+9632,U+964d,U+9650,U+9664,U+9670,U+967a,U+968e,U+969c,U+96a0,U+96a3,U+96c6,U+96d1,U+96e2,U+96e8,U+96ea,U+96fb,U+9732,U+9759,U+9762,U+9774,U+97f3,U+97ff,U+9806,U+9808,U+982d,U+984c-984d,U+98a8,U+98db,U+98df,U+98ef,U+98f2,U+98fc,U+9903,U+9999,U+99c4,U+99d2,U+9aa8,U+9ad8,U+9aea,U+9b54,U+9cf4,U+9ea6,U+9eba,U+ff01,U+ff08-ff0a,U+ff0f,U+ff1a,U+ff1f,U+ff5c,U+ff5e}
+  @font-face{font-family:Zen;font-weight:700;src:url(./fonts/zen700-k2.woff2) format("woff2");font-display:swap;unicode-range:U+91ce,U+91d1,U+9234,U+9244,U+9262,U+9280,U+92ad,U+9332,U+934b,U+9375,U+93ae,U+93e1,U+9451,U+9577,U+9580,U+9589,U+958b,U+9593,U+95a2,U+9632,U+964d,U+9650,U+9664,U+9670,U+967a,U+968e,U+969c,U+96a0,U+96a3,U+96c6,U+96d1,U+96e2-96e3,U+96e8,U+96ea,U+96fb,U+9732,U+9759,U+9762,U+9774,U+97f3,U+97ff,U+9806,U+9808,U+982d,U+984c-984d,U+98a8,U+98db,U+98df,U+98ef,U+98f2,U+98f4,U+98fc,U+9903,U+9999,U+99c4,U+99d2,U+9aa8,U+9ad8,U+9aea,U+9b54,U+9cf4,U+9ea6,U+9eba,U+9ed2,U+ff01,U+ff08-ff0a,U+ff0f,U+ff1a,U+ff1f,U+ff5c,U+ff5e}
   :root{--kusa:#1f6148;--fuka:#12402f;--sumi:#17201b;--kami:#fbfaf5;--akari:#ffc845;--shu:#d63a26;--kage:rgba(13,24,18,.74);
     --karakusa:url(./images/karakusa.svg);--moji:Zen,"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;--kanban:Dela,Zen,"Hiragino Sans",Meiryo,sans-serif}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -46,7 +46,9 @@
   [hidden]{display:none!important}
   button,a.btn{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none;text-decoration:none}
   :focus-visible{outline:3px solid var(--akari);outline-offset:3px}
-  #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  /* 絵は、アドレスバーが隠れたときの高さまで敷く。文字とボタンは、見えている高さ(--mieru。js/main.js の resize)に合わせる */
+  #view{position:fixed;top:0;left:0;width:100%;height:max(100%,var(--mieru,0px));height:max(100%,calc(100lvh + env(safe-area-max-inset-bottom,env(safe-area-inset-bottom,0px))),var(--mieru,0px));display:block;touch-action:none}
+  html:has(#hud:not([hidden])){background:#0b130f}
 
   /* ボタン:主役(灯りの色)、ふつう(紙)、ひかえめ(文字だけ) */
   .btn{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:50px;padding:10px 20px;border-radius:5px;font-weight:700;font-size:16px;line-height:1.35;text-align:center;transition:transform .12s,background .12s}
@@ -60,31 +62,38 @@
   kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:4px;background:var(--kami);color:var(--sumi);font:700 12px/21px var(--moji);text-align:center;box-shadow:0 2px 0 #9da39b;text-shadow:none}
 
   /* ---------- はじまりの画面 ---------- */
-  .screen{position:fixed;inset:0;z-index:20}
+  .screen{position:fixed;inset:0 0 auto;height:max(100%,var(--mieru,0px));z-index:20}
   #title{display:grid;grid-template-columns:auto 1fr;pointer-events:none}
   #title>*{pointer-events:auto}
-  #noren{position:relative;display:flex;align-items:center;justify-content:center;width:21vh;height:100%;background:var(--kusa) var(--karakusa) center top/19vh;box-shadow:6px 0 26px rgba(0,0,0,.45);animation:noren .9s cubic-bezier(.2,.8,.2,1) both}
+  #noren{position:relative;display:flex;align-items:center;justify-content:center;margin-left:env(safe-area-inset-left);width:21vh;height:100%;background:var(--kusa) var(--karakusa) center top/19vh;box-shadow:6px 0 26px rgba(0,0,0,.45);animation:noren .9s cubic-bezier(.2,.8,.2,1) both}
   #noren::after{content:"";position:absolute;top:0;bottom:0;right:7px;border-right:2px dashed rgba(251,250,245,.45)}
   h1{writing-mode:vertical-rl;font:400 12.6vh/1 var(--kanban);color:#fff;letter-spacing:-.02em;-webkit-text-stroke:2.6vh var(--fuka);paint-order:stroke fill}
   @keyframes noren{from{transform:translateX(-105%)}}
-  #start{align-self:end;padding:0 0 26px 34px;max-width:520px;text-shadow:0 1px 10px rgba(0,0,0,.85)}
+  #start{align-self:end;padding:0 env(safe-area-inset-right) calc(26px + env(safe-area-inset-bottom)) 34px;max-width:520px;text-shadow:0 1px 10px rgba(0,0,0,.85)}
   #today{font:400 30px/1.3 var(--kanban)}
   #today small{display:block;font:700 15px/1.6 var(--moji)}
   #loading{font-weight:700;padding:16px 0}
   #best{font-weight:700;font-size:15px}
   #best b{font:400 22px/1.3 var(--kanban);color:var(--akari);margin-right:.35em}
-  #buttons{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px 4px;margin-top:14px;text-shadow:none}
-  body.duel #start-daily{grid-column:auto;background:var(--kami);box-shadow:none;font:700 16px/1.35 var(--moji);min-height:50px}
-  #b-name{grid-column:1/-1;justify-self:start}
-  #start #b-name{padding:4px 0}
-  body.duel #buttons{grid-template-columns:1fr 1fr}
-  #buttons .main{grid-column:1/-1}
+  #buttons{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px;text-shadow:none}
+  body.duel #start-daily,body.first #start-daily,body.duel #start-lesson{background:var(--kami);box-shadow:none;font:700 16px/1.35 var(--moji);min-height:50px}
+  body.duel.first #start-duel{order:-1}
+  /* 「ちがう家」と、その難しさは、ひとつの紙にまとめる */
+  #sagasu{background:var(--kami);color:var(--sumi);border-radius:5px;overflow:hidden}
+  #sagasu .btn{width:100%;border-radius:0;min-height:48px;padding-bottom:6px}
+  #levels{display:grid;grid-template-columns:repeat(3,1fr);margin:0 10px;border:2px solid var(--kusa);border-radius:4px;overflow:hidden}
+  #levels button{min-height:44px;font-weight:700;font-size:14px;color:var(--kusa)}
+  #levels button+button{border-left:2px solid var(--kusa)}
+  #levels button[aria-checked=true]{background:var(--kusa);color:#fff}
+  #levelnote{font-size:12.5px;line-height:1.5;padding:5px 12px 8px;text-align:center}
+  #links{display:flex;flex-wrap:wrap;gap:0 4px;margin-left:-10px}
+  #b-dogu.new::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--akari)}
   .note{margin-top:14px;font-size:12px;line-height:1.7;text-wrap:balance;word-break:auto-phrase}
   body.title #view{filter:none}
   #title::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(transparent,rgba(8,16,12,.78));pointer-events:none;z-index:-1}
 
   /* 遊び方・バッグに共通の幕 */
-  .maku{position:fixed;inset:0;z-index:30;display:flex;padding:14px;overflow:auto;overscroll-behavior:none;touch-action:pan-y;background:rgba(9,18,13,.62)}
+  .maku{position:fixed;inset:0 0 auto;height:max(100%,var(--mieru,0px));z-index:30;display:flex;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:auto;overscroll-behavior:none;touch-action:pan-y;background:rgba(9,18,13,.62)}
   #howbox{margin:auto;width:100%;max-width:640px;background:var(--kami);color:var(--sumi);padding:26px 30px 28px;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
   #howbox h2{font:400 26px/1.3 var(--kanban);margin-bottom:10px}
   #howbox ul{list-style:none;display:grid;gap:7px;margin-bottom:18px}
@@ -92,7 +101,26 @@
   #howbox li::before{content:"・"}
   #howbox kbd{background:var(--sumi);color:#fff;box-shadow:none;text-indent:0;margin-right:2px}
   #keys{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;margin-bottom:20px;font-size:14px}
-  #howbox .btn{width:100%;background:var(--kusa);color:#fff}
+  #howbtns{display:flex;flex-wrap:wrap;gap:10px}
+  #howbox .btn{flex:1 1 200px;background:var(--kusa);color:#fff}
+  #howbox #howlesson{background:#fff;color:var(--kusa);border:2px solid var(--kusa)}
+
+  /* 手ほどき */
+  #lesson{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);width:min(430px,calc(100vw - 400px));min-width:300px;background:var(--kami);color:var(--sumi);border-left:9px solid var(--kusa);border-radius:3px;padding:9px 14px 10px;font-size:15px;line-height:1.55;text-shadow:none;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;gap:12px;align-items:flex-end;justify-content:space-between}
+  #lesson small{flex:none;font:400 13px/1.6 var(--kanban);color:var(--kusa)}
+  #mark{position:absolute;left:0;top:0;width:0;height:0;font:400 15px/1 var(--kanban);color:var(--akari);-webkit-text-stroke:4px var(--sumi);paint-order:stroke fill}
+  #mark i{position:absolute;left:-15px;top:-34px;width:30px;height:26px;background:var(--akari);clip-path:polygon(0 0,100% 0,50% 100%);animation:koko 1s ease-in-out infinite alternate}
+  #mark span{position:absolute;left:50%;top:-54px;transform:translateX(-50%);white-space:nowrap}
+  #mark[data-to=left] i{top:-13px;clip-path:polygon(100% 0,100% 100%,0 50%)}
+  #mark[data-to=right] i{top:-13px;clip-path:polygon(0 0,0 100%,100% 50%)}
+  @keyframes koko{to{translate:0 -7px}}
+  #lessonbox{margin:auto;width:100%;max-width:460px;background:var(--kami);color:var(--sumi);padding:24px 26px 14px;border-radius:7px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:grid;gap:10px}
+  #lessonbox h2{font:400 25px/1.35 var(--kanban)}
+  #lessonbox h3{font:700 16px/1.5 var(--moji);border-top:1px solid rgba(23,32,27,.2);padding-top:11px}
+  #lessonbox ul{list-style:none;display:grid;gap:6px;margin-bottom:8px}
+  #lessonbox li{padding-left:1.1em;text-indent:-1.1em}
+  #lessonbox li::before{content:"・"}
+  #lessonbox .moji{color:var(--sumi)}
 
   /* 番付:相撲の番付表のように、上位は縦書きで大きく */
   #bzbox{margin:auto;width:100%;max-width:700px;background:#f6f1e2;color:var(--sumi);padding:22px 24px 24px;border-radius:2px;box-shadow:0 18px 50px rgba(0,0,0,.45);outline:2px solid var(--sumi);outline-offset:-9px}
@@ -148,7 +176,7 @@
   #bzbox .btn{width:100%;background:var(--kusa);color:#fff}
 
   /* 場面の切り替え:唐紙のふすまが閉まって、開く */
-  #fusuma{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;overflow:hidden}
+  #fusuma{position:fixed;inset:0 0 auto;height:max(100%,var(--mieru,0px));z-index:60;pointer-events:none;display:flex;overflow:hidden}
   #fusuma i{flex:1;position:relative;background:var(--kusa) var(--karakusa) center/200px;border:12px solid #191512;transition:transform .34s cubic-bezier(.5,0,.2,1)}
   #fusuma i:first-child{transform:translateX(-101%);border-right-width:7px}
   #fusuma i:last-child{transform:translateX(101%);border-left-width:7px}
@@ -158,8 +186,8 @@
   #fusuma.shut i{transform:none}
 
   /* ---------- ゲーム中の表示 ---------- */
-  #hud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.55);font-weight:700}
-  #top{position:absolute;left:16px;top:calc(12px + env(safe-area-inset-top))}
+  #hud{position:fixed;inset:0 0 auto;height:max(100%,var(--mieru,0px));pointer-events:none;z-index:5;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.55);font-weight:700}
+  #top{position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top))}
   #money{font:400 34px/1.1 var(--kanban)}
   #money,#yen,#clock,#pose{-webkit-text-stroke:5px var(--sumi);paint-order:stroke fill}
   #money.has{color:var(--akari)}
@@ -176,7 +204,7 @@
   #tasks .done{color:var(--akari)}
   #memo{-webkit-text-stroke:0;text-shadow:none;margin-top:7px;width:max-content;max-width:min(270px,58vw);background:var(--kami);color:var(--sumi);font-size:12.5px;line-height:1.5;font-weight:700;padding:5px 11px 6px;border-radius:2px;transform:rotate(-.7deg);box-shadow:0 3px 8px rgba(0,0,0,.35)}
   #tasks .gone,#bagtasks .gone{opacity:.55;text-decoration:line-through}
-  #right{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top));text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+  #right{position:absolute;right:calc(16px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));text-align:right;display:flex;flex-direction:column;align-items:flex-end}
   #hudbtns{display:flex;gap:8px;pointer-events:auto;margin-bottom:9px}
   #hudbtns button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--kage);touch-action:none}
   #hudbtns button:hover{background:var(--kusa)}
@@ -198,7 +226,7 @@
   #plabel{font-size:16px}
   #psub{font-size:12px;margin-top:3px}
   /* お知らせ:ふつう / 値札(盗った物) / 警告 / 効果音 */
-  #toasts{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;width:min(92vw,560px);text-align:center}
+  #toasts{word-break:auto-phrase;text-wrap:balance;position:absolute;left:50%;top:15%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;width:min(92vw,560px);text-align:center}
   .toast{background:var(--kage);padding:5px 14px 6px;border-radius:5px;font-size:14px;line-height:1.5;text-shadow:none;animation:pop .16s ease-out}
   .toast.get,.toast.big{background:var(--kami);color:var(--sumi);border-radius:3px 12px 12px 3px;padding-left:26px;position:relative;font-weight:700}
   .toast.get::before,.toast.big::before{content:"";position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--sumi);opacity:.75}
@@ -209,12 +237,12 @@
   @keyframes don{from{opacity:0;transform:rotate(-9deg) scale(1.7)}}
   #subtitle{position:absolute;left:50%;bottom:25%;transform:translateX(-50%);font-size:17px;line-height:1.5;background:var(--kage);padding:6px 16px 7px;border-radius:5px;width:max-content;max-width:min(92vw,620px);text-align:center;text-shadow:none;opacity:0;transition:opacity .2s}
   #subtitle:empty{display:none}
-  #bottom{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px}
+  #bottom{position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px}
   #stance b{font:400 17px/1.4 var(--kanban);margin-right:9px}
   #noisebox{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.6}
   #noisebar{width:132px;height:7px;border-radius:2px;background:rgba(251,250,245,.28);-webkit-mask:repeating-linear-gradient(90deg,#000 0 11px,transparent 11px 13px);mask:repeating-linear-gradient(90deg,#000 0 11px,transparent 11px 13px)}
   #noise{height:100%;width:0;background:var(--kami)}
-  #hint{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:5px 15px;justify-content:flex-end;max-width:62vw;font-size:12.5px;transition:opacity 1s}
+  #hint{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:5px 15px;justify-content:flex-end;max-width:62vw;font-size:12.5px;transition:opacity 1s}
   #hint.faded{opacity:.0}
   .touch #hint{display:none}
   /* 見られ具合:目が開いていく */
@@ -223,7 +251,7 @@
   #seen .lid{transform:scaleY(calc(.12 + var(--open)*.88));transform-origin:50px 27px}
   #seen .iris{fill:var(--shu)}
   #seenword{font-size:13px;margin-top:-2px}
-  #flash{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0}
+  #flash{position:fixed;inset:0 0 auto;height:max(100%,var(--mieru,0px));pointer-events:none;z-index:6;opacity:0}
   #flash.on{animation:patrol .92s linear infinite;background:radial-gradient(ellipse 70% 120% at 50% 45%,transparent 45%,rgba(214,30,16,.85))}
   @keyframes patrol{0%,100%{opacity:.1}45%,55%{opacity:1}}
   /* 隠れているとき */
@@ -240,7 +268,7 @@
   /* タッチ操作 */
   #stick{position:absolute;width:116px;height:116px;margin:-58px;border-radius:50%;background:rgba(13,24,18,.35);border:2px solid rgba(251,250,245,.5);display:none}
   #knob{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:var(--kami);opacity:.85}
-  #pad{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:250px;height:240px;display:none;pointer-events:none}
+  #pad{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:250px;height:240px;display:none;pointer-events:none}
   .touch #pad{display:block}
   body:not(.touch) #hidebtns{display:none}
   .round{position:absolute;pointer-events:auto;border-radius:50%;background:var(--kage);color:var(--kami);font-weight:700;font-size:13px;line-height:1.2;width:62px;height:62px;touch-action:none;text-shadow:none}
@@ -278,12 +306,14 @@
   body.padding #pad,body.padding #prompt,body.driving #pad,body.driving #hint{visibility:hidden}
   @keyframes hirogeru{from{transform:scale(.55) rotate(-5deg);opacity:.2}}
   /* 風呂敷:柄は上のふちだけ。中身は白い紙に1行ずつ */
-  #bagbox{margin:auto;width:100%;max-width:540px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--kami);color:var(--sumi);border-radius:7px;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:hirogeru .26s cubic-bezier(.2,.9,.3,1)}
-  #baghead{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;background:var(--fuka);color:var(--kami);padding:12px 18px 11px;border-top:20px solid var(--kusa);position:relative}
-  #baghead::before{content:"";position:absolute;inset:-20px 0 auto;height:20px;background:var(--karakusa) center/90px}
-  #baghead h2{font:700 17px/1.4 var(--moji)}
+  #bagbox,.tsutsumi{margin:auto;width:100%;max-width:540px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--kami);color:var(--sumi);border-radius:7px;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:hirogeru .26s cubic-bezier(.2,.9,.3,1)}
+  #baghead,.futa{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;background:var(--fuka);color:var(--kami);padding:12px 18px 11px;border-top:20px solid var(--kusa);position:relative}
+  #baghead::before,.futa::before{content:"";position:absolute;inset:-20px 0 auto;height:20px;background:var(--karakusa) center/90px}
+  #baghead h2,.futa h2{font:700 17px/1.4 var(--moji)}
+  .futa span{font-weight:700;font-size:14px}
+  .futa b{font:400 26px/1.25 var(--kanban);color:var(--akari);margin-left:6px}
   #bagsum{font:400 28px/1.25 var(--kanban);color:var(--akari)}
-  #bagscroll{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:none;touch-action:pan-y;scrollbar-width:thin;padding:0 18px}
+  #bagscroll,.naka{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:none;touch-action:pan-y;scrollbar-width:thin;padding:0 18px}
   #bagkg{padding:12px 0 13px}
   #bagkg>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;font-weight:500}
   #bagkg b{font-weight:700;font-size:16px}
@@ -298,14 +328,18 @@
   .loot span{font-size:14px;font-weight:500}
   .loot button{min-width:64px;min-height:44px;padding:4px 12px;border-radius:5px;border:2px solid var(--kusa);color:var(--kusa);background:#fff;font-weight:700;font-size:15px}
   .loot button:hover,.loot button:active{background:var(--kusa);color:#fff}
+  .loot i{font:700 14px/1.4 var(--moji);color:var(--kusa);white-space:nowrap}
+  .loot button:disabled{border-color:rgba(23,32,27,.25);color:rgba(23,32,27,.5);background:none;cursor:default}
+  .loot small{display:block;font:500 13.5px/1.5 var(--moji);word-break:auto-phrase}
+  #dogunote{font-size:13.5px;line-height:1.65;padding:12px 0 11px}
   #bagempty{padding:30px 10px 34px;border-top:1px solid rgba(23,32,27,.16);text-align:center;font-weight:700}
   #bagtasks{border-top:1px solid rgba(23,32,27,.16);padding:11px 0 14px;font-size:14px;line-height:1.6;font-weight:700}
   #bagtasks h3{font:700 14px/1.5 var(--moji)}
   #bagtasks div{display:flex;align-items:baseline;gap:4px;padding:2px 0}
   #bagtasks b{margin-left:auto;padding-left:10px;white-space:nowrap}
   #bagtasks .done{color:var(--kusa)}
-  #bagclose{flex:none;margin:12px 18px 16px;background:var(--kusa);color:#fff}
-  #bagclose:hover,#menubox .btn.go:hover{background:var(--fuka)}
+  #bagclose,#doguclose{flex:none;margin:12px 18px 16px;background:var(--kusa);color:#fff}
+  #bagclose:hover,#doguclose:hover,#menubox .btn.go:hover{background:var(--fuka)}
 
   /* ひと休み */
   #menubox{margin:auto;width:100%;max-width:380px;background:var(--kami);color:var(--sumi);padding:22px 24px 24px;border-radius:7px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:grid;gap:10px}
@@ -325,6 +359,9 @@
   #ramount.ok{color:var(--akari)}
   #ramount.ng{text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:var(--shu)}
   #rreason{font-weight:700}
+  #rsave{font-weight:700;margin-top:4px}
+  #rsave b{font:400 20px/1.4 var(--kanban)}
+  #rsave .moji{display:inline-flex;min-height:44px;margin-left:6px}
   #record{margin-top:14px;background:var(--kami);color:var(--sumi);border-radius:2px;padding:9px 15px 11px;font-size:14px;line-height:1.55;position:relative}
   #record h3{font:400 15px/1.5 var(--kanban)}
   #record div{display:grid;grid-template-columns:2.6em 1fr auto;gap:0 10px;align-items:baseline;border-top:1px solid rgba(23,32,27,.22);padding:2px 0;font-weight:700}
@@ -371,6 +408,9 @@
     .toast.big{font-size:16px}
     .toast.noise{font-size:24px;margin-left:8px}
     #seen{top:29%}
+    #alarm{padding:3px 8px 5px;font-size:12.5px}
+    #alarm b{display:block;margin:0;font-size:20px}
+    #lesson{top:calc(236px + env(safe-area-inset-top));width:calc(100vw - 32px);min-width:0;font-size:14.5px}
     #prompt{top:calc(50% + 32px)}
     #result{padding:20px 18px 0}
     #result .sheet{display:flex;flex-direction:column;align-items:stretch;gap:0}
@@ -386,6 +426,27 @@
   @media (max-height:460px){#menubox{max-width:600px;grid-template-columns:1fr 1fr;padding:16px 20px 20px}#menubox h2,#menusum{grid-column:1/-1}#bagbox{max-width:760px}#baghead{padding:7px 18px 6px;border-top-width:12px}#baghead::before{inset:-12px 0 auto;height:12px}#bagkg{padding:7px 0 8px}#baglist{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}#bagempty{grid-column:1/-1}#bagclose{margin:8px 18px 10px;min-height:44px}}
   @media (max-width:760px) and (max-height:640px){#noren{max-height:54vh}h1{font-size:7vh}}
   @media (min-width:761px) and (max-height:560px){#result .sheet{align-items:start}#today{font-size:24px}}
+  /* 低い画面(スマホの横持ち):注意書きまで入れ、右のボタンと重ねない */
+  @media (min-width:600px) and (max-height:460px){
+    #start{max-width:680px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+    #buttons{display:flex;flex-wrap:wrap;margin-top:8px;gap:8px}
+    #buttons>.btn{flex:1 1 200px}
+    #sagasu,#links{flex:1 0 100%}
+    #links{margin-right:-10px}
+    #sagasu{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center}
+    #sagasu .btn{padding-bottom:0}
+    #levels{margin:8px 10px 0 0}
+    #levelnote{grid-column:1/-1;padding:4px 12px 6px}
+    .note{margin-top:4px}
+    #map{width:112px;height:101px}
+    #clock,#where{position:absolute;right:122px;white-space:nowrap}
+    #clock{top:48px}
+    #where{top:74px}
+    #alarm{position:absolute;top:0;right:162px;margin:0}
+    #toasts{top:62px;width:min(50vw,420px)}
+    #lesson{left:43%;width:min(44vw,370px)}
+    body.touch #subtitle{bottom:10px}
+  }
   body.touch #howbox .pc{display:none}
   body:not(.touch) #howbox .sp{display:none}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}#flash.on{opacity:.7}}
@@ -401,12 +462,15 @@
     <p id="best" hidden></p>
     <p id="loading">家を建てています……</p>
     <div id="buttons" hidden>
+      <button class="btn main" id="start-lesson" hidden>まず手ほどきを受ける</button>
       <button class="btn main" id="start-duel" hidden>挑戦を受ける</button>
       <button class="btn main" id="start-daily">今日の家に忍び込む</button>
-      <button class="btn kami" id="start-random">ちがう家を探す</button>
-      <button class="btn moji" id="b-banzuke">番付</button>
-      <button class="btn moji" id="b-how">遊び方</button>
-      <button class="btn moji" id="b-name">泥棒名を決める</button>
+      <div id="sagasu">
+        <button class="btn kami" id="start-random">ちがう家を探す</button>
+        <div id="levels" role="radiogroup" aria-label="ちがう家の難しさ"><button role="radio" data-level="easy">やさしい</button><button role="radio" data-level="normal">ふつう</button><button role="radio" data-level="hard">むずかしい</button></div>
+        <p id="levelnote"></p>
+      </div>
+      <div id="links"><button class="btn moji" id="b-banzuke">番付</button><button class="btn moji" id="b-dogu">道具</button><button class="btn moji" id="b-how">遊び方</button><button class="btn moji" id="b-name">泥棒名を決める</button></div>
     </div>
     <p class="note">音が出ます（イヤホン推奨）。登場する家と人物は架空です。現実の侵入・窃盗は犯罪です。</p>
   </div>
@@ -430,13 +494,14 @@
       <li>開いている入口を探す。鍵の閉め忘れ、小窓、ベランダ、合鍵……毎回ちがう</li>
       <li>戸は<b>長押し</b>でそっと開く。ちょん押しは速いけれど、音が出る</li>
       <li>画面の輪が、足音や声の方向</li>
-      <li>物はぶつかると倒れるし、落とせば割れる。音を聞いた住人が見に来る</li>
-      <li>逆に、物を投げれば気をそらせる</li>
+      <li>物は倒れるし、落とせば割れる。音を聞いた住人が見に来るので、投げて気をそらす手もある</li>
       <li>置き物も、台所の小物も、だいたい盗れる。隠れたへそくりや、金庫の番号の手がかりもある</li>
       <li>車のカギを見つけたら、盗った物を積んで、車ごと持って帰れる</li>
-      <li>重い物を盗るほど、足が遅く、足音が大きくなる。大物は両手で担いで運ぶ</li>
-      <li>姿を見られるか、隠れ場所を開けられたら通報されて終わり</li>
-      <li>道路まで戻って「帰る」を選べば成功。泥棒名を決めておくと、みんなの番付にのる</li>
+      <li>重い物を盗るほど、足が遅く、足音が大きくなる</li>
+      <li>見られても、画面の目が開ききる前に物陰へ逃げればごまかせる</li>
+      <li>見つかると通報される。警察が来る前に道路へ出て「帰る」を選べば、盗った物ごと逃げ切れる</li>
+      <li>無事に帰った金額は貯まって、道具が買える。泥棒名を決めておくと、みんなの番付にのる</li>
+      <li>「今日の家」は、だれが入っても同じ条件。難しさは「ふつう」で、道具は使えない</li>
     </ul>
     <div id="keys" class="pc">
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 歩く</span><span>マウス　見回す</span>
@@ -451,7 +516,7 @@
       <li>右下の大きいボタンで、調べる・開ける・盗る・持つ</li>
       <li>「とぶ」は低い塀や家具ならよじ登れる</li>
     </ul>
-    <button class="btn" id="howclose">わかった</button>
+    <div id="howbtns"><button class="btn" id="howclose">わかった</button><button class="btn" id="howlesson">手ほどきを受ける</button></div>
   </div>
 </div>
 
@@ -466,6 +531,29 @@
     <p class="bznote" id="bznote"></p>
     <p id="bzwho">あなたの泥棒名：<b></b><button id="bzrename">変える</button></p>
     <button class="btn" id="bzclose">閉じる</button>
+  </div>
+</div>
+
+<div id="dogu" class="maku" hidden>
+  <div id="dogubox" class="tsutsumi">
+    <div class="futa"><h2>道具</h2><span>貯金 <b id="doguyen"></b></span></div>
+    <div id="doguscroll" class="naka"><p id="dogunote">無事に持ち帰った金額が貯まります。使っても、番付の記録は減りません。買った道具は「ちがう家」と挑戦状で、いつも効きます。</p><div id="dogulist"></div></div>
+    <button class="btn" id="doguclose">閉じる</button>
+  </div>
+</div>
+
+<div id="lessonend" class="maku" hidden>
+  <div id="lessonbox">
+    <h2>手ほどき、おしまい</h2>
+    <p id="lessonsum"></p>
+    <h3>本番では、家の人がいる</h3>
+    <ul>
+      <li>音を立てると見に来る。画面の輪が、足音の方向</li>
+      <li>姿を見られても、目が開ききる前に隠れればごまかせる</li>
+      <li>見つかっても終わりではない。警察が来る前に、道路まで逃げる</li>
+    </ul>
+    <button class="btn main" id="lessondaily">今日の家に忍び込む</button>
+    <button class="btn moji" id="lessonhome">はじめの画面へ</button>
   </div>
 </div>
 
@@ -501,9 +589,11 @@
     </div>
     <canvas id="map" width="316" height="286"></canvas>
     <div id="clock" data-clear></div><div id="where" data-clear></div>
-    <div id="alarm" hidden>警察が来るまで<b id="alarmt" data-clear></b></div>
+    <div id="alarm" hidden><span>警察が来るまで</span><b id="alarmt" data-clear></b></div>
   </div>
   <div id="seen"><svg viewBox="0 0 100 54"><g class="lid"><path d="M3 27C20 3 80 3 97 27 80 51 20 51 3 27Z" fill="#fbfaf5" stroke="#17201b" stroke-width="4"/><circle class="iris" cx="50" cy="27" r="16"/><circle cx="50" cy="27" r="7" fill="#17201b"/></g></svg><div id="seenword" data-clear></div></div>
+  <div id="lesson" hidden><span id="lessontext" data-clear></span><small id="lessonstep" data-clear></small></div>
+  <div id="mark" hidden><i></i><span id="markfar" data-clear></span></div>
   <div id="toasts"></div>
   <div id="subtitle"></div>
   <div id="bottom"><div id="stance"><b id="pose" data-clear></b><span id="foot" data-clear></span></div><div id="noisebox"><span>音</span><div id="noisebar"><div id="noise"></div></div></div></div>
@@ -544,6 +634,7 @@
       <h2 id="rtitle"></h2>
       <p id="rreason"></p>
       <p id="ramount"></p>
+      <p id="rsave" hidden>貯金 <b id="rsaveyen"></b><button class="btn moji" id="rdogu">道具を見る</button></p>
       <div id="record" hidden></div>
       <div id="rank" hidden></div>
       <div id="deeds" hidden></div>

@@ -186,7 +186,7 @@ export class Physics {
 
   smash(b, t) {
     const G = this.G, color = b.item ? { vase: 0x4a7fa8, whisky: 0xa8662a, sake: 0x3f6f52, neko: 0xf4f0e6 }[b.item.shape] || 0xffffff : 0xa4603f; this.shatter(b, color); this.remove(b);
-    G.sound.play('crash', { ...G.spatial(t), gain: 1 }); if (b.by === 'player') G.noise(10.5, { x: t.x, y: t.y, z: t.z }); G.markers.push({ x: t.x, z: t.z, type: 'crash', df: 0, str: 1, t: 1.4 }); G.smashed?.(b, t);
+    G.sound.play('crash', { ...G.spatial(t), gain: 1 }); if (b.by === 'player') G.noise(10.5, { x: t.x, y: t.y, z: t.z }, null, null, b.thrown ? 'toss' : undefined); G.markers.push({ x: t.x, z: t.z, type: 'crash', df: 0, str: 1, t: 1.4 }); G.smashed?.(b, t);
   }
 
   // 止まったとき:当たり判定と影を今の姿勢に合わせる

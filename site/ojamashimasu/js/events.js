@@ -33,7 +33,7 @@ export const EVENTS = {
 };
 
 export function plan(G, r) {
-  const t = G.tod, add = (p, lo, hi, name) => { const go = r.chance(p), at = r.range(lo, hi); if (go) G.later(at, () => { if (!G.over) { G.fired.push(name); EVENTS[name](G); } }); };
+  const t = G.tod, add = (p, lo, hi, name) => { const go = r.chance(p), at = r.range(lo, hi); if (go) G.later(at, () => { if (!G.over && !G.busted) { G.fired.push(name); EVENTS[name](G); } }); };
   if (t === 'day') { add(0.4, 35, 110, 'delivery'); add(0.35, 45, 130, 'circular'); add(0.35, 30, 120, 'rain'); add(0.3, 50, 120, 'cover'); add(0.25, 40, 140, 'call'); add(0.3, 40, 90, 'outing'); } else if (t === 'evening') { add(0.3, 40, 120, 'circular'); add(0.35, 40, 130, 'rain'); add(0.4, 30, 110, 'cover'); add(0.3, 40, 120, 'call'); add(0.35, 60, 140, 'lockup'); } else { add(1, 30, 70, 'wakeup'); add(1, 120, 200, 'wakeup'); add(0.45, 40, 130, 'cover'); add(0.2, 40, 120, 'rain'); }
 }
 export { floorOf };

@@ -1,7 +1,10 @@
-// 画面表示:お金、足音の輪、見られ具合、間取り図、風呂敷、結果
+// 画面表示:お金、足音の輪、見られ具合、間取り図、風呂敷、道具、手ほどきの案内、結果
+import * as THREE from 'three';
 import { rankOf } from './loot.js';
 import { drawCard } from './card.js';
 import { duelUrl, banzuke, totals, seat } from './record.js';
+import { LEVELS } from './level.js';
+import { DOGU, savings, owned, buy } from './dogu.js';
 import { myName, setName, trim, board, submit, runOf, forget } from './rank.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +16,8 @@ const nameFonts = () => { if ($('namecss')) return; const l = el('link'); l.id =
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export const TIME = { day: '昼 14:00', evening: '夕方 18:30', night: '深夜 2:00' };
 const SURF = { wood: '板の間', tatami: '畳', carpet: 'じゅうたん', tile: 'タイル', stone: 'かたい地面', stairs: '階段', gravel: '砂利！', grass: '土と草', road: '道路', furniture: '家具の上', wall: '塀の上' };
+
+const P = new THREE.Vector3();
 
 export class UI {
   constructor() {
@@ -30,6 +35,7 @@ export class UI {
     setTimeout(() => e.remove(), kind === 'big' || kind === 'warn' ? 3600 : kind === 'noise' ? 1500 : 2400);
   }
 
+  wipe() { $('toasts').textContent = ''; }
   subtitle(text, dur = 2.6) { $('subtitle').textContent = text; $('subtitle').style.opacity = 1; this.subT = dur; }
   flash(on) { $('flash').classList.toggle('on', on); }
   clear() { $('toasts').textContent = ''; $('subtitle').textContent = ''; this.flash(false); this.cache = {}; this.hintT = 0; $('hint').classList.remove('faded'); document.querySelectorAll('#hud [data-clear]').forEach((e) => { e.textContent = ''; }); }
@@ -40,9 +46,9 @@ export class UI {
     if (this.subT <= 0) $('subtitle').style.opacity = 0;
     if (this.hintT < 50) { this.hintT += dt; if (this.hintT >= 50) $('hint').classList.add('faded'); }
     this.set('money', fmt(g.loot)); $('money').classList.toggle('has', g.loot > 0);
-    const w = g.bagWeight();
-    this.set('weight', `風呂敷 ${w.toFixed(1)} / 12kg`);
-    $('kgbar').style.width = `${Math.min(1, w / 12) * 100}%`; $('kgbar').style.background = w > 10 ? 'var(--shu)' : w > 6 ? 'var(--akari)' : 'var(--kami)';
+    const w = g.bagWeight(), full = w / g.bagMax;
+    this.set('weight', `風呂敷 ${w.toFixed(1)} / ${g.bagMax}kg`);
+    $('kgbar').style.width = `${Math.min(1, full) * 100}%`; $('kgbar').style.background = full > 0.83 ? 'var(--shu)' : full > 0.5 ? 'var(--akari)' : 'var(--kami)';
     const goal = g.goal, left = goal ? goal.y - g.loot : 0;
     this.set('goal', !goal ? '' : left > 0 ? `${goal.duel ? '挑戦状' : '自己最高'} ${fmt(goal.y)}円まで あと${fmt(left)}円` : goal.duel ? '挑戦状の金額を超えた。無事に帰れ！' : '自己最高を超えた。無事に帰れ！');
     const tk = g.tasks.map((t) => t.id + (t.done ? 1 : t.gone ? 2 : 0)).join(); if (this.cache.tasks !== tk) { this.cache.tasks = tk; this.taskList($('tasks'), g.tasks); }
@@ -64,6 +70,7 @@ export class UI {
     // 手をかけて上がれる所の前では「のぼる」と出す
     if ((this.leapT = (this.leapT || 0) - dt) <= 0) { this.leapT = 0.16; const free = !p.riding && !p.driving && !p.hidden && !p.climbing && !p.air && !p.box && !g.over && !(p.held?.mass > 6), l = free ? g.ledge() : null; this.leap = !l ? '' : l.c.fence ? 'こえる' : 'のぼる'; }
     this.set('b-jump', this.leap || 'とぶ'); $('b-jump').classList.toggle('ready', !!this.leap); $('leap').hidden = !this.leap; if (this.leap) this.set('leapword', this.leap);
+    this.guide(g);
     $('alarm').hidden = !(g.alarm > 0) || !!g.over; if (g.alarm > 0) { this.set('alarmt', mmss(Math.ceil(g.alarm))); $('alarm').classList.toggle('near', g.alarm < 28); }
     const a = g.act;
     let prog = 0;
@@ -78,7 +85,7 @@ export class UI {
       this.set('hmsg', g.nearHide ? 'すぐ近くにいる。息を止めろ' : '足音が遠のくのを待とう');
     }
     const seen = Math.min(1, Math.max(0, ...g.residents.map((r) => r.seen), g.passer.seen, g.visitor?.seen || 0));
-    $('seen').style.display = seen > 0.03 && !g.over ? 'block' : 'none'; $('seen').style.setProperty('--open', seen);
+    $('seen').style.display = seen > 0.03 && !g.over && !g.busted ? 'block' : 'none'; $('seen').style.setProperty('--open', seen);
     this.set('seenword', seen > 0.6 ? '見つかる！' : '見られている');
     $('targetdot').classList.toggle('active', !!t);
     this.drawRing(g);
@@ -124,7 +131,7 @@ export class UI {
     x.fillStyle = '#fbfaf5'; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = 1;
     const rooms = R.filter((r) => r.floor === fl), tone = (r) => (/和室|仏間|座敷|床の間|茶の間/.test(r.name) ? '#cfdcae' : /風呂|浴|洗面|脱衣|トイレ|WC/.test(r.name) ? '#bfdcd8' : /玄関|土間/.test(r.name) ? '#d5d2ca' : /ベランダ|縁側/.test(r.name) ? '#e2e8dd' : '#eed3a4');
     x.lineWidth = 6; x.strokeStyle = INK; x.lineJoin = 'miter';
-    for (const r of rooms) { x.fillStyle = g.visited.has(r) ? tone(r) : '#f0eee7'; x.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s); }
+    for (const r of rooms) { x.fillStyle = g.mapped || g.visited.has(r) ? tone(r) : '#f0eee7'; x.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s); }
     for (const r of rooms) x.strokeRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s);
     // 戸の所は壁を抜く
     for (const d of g.world.doors) {
@@ -134,7 +141,7 @@ export class UI {
     }
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK;
     for (const r of rooms) {
-      if (!g.visited.has(r)) continue;
+      if (!g.mapped && !g.visited.has(r)) continue;
       const w = (r.x1 - r.x0) * s, h = (r.z1 - r.z0) * s, mx = X((r.x0 + r.x1) / 2), mz = Z((r.z0 + r.z1) / 2), jo = Math.round((r.x1 - r.x0) * (r.z1 - r.z0) / 1.62), size = 19, name = r.name.length * size > w - 6 ? r.name.slice(0, Math.max(2, Math.floor((w - 4) / size))) : r.name;
       const two = h > 52 && w > 52 && jo >= 4; x.font = `700 ${size}px Zen, sans-serif`; x.fillText(name, mx, mz - (two ? 10 : 0)); if (two) { x.font = '500 16px Zen, sans-serif'; x.fillText(`${jo}帖`, mx, mz + 11); }
     }
@@ -158,7 +165,7 @@ export class UI {
     const tab = this.tab, turn = this.bzTurn = (this.bzTurn || 0) + 1, say = (t) => { $('bzempty').textContent = t; $('bzempty').hidden = !t; };
     for (const b of $('bztabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === tab)); $('bzwho').firstElementChild.textContent = myName() || 'まだない'; $('bzrename').textContent = myName() ? '変える' : '決める'; $('bzwho').hidden = tab === 'mine'; $('bzme').hidden = true; $('bzsum').textContent = '';
     if (tab === 'mine') {
-      const list = banzuke(), t = totals(), when = (h) => TIME[h.tod]?.split(' ')[0] || ''; $('bzsum').textContent = t.tries ? `入った家 ${t.houses}軒、挑戦 ${t.tries}回、通報 ${t.caught}回` : ''; $('bznote').textContent = 'この端末にだけ残る記録です。家を選ぶと、同じ家にもう一度入れます。';
+      const list = banzuke(), t = totals(), when = (h) => TIME[h.tod]?.split(' ')[0] || ''; $('bzsum').textContent = t.tries ? `入った家 ${t.houses}軒、挑戦 ${t.tries}回、捕まった ${t.caught}回` : ''; $('bznote').textContent = 'この端末にだけ残る記録です。家を選ぶと、同じ家にもう一度入れます。';
       this.rows(list.map((h) => ({ name: h.name, y: h.best, foot: when(h), sub: `${h.kind}　${when(h)}`, wide: `${h.name}さん家`, go: () => this.enter(h.seed) }))); say(list.length ? '' : 'まだ白紙です。どこかの家から無事に帰ると、その家の最高額がここに載ります。'); return;
     }
     $('bznote').textContent = 'ひとり1行、いちばん高い1回の金額です。行を選ぶと、その人が入った家に自分も入れます。';
@@ -184,7 +191,7 @@ export class UI {
   }
   // 結果の画面:名前があれば自動でのせて、順位を出す。なければ、その場で名前を決められる
   async showRank(r) {
-    const box = $('rank'); box.textContent = ''; box.hidden = !(r.ok && r.total > 0); if (box.hidden) return; const turn = this.rankTurn = (this.rankTurn || 0) + 1;
+    const box = $('rank'); box.textContent = ''; box.hidden = !(r.ok && r.total > 0); if (box.hidden) return; if (r.level === 'easy') { box.append(el('p', '', '「やさしい」の記録は、この端末の番付にだけ残ります。')); return; } const turn = this.rankTurn = (this.rankTurn || 0) + 1;
     if (!myName()) { const p = el('p', '', '泥棒名を決めると、みんなの番付にのせられます。'), b = el('button', 'btn main', '名前を決めてのせる'); b.onclick = () => this.askName(() => { if (this.result === r && myName()) this.showRank(r); }); box.append(p, b); return; }
     box.append(el('p', '', '番付にのせています……')); let d; try { d = await submit(runOf(r)); } catch { if (turn === this.rankTurn) box.replaceChildren(el('p', '', '番付につながりませんでした。記録は取ってあり、次に帰ったときにいっしょに送ります。')); return; }
     if (turn !== this.rankTurn || this.result !== r) return; const row = (label, q) => { const e = el('div'); e.append(el('span', '', label), el('b', '', q.me ? `${fmt(q.me.rank)}位` : '圏外'), el('span', '', `${fmt(q.n)}人中`)); return e; }, more = el('button', 'btn moji', '番付を見る'); more.onclick = () => this.showBanzuke(this.enterHouse);
@@ -202,8 +209,8 @@ export class UI {
   }
 
   showBag(g, drop) {
-    const list = $('baglist'), w = g.bagWeight(), slow = w > 10 ? 'かなり遅い' : w > 6 ? '足が遅くなっている' : '重いほど足が遅くなる', from = $('bagscroll').scrollTop;
-    $('bagsum').textContent = `${fmt(g.loot)}円`; $('bagkg').firstElementChild.replaceChildren(el('b', '', `${w.toFixed(1)} / 12kg`), el('span', '', slow)); $('baggauge').firstElementChild.style.cssText = `width:${Math.min(1, w / 12) * 100}%;background:${w > 10 ? 'var(--shu)' : w > 6 ? '#d99a12' : 'var(--kusa)'}`;
+    const list = $('baglist'), w = g.bagWeight(), full = w / g.bagMax, slow = full > 0.83 ? 'かなり遅い' : full > 0.5 ? '足が遅くなっている' : '重いほど足が遅くなる', from = $('bagscroll').scrollTop;
+    $('bagsum').textContent = `${fmt(g.loot)}円`; $('bagkg').firstElementChild.replaceChildren(el('b', '', `${w.toFixed(1)} / ${g.bagMax}kg`), el('span', '', slow)); $('baggauge').firstElementChild.style.cssText = `width:${Math.min(1, full) * 100}%;background:${full > 0.83 ? 'var(--shu)' : full > 0.5 ? '#d99a12' : 'var(--kusa)'}`;
     $('bagtasks').replaceChildren(el('h3', '', 'お題'), ...g.tasks.map((t) => { const e = el('div', t.done ? 'done' : t.gone ? 'gone' : ''); e.append(el('span', '', t.text), el('b', '', `+${fmt(t.bonus)}円`)); return e; })); $('bagtasks').hidden = !g.tasks.length;
     if (!g.bag.length) { const p = el('p', '', 'まだ空っぽ。家の中で気になる物を探そう'); p.id = 'bagempty'; list.replaceChildren(p); return; }
     // 新しく盗った物が上
@@ -214,14 +221,35 @@ export class UI {
     }).reverse()); $('bagscroll').scrollTop = from;
   }
 
+  // ---------- 道具 ----------
+  // draw(形の名前) は、物の絵を返す(まだ描けないときは null)
+  showDogu(draw) {
+    const have = owned(), yen = savings(), box = $('dogulist'), from = $('doguscroll').scrollTop; $('dogu').hidden = false; $('doguyen').textContent = `${fmt(yen)}円`;
+    box.replaceChildren(...DOGU.map((d) => {
+      const got = have.includes(d.id), short = d.yen - yen, row = el('div', got ? 'loot got' : 'loot'), img = el('img'), t = el('div', '', d.name), p = el('p'), pic = draw(d.id === 'omamori' ? 'omamori' : `d_${d.id}`);
+      img.alt = ''; if (pic) img.src = this.crop(pic); t.append(el('small', '', d.text)); p.append(el('b', '', `${fmt(d.yen)}円`)); if (!got && short > 0) p.append(el('span', '', `あと${fmt(short)}円`)); t.append(p);
+      if (got) { row.append(img, t, el('i', '', '持っている')); return row; }
+      const b = el('button', '', '買う'); b.disabled = short > 0; b.setAttribute('aria-label', `${d.name}を${fmt(d.yen)}円で買う`); b.onclick = () => { if (buy(d.id)) this.showDogu(draw); }; row.append(img, t, b); return row;
+    })); $('doguscroll').scrollTop = from;
+  }
+
+  // ---------- 手ほどき ----------
+  // いまやることと、行き先の印。画面の外にあるときは、ふちに寄せて矢印を向ける
+  guide(g) {
+    const L = g.lesson, on = !!L && !g.over; $('lesson').hidden = !on; $('mark').hidden = !on || !L.at; if (!on) return; this.set('lessontext', L.text || ''); this.set('lessonstep', `${L.n + 1} / ${L.of}`); if (!L.at) return;
+    const c = g.camera, v = $('view'), W = v.clientWidth, H = v.clientHeight, h = $('hud').offsetHeight; c.updateMatrixWorld(); P.set(L.at.x, L.at.y, L.at.z); const far = Math.hypot(L.at.x - g.player.x, L.at.z - g.player.z); P.applyMatrix4(c.matrixWorldInverse); const back = P.z > -0.05; P.applyMatrix4(c.projectionMatrix);
+    let x = (P.x + 1) / 2 * W, y = (1 - P.y) / 2 * H; if (back) { x = W - x; y = h * 0.62; if (Math.abs(x - W / 2) < W * 0.4) x = x < W / 2 ? -1 : W + 1; }
+    const X = Math.max(34, Math.min(W - 34, x)), Y = Math.max(h * 0.3, Math.min(h * 0.66, y)), off = Math.abs(x - X) > 1, m = $('mark'); m.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; m.dataset.to = off ? (x < X ? 'left' : 'right') : 'down'; this.set('markfar', `${Math.max(1, Math.round(far))}m`);
+  }
+
   // ---------- 結果 ----------
   // 投稿文。Xの数え方(全角2、URL23)で280に収まるよう、大事でない行から落とす
   shareText(r) {
     const title = r.deeds[0];
     const lines = [
       ['【ゲーム：おじゃまします】', 0],
-      [r.ok ? `${r.surname}さん家（${r.layoutName}）から ${fmt(r.total)}円分いただいて脱出成功！` : `${r.surname}さん家（${r.layoutName}）で ${fmt(r.total)}円分かかえたまま通報されました🚨`, 0],
-      [`侵入：${r.entry || '入れず'}／${r.tod}／${mmss(r.time)}／怪しまれた回数 ${r.suspicious}`, 2],
+      [r.fled ? `${r.surname}さん家（${r.layoutName}）で見つかって通報されたけど、${fmt(r.total)}円分かかえて逃げ切った！` : r.ok ? `${r.surname}さん家（${r.layoutName}）から ${fmt(r.total)}円分いただいて脱出成功！` : `${r.surname}さん家（${r.layoutName}）で ${fmt(r.total)}円分かかえたまま捕まりました🚨`, 0],
+      [`侵入：${r.entry || '入れず'}／${r.tod}／${mmss(r.time)}／怪しまれた回数 ${r.suspicious}${r.level !== 'normal' ? `／${LEVELS[r.level].name}` : ''}`, 2],
       [r.best && r.best.value ? `一番の収穫：${r.best.name}` : '', 4],
       [`称号「${r.ok ? rankOf(r.total) : '現行犯'}」${title ? `「${title.title}」` : ''}`, 0],
       [title ? `やったこと：${title.text}` : '', 3],
@@ -239,9 +267,10 @@ export class UI {
     document.exitPointerLock?.();
     this.result = r; const n = r.items.length;
     $('result').hidden = false; $('result').scrollTop = 0; $('boxview').hidden = true; $('hud').hidden = true; $('textbox').hidden = true;
-    $('rtitle').textContent = r.ok ? 'おじゃましました' : '通報されました';
-    $('rreason').textContent = r.ok ? `脱出成功。${n ? `${n}点を持ち帰った${!r.traces.length ? '（痕跡ゼロのボーナスつき）' : ''}` : '何も盗らずに帰った'}` : r.reason;
+    $('rtitle').textContent = r.fled ? '逃げ切った！' : r.ok ? 'おじゃましました' : '捕まりました';
+    $('rreason').textContent = r.fled ? `警察が来る${r.left}秒前に逃げ切った。${n ? `${n}点を持ち帰ったが、通報されたのでお題の上乗せはなし` : '盗った物はなし'}` : r.ok ? `脱出成功。${n ? `${n}点を持ち帰った${!r.traces.length ? '（痕跡ゼロのボーナスつき）' : ''}` : '何も盗らずに帰った'}` : r.reason;
     const amount = $('ramount'); amount.className = r.ok ? 'ok' : 'ng'; amount.hidden = !r.ok && !r.total; this.count(amount, r.total, r.ok ? '円' : '円は没収');
+    $('rsave').hidden = !(r.ok && r.total > 0); $('rsaveyen').textContent = `${fmt(savings())}円`;
     this.showRecord(r); this.showRank(r);
     $('deeds').textContent = '';
     const row = (head, text) => { const e = el('div'); e.append(el('b', '', head), text || ''); $('deeds').append(e); };
@@ -251,7 +280,7 @@ export class UI {
     if (r.onCam) row('インターホンのカメラに映っていた');
     $('deeds').hidden = !$('deeds').children.length;
     $('cardimg').src = drawCard(r, photo, thumb).toDataURL('image/png');
-    const text = this.shareText(r), link = duelUrl(SHARE_URL, r.seed, r.ok ? r.total : 0);
+    const text = this.shareText(r), link = duelUrl(SHARE_URL, r.seed, r.ok ? r.total : 0, r.level);
     $('sharetext').value = `${text}\n${link}`;
     $('tweet').href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`;
     $('share').hidden = !this.canShare();

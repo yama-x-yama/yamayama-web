@@ -44,9 +44,9 @@ export class Look {
     const U = (v) => ({ value: v }), half = new THREE.Vector2(1 / hw, 1 / hh);
     this.mats ||= {};
     this.mats.ao = pass(`
-      uniform sampler2D tDepth; uniform vec2 px, tanFov; uniform float near, far, scale; varying vec2 vUv;
+      uniform sampler2D tDepth; uniform vec2 px, tanFov, off; uniform float near, far, scale; varying vec2 vUv;
       float vz( vec2 uv ) { float d = texture2D( tDepth, uv ).x; return near * far / ( far - d * ( far - near ) ); }
-      vec3 at( vec2 uv ) { float z = vz( uv ); return vec3( ( uv * 2.0 - 1.0 ) * tanFov * z, -z ); }
+      vec3 at( vec2 uv ) { float z = vz( uv ); return vec3( ( uv * 2.0 - 1.0 + off ) * tanFov * z, -z ); }
       void main() {
         vec3 p = at( vUv ); float z = -p.z; if ( z > 24.0 ) { gl_FragColor = vec4( 1.0 ); return; }
         vec3 l = at( vUv - vec2( px.x, 0.0 ) ), r = at( vUv + vec2( px.x, 0.0 ) ), b = at( vUv - vec2( 0.0, px.y ) ), t = at( vUv + vec2( 0.0, px.y ) );
@@ -59,7 +59,7 @@ export class Look {
           sum += c * smoothstep( R * R, 0.0, d2 );
         }
         float ao = clamp( 1.0 - sum / 12.0 * 2.7, 0.0, 1.0 ); gl_FragColor = vec4( mix( ao, 1.0, smoothstep( 11.0, 24.0, z ) ), min( z / 24.0, 1.0 ), 0.0, 1.0 );
-      }`, { tDepth: U(depth), px: U(half), tanFov: U(new THREE.Vector2()), near: U(0.05), far: U(150), scale: U(1) });
+      }`, { tDepth: U(depth), px: U(half), tanFov: U(new THREE.Vector2()), off: U(new THREE.Vector2()), near: U(0.05), far: U(150), scale: U(1) });
     this.mats.blur = pass(`
       uniform sampler2D tAO; uniform vec2 dir; varying vec2 vUv;
       void main() { vec2 c = texture2D( tAO, vUv ).xy; float s = c.x, w = 1.0; for ( int i = -3; i <= 3; i ++ ) { if ( i == 0 ) continue; vec2 q = texture2D( tAO, vUv + dir * float( i ) ).xy; float k = max( 0.0, 1.0 - abs( q.y - c.y ) * 24.0 / max( 0.06, c.y * 2.0 ) ) * ( 1.0 - abs( float( i ) ) * 0.17 ); s += q.x * k; w += k; } gl_FragColor = vec4( s / w, c.y, 0.0, 1.0 ); }`, { tAO: U(null), dir: U(new THREE.Vector2()) });
@@ -103,7 +103,7 @@ export class Look {
     const r = this.r, G = this.grade; r.info.reset(); r.toneMappingExposure = G.exposure;
     if (!this.q.post) { r.setRenderTarget(null); r.render(scene, camera); return; }
     const M = this.mats, clear = r.autoClear; r.setRenderTarget(this.main); r.render(scene, camera);
-    const a = M.ao.uniforms, tan = Math.tan(camera.fov * Math.PI / 360); a.tanFov.value.set(tan * camera.aspect, tan); a.near.value = camera.near; a.far.value = camera.far; a.scale.value = 0.5 / (tan * camera.aspect); this.quad(M.ao, this.ao[0]);
+    const a = M.ao.uniforms, tan = Math.tan(camera.fov * Math.PI / 360), pm = camera.projectionMatrix.elements; a.tanFov.value.set(1 / pm[0], 1 / pm[5]); a.off.value.set(pm[8], pm[9]); a.near.value = camera.near; a.far.value = camera.far; a.scale.value = 0.5 / (tan * camera.aspect); this.quad(M.ao, this.ao[0]);
     M.blur.uniforms.tAO.value = this.ao[0].texture; M.blur.uniforms.dir.value.set(1 / this.ao[0].width, 0); this.quad(M.blur, this.ao[1]); M.blur.uniforms.tAO.value = this.ao[1].texture; M.blur.uniforms.dir.value.set(0, 1 / this.ao[0].height); this.quad(M.blur, this.ao[0]);
     let src = this.main; this.glow.forEach((t, i) => { M.down.uniforms.tIn.value = src.texture; M.down.uniforms.px.value.set(1 / src.width, 1 / src.height); M.down.uniforms.cut.value = i ? 0 : 0.95; this.quad(M.down, t); src = t; });
     r.autoClear = false; for (let i = this.glow.length - 1; i > 0; i--) { M.up.uniforms.tIn.value = this.glow[i].texture; M.up.uniforms.px.value.set(1 / this.glow[i].width, 1 / this.glow[i].height); this.quad(M.up, this.glow[i - 1]); } r.autoClear = clear;

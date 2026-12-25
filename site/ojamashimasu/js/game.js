@@ -4,6 +4,8 @@ import { World, LIGHTS, LIT, lambert, mergeBy } from './world.js';
 import { buildHouse } from './house.js';
 import { makeTextures, skyTexture } from './textures.js';
 import { NavGrid, Resident, Passer, Dog, detail } from './npc.js';
+import { LEVELS } from './level.js';
+import { flee } from './flee.js';
 import { ACTS, DEEDS, actTargets, idleTarget, meow, describe } from './actions.js';
 import { plan } from './events.js';
 import { LOOT_SHAPE } from './items.js';
@@ -19,7 +21,6 @@ import { lawn, shafts, Dust } from './nature.js';
 import { makeRng, clamp, wrap, floorOf, segBox, F1, F2 } from './util.js';
 
 export const TOD = { day: '昼 14:00', evening: '夕方 18:30', night: '深夜 2:00' };
-const BAG_MAX = 12;
 
 
 // 懐中電灯の光の形:真ん中が明るく、まわりに輪が残る
@@ -32,13 +33,13 @@ function torchMap() {
 
 export class Game {
   // force はチェック用:{ tod, layout, dog, cat, residents:[...], quiet:true(出来事なし) }
-  constructor({ renderer, sound, ui, seed, mode, dayKey, force = {} }) {
-    Object.assign(this, { renderer, sound, ui, seed, mode, dayKey, force });
+  constructor({ renderer, sound, ui, seed, mode, dayKey, level = 'normal', kit = [], force = {} }) {
+    Object.assign(this, { renderer, sound, ui, seed, mode, dayKey, force, level }); this.ease = LEVELS[level]; this.kit = new Set(kit); this.bagMax = this.kit.has('ofuroshiki') ? 16 : 12; this.mapped = this.kit.has('mitorizu');
     this.rng = makeRng(seed ^ 0x9e3779b9);
     const hr = makeRng(seed);
     this.tod = hr.pick(['day', 'evening', 'night']);
     if (force.tod) this.tod = force.tod;
-    this.time = 0; this.over = false; this.events = []; this.markers = []; this.investigations = 0; this.visited = new Set();
+    this.time = 0; this.over = false; this.events = []; this.markers = []; this.investigations = 0; this.slips = 0; this.visited = new Set();
     this.did = new Map(); this.fired = []; this.returns = [];
     this.power = true; this.sw = new Map(); this.lightsOn = new Set(); this.tvOn = false; this.watching = false;
     this.hose = 0; this.rain = 0; this.cover = 0; this.robotOn = 0; this.peekT = 0; this.sensorOn = false; this.wary = false; this.noiseLevel = 0;
@@ -48,21 +49,22 @@ export class Game {
     this.camera = new THREE.PerspectiveCamera(72, 1, 0.05, 150);
     this.camera.rotation.order = 'YXZ';
     this.world = new World(this.scene, makeTextures());
-    this.info = buildHouse(this.world, hr, { ...force, seed });
+    this.info = buildHouse(this.world, hr, { ...force, seed, pouch: this.kit.has('koishi') });
     this.setupLights();
     { const R = this.info.rooms, fp = this.info.fp; this.world.finalize((c) => { const f = c.y > 2.95 ? 1 : 0, i = R.findIndex((r) => (r.floor ? 1 : 0) === f && c.x > r.x0 - 0.06 && c.x < r.x1 + 0.06 && c.z > r.z0 - 0.06 && c.z < r.z1 + 0.06); return i >= 0 ? i : c.z > fp[3] ? 'front' : Math.abs(c.x) > 9 ? 'far' : c.y > 2.95 ? 'top' : c.x < 0 ? 'left' : 'right'; }); }
     { const g = lawn(this.world, this.info, this.world.leaves.blade, detail.k < 1 ? 800 : 1500); if (g) this.scene.add(g); const b = shafts(this.info, this.sun.position, this.tod); if (b) this.scene.add(b); this.shafts = b; this.dust = new Dust(this.scene); }
     this.nav = new NavGrid(this.world, this.info);
     this.setupEffects();
-    this.player = { x: this.info.gate, y: 0, z: 10.6, yaw: 0, pitch: -0.02, crouch: false, run: false, height: 1.65, eye: 1.55, hidden: null, moving: false, stride: 0, torch: false, breath: 1, holding: false, climbing: null, shoes: true, stones: 0, snack: 2, lung: 1, gloves: false, ladder: false, boots: false, box: false };
+    this.player = { x: this.info.gate, y: 0, z: 10.6, yaw: 0, pitch: -0.02, crouch: false, run: false, height: 1.65, eye: 1.55, hidden: null, moving: false, stride: 0, torch: false, breath: 1, holding: false, climbing: null, shoes: true, stones: 0, snack: this.kit.has('niboshi') ? 5 : 2, lung: this.kit.has('ame') ? 1.4 : 1, gloves: false, ladder: false, boots: false, box: false };
+    if (this.kit.has('koishi')) this.player.stones = 3;
     this.bag = []; this.loot = 0; this.entry = null; this.usedKey = false; this.wasInside = false;
     this.act = null; this.target = null; this.hold = null;
     this.setupResidents(hr);
     this.passer = new Passer(this);
     if (this.info.hasDog) this.dog = new Dog(this, this.info.dogAt[0] + 0.7, this.info.dogAt[1] + 0.35);
     if (!force.quiet) plan(this, hr);
-    this.setTricks(); this.tasks = pickTasks(this, makeRng(seed ^ 0x7a5c)); this.fine = true;
-    if (Physics.on && !force.still) this.phys = new Physics(this);
+    this.setTricks(); this.tasks = pickTasks(this, makeRng(seed ^ 0x7a5c)); for (const t of this.tasks) t.bonus *= this.ease.bonus; this.fine = true;
+    if (Physics.on && !force.still) { this.phys = new Physics(this); this.fillPocket(); }
     this.shadow();
   }
 
@@ -183,13 +185,13 @@ export class Game {
 
   // 家族が帰ってくる
   arrival(type) {
-    if (this.over) return;
+    if (this.over || this.busted) return; // 通報されたあとは、だれも帰ってこない
     const f = this.info.front, dad = type === 'father';
     this.emit('car', dad ? this.info.carPos : { x: f.x, y: 0.8, z: 9 });
     this.ui.toast(dad ? '車の音がする……！' : '表で足音と袋の音がする……！', 'warn');
     this.later(5, () => { if (dad) { this.setCar(true); this.keyBack(); } this.emit('keys', { x: f.x, y: 1.2, z: f.z + 0.1 }); this.ui.toast('玄関で鍵の音がする！', 'warn'); });
     this.later(8.5, () => {
-      if (this.over) return;
+      if (this.over || this.busted) return;
       const d = f.door, forgotOpen = d.leftOpen || d.open > 0.3, p = this.player;
       d.anim = { to: 1, speed: 1.6 }; this.emit('door', d.pos);
       const res = new Resident(this, type, 'genkan');
@@ -279,12 +281,12 @@ export class Game {
   bagValue() { return this.loot; }
   bagWeight() { return this.bag.reduce((s, i) => s + i.weight, 0); }
   // 荷物の重さ(風呂敷+手に持った物)。0〜1 で、1 がいちばん重い
-  load() { return Math.min(1, (this.bagWeight() + (this.player.held ? this.player.held.mass * 0.75 : 0)) / 13); }
+  load() { return Math.min(1, (this.bagWeight() + (this.player.held ? this.player.held.mass * 0.75 : 0)) / (this.bagMax + 1)); }
   take(name, value, weight, src = null, shape = null) {
-    if (this.bagWeight() + weight > BAG_MAX) { this.ui.toast(`重くて持てない（${name} ${weight}kg）`); return false; }
+    if (this.bagWeight() + weight > this.bagMax) { this.ui.toast(`重くて持てない（${name} ${weight}kg）`); return false; }
     this.bag.push({ name, value, weight, src, shape: src?.ranges || src?.parts ? src : shape || src?.shape || LOOT_SHAPE[name] || 'pouch' }); this.loot += value;
     this.ui.toast(value ? `${name}　+${value.toLocaleString('ja-JP')}円` : `${name}　（0円）`, value >= 30000 ? 'big' : 'get');
-    const w = this.bagWeight(), lv = w > 8 ? 2 : w > 4.5 ? 1 : 0; if (lv > (this.heavy || 0)) this.ui.toast(lv > 1 ? 'ずっしり重い。走れず、足音も響く' : '風呂敷が重くなってきた。足が遅くなる', 'noise'); this.heavy = lv;
+    const w = this.bagWeight() * 12 / this.bagMax, lv = w > 8 ? 2 : w > 4.5 ? 1 : 0; if (lv > (this.heavy || 0)) this.ui.toast(lv > 1 ? 'ずっしり重い。走れず、足音も響く' : '風呂敷が重くなってきた。足が遅くなる', 'noise'); this.heavy = lv;
     return true;
   }
   unbag(it) { const i = this.bag.findIndex((q) => q.src === it); if (i < 0) return false; this.loot -= this.bag[i].value; this.bag.splice(i, 1); return true; }
@@ -350,7 +352,7 @@ export class Game {
     if (p.hidden || p.climbing || this.over) return null;
     const trick = this.trickTarget(); if (trick) return trick.type === 'none' ? null : trick;
     const home = { type: 'escape', label: 'このまま帰る（脱出）', short: '帰る', sub: this.shoes ? '靴を置いてきている……' : '' };
-    if (p.z > 9.35 && (this.wasInside || this.bag.length || p.held?.rec?.loot)) return home;
+    if (p.z > 9.35 && (this.wasInside || this.bag.length || this.alarm > 0 || p.held?.rec?.loot)) return home;
     const eye = { x: p.x, y: p.y + p.eye, z: p.z }, cp = Math.cos(p.pitch), dir = [-Math.sin(p.yaw) * cp, Math.sin(p.pitch), -Math.cos(p.yaw) * cp];
     let best = null, bs = 1e9;
     for (const t of this.targets()) {
@@ -536,33 +538,20 @@ export class Game {
     if (near) { this.heartT = (this.heartT || 0) - dt; if (this.heartT <= 0) { this.heartT = 0.75; this.sound.play('heart'); } }
     // カーテンは足が見える。こたつは足が当たる
     const odd = h.curtain ? close.find((r) => this.isLit(h.pos.x, h.pos.z, h.pos.y) && this.world.los(r.head(), h.stand, null, true) && Math.abs(wrap(Math.atan2(h.pos.x - r.x, h.pos.z - r.z) - r.h)) < 1) : h.kotatsu ? close.find((r) => r.station === 'kotatsu' && r.state === 'idle') : null;
-    if (odd && odd.state !== 'check' && !odd.hunting) { this.oddT = (this.oddT || 0) + dt; if (this.oddT > (h.curtain ? 2.4 : 3.5)) { this.oddT = -6; odd.say(h.curtain ? 'カーテンの下に……足？' : 'ん？ 足に何か当たった……'); odd.checkHide(h, false); this.investigations++; } }
+    if (odd && odd.state !== 'check' && !odd.hunting) { this.oddT = (this.oddT || 0) + dt; if (this.oddT > (h.curtain ? 3.5 : 5)) { this.oddT = -6; odd.say(h.curtain ? 'カーテンの下に……足？' : 'ん？ 足に何か当たった……'); odd.checkHide(h, false); this.investigations++; } }
     if (p.holding && p.breath > 0) {
-      p.breath -= dt / (6.5 * p.lung); p.breathClock = 0;
+      p.breath -= dt / (8 * p.lung); p.breathClock = 0;
       if (p.breath <= 0) { p.breath = 0; p.holding = false; p.gasped = true; this.ui.toast('息が続かない！', 'warn'); this.noise(5.5, null, 'gasp'); }
       return;
     }
     p.breath = Math.min(1, p.breath + dt / 4);
     if (near && !this.breathHeard) {
       p.breathClock += dt * this.masking();
-      if (p.breathClock > 2.6 && near.state !== 'check') { this.breathHeard = true; near.say('……息の音？'); near.checkHide(h, false); this.investigations++; }
+      if (p.breathClock > 3.8 && near.state !== 'check') { this.breathHeard = true; near.say('……息の音？'); near.checkHide(h, false); this.investigations++; }
     }
   }
 
   // ---------- 通報・脱出 ----------
-  caught(reason, who) {
-    if (this.over) return;
-    this.over = true; this.act = null; if (this.pad) this.closePad(); if (this.player.held) this.putDown();
-    const p = this.player, msg = reason === 'found' ? '隠れているところを見つかった！' : reason === 'passer' ? '外から見られていた！' : reason === 'police' ? '窓を割った音で通報された！' : p.box ? '段ボールごと見つかった！' : '姿を見られた！';
-    const cop = reason === 'police'; this.sound.play(cop ? 'siren' : 'scream', { gain: 0.9, pan: this.spatial({ x: who.x, y: who.y || 0, z: who.z }).pan, muffle: false });
-    this.ui.subtitle(cop ? `${who.name}「そこまでだ！ 動くな！」` : `${who.name}「きゃあっ！ 泥棒！！」`, 3); this.ui.toast(msg, 'warn'); this.ui.flash(true);
-    this.lookAt = { x: who.x, y: (who.y || 0) + 1.35, z: who.z };
-    if (p.hidden) p.back = null;
-    setTimeout(() => { if (!this.disposed && this.shoot) this.photo = this.shoot(); }, 620); // 貼り紙に載せる1枚
-    setTimeout(() => { if (!this.disposed) { this.sound.play('siren'); this.ui.subtitle(cop ? `${who.name}「窓を割ったのはきみだな」` : `${who.name}「もしもし、警察ですか！？」`, 3); } }, 900);
-    setTimeout(() => { if (!this.disposed) this.finish(false, msg); }, 3400);
-  }
-
   escape() {
     if (this.over) return; this.rideHome(); const h = this.player.held, l = h?.rec?.loot;
     if (l) { this.bag.push({ name: l.name, value: l.value, weight: h.mass, shape: l.shape, src: null }); this.loot += l.value; this.count('bigLoot'); }
@@ -592,7 +581,8 @@ export class Game {
     let bonus = 0;
     if (ok) {
       if (this.shoes) this.count('forgotShoes');
-      if (this.wasInside && this.loot > 0 && !traces.length) { this.count('noTrace'); bonus = Math.round(this.loot * 0.1 / 100) * 100; if (bonus) items.push({ name: '痕跡ゼロボーナス', value: bonus, weight: 0 }); }
+      if (this.busted) this.count('fled');
+      if (this.wasInside && this.loot > 0 && !traces.length && !this.busted) { this.count('noTrace'); bonus = Math.round(this.loot * 0.1 * this.ease.bonus / 100) * 100; if (bonus) items.push({ name: '痕跡ゼロボーナス', value: bonus, weight: 0 }); }
       if (this.wasInside && this.loot === 0 && this.did.has('putback')) this.count('putbackAll');
     }
     for (const t of updateTasks(this, ok)) { items.push({ name: `お題「${t.text}」`, value: t.bonus, weight: 0, task: true }); bonus += t.bonus; }
@@ -601,7 +591,7 @@ export class Game {
     const deeds = DEEDS.filter(([id]) => this.did.has(id)).map(([id, title, text]) => ({ id, title, text }));
     const best = this.bag.slice().sort((a, b) => b.value - a.value)[0];
     const photo = this.photo || (this.shoot && !ok ? this.shoot() : null);
-    this.ui.showResult({ ok, reason, total: this.loot + bonus, bonus, items, best, seed: this.seed, layout: this.info.layout, tasks: this.tasks, time: this.time, entry: this.entry, surname: this.info.surname, layoutName: this.info.layoutName, tod: TOD[this.tod], todKey: this.tod, load: this.bagWeight(), suspicious: this.investigations, mode: this.mode, dayKey: this.dayKey, deeds, traces, onCam: !!this.onCam }, photo, this.thumb);
+    this.ui.showResult({ ok, reason, total: this.loot + bonus, bonus, items, best, seed: this.seed, layout: this.info.layout, tasks: this.tasks, time: this.time, entry: this.entry, surname: this.info.surname, layoutName: this.info.layoutName, tod: TOD[this.tod], todKey: this.tod, load: this.bagWeight(), suspicious: this.investigations, mode: this.mode, dayKey: this.dayKey, deeds, traces, onCam: !!this.onCam, level: this.level, kit: [...this.kit], fled: ok && !!this.busted, left: Math.max(1, Math.ceil(this.alarm || 0)) }, photo, this.thumb);
   }
 
   // ---------- 毎フレーム ----------
@@ -619,7 +609,7 @@ export class Game {
     this.fall(dt, roof); this.unstick(dt);
     if (!p.moving) { if (!p.air && W.stand(p.x, p.z, p.y, 0.46, !!this.phys).h < p.y - 0.12) { p.air = true; p.vy = 0; p.from = p.y; } return; }
     // 重いほど遅い(軽いうちはほぼ変わらず、満杯で半分以下)。重い物を押していても遅くなる
-    const speed = (p.box ? 0.55 : p.crouch || low ? 0.95 : p.run ? 3.1 : 1.75) * (1 - 0.58 * load ** 1.25) / (1 + (this.phys?.pushing || 0) * 0.055) * (p.stun > 0 ? 0.35 : 1);
+    const speed = (p.box ? 0.55 : p.crouch || low ? 1.1 : p.run ? 3.1 : 1.75) * (1 - 0.58 * load ** 1.25) / (1 + (this.phys?.pushing || 0) * 0.055) * (p.stun > 0 ? 0.35 : 1);
     const sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), vx = (-sin * iy + cos * ix) * speed * dt, vz = (-cos * iy - sin * ix) * speed * dt;
     const loose = !!this.phys;
     const ox = p.x, oz = p.z;
@@ -635,7 +625,7 @@ export class Game {
     if (p.stride > (p.crouch ? 0.5 : p.run ? 0.85 : 0.65)) {
       p.stride = 0;
       const base = { wood: 3.6, tatami: 2.3, carpet: 2.1, tile: 3.4, stone: 3.2, stairs: 4.8, gravel: 8.5, roof: 4.4, grass: 2.3, road: 2.5, furniture: 3.8, wall: 2.6 }[gr.kind] || 3;
-      this.noise(base * soft * (1 + load * 0.55) * (indoors && !p.shoes ? 0.7 : 1) * (gr.kind === 'gravel' && p.boots ? 0.55 : 1), null, 'step', gr.kind);
+      this.noise(base * soft * (1 + load * 0.55) * (indoors && !p.shoes ? 0.7 : 1) * (gr.kind === 'gravel' && p.boots ? 0.55 : 1) * (this.kit.has('tabi') ? 0.8 : 1), null, 'step', gr.kind);
       const T = this.info.tataki, onTataki = p.x > T[0] && p.x < T[1] && p.z > T[2] && p.z < T[3] && p.y < 0.3;
       if (indoors && p.shoes && !onTataki && Math.abs(gr.h - p.y) < 0.05) this.print();
     }
@@ -756,8 +746,8 @@ export class Game {
   }
 
   update(dt, input) {
-    const p = this.player; this.input = input;
-    if (!this.phys && Physics.on && !this.force.still) this.phys = new Physics(this);
+    const p = this.player; if (this.stare > 0) input = this.stareStep(dt, input); this.input = input;
+    if (!this.phys && Physics.on && !this.force.still) { this.phys = new Physics(this); this.fillPocket(); }
     if (!this.over) {
       this.time += dt; p.stun = Math.max(0, (p.stun || 0) - dt);
       for (const k of ['rain', 'cover', 'hose', 'peekT']) this[k] = Math.max(0, this[k] - dt);
@@ -792,7 +782,7 @@ export class Game {
         const d = r.floor === floorOf(p.y) && !p.hidden ? Math.hypot(r.x - p.x, r.z - p.z) : 99;
         if (r.type === 'cat') {
           if (d < 1.3 && !r.fed && this.time - (this.meowAt || -99) > 14) { this.meowAt = this.time; this.ui.toast('ねこに見つかった。鳴いている！', 'noise'); this.emit('meow', r); this.noise(6, { x: r.x, y: r.y + 0.2, z: r.z }); }
-        } else if (r.awake && r.doze <= 0 && d < 0.5) this.caught('seen', r);
+        } else if (!this.busted && r.awake && r.doze <= 0 && d < 0.5) { r.faceTo(p.x, p.z); r.seen += dt * this.ease.touch; if (r.seen >= 1) this.caught('seen', r); } // 触れても即終わりにはしない
         if (this.over) break;
       }
       this.passer.update(dt); this.visitor?.update(dt); this.dog?.update(dt);
@@ -814,7 +804,7 @@ export class Game {
       const b = p.bob || 0, side = Math.cos(b) * amp * 0.7 * this.sway; cam.position.set(p.x + Math.cos(p.yaw) * side, p.y + p.eye - Math.abs(Math.sin(b)) * amp * 1.5 * this.sway - p.dip, p.z - Math.sin(p.yaw) * side);
     }
     const tip = this.duckCam(cam, dt);
-    if (this.over && this.lookAt) {
+    if ((this.over || this.stare > 0) && this.lookAt) {
       const dx = this.lookAt.x - cam.position.x, dz = this.lookAt.z - cam.position.z, k = Math.min(1, dt * 6);
       p.yaw += wrap(Math.atan2(-dx, -dz) - p.yaw) * k; p.pitch += (Math.atan2(this.lookAt.y - cam.position.y, Math.hypot(dx, dz)) - p.pitch) * k;
     }
@@ -827,7 +817,7 @@ export class Game {
     const beam = p.torch && !p.hidden && !p.box; this.torchLight.intensity = beam ? 21 : 0; if (beam && this.torchLight.castShadow) this.renderer.shadowMap.needsUpdate = true;
     LIT.wind.value = this.time + (this.clock || 0); this.dust.update(cam, this.time, this.tod !== 'night' && this.inside(p) ? 1 : 0, beam ? 1 : 0, this.renderer.domElement.height);
     // 仕上げの色:夜は青く沈め、見られるほど画面のまわりが暗く赤くなる
-    const seen = this.over ? 1 : Math.min(1, Math.max(0, ...this.residents.map((r) => r.seen), this.passer.seen, this.visitor?.seen || 0)); this.danger = (this.danger || 0) + (seen - (this.danger || 0)) * Math.min(1, dt * 6);
+    const seen = this.over || this.stare > 0 ? 1 : this.busted ? 0.35 + 0.25 * Math.sin(this.time * 4) : Math.min(1, Math.max(0, ...this.residents.map((r) => r.seen), this.passer.seen, this.visitor?.seen || 0)); this.danger = (this.danger || 0) + (seen - (this.danger || 0)) * Math.min(1, dt * 6);
     this.rainLines.visible = this.rain > 0 && !this.inside(p);
     if (this.rainLines.visible) this.rainLines.position.set(p.x, -((this.time * 13) % 7) + Math.max(0, p.y - 1), p.z);
     this.target = this.over ? null : this.findTarget();
@@ -844,4 +834,4 @@ export class Game {
     });
   }
 }
-Object.assign(Game.prototype, body, stones, climb, tricks);
+Object.assign(Game.prototype, body, stones, climb, tricks, flee);

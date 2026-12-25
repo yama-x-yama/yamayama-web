@@ -7,9 +7,12 @@ import { Photo } from './photo.js';
 import { Sound } from './audio.js';
 import { Look } from './look.js';
 import { meow } from './actions.js';
-import { saveRun, houseRecord, readDuel } from './record.js';
+import { saveRun, houseRecord, readDuel, totals } from './record.js';
 import { dayKey, today } from './town.js';
 import { myName } from './rank.js';
+import { LEVELS, level, setLevel, isLevel } from './level.js';
+import { bank, owned, canBuy } from './dogu.js';
+import { LESSON, lessonDone, beginLesson, updateLesson, endLesson } from './lesson.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -45,18 +48,20 @@ for (const f of ['20px Dela', '500 20px Zen', '700 20px Zen']) document.fonts?.l
 let duel = readDuel(location.search); // 友達からの挑戦状
 // 記録は、結果の画面に渡す直前に残す
 const showResult = ui.showResult.bind(ui);
-ui.showResult = (r, ...rest) => { r.duel = duel && duel.seed === r.seed ? duel : null; r.record = saveRun(r); showResult(r, ...rest); $('result').inert = true; setTimeout(() => { $('result').inert = false; }, 500); }; // 出た直後の押しまちがいを防ぐ
+ui.showResult = (r, ...rest) => {
+  if (r.mode === 'lesson') { endLesson(); document.exitPointerLock?.(); $('hud').hidden = true; $('lessonsum').textContent = `${r.items.length}点、${r.total.toLocaleString('ja-JP')}円分を持ち帰った。練習なので、記録と貯金には入りません。`; $('lessonend').hidden = false; return; }
+  if (r.ok) bank(r.total); r.duel = duel && duel.seed === r.seed ? duel : null; r.record = saveRun(r); showResult(r, ...rest); if (game) draw(); /* 物の絵を描いた跡を消す */ $('rdogu').textContent = canBuy() ? '道具を買う' : '道具を見る'; $('result').inert = true; setTimeout(() => { $('result').inert = false; }, 500); }; // 出た直後の押しまちがいを防ぐ
 
 // ---------- はじまりの画面 ----------
 const mute = new Proxy({}, { get: () => () => {} });
 function openTitle() {
   document.body.classList.add('title'); $('b-name').textContent = myName() ? `泥棒名：${myName()}` : '泥棒名を決める';
-  $('title').hidden = false; $('result').hidden = true; $('hud').hidden = true; $('menu').hidden = true; $('bagpanel').hidden = true; paused = true; offPlay();
+  $('title').hidden = false; $('result').hidden = true; $('hud').hidden = true; $('menu').hidden = true; $('bagpanel').hidden = true; $('lessonend').hidden = true; paused = true; offPlay(); $('b-dogu').classList.toggle('new', canBuy()); drawLevels();
   if (game) { stale?.dispose(); stale = game; game.disposed = true; game = null; sound.quiet(); }
   try {
     const key = dayKey(), seed = duel ? duel.seed : today(); demo = new Game({ renderer, sound: mute, ui: mute, seed, mode: 'daily', dayKey: key, force: { still: true } }); demo.clock = 0; demo.passer.wait = 1e9;
     const i = demo.info, t = $('today'), s = document.createElement('small'); t.textContent = `${i.surname}さん家`; s.textContent = `${i.layoutName}、${TIME[demo.tod]}`; t.append(s); t.hidden = false; resize();
-    document.body.classList.toggle('duel', !!duel); $('start-duel').hidden = !duel; $('start-daily').textContent = duel ? '今日の家へ' : '今日の家に忍び込む'; const h = houseRecord(seed), b = $('best'), v = duel?.y || h?.best, n = document.createElement('b'); n.textContent = v ? `${v.toLocaleString('ja-JP')}円` : ''; b.textContent = ''; b.hidden = !duel && !h; b.append(n, duel ? (duel.y ? 'を超えられるか、という挑戦状が届いている' : '友達が入った家') : h?.best ? 'が自己最高' : h ? `${h.tries}回入って、まだ無事に帰れていない` : '');
+    const first = !lessonDone() && !totals().tries; document.body.classList.toggle('first', first); $('start-lesson').hidden = !first; document.body.classList.toggle('duel', !!duel); $('start-duel').hidden = !duel; $('start-daily').textContent = duel ? '今日の家へ' : '今日の家に忍び込む'; const h = houseRecord(seed), b = $('best'), v = duel?.y || h?.best, n = document.createElement('b'); n.textContent = v ? `${v.toLocaleString('ja-JP')}円` : ''; b.textContent = ''; b.hidden = !duel && !h; b.append(n, duel ? (duel.y ? 'を超えられるか、という挑戦状が届いている' : '友達が入った家') : h?.best ? 'が自己最高' : h ? `${h.tries}回入って、まだ無事に帰れていない` : '');
   } catch (e) { demo = null; console.error(e); }
 }
 // 門の前をゆっくり左右に。タイトルの布に隠れないよう、家を右へ寄せる
@@ -76,26 +81,32 @@ function through(fn) {
   setTimeout(async () => { try { fn(); await ready(); } catch (e) { console.error(e); waiting = 0; } finally { requestAnimationFrame(() => setTimeout(() => { $('fusuma').classList.remove('shut'); busy = false; }, 90)); } }, 360);
 }
 
-// force はテスト用({ tod: 'night' } など)
-function start(mode, seed, force = {}) {
+// ちがう家を探すときの難しさ
+function drawLevels() { for (const b of $('levels').children) b.setAttribute('aria-checked', String(b.dataset.level === level())); $('levelnote').textContent = LEVELS[level()].note; }
+
+// force はテスト用({ tod: 'night', level: 'hard', kit: ['tabi'] } など)
+function start(mode, seed, force = {}, lv) {
   sound.unlock();
   // 前の家は、次の家を1回描いてから片づける(描画の準備を使い回して、待ち時間を短くする)
   if (demo) { stale?.dispose(); stale = demo; demo.disposed = true; demo = null; }
   if (game) { stale?.dispose(); stale = game; game.disposed = true; sound.quiet(); }
   ui.clear();
   const key = dayKey();
+  if (mode === 'lesson') { seed = LESSON.seed; force = { ...LESSON.force, ...force }; }
   const s = seed ?? (mode === 'daily' ? today() : Math.floor(Math.random() * 4294967295));
-  current = { mode, seed: s };
-  game = new Game({ renderer, sound, ui, seed: s, mode, dayKey: key, force });
+  // 「今日の家」は、みんな同じ条件(ふつう、道具なし)
+  const fair = s === today(), hard = mode === 'lesson' ? 'easy' : fair ? 'normal' : isLevel(force.level) ? force.level : lv || (mode === 'duel' ? duel?.level : null) || level();
+  current = { mode, seed: s, level: hard };
+  game = new Game({ renderer, sound, ui, seed: s, mode, dayKey: key, level: hard, kit: force.kit || (fair || mode === 'lesson' ? [] : owned()), force });
+  if (mode === 'lesson') beginLesson(game);
   photo.forget(); window.__game = game; game.thumb = (shape) => photo.thumb(game, shape); game.shoot = () => { const m = game.hands?.mesh, v = m?.visible; if (m) m.visible = false; draw(); const s = photo.snap(); if (m) m.visible = v; return s; };
   resize();
   document.body.classList.remove('title');
-  $('title').hidden = true; $('result').hidden = true; $('bagpanel').hidden = true; $('how').hidden = true; $('banzuke').hidden = true; $('menu').hidden = true; onPlay();
+  $('title').hidden = true; $('result').hidden = true; $('bagpanel').hidden = true; $('how').hidden = true; $('banzuke').hidden = true; $('dogu').hidden = true; $('lessonend').hidden = true; $('menu').hidden = true; onPlay();
   $('hud').hidden = false;
   paused = false;
-  if (touch) ui.toast('左で歩く、右をなぞって見回す');
-  ui.toast(`${game.info.surname}さん家。入れる場所を探そう`);
-  const rec = houseRecord(s), mine = duel && duel.seed === s && duel.y ? { y: duel.y, duel: true } : rec?.best ? { y: rec.best } : null; game.goal = mine;
+  if (mode !== 'lesson') { if (touch) ui.toast('左で歩く、右をなぞって見回す'); ui.toast(`${game.info.surname}さん家。入れる場所を探そう`); if (hard !== 'normal') ui.toast(`難しさ：${LEVELS[hard].name}`); }
+  const rec = houseRecord(s), mine = duel && duel.seed === s && duel.y ? { y: duel.y, duel: true } : rec?.best ? { y: rec.best } : null; game.goal = mode === 'lesson' ? null : mine;
   lock();
 }
 
@@ -111,7 +122,7 @@ function toggleMenu(open) {
   if (!game || game.over || busy) return;
   $('bagpanel').hidden = true; $('menu').hidden = !open; paused = open; letGo();
   if (!open) { lock(); return; }
-  menuAt = performance.now(); sound.quiet(); document.exitPointerLock?.(); $('menusum').textContent = game.bag.length ? `いまの風呂敷は${game.loot.toLocaleString('ja-JP')}円。途中でやめると、記録には残りません。` : 'まだ何も盗っていません。'; draw();
+  menuAt = performance.now(); sound.quiet(); document.exitPointerLock?.(); $('menusum').textContent = game.lesson ? '手ほどきは練習なので、いつやめても大丈夫です。' : game.bag.length ? `いまの風呂敷は${game.loot.toLocaleString('ja-JP')}円。途中でやめると、記録には残りません。` : 'まだ何も盗っていません。'; draw();
 }
 // マウスの固定が外れたとき(Escなど)は、休みたいとみなす
 let locked = false;
@@ -124,8 +135,8 @@ function offPlay() { if (history.state?.ojama) { leaving = true; history.back();
 addEventListener('popstate', () => {
   if (leaving) { leaving = false; return; }
   if (!$('title').hidden) return;
-  onPlay(); const open = ['namebox', 'banzuke', 'how'].find((id) => !$(id).hidden);
-  if (open) $(open).hidden = true; else if (busy) return; else if (!$('result').hidden) $('totitle').click(); else if (!$('bagpanel').hidden) toggleBag(false); else toggleMenu($('menu').hidden);
+  onPlay(); const open = ['namebox', 'banzuke', 'dogu', 'how'].find((id) => !$(id).hidden);
+  if (open) $(open).hidden = true; else if (busy) return; else if (!$('lessonend').hidden || !$('result').hidden) $('totitle').click(); else if (!$('bagpanel').hidden) toggleBag(false); else toggleMenu($('menu').hidden);
 });
 
 function toggleBag(open) {
@@ -259,7 +270,7 @@ $('b-bag').onclick = () => toggleBag();
 $('bagclose').onclick = () => toggleBag(false);
 $('b-menu').onclick = () => toggleMenu(true);
 $('menuback').onclick = () => toggleMenu(false);
-$('menuagain').onclick = () => through(() => start(current.mode, current.seed));
+$('menuagain').onclick = () => through(() => start(current.mode, current.seed, {}, current.level));
 $('menuhow').onclick = () => { $('how').hidden = false; };
 $('menuhome').onclick = () => through(openTitle);
 $('b-mute').onclick = () => { sound.setMuted(!sound.muted); $('b-mute').classList.toggle('off', sound.muted); };
@@ -271,7 +282,15 @@ $('share').onclick = () => ui.share();
 
 $('start-daily').onclick = () => through(() => start('daily'));
 $('start-random').onclick = () => through(() => start('random'));
-$('again').onclick = () => through(() => start(current.mode, current.seed));
+$('again').onclick = () => through(() => start(current.mode, current.seed, {}, current.level));
+for (const id of ['start-lesson', 'howlesson']) $(id).onclick = () => through(() => start('lesson'));
+$('lessondaily').onclick = () => through(() => start('daily'));
+$('lessonhome').onclick = () => $('totitle').click();
+for (const b of $('levels').children) b.onclick = () => { setLevel(b.dataset.level); drawLevels(); };
+// 道具の絵は、いま建っている家の画面を借りて描く
+const openDogu = () => { ui.showDogu((shape) => { const g = demo || game; return g ? photo.thumb(g, shape) : null; }); if (demo || game) draw(); };
+$('b-dogu').onclick = $('rdogu').onclick = openDogu;
+$('doguclose').onclick = () => { $('dogu').hidden = true; $('b-dogu').classList.toggle('new', canBuy()); };
 $('another').onclick = () => through(() => start('random'));
 $('start-duel').onclick = () => through(() => start('duel', duel.seed));
 ui.enterHouse = (seed) => through(() => start(seed === today() ? 'daily' : 'random', seed));
@@ -288,12 +307,19 @@ $('copy').onclick = async () => {
   setTimeout(() => { $('copy').textContent = '文章をコピー'; }, 2200);
 };
 
+// スマホでは、アドレスバーが出入りすると、見えている高さが変わる。知らせ(resize)が来ない端末もあるので、描きながらときどき測り直す
+let size = '';
+const seenSize = () => { const v = window.visualViewport, z = v && Math.abs(v.scale - 1) < 0.01 ? v.height + v.offsetTop : 0; return Math.max(window.innerHeight, Math.round(z)); };
+const sizeKey = () => [window.innerWidth, seenSize(), canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio].join();
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
-  look.resize(w, h);
-  for (const g of [game, demo]) if (g) { g.camera.aspect = w / h; g.camera.fov = g === demo ? (w < h ? 74 : 52) : w < h ? 82 : 70; g.camera.updateProjectionMatrix(); }
+  const see = seenSize(); document.documentElement.style.setProperty('--mieru', `${see}px`);
+  // w, h は文字とボタンの広さ、full は絵の広さ。絵のほうが下へ長いときは、真ん中の点と視線がずれないように、はみ出した分だけ下を描き足す
+  const w = canvas.clientWidth || window.innerWidth, full = canvas.clientHeight || see, h = Math.min(full, $('hud').offsetHeight || see);
+  look.resize(w, full); size = sizeKey();
+  for (const g of [game, demo]) if (g) { const c = g.camera; c.aspect = w / h; c.fov = g === demo ? (w < h ? 74 : 52) : w < h ? 82 : 70; if (full - h > 0.5) c.setViewOffset(w, h, 0, 0, w, full); else if (c.view) c.clearViewOffset(); c.updateProjectionMatrix(); }
 }
-addEventListener('resize', resize);
+addEventListener('resize', resize); window.visualViewport?.addEventListener('resize', resize);
+setInterval(() => { if (!document.hidden && size && size !== sizeKey()) resize(); }, 400);
 
 function step(dt) {
   if (!game) return;
@@ -303,7 +329,7 @@ function step(dt) {
   }
   input.run = !!input.touchRun || keys.has('ShiftLeft') || keys.has('ShiftRight');
   input.breath = !!input.touchBreath || keys.has('Space');
-  game.update(dt, input);
+  game.update(dt, input); if (game.lesson && !game.over) updateLesson(game, dt, touch);
   input.look.x = input.look.y = 0;
   ui.update(game, dt);
 }

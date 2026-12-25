@@ -19,12 +19,16 @@ export const houseRecord = (seed) => { const h = read().houses[String(seed)]; re
 export const banzuke = () => Object.entries(read().houses).map(([seed, h]) => ({ seed: Number(seed), ...h, best: top(h), time: h.runs[0]?.t || 0 })).filter((h) => h.best > 0).sort((a, b) => b.best - a.best);
 export const totals = () => { const l = Object.values(read().houses); return { houses: l.length, tries: l.reduce((s, h) => s + h.tries, 0), caught: l.reduce((s, h) => s + h.caught, 0) }; };
 
+// これまでに持ち帰った金額の合計(残っている記録から)
+export const earned = () => Object.values(read().houses).reduce((s, h) => s + h.runs.reduce((n, r) => n + (r.y || 0), 0), 0);
+
 // 挑戦状:?ie=家の番号&y=金額。数字だけを受け取る
-export const duelUrl = (base, seed, yen) => `${base}?ie=${seed.toString(36)}${yen > 0 ? `&y=${yen}` : ''}`;
+// 難しさが「ふつう」でないときだけ、&m=easy か &m=hard を付ける
+export const duelUrl = (base, seed, yen, level = 'normal') => `${base}?ie=${seed.toString(36)}${yen > 0 ? `&y=${yen}` : ''}${level !== 'normal' ? `&m=${level}` : ''}`;
 export function readDuel(search) {
   const q = new URLSearchParams(search), ie = q.get('ie') || '', y = q.get('y') || '';
   if (!/^[0-9a-z]{1,7}$/.test(ie)) return null; const seed = parseInt(ie, 36); if (!(seed >= 0 && seed < 4294967296)) return null;
-  return { seed, y: /^\d{1,8}$/.test(y) ? Number(y) : 0 };
+  return { seed, y: /^\d{1,8}$/.test(y) ? Number(y) : 0, level: ['easy', 'hard'].includes(q.get('m')) ? q.get('m') : 'normal' };
 }
 // 番付の位
 export const seat = (i) => ['横綱', '大関', '関脇', '小結'][i] || `前頭${i === 4 ? '筆頭' : `${i - 3}枚目`}`;

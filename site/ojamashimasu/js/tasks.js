@@ -31,7 +31,7 @@ export function pickTasks(G, rng) {
 }
 // 果たしたら知らせる。ok(帰った)のときは、果たしたお題を返す
 export function updateTasks(G, ok) {
-  if (ok === false) return [];
+  if (ok === false || G.busted) return [];
   for (const t of G.tasks) {
     if (t.done) continue;
     if (!t.end ? t.ok(G) : ok && G.wasInside && t.ok(G)) { t.done = true; if (!ok) { G.sound.play('rin', { gain: 0.35, pan: 0, muffle: false }); G.ui.toast(`お題を果たした。帰れば +${t.bonus.toLocaleString('ja-JP')}円`, 'big'); } } else if (t.lost?.(G)) t.gone = true;

@@ -5,7 +5,7 @@ import { nameOf } from './npc.js';
 
 // やったことの称号と一言。前にあるものほど優先して表示する
 export const DEEDS = [
-  ['drive', 'ドライブ泥棒', '家の車に乗って帰った'], ['dig', 'トレジャーハンター', '「たからのちず」の宝を掘り出した'], ['safe', '金庫やぶらない人', '番号を見つけて金庫を開けた'], ['rode', 'ちゃりんこ泥棒', '自転車をこいで帰った'], ['heso', 'へそくり発見器', '隠してあったへそくりを見つけた'],
+  ['fled', '逃げ足の速い泥棒', '通報されてから、警察が来る前に逃げ切った'], ['drive', 'ドライブ泥棒', '家の車に乗って帰った'], ['dig', 'トレジャーハンター', '「たからのちず」の宝を掘り出した'], ['safe', '金庫やぶらない人', '番号を見つけて金庫を開けた'], ['rode', 'ちゃりんこ泥棒', '自転車をこいで帰った'], ['heso', 'へそくり発見器', '隠してあったへそくりを見つけた'],
   ['tvs', 'テレビ泥棒', 'テレビを盗って帰った'], ['zero', 'がらくた収集家', '0円の物ばかり持ち帰った'], ['crow', 'カラスの好敵手', '屋根の上でカラスの宝物を見つけた'], ['mover', '引っ越し業者', '15点以上持ち帰った'], ['brush', '歯ブラシ泥棒', '家族の歯ブラシを持ち帰った'], ['bigLoot', '大物泥棒', '大物を担いで道路まで運んだ'], ['spice', '台所荒らし', '調味料を3つ以上盗った'], ['domino', '将棋倒し', '自転車をまとめて倒した'], ['smash', '器物損壊', '割れ物を割った'], ['dive', '飛び降り名人', '2階から飛び降りた'], ['bonk', 'ノーコン', '投げた物を住人に当てた'],
   ['putbackAll', '返却泥棒', '盗った物を全部もどして帰った'], ['forgotShoes', '裸足の逃亡者', '靴を置き忘れて帰った'], ['pudding', 'プリン泥棒', '名前入りのプリンを食べた'], ['pianica', '夜の音楽会', 'ピアニカを踏んだ'], ['tidy3', '家事代行', 'なぜか部屋を片づけた'],
   ['fooled', '家族の一員', '布団で寝ているふりが通じた'], ['pray', '信心深い泥棒', '仏壇に手を合わせた'], ['note', '礼儀正しい泥棒', '「おじゃましました」と書き置きした'], ['neko', '身代わりの術', '招き猫を身代わりに置いた'], ['box', '段ボールの人', '段ボールをかぶった'], ['catOk', 'ねこ語話者', 'ねこの鳴きまねでごまかした'], ['catNg', 'ニセねこ', 'ねこのいない家で鳴きまねをした'],
@@ -98,7 +98,7 @@ export const ACTS = {
   dogfood: { short: 'あげる', label: (G) => `${G.info.dogName}におやつをあげる（残り${G.player.snack}）`, run: (G) => { G.player.snack--; G.dog.fed = true; G.done('dogfood', `${G.info.dogName}がしっぽを振っている`); } },
   // ---------- 寄り道 ----------
   pudding: { short: '食べる', hold: 2.0, label: (G) => `プリンを食べる（「${nameOf(G.family.find((t) => t === 'child') || G.family[0] || 'mother')}の！」と書いてある）`, can: (G, a) => !a.done, run: (G, a) => { a.done = true; G.sound.play('eat'); G.done('pudding', 'とろける……。食べてしまった', 'big'); } },
-  tea: { short: '飲む', hold: 1.3, label: () => '麦茶を飲む', sub: () => '息が長く続くようになる', can: (G, a) => !a.done, run: (G, a) => { a.done = true; G.player.lung = 1.7; G.sound.play('drink'); G.done('tea', 'ごくごく……息が長く続きそうだ', 'get'); } },
+  tea: { short: '飲む', hold: 1.3, label: () => '麦茶を飲む', sub: () => '息が長く続くようになる', can: (G, a) => !a.done, run: (G, a) => { a.done = true; G.player.lung *= 1.7; G.sound.play('drink'); G.done('tea', 'ごくごく……息が長く続きそうだ', 'get'); } },
   pray: { short: '拝む', hold: 3.5, label: () => '仏壇に手を合わせる', can: (G, a) => !a.done, run: (G, a) => { a.done = true; G.emit('rin', a.pos); G.noise(2.5, a.pos); for (const r of G.people()) r.alert = 0; G.done('pray', '……すみません、と心の中で言った'); } },
   tidy: { short: '片づける', hold: 2.6, label: () => '散らかりを片づける', can: (G, a) => !a.done, run: (G, a) => { a.done = true; a.mesh.visible = false; G.done('tidy', 'すっきりした（何しに来たんだろう）'); if (G.did.get('tidy') === 3) G.done('tidy3'); } },
   game: { short: '遊ぶ', hold: 3.0, label: () => 'ゲームで少し遊ぶ', sub: () => '時間を忘れる', can: (G) => G.power, run: (G) => { G.done('game', 'つい夢中に……40秒たっていた', 'warn'); G.time += 40; G.sound.play('toy'); G.noise(3); } },

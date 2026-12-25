@@ -103,6 +103,8 @@ export class NavGrid {
   }
 }
 
+// 難しさの数字は js/level.js(game.ease)
+
 // ---------- 見た目 ----------
 const LOOK = {
   father: { name: 'お父さん', shirt: 0x46607e, pants: 0x2d2f36, hair: 0x17130f, s: 1.0, pj: 0x5a6f8f }, mother: { name: 'お母さん', shirt: 0xb4666f, pants: 0x4d5a6a, hair: 0x2a1a10, s: 0.94, pj: 0xc9929a, long: true, apron: true }, child: { name: '子ども', shirt: 0xe0a32e, pants: 0x3a5c8c, hair: 0x140f0c, s: 0.74, pj: 0x7fb08a, big: 1.22 },
@@ -275,7 +277,7 @@ export class Resident {
   get floor() { return floorOf(this.y); }
   get person() { return this.type !== 'cat'; }
   get awake() { return this.state !== 'sleep' && !this.gone; }
-  get free() { return this.awake && !this.hunting && (this.state === 'idle' || this.state === 'walk') && !this.errandOn; }
+  get free() { return this.awake && !this.hunting && !this.scared && (this.state === 'idle' || this.state === 'walk') && !this.errandOn; }
   head() { return new THREE.Vector3(this.x, this.y + 1.55 * this.s - (this.sitting || 0) * this.s, this.z); }
   faceTo(x, z) { this.targetH = Math.atan2(x - this.x, z - this.z); }
 
@@ -314,7 +316,7 @@ export class Resident {
   say(text) { this.game.say(this, text); }
 
   hear(noise) {
-    if (this.gone || !this.person || this.game.over) return;
+    if (this.gone || !this.person || this.game.over || this.game.busted) return;
     const g = this.game, W = g.world, nf = floorOf(noise.y - 0.2);
     let d = Math.hypot(noise.x - this.x, noise.z - this.z);
     if (nf !== this.floor) d += 1.9; else d += W.wallsBetween(this.head(), new THREE.Vector3(noise.x, noise.y, noise.z)) * 0.9;
@@ -325,7 +327,7 @@ export class Resident {
     if (d >= reach) return;
     // 深夜のトイレの音は家族だと思う
     if (noise.kind === 'flush' && g.people().length > 1) { if (this.awake) this.say('誰かトイレかな'); return; }
-    this.alert += (0.25 + 0.75 * (1 - d / reach)) * (noise.r / 6);
+    this.alert += (0.25 + 0.75 * (1 - d / reach)) * (noise.r / 6) * (noise.kind === 'toss' ? 1 : g.ease.hear); // 投げた物の音は、気をそらす技なので鈍らせない
     if (this.state === 'sleep') {
       if (this.alert > 1.25) { this.wake(); this.say(g.rng.pick(['ん……今の音、なに？', 'んん……誰？', '……物音がした？'])); this.investigate(noise.x, nf, noise.z); }
       return;
@@ -342,6 +344,24 @@ export class Resident {
     this.invests = (this.invests || 0) + 1; this.alert = 0.6;
     this.goto(floor, x, z, () => { this.state = 'investigate'; this.timer = 3.6; this.scanH = this.h; }, this.speed * 0.85);
     if (this.state === 'walk') this.hunting = true;
+  }
+
+  // 泥棒を見た:電話をかけながら、遠くの部屋へ逃げる。追いかけてはこない
+  panic(first) {
+    if (this.state === 'sleep') this.wake(); this.stand(); this.seen = 0; this.alert = 0; this.hunting = false; this.errandOn = false; this.path = []; this.scared = true; this.calling = first; this.state = 'panic'; this.timer = first ? 1.7 : 1.1; this.faceTo(this.game.player.x, this.game.player.z);
+    if (!first) this.game.later(0.9, () => this.say(this.game.rng.pick(['えっ、なに！？ 泥棒！？', '泥棒だって！？', 'だれか来て！'])));
+  }
+  // 逃げるとき、泥棒の体を通り抜けずに横をすり抜ける(見た目だけ、壁のない側へよける)
+  dodge() {
+    const g = this.game, p = g.player, R = 0.62, dx = this.x - p.x, dz = this.z - p.z; if (Math.abs(this.y - p.y) > 1.2 || Math.hypot(dx, dz) >= R) { this.side = 0; return; }
+    const sx = Math.cos(this.h), sz = -Math.sin(this.h), a = dx * sx + dz * sz, along = Math.sqrt(Math.max(0, dx * dx + dz * dz - a * a)), wide = Math.sqrt(R * R - along * along);
+    if (!this.side) { const clear = (s) => !g.world.blocked(p.x + sx * wide * s, p.z + sz * wide * s, this.y, 1.6, 0.15); this.side = Math.sign(a) || 1; if (!clear(this.side) && clear(-this.side)) this.side *= -1; }
+    const k = wide * this.side - a; this.mesh.position.x += sx * k; this.mesh.position.z += sz * k;
+  }
+  hideAway() {
+    const g = this.game, p = g.player, S = Object.values(g.info.stations).filter((s) => s.floor === this.floor).sort((a, b) => Math.hypot(b.x - p.x, b.z - p.z) - Math.hypot(a.x - p.x, a.z - p.z)), s = S[Math.min(S.length - 1, g.people().indexOf(this) % 3)];
+    if (!s || Math.hypot(s.x - p.x, s.z - p.z) < Math.hypot(this.x - p.x, this.z - p.z) + 1) { this.timer = 5; return; }
+    this.goto(s.floor, s.x, s.z, () => { this.state = 'panic'; this.timer = 1e9; this.faceTo(p.x, p.z); }, this.speed * 1.9);
   }
 
   // 近くの隠れ場所を開けに行く
@@ -367,32 +387,33 @@ export class Resident {
   }
 
   look(dt) {
-    const g = this.game, p = g.player;
-    if (this.state === 'sleep' || this.gone || !this.person || this.doze > 0) return;
+    const g = this.game, p = g.player, E = g.ease;
+    if (this.state === 'sleep' || this.gone || !this.person || this.doze > 0 || g.busted) return;
     let d = 0;
     const still = p.box && !p.moving;
     if (!p.hidden && p.z < 9.2) { // 道路にいる分にはただの通行人
       const lit = g.isLit(p.x, p.z, p.y) || p.torch;
-      d = this.canSee(p, lit ? 7.5 : 3.6, 0.96);
+      d = this.canSee(p, (lit ? E.lit : E.dark * (g.kit.has('tenugui') ? 0.8 : 1)) * (p.crouch ? E.low : 1), 0.96);
       if (d && still && d > 1.1) { if (!this.boxed) { this.boxed = true; this.say('こんな所に段ボール、置いたっけ……'); } d = 0; }
       if (d) {
-        let k = clamp(2.0 - d * 0.25, 0.38, 1.8) * (lit ? 1 : 0.65) * (p.crouch ? 0.72 : 1) * (p.moving ? 1 : 0.8) * (g.wary ? 1.25 : 1);
+        let k = clamp(2.0 - d * 0.25, 0.38, 1.8) * E.see * (lit ? 1 : 0.65) * (p.crouch ? 0.6 : 1) * (p.moving ? 1 : 0.7) * (g.wary ? 1.25 : 1) * (g.slips ? 1 : E.first);
         if (!g.wasInside && !g.bag.length && !g.inside(p)) k *= 0.4; // まだ何もしていない来客に見える
         this.seen += dt * k; this.lastSeen = { x: p.x, z: p.z, floor: floorOf(p.y) };
-        if (this.seen > 0.2) { this.faceTo(p.x, p.z); if (this.state !== 'notice') { this.stand(); this.state = 'notice'; this.path = []; this.errandOn = false; this.say(p.box ? '箱が……動いた！？' : g.wasInside || g.bag.length ? '……え？' : 'どちらさま……？'); } this.timer = 1.2; }
+        if (this.seen > 0.2) { this.spotted = true; this.faceTo(p.x, p.z); if (this.state !== 'notice') { this.stand(); this.state = 'notice'; this.path = []; this.errandOn = false; this.say(p.box ? '箱が……動いた！？' : g.wasInside || g.bag.length ? '……え？' : 'どちらさま……？'); } this.timer = 1.2; }
         if (this.seen >= 1) g.caught('seen', this);
       }
     }
     if (!d && this.seen > 0) {
-      this.seen = Math.max(0, this.seen - dt * 0.35);
-      if (this.state === 'notice' && this.timer <= 0) { this.say('今、誰かいた……？'); const l = this.lastSeen; this.investigate(l.x, l.floor, l.z); }
+      this.seen = Math.max(0, this.seen - dt * 0.5); if (!this.seen && this.spotted) { this.spotted = false; g.slips++; }
     }
+    // 見失ったら見に行く。seen が先に0へ戻ることもあるので、上の if の中には入れない(入れると固まったままになる)
+    if (!d && this.state === 'notice' && this.timer <= 0) { const l = this.lastSeen; if (l) { this.say('今、誰かいた……？'); this.investigate(l.x, l.floor, l.z); } else this.state = 'idle'; }
   }
 
   // 開けっぱなしの戸や引き出し、足跡、知らない靴に気づく
   notice() {
     const g = this.game, p = g.player;
-    if (!this.awake || !this.person || this.doze > 0 || this.state === 'notice' || this.state === 'check') return;
+    if (!this.awake || !this.person || this.doze > 0 || g.busted || this.state === 'notice' || this.state === 'check') return;
     const test = (pos, floor, far = 4.2) => {
       if (floor !== this.floor) return false;
       const dx = pos.x - this.x, dz = pos.z - this.z;
@@ -426,7 +447,7 @@ export class Resident {
     const g = this.game, rng = g.rng;
     if (this.hmm > 0) this.hmm -= dt;
     if (this.doze > 0) { this.doze -= dt; if (this.doze <= 0) this.say('……おっと、寝てた'); }
-    this.alert = Math.max(0, this.alert - dt * 0.055);
+    this.alert = Math.max(0, this.alert - dt * 0.075);
     this.look(dt);
     if (g.over) return;
     if (this.stun > 0) { this.stun -= dt; this.pose(false); return; }
@@ -455,8 +476,8 @@ export class Resident {
     } else if (this.state === 'investigate') {
       this.timer -= dt; this.targetH = this.scanH + Math.sin((3.6 - this.timer) * 1.9) * 1.5;
       if (this.timer <= 0) {
-        const p = g.player, near = g.world.hides.filter((q) => q.floor === this.floor && q !== this.lastHide && Math.hypot(q.stand.x - this.x, q.stand.z - this.z) < 3.0), chance = clamp(0.18 + 0.22 * ((this.invests || 1) - 1), 0, 0.7);
-        if (near.length && this.checks < 2 && rng.chance(chance)) { this.checks++; const h = p.hidden && near.includes(p.hidden) && rng.chance(0.45) ? p.hidden : rng.pick(near); this.lastHide = h; this.checkHide(h, false); } else { this.checks = 0; this.say(rng.pick(['……気のせいか', g.hasCat ? 'ねこかな……' : '家鳴りかな……', '気にしすぎか', 'なんだ、なにもないか'])); this.backHome(); }
+        const p = g.player, near = g.world.hides.filter((q) => q.floor === this.floor && q !== this.lastHide && Math.hypot(q.stand.x - this.x, q.stand.z - this.z) < 3.0), chance = clamp(0.12 + 0.15 * ((this.invests || 1) - 1), 0, 0.5);
+        if (near.length && this.checks < 2 && rng.chance(chance)) { this.checks++; const h = p.hidden && near.includes(p.hidden) && rng.chance(0.35) ? p.hidden : rng.pick(near); this.lastHide = h; this.checkHide(h, false); } else { this.checks = 0; this.say(rng.pick(['……気のせいか', g.hasCat ? 'ねこかな……' : '家鳴りかな……', '気にしすぎか', 'なんだ、なにもないか'])); this.backHome(); }
       }
     } else if (this.state === 'check') {
       this.timer -= dt;
@@ -464,7 +485,7 @@ export class Resident {
         const h = this.hide; g.emit('door', h.pos, this);
         if (g.player.hidden === h) { if (h.pretend && !g.isLit(h.pos.x, h.pos.z, h.pos.y) && rng.chance(0.85)) { this.say('なんだ、もう寝てるのか……'); g.fooled = true; this.checks = 0; this.backHome(); } else g.caught('found', this); } else { this.say('……いない'); this.checks = 0; this.backHome(); }
       }
-    } else if (this.state === 'notice') this.timer -= dt;
+    } else if (this.state === 'notice') this.timer -= dt; else if (this.state === 'panic') { this.timer -= dt; if (this.timer <= 0) this.hideAway(); }
     this.openDoors();
     if (this.state === 'sleep') return;
     if (this.targetH !== undefined) this.h += clamp(angleDiff(this.targetH, this.h), -dt * 5, dt * 5);
@@ -473,10 +494,10 @@ export class Resident {
 
   pose(moving) {
     const g = this.game, r = this.rig, sit = this.sitting || 0, cat = this.type === 'cat', sw = moving ? Math.sin(g.time * (cat ? 14 : 7) * (this.walkSpeed || 1) ** 0.5) * (cat ? 0.6 : 0.48) : 0;
-    this.mesh.position.set(this.x, this.y - sit * this.s, this.z); this.mesh.rotation.set(0, this.h, 0);
+    this.mesh.position.set(this.x, this.y - sit * this.s, this.z); this.mesh.rotation.set(0, this.h, 0); if (this.scared) this.dodge();
     if (cat) { r.legs.forEach((l, i) => { l.rotation.x = sw * (i === 0 || i === 3 ? 1 : -1); }); r.tail.rotation.z = Math.sin(g.time * 1.7) * 0.4; return; }
     r.legs.forEach((l, i) => { const q = sw * (i ? -1 : 1); l.rotation.x = sit ? -1.5 : q; r.shins[i].rotation.x = sit ? (sit > 0.5 ? 0.1 : 1.45) : Math.max(0, -q) * 1.3; });
-    r.arms.forEach((a, i) => { a.rotation.x = sit ? -0.75 : this.state === 'idle' && this.station === 'kitchen' ? -0.9 + Math.sin(g.time * 5 + i) * 0.12 : -sw * (i ? -1 : 1) * 0.9; });
+    r.arms.forEach((a, i) => { a.rotation.x = this.scared ? (this.calling && i ? -2.35 : moving ? -sw * (i ? -1 : 1) * 1.2 : -1.0) : sit ? -0.75 : this.state === 'idle' && this.station === 'kitchen' ? -0.9 + Math.sin(g.time * 5 + i) * 0.12 : -sw * (i ? -1 : 1) * 0.9; });
     r.head.rotation.x = this.doze > 0 ? 0.55 : this.state === 'idle' && sit ? 0.08 : 0; r.head.rotation.y = this.state === 'investigate' ? Math.sin(g.time * 2.3) * 0.5 : 0;
   }
 }
@@ -508,11 +529,15 @@ export class Passer {
   }
   head() { return new THREE.Vector3(this.x, 1.5, this.z); }
 
+  // 通報のあと:見つけた本人は電話をかけ、ほかの人は立ち止まって見ている
+  stareAt(dt) { const p = this.game.player; this.seen = 0; if (!this.active) return; this.h += clamp(angleDiff(Math.atan2(p.x - this.x, p.z - this.z), this.h), -dt * 5, dt * 5); this.mesh.rotation.y = this.h; this.rig.legs.forEach((l, i) => { l.rotation.x = 0; this.rig.shins[i].rotation.x = 0; }); this.rig.arms.forEach((a, i) => { a.rotation.x = this.game.busted.who === this && i ? -2.35 : -0.1; }); }
+
   // 家まで来て呼び鈴を押し、帰る
   visit(done) { const f = this.game.info.front, gx = this.game.info.gate; this.active = true; this.mesh.visible = true; this.x = 14; this.z = 11; this.done = done; this.route = [[gx, 10.6], [gx, 8.6], [f.x + 0.25, f.z + 1.35, 'ring'], [gx, 8.6], [gx, 10.6], [-15, 11]]; }
 
   update(dt) {
     const g = this.game;
+    if (g.busted) { this.stareAt(dt); return; }
     if (!this.active) { if (this.type !== 'passer') return; this.wait -= dt; this.seen = Math.max(0, this.seen - dt); if (this.wait <= 0) { this.active = true; this.dir = g.rng.chance(0.5) ? 1 : -1; this.x = -15 * this.dir; this.z = 11; this.mesh.visible = true; } return; }
     let moving = true;
     if (this.route) {
@@ -528,9 +553,9 @@ export class Passer {
     const p = g.player, out = !g.inside(p) || p.climbing, odd = p.climbing || p.y > 0.9 || p.crouch || !!p.held || p.box || g.bagValue() > 0 || g.peekT > 0;
     let see = false;
     if (out && !p.hidden && p.z < 9.3 && odd && !(p.box && !p.moving)) {
-      const range = (g.tod === 'night' ? 8 : 10) + (g.sensorOn ? 3 : 0), t = { x: p.x, y: p.y + p.height - 0.15, z: p.z };
+      const range = (g.tod === 'night' ? 7 : 9) + (g.sensorOn ? 3 : 0), t = { x: p.x, y: p.y + p.height - 0.15, z: p.z };
       if (Math.hypot(p.x - this.x, p.z - this.z) < range && g.world.los(this.head(), t)) see = true;
     }
-    if (see) { this.seen += dt * (p.climbing || p.y > 0.9 ? 0.75 : 0.4) * (g.tod === 'night' ? 0.8 : 1) * (g.peekT > 0 ? 1.5 : 1); if (this.seen >= 1) g.caught('passer', this); } else this.seen = Math.max(0, this.seen - dt * 0.4);
+    if (see) { this.seen += dt * (p.climbing || p.y > 0.9 ? 0.5 : 0.28) * (g.tod === 'night' ? 0.8 : 1) * (g.peekT > 0 ? 1.5 : 1); if (this.seen >= 1) g.caught('passer', this); } else this.seen = Math.max(0, this.seen - dt * 0.4);
   }
 }

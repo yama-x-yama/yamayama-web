@@ -6,6 +6,7 @@ import { segBox, makeRng, clamp } from './util.js';
 import { foliage, plantMats } from './nature.js';
 import { labelRect } from './labels.js';
 import { KIND, fuse, bakeKind, paint, paintMat } from './finish.js';
+import { settle } from './settle.js';
 
 // ---------- 照明:点光源ごとに「照らしてよい部屋」の箱を持たせ、壁の向こうへ漏らさない ----------
 export const LIGHTS = 9; // 室内6 + 目の慣れ + 街灯 + センサーライト
@@ -43,7 +44,7 @@ export function lit(m) { m.onBeforeCompile = patch; return m; }
 export const lambert = (o) => lit(new THREE.MeshLambertMaterial(o));
 
 const tones = new Map(), tone = (c) => { if (!tones.has(c)) tones.set(c, new THREE.Color(c)); return tones.get(c); };
-export const mergeBy = (list) => fuse(list, patch); // [[geometry, material], ...] → できるだけ少ないメッシュ
+export const mergeBy = (list) => { settle(list); return fuse(list, patch); }; // [[geometry, material], ...] → できるだけ少ないメッシュ
 
 const RELIEF = { floor: 1.2, floorLight: 1.2, floorDark: 1.2, engawa: 1.4, siding: 1.5, sidingBrick: 3, itakabe: 3, block: 2, roof: 5, roofBrown: 5, tatami: 1.6, gravel: 2.4, grass: 5, asphalt: 2, concrete: 1, plaster: 0.6, plasterGray: 0.6, juraku: 1.8, jurakuGreen: 1.8, shikkui: 1, wall: 0.5, wallWarm: 0.5, wallGreen: 0.5, wallBlue: 0.5, wallGray: 0.5, carpet: 2.6, rug: 2.2, tile: 1.4, walltile: 1.2, oldtile: 2, genkan: 2, cushion: 1.2 };
 const GLOSS = { floor: [38, 0x33302a], floorLight: [38, 0x33302a], floorDark: [46, 0x3c362e], engawa: [52, 0x40382e], tile: [60, 0x3a3e40], walltile: [80, 0x44484a], bathwall: [80, 0x44484a], oldtile: [70, 0x40484a], genkan: [26, 0x26241f], walnut: [34, 0x2a241e], oak: [30, 0x26221c], cherry: [48, 0x382a22], darkwood: [36, 0x2a2620], frontdoor: [40, 0x302a26] };
@@ -383,7 +384,7 @@ export class World {
       }
     }
     for (const m of mergeBy(parts)) { m.receiveShadow = true; m.castShadow = exterior && !glass; panel.add(m); }
-    root.add(panel);
+    root.add(panel); panel.position.y = 0.003; // 床とぴったり同じ高さにすると、透ける戸の底と床がちらつく
     const px = axis === 'x' ? c : fixed + offset, pz = axis === 'x' ? fixed + offset : c;
     root.position.set(px, y0, pz);
     if (axis === 'z') root.rotation.y = -Math.PI / 2;
@@ -410,6 +411,7 @@ export class World {
     const by = new Map(), flat = (g) => (g.index ? g.toNonIndexed() : g), n = this.movers.length;
     if (!n) return;
     for (const r of this.movers) {
+      settle(r.parts);
       for (const [g0, m] of r.parts) {
         const p = bakeKind(m), g = p ? paint(g0, m) : flat(g0), key = p ? paintMat(p, patch, '-骨') : m;
         const c = g.attributes.position.count, idx = new Uint16Array(c * 4), w = new Float32Array(c * 4); for (let i = 0; i < c; i++) { idx[i * 4] = r.id; w[i * 4] = 1; }
@@ -435,10 +437,12 @@ export class World {
   // zoneOf: 形の中心から、部屋の番号を返す。色だけの物は部屋ごとに分けて、見えない部屋を描かない
   finalize(zoneOf = () => 0) {
     this.buildMovers();
-    const groups = new Map(), c = new THREE.Vector3();
+    const groups = new Map(), c = new THREE.Vector3(), all = [];
+    for (const [mat, geos] of this.buckets) for (const g of geos) { g.computeBoundingBox(); all.push([g, mat, typeof (g.userData.zone = zoneOf(g.boundingBox.getCenter(c))) !== 'number']); }
+    settle(all);
     for (const [mat, geos] of this.buckets) for (const g of geos) {
       const p = bakeKind(mat); let key = mat;
-      let zone = null, small = false; if (p) { const b = (g.computeBoundingBox(), g.boundingBox); b.getCenter(c); zone = zoneOf(c); small = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) < 0.26; key = `${p}|${zone}|${small}`; }
+      let zone = null, small = false; if (p) { const b = g.boundingBox; zone = g.userData.zone; small = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) < 0.26; key = `${p}|${zone}|${small}`; }
       if (!groups.has(key)) groups.set(key, { mat: p ? paintMat(p, patch) : mat, geos: [], tags: [], n: 0, zone, small });
       const e = groups.get(key), q = p ? paint(g, mat) : g.index ? g.toNonIndexed() : g, k = q.attributes.position.count; if (g.userData.tag) e.tags.push([g.userData.tag, e.n, k]); e.n += k; e.geos.push(q);
     }

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { clamp, makeRng } from './util.js';
 
 const HARD = { pebble: 1, stone: 1, metal: 0.8, bike: 0.7, pot: 0.8, glass: 0.6, wood: 0.5, can: 0.3, toy: 0.25, plastic: 0.22 };
-const BREAK = 12, CRACK = 13, GIVE = 30, POCKET = 5;
+const BREAK = 12, CRACK = 13, GIVE = 30, POCKET = 5, POUCH = '巾着の小石';
 
 // 石の形:丸い塊を、でこぼこに削る
 function rock(r, detail, rng, flat = 0.72) {
@@ -18,7 +18,7 @@ function rock(r, detail, rng, flat = 0.72) {
 }
 
 // 庭の石:ポケットに入る小石5つ、こぶし大の石2つ、両手で持つ大きな石1つ
-export function placeStones(W, M, info, seed) {
+export function placeStones(W, M, info, seed, pouch) {
   const rng = makeRng((seed || 1) ^ 0x2f5a17), at = info.stone, tone = [0x8d8a82, 0x7c7a75, 0x9a948a, 0x6f706e, 0xa09a8c];
   const speck = (x, y, z) => { const n = Math.sin(x * 311 + z * 173) * Math.sin(y * 271 + x * 97); return n > 0.55 ? [0xc9c5ba, 0.5] : n < -0.6 ? [0x4c4b49, 0.45] : null; };
   const put = (name, kind, r, mass, x, z, o = {}) => W.movable({ name, kind, mass, hold: true, ...o }, () => { const flat = rng.range(0.62, 0.8), g = rock(r, r > 0.08 ? 2 : 1, rng, flat); g.computeBoundingBox(); W.geo(g, x, -g.boundingBox.min.y, z, M(rng.pick(tone), { kind: 'rough', shine: 12 }), { ry: rng.range(0, 6.28), tint: speck }); W.contact(x, 0, z, r * 2.6, r * 2.6, 0.03); });
@@ -27,6 +27,7 @@ export function placeStones(W, M, info, seed) {
   for (let i = 0; i < 5; i++) { const r = rng.range(0.024, 0.034), q = near(r, 0.17, 0.42); if (q) put('小石', 'pebble', r, 0.09, ...q); }
   for (let i = 0; i < 2; i++) { const r = rng.range(0.058, 0.07), q = near(r, 0.35, 0.85); if (q) put('こぶし大の石', 'stone', r, 1.2, ...q); }
   { const q = near(0.13, 0.5, 1.3); if (q) put('大きな石', 'stone', 0.125, 4.6, ...q); }
+  if (pouch) for (let i = 0; i < 3; i++) put(POUCH, 'pebble', rng.range(0.024, 0.034), 0.09, info.gate + 1.6 + i * 0.12, 10.9);
 }
 
 // 窓ガラスの一覧(はめ殺しの窓と、ガラス戸)
@@ -37,14 +38,16 @@ export function collectPanes(W, info) {
 
 export const stones = {
   pocketed() { return this.pocket?.length || 0; },
+  // 巾着の小石は、道ばたに作っておいた分を、はじめからポケットに入れる
+  fillPocket() { for (const b of this.phys?.bodies || []) if (b.name === POUCH) { (this.pocket ||= []).push(b); this.phys.remove(b); } if (this.phys) this.player.stones = this.pocketed(); },
   // 足元の小石をポケットへ
   pickPebble(b) {
     const p = this.player; if (this.pocketed() >= POCKET) { this.ui.toast('ポケットがいっぱいだ'); return false; }
-    (this.pocket ||= []).push(b); this.phys.remove(b); p.stones = this.pocket.length; this.sound.play('take'); return true;
+    (this.pocket ||= []).push(b); this.phys.remove(b); p.stones = this.pocketed(); this.sound.play('take'); return true;
   },
   // 庭の石の下を調べる:近くの小石もまとめて拾う
   gather(pos) {
-    const p = this.player; if (!this.phys) { p.stones = 3; return 3; }
+    const p = this.player; if (!this.phys) { p.stones = Math.max(3, p.stones); return 3; }
     let n = 0; for (const b of this.phys.bodies) if (b.kind === 'pebble' && !b.gone && !b.stuck && this.pocketed() < POCKET) { const t = b.body.translation(); if (Math.hypot(t.x - pos.x, t.z - pos.z) < 1.3 && t.y < pos.y + 0.8 && this.pickPebble(b)) n++; }
     p.stones = this.pocketed(); return n;
   },
@@ -102,13 +105,7 @@ export const stones = {
   // 近所の人が通報する。警察が来るまでに道路へ出て帰る
   neighbors() {
     if (this.alarm > 0) { this.alarm = Math.max(12, this.alarm - 20); this.ui.toast('また割れた。警察が急いでいる！', 'warn'); return; }
-    this.alarm = 75; this.later(3, () => { if (this.over) return; this.ui.toast('となりの家の電気がついた。通報されたようだ', 'warn'); this.ui.subtitle('となりの人「もしもし、ガラスの割れる音が……」', 3.5); });
-  },
-  updateAlarm(dt) {
-    if (!(this.alarm > 0)) return; const was = this.alarm; this.alarm -= dt;
-    if (this.alarm < 28 && Math.floor(this.alarm / 4.6) !== Math.floor(was / 4.6)) this.sound.play('siren', { gain: clamp(1 - this.alarm / 32, 0.08, 0.9), pan: Math.sin(this.alarm) * 0.6, muffle: this.inside(this.player) });
-    if (was > 28 && this.alarm <= 28) this.ui.toast('サイレンが近づいてくる。急げ！', 'warn');
-    if (this.alarm <= 0) { this.alarm = 0; this.caught('police', { name: '警察官', type: 'father', x: this.info.gate, y: 0, z: 10.4 }); }
+    this.alarm = Math.round(75 * this.ease.police / 60); this.later(3, () => { if (this.over || this.busted) return; this.ui.toast('となりの家の電気がついた。通報されたようだ', 'warn'); this.ui.subtitle('となりの人「もしもし、ガラスの割れる音が……」', 3.5); });
   },
 };
 const P = new THREE.Vector3();

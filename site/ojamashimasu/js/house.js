@@ -116,7 +116,7 @@ export function buildHouse(W, rng, force = {}) {
     for (const [, p] of free.slice(0, r3.int(3, 5))) { const q = pool.pop(); if (!q) break; used.add(p); const g = make(shapes[q[3]]); g.position.set(...p); g.rotation.y = r3.range(-0.4, 0.4) + (p[3] || 0); W.scene.add(g); info.items.push({ name: q[0], value: Math.round(r3.range(...q[1]) / 100) * 100, weight: q[2], shape: q[3], pos: V(p[0], p[1] + g.userData.h / 2, p[2]), floor: p[1] > 2.8 ? 1 : 0, mesh: g, taken: false }); }
     const roofs = W.surfaces.filter((s) => s.kind === 'roof' && s.x1 - s.x0 > 3 && s.z1 - s.z0 > 1.5), up = (id, o) => { const s = r3.pick(roofs), x = r3.range(s.x0 + 0.9, s.x1 - 0.9), z = r3.range(s.z0 + 0.6, s.z1 - 0.6), h = (a, b) => (typeof s.h === 'function' ? s.h(a, b) : s.h); if (roofs.some((q) => q !== s && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && (typeof q.h === 'function' ? q.h(x, z) : q.h) > h(x, z))) return; K.good(id, x, h(x, z) - 0.012, z, r3.range(0, 6), o); };
     if (roofs.length) { up('nest', { value: Math.round(r3.range(9000, 90000) / 100) * 100 }); if (r3.chance(0.6)) up('ball', {}); } }
-  placeStones(W, M, info, force.seed); placeLife(K, force.seed, used); collectPanes(W, info);
+  placeStones(W, M, info, force.seed, force.pouch); placeLife(K, force.seed, used); collectPanes(W, info);
   info.usable = usable;
   return info;
 }

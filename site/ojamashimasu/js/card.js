@@ -33,7 +33,7 @@ export function drawCard(r, photo, thumb) {
 
 function success(g, r, thumb) {
   karakusa(g, 0, 0, W, H, 0.95);
-  g.textAlign = 'center'; sign(g, 'おじゃましました', W / 2, 150, 118, '#fff');
+  g.textAlign = 'center'; sign(g, r.fled ? '逃げ切った！' : 'おじゃましました', W / 2, 150, 118, '#fff');
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(56, 214, W - 104, 664); g.fillStyle = KAMI; g.fillRect(50, 204, W - 100, 664);
   const items = r.items.slice().sort((a, b) => b.value - a.value), n = items.length, cols = n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.min(3, Math.ceil(n / cols)), cw = 940 / cols, ch = Math.min(rows === 1 ? 400 : rows === 2 ? 312 : 214, 644 / Math.max(1, rows)), show = items.slice(0, cols * 3), y0 = 204 + (664 - rows * ch) / 2;
   show.forEach((it, i) => {
