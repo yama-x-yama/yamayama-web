@@ -1,4 +1,4 @@
-/* 「配信開始のお知らせを受け取る」を押すと開く画面。トップページと、9競技の日本語・英語のページで使う。 */
+/* 「配信開始のお知らせを受け取る」を押すと開く画面。トップページと、作戦ボードの日本語・英語のページで使う。 */
 .notify{box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:clamp(26px,4vw,44px);border:0;border-radius:32px;background:#fff;color:#0a0a0a;font-family:inherit;text-align:left;overflow-y:auto;overscroll-behavior:contain}
 .notify::backdrop{background:rgba(10,10,10,.72)}
 .notify:lang(ja){word-break:auto-phrase;line-break:strict}
@@ -8,6 +8,9 @@
 .notify h2 span{white-space:nowrap}
 .notify p{margin:12px 0 0;font-size:15px;line-height:1.85;color:#3a3a3a}
 .notify p:lang(en){line-height:1.65}
+.notify .notify-from{color:#0a0a0a;font-weight:500}
+.notify-from span{white-space:nowrap}
+.notify-from a{color:inherit;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 .notify-mail{margin:22px 0 24px;padding:4px 20px;border-radius:20px;background:#ececec;font-size:14px;line-height:1.7}
 .notify-mail div{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:baseline;padding:11px 0}
 .notify-mail:lang(en) div{grid-template-columns:5em minmax(0,1fr)}
