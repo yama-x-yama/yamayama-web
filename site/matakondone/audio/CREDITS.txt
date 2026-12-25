@@ -1,12 +1,13 @@
 「また今度ね」の音
 
-録音素材（すべて CC0 1.0。OpenGameArt.org から取得し、音量、音域、響きを調整）
+録音素材（すべて CC0 1.0。OpenGameArt.org と Freesound から取得し、音量、音域、響きを調整）
   step1〜6      Footsteps（夜の地下道での足音）  https://opengameart.org/content/footsteps-0
   handle        Door Lock Sounds                https://opengameart.org/content/door-lock-sounds
   door-open/close  Door Open, Door Close Set（qubodup）  https://opengameart.org/content/door-open-door-close-set
   cloth         202 More Sound Effects          https://opengameart.org/content/202-more-sound-effects
+  crossing, crossing-far  Japanese Railroad Crossing - Gate Closing, Train Passing and Opening（KoimeMatsuchiya、Freesound）
+                https://freesound.org/people/KoimeMatsuchiya/sounds/872621/
   night         Crickets Ambient Noise          https://opengameart.org/content/crickets-ambient-noise-loopable
 
 このゲームのために合成した音
-  fumikiri      踏切の警報音と、電車の通過
   通知、送信、着信、チャイムは game.js の中で鳴らしています

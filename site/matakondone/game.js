@@ -23,7 +23,7 @@ const unr=k=>k.reduce((a,p)=>a+(S.gone.includes(p)?0:S.un[p]||0),0);
 const CHI=['ren','haruto','riku','takumi','dog','miura','misaki'];
 const KEEP=[];const pre=a=>a.forEach(k=>{const i=new Image();i.src=`img/${k}.webp`;KEEP.push(i)});
 let ac,out;const AU={
- B:{},on(){if(ac){ac.resume();return}try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=mute?0:.8;out.connect(ac.destination);for(const n of ['step1','step2','step3','step4','step5','step6','handle','door-open','door-close','cloth','night','fumikiri'])fetch(`audio/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,x)=>ac.decodeAudioData(b,y,x))).then(b=>{this.B[n]=b;if(n==='night'&&this.h&&!this.n)this.bugs()}).catch(()=>{})}catch{}},
+ B:{},on(){if(ac){ac.resume();return}try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=mute?0:.8;out.connect(ac.destination);for(const n of ['step1','step2','step3','step4','step5','step6','handle','door-open','door-close','cloth','night','crossing','crossing-far'])fetch(`audio/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,x)=>ac.decodeAudioData(b,y,x))).then(b=>{this.B[n]=b;if(n==='night'&&this.h&&!this.n)this.bugs()}).catch(()=>{})}catch{}},
  /* 録音素材を鳴らす。まだ読めていなければ false を返し、合成音で代える */
  smp(n,g,lp=9000,pan=0,at=0,rate=1){const b=this.B[n];if(!b)return false;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=b;s.playbackRate.value=rate;a.gain.value=g;s.connect(a).connect(this.ch(pan,lp));s.start(ac.currentTime+at);return s},
  bugs(){const b=this.B.night;if(!b)return;const s=ac.createBufferSource(),a=ac.createGain(),t=ac.currentTime;s.buffer=b;s.loop=true;s.loopStart=.05;s.loopEnd=b.duration-.05;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.16,t+5);s.connect(a).connect(this.ch(-.25,2600));s.start();this.n=[s,a]},
@@ -33,7 +33,7 @@ let ac,out;const AU={
  note(){const c=this.ch(0,6000),t=ac.currentTime;this.tone(880,t,.25,.16,c);this.tone(1318,t+.11,.4,.14,c)},
  send(){this.tone(620,ac.currentTime,.09,.09,this.ch(0,4000))},
  swipe(){this.noise(ac.currentTime,.18,.12,this.ch(0,1800))},
- bell(g=.12,lp=2200,n=14,pan=.5){if(this.vs)try{this.vs.stop()}catch{}if(this.vs=this.smp('fumikiri',.75,4200,pan*.5))return;const c=this.ch(pan,lp),t=ac.currentTime+.1;for(let i=0;i<n;i++){const f=i%2?660:740;this.tone(f,t+i*.42,.4,g,c,'triangle');this.tone(f*2.76,t+i*.42,.2,g*.35,c)}this.noise(t+n*.21,n*.24,g*.9,this.ch(pan,240))},
+ bell(g=.12,lp=2200,n=14,pan=.5){if(this.vs)try{this.vs.stop()}catch{}if(this.vs=this.smp('crossing',1,6000,pan*.5))return;const c=this.ch(pan,lp),t=ac.currentTime+.1;for(let i=0;i<n;i++){const f=i%2?660:740;this.tone(f,t+i*.42,.4,g,c,'triangle');this.tone(f*2.76,t+i*.42,.2,g*.35,c)}this.noise(t+n*.21,n*.24,g*.9,this.ch(pan,240))},
  steps(n,g,lp,pan){if(this.B.step6){let u=.2;for(let i=0;i<n;i++){const f=i/n;this.smp('step'+(1+(i*5+(Math.random()*2|0))%6),Math.min(1.1,(g*2.4+.09)*(1+f*.5))*(i%2?.86:1),lp*(1+f*.5),pan*(1-f*.5),u,.92+Math.random()*.1);u+=.6+Math.random()*.1}return}const t=ac.currentTime+.2;for(let i=0;i<n;i++){const c=this.ch(pan*(1-i/n*.5),lp),k=t+i*.68;this.noise(k,.1,g,c);this.tone(74,k,.12,g*.9,c)}},
  hum(){if(this.h)return;this.bugs();const c=this.ch(0,160),a=ac.createGain();a.gain.value=0;a.gain.linearRampToValueAtTime(.05,ac.currentTime+6);a.connect(c);[50,50.6,100.3].forEach(f=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(a);o.start()});this.h=a},
  quiet(){if(this.n){const[s,a]=this.n,t=ac.currentTime;this.n=0;a.gain.cancelScheduledValues(t);a.gain.setValueAtTime(a.gain.value,t);a.gain.linearRampToValueAtTime(0,t+.12);s.stop(t+.2)}if(this.h){const a=this.h;this.h=0;a.gain.cancelScheduledValues(ac.currentTime);a.gain.setValueAtTime(0,ac.currentTime);setTimeout(()=>a.disconnect(),200)}}};
@@ -42,6 +42,7 @@ Object.assign(AU,{
  win(){if(this.smp('handle',.5,1500,-.4)){this.smp('door-open',.9,1700,-.4,1.7);this.smp('door-close',.75,1400,-.35,4.1);return}const c=this.ch(-.5,900),t=ac.currentTime;this.noise(t,.12,.5,c);this.noise(t+.5,1.5,.18,this.ch(-.4,500));this.noise(t+2.1,.1,.3,c)},
  ring(){const t=ac.currentTime,c=this.ch(0,3000);for(let i=0;i<4;i++)for(let k=0;k<5;k++)this.tone(k%2?988:784,t+i*1.6+k*.11,.14,.1,c)},
  chime(){const t=ac.currentTime,c=this.ch(0,5000);this.tone(659,t,1.1,.2,c);this.tone(523,t+.55,1.4,.2,c)},
+ far(){this.smp('crossing-far',.5,1900,.25,.4)},
  open(){this.smp('door-open',1,8000,0)},
  cloth(){if(this.smp('cloth',.8,3500,0)){this.smp('cloth',.5,2600,.2,2.3,.85);return}this.noise(ac.currentTime,.7,.16,this.ch(0,1300))}});
 
@@ -124,7 +125,7 @@ function back(ms){DB.t=0;if(view!=='game'||ms<10000)return;S.aw=(S.aw||0)+1;cons
 
 /* ---------- 電話 ---------- */
 function ring(id){S.rg=id;S.scr='ring';snd('ring');navigator.vibrate?.([300,200,300]);draw();save()}
-function call(id){S.cl={id,i:0,log:[],sel:null};S.scr='call';draw();callPump()}
+function call(id){S.cl={id,i:0,log:[],sel:null};S.scr='call';if(['c4b','late','esc'].includes(id))snd('far');draw();callPump()}
 function callPump(){const c=S.cl,L=CALLS[c.id].l(),x=L[c.i];if(timers.call||!x||x.ch)return draw();
  const f=()=>{timers.call=0;if(S.scr!=='call'||S.cl!==c)return;c.log.push([0,x]);c.i++;draw();callPump()};timers.call={h:setTimeout(f,wait(c.log.length?900+x.length*55:900)),f}}
 const HANG={secret:()=>go('home'),
@@ -163,7 +164,7 @@ const dist=k=>k==='misaki'?S.d:k==='ren'?(S.ch>1?(S.show?'3.1km':'非表示'):S.
 const clock=()=>view!=='game'?'':S.ch===1?(!S.reg?'23:46':S.night>1?(S.w.fin?'0:31':'0:12'):'21:12'):S.scr==='bed'?'':{2:'19:58',3:S.show?'8:10':'18:32',4:'21:34',5:S.card==='m3'?'15:20':'12:05'}[S.ch];
 const tabs=o=>`<nav class="tab">${[['deck','さがす','<rect x="7" y="4" width="13" height="16" rx="3"/><path d="M4 7v10"/>'],['list','トーク','<path d="M4 5h16v11H10l-5 4v-4H4z"/>'],['me','マイページ','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>']].map((x,i)=>`<button data-go="${x[0]}" class="${o===i?'on':''}"><span>${svgI(x[2])}${i===1?bdg(unr(CHI)):''}</span>${x[1]}</button>`).join('')}</nav>`;
 const head=(t,b,x='')=>`<div class="hd">${b?`<button data-go="${b}">戻る</button>`:''}<div><b>${t}</b></div>${x}</div>`;
-const bub=([a,b],o={})=>a===5?`<button class="pf ${b==='beach'?'big':''}" style="align-self:flex-start" data-ph="${b}" aria-label="写真を拡大">${img(b)}</button>`:a===4?`<div class="pf">${img('misaki')}<div><b>美咲 24</b><br>最終ログイン：たった今</div></div>`:a===3?`<div class="m"><button class="vo" data-a="vo" aria-label="ボイスメッセージを再生"><i><svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="#fff"/></svg></i><span></span>0:06</button></div>`:`<p class="m ${['','me','sys'][a]} ${o.same?.has(b)&&a===0?'same':''}">${esc(b)}</p>${o.rd&&a===1?'<span class="rd">既読</span>':''}`;
+const bub=([a,b],o={})=>a===5?`<button class="pf ${b==='beach'?'big':''}" style="align-self:flex-start" data-ph="${b}" aria-label="写真を拡大">${img(b)}</button>`:a===4?`<div class="pf">${img('misaki')}<div><b>美咲 24</b><br>最終ログイン：たった今</div></div>`:a===3?`<div class="m"><button class="vo" data-a="vo" aria-label="ボイスメッセージを再生"><i><svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="#fff"/></svg></i><span></span>0:09</button></div>`:`<p class="m ${['','me','sys'][a]} ${o.same?.has(b)&&a===0?'same':''}">${esc(b)}</p>${o.rd&&a===1?'<span class="rd">既読</span>':''}`;
 const TYD='<p class="m ty" aria-label="入力中"><i></i><i></i><i></i></p>';
 const pad=(w,h)=>`<div class="pad ${w}">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-a="bs" style="font-size:16px">消す</button><button data-k="0">0</button>${h}</div>`;
 const near=(r)=>`<div class="lk" style="color:inherit"><span>${r[0]}<br><small style="font-weight:400;color:var(--sub)">${r[1]}</small></span><b style="font-size:24px;color:var(--k)">12m</b></div>`;
