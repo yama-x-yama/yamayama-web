@@ -76,7 +76,7 @@
 .g-shelf span{color:#9b9b9b;font-size:13px}
 .g-map{position:relative;grid-column:1/-1;display:block;min-height:clamp(170px,17vw,250px);border-radius:28px;overflow:hidden;color:#fff}
 .g-map:hover{color:#fff}
-.g-map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:43% 34%;transition:transform 1.2s var(--ease)}
+.g-map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:43% 16%;transition:transform 1.2s var(--ease)}
 .g-map::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#05080e 6%,rgba(5,8,14,.72) 34%,transparent 78%)}
 .g-map span{z-index:1;position:absolute;left:clamp(20px,3vw,44px);bottom:clamp(18px,2.2vw,32px);font-size:15px;line-height:1.6;word-break:keep-all}
 .g-map b{display:block;font-size:clamp(40px,5vw,78px);font-weight:600;letter-spacing:-.05em;line-height:1}
@@ -182,6 +182,11 @@
   .apps-2 .yx-phone{width:200px}
   .apps-2 .app-copy p{margin:8px 0 8px}
   .h-next span{display:block;margin-top:4px}
+  .g-map{min-height:190px}
+  .g-map img{object-position:60% 40%}
+  .shops-main{grid-template-columns:minmax(0,1fr)}
+  .shops-copy .app-links{gap:6px 20px}
+  .yx-links{gap:clamp(11px,3.6vw,22px);font-size:13.5px;letter-spacing:0}
 }
 @media (max-width:480px){
   .yx-hero .yx-link[href="#about"]{display:none}
