@@ -104,7 +104,7 @@ const FLOW={gap:()=>{S.reg=1;go('quiz')},c2:()=>{S.goal='mom';go('home');later((
  bed:()=>go('bed'),
  c5:()=>{S.goal='tk';S.nokb=1;go('home');later(()=>{start('tk5','tk',[[2,'10月28日']]);draw()},wait(1500))},
  m3:()=>{S.goal='tk';go('home');later(()=>{start('tk6','tk',[[2,'1月25日']]);draw()},wait(1500))}};
-function chapter(n){S.ch=n;S.un={};S.scr='card';S.card='c'+n;S.night=0;S.dk=n===4;
+function chapter(n){S.wt=0;S.wr=0;S.ch=n;S.un={};S.scr='card';S.card='c'+n;S.night=0;S.dk=n===4;
  if(n===2){for(const k of ['takumi'])if(S.hit.includes(k)&&!S.gone.includes(k))S.gone.push(k);S.deck=[];S.d='非表示';S.sc=0}
  if(n===3)S.mp=[];
  DB.snap[n]=copy(S);S.goal='';draw()}
@@ -114,9 +114,24 @@ function load(o){Object.values(timers).forEach(x=>x&&clearTimeout(x.h));timers={
  if(S.scr==='bed')S.scr='card',S.card='bed';if(S.scr==='walk'||S.scr==='door'){S.scr='walk';later(walk,600)};if(S.gl===1)S.gl=2;
  for(const id of Object.keys(S.w)){const t=th(id);if(t.done){finish(id)}else pump(id)}
  if(S.night===1)later(startNight,1500);
- if(S.ch===1)for(const k of S.hit)start(k,k);if(S.goal==='exp'&&!S.w.ren3)start('ren3','ren',[[2,'10月23日']]);if(S.goal==='m5'&&!S.w.m5)start('m5','m',[[2,'11月2日']]);
+ if(S.ch===1)for(const k of S.hit)start(k,k);if(S.goal==='exp'&&!S.w.ren3)start('ren3','ren',S.w.w1==='ren'?null:[[2,'10月23日']]);if(S.goal==='m5'&&!S.w.m5)start('m5','m',[[2,'11月2日']]);
  if(S.scr==='home'){const f={c2:!S.w.mom,c4:!S.did?.c4,c5:!S.w.tk5,m3:!S.w.tk6}[S.card];if(f)FLOW[S.card]()}
- if(S.scr==='call')callPump();draw()}
+ if(S.scr==='call')callPump();
+ const ol=S.th.old?.log,k=ol?.findIndex(x=>x[1]==='10月9日');if(k>0&&!ol.some(x=>x[1]==='7月19日'))S.th.old.log=[...copy(SEED),...ol.slice(k+1)]; /* 前の版の記録に、増えたトークを足す */
+ if(S.ch===3){watch();if(S.album&&!S.rd.har)arm('w2',6000);else if(S.scr==='draft')arm('w1',9000)}draw()}
+
+/* ---------- 第3章：返事をするまで、近づいてくる ---------- */
+const WT=[[24000,'2km以内'],[20000,'500m以内'],[20000,'100m以内'],[18000]];
+const armed={};
+function arm(id,ms){if(armed[id]===gen||S.w[id])return;armed[id]=gen;later(()=>{if(S.ch!==3||S.w[id]||S.w.ren3||['ring','call','card'].includes(S.scr))return;if(S.wt)drop();
+ const p=S.hit.includes('ren')?'ren':'miura';S.wt={id,p,s:0};start(id,p,S.w.w1===p?null:[[2,'10月23日']]);watch();draw()},ms)}
+function watch(){const w=S.wt;if(!w)return;later(()=>{if(S.wt!==w)return;if(document.hidden)return watch();w.s++;
+ if(w.s<4){toast('チカコイ',`距離を非表示にしている人が、${WT[w.s-1][1]}にいます`,()=>open(w.p));snd('steps',...[[3,.03,260,-.9],[5,.06,340,-.9],[8,.14,520,-.7]][w.s-1]);draw();return watch()}
+ S.wx=1;drop();const L=w.p==='ren'?['電気、ついてますね','……また連絡します']:['お返事がないため、確認を終了します','お部屋の電気は、ついているようなので'];L.forEach(x=>th(w.id).log.push([0,x]));
+ if(!viewing(w.p))S.un[w.p]=(S.un[w.p]||0)+2;toast(P[w.p].n,L[0]==='電気、ついてますね'?L[0]:L[1],()=>open(w.p));draw()},WT[w.s][0])}
+function drop(){const w=S.wt;if(!w)return;S.wt=0;alert_(1);const t=th(w.id),x=timers[w.id];if(x)clearTimeout(x.h);timers[w.id]=0;t.done=1;t.ty=0;t.dr=null}
+function calm(){const w=S.wt;if(!w)return;S.wt=0;if(w.s)later(()=>toast('チカコイ','近くにいた人が、離れていきました'),wait(4500))}
+const wbar=s=>{const w=S.wt;return w&&view==='game'&&['acc','ml','near','draft','album','list','hito','me','home','chat'].includes(s)&&!viewing(w.p)?`<button class="wbar" data-o="${w.p}"><b>${w.p==='ren'?'レン':'三浦'}が返事を待っています</b><span>${w.s?WT[w.s-1][1]:'返信する'}</span></button>`:''};
 
 /* ---------- 画面を閉じて、戻ってきたとき ---------- */
 function back(ms){DB.t=0;if(view!=='game'||ms<10000)return;S.aw=(S.aw||0)+1;const id=cur('ren'),m=Math.floor(ms/60000);
@@ -124,12 +139,12 @@ function back(ms){DB.t=0;if(view!=='game'||ms<10000)return;S.aw=(S.aw||0)+1;cons
  later(()=>{const L=th(id).log;L.push([0,'おかえりなさい']);if(m)L.push([0,m<180?`${m}分ぶりですね`:'ずいぶん、ひさしぶりですね']);if(viewing('ren'))snd('note');else{S.un.ren=(S.un.ren||0)+1;toast('レン','おかえりなさい',()=>open('ren'))}draw()},wait(2500))}
 
 /* ---------- 電話 ---------- */
-function ring(id){S.rg=id;S.scr='ring';snd('ring');navigator.vibrate?.([300,200,300]);draw();save()}
+function ring(id){drop();S.rg=id;S.scr='ring';snd('ring');navigator.vibrate?.([300,200,300]);draw();save()}
 function call(id){S.cl={id,i:0,log:[],sel:null};S.scr='call';if(['c4b','late','esc'].includes(id))snd('far');draw();callPump()}
 function callPump(){const c=S.cl,L=CALLS[c.id].l(),x=L[c.i];if(timers.call||!x||x.ch)return draw();
  const f=()=>{timers.call=0;if(S.scr!=='call'||S.cl!==c)return;c.log.push([0,x]);c.i++;draw();callPump()};timers.call={h:setTimeout(f,wait(c.log.length?900+x.length*55:900)),f}}
 const HANG={secret:()=>go('home'),
- c3b:()=>{if(S.hit.includes('ren')){S.goal='exp';S.old3=1;start('ren3','ren',[[2,'10月23日']]);go('list')}else{S.goal='like';S.deck=['ren'];go('deck')}},
+ c3b:()=>{if(S.hit.includes('ren')){S.goal='exp';S.old3=1;start('ren3','ren',S.w.w1==='ren'||S.w.w2==='ren'?null:[[2,'10月23日']]);go('list')}else{S.goal='like';S.deck=['ren'];go('deck')}},
  c3c:()=>chapter(4),c4:()=>{S.goal='out';if(!S.w.ren4)start('ren4','ren',[[2,'10月25日']]);go('list')},c4b:()=>chapter(5),late:()=>ending('late'),esc:()=>ending('esc')};
 
 /* ---------- ベッドの上のスマホ ---------- */
@@ -155,8 +170,8 @@ function walk(){const b=$('.walk b');if(!b)return;['3.1km','800m','90m','12m'].f
 let tt;function toast(a,b,f){snd('note');navigator.vibrate?.(60);const e=$('#toast');e.innerHTML=`<b>${esc(a)}</b><span>${esc(b)}</span>`;e.onclick=()=>{e.classList.remove('on');f?.()};e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3800)}
 const first=x=>{if(S.sc===1){S.sc=2;S.f1=x}};
 const canLeave=()=>S.reg&&!['bed','ring','call','card','rep','end','walk','door','file','quiz'].includes(S.scr);
-function open(p){if(!canLeave()&&S.scr!=='chat')return;dwell();first(P[p].n+(['ren','miura'].includes(p)?'　※順調':'　※要対応'));S.p=p;S.scr='chat';S.un[p]=0;$('#toast').classList.remove('on');if(cur(p))pump(cur(p));draw()}
-function go(s){if(s==='deck'&&S.q<Q.length+1)s='quiz';if(s==='home'&&S.reg)first('アプリの外　※行き先不明');dwell();S.scr=s;hintN=s==='home'?hintN:0;draw();if(s==='bed')bed();if(s==='walk')walk();if(s==='door')snd('open');if(s==='door')later(()=>ending('go'),10000)}
+function open(p){if(!canLeave()&&S.scr!=='chat')return;dwell();first(P[p].n+(['ren','miura'].includes(p)?'　※順調':'　※要対応'));if(S.wt?.p===p&&['acc','ml','near','draft','album'].includes(S.scr))S.wr=S.scr;S.p=p;S.scr='chat';S.un[p]=0;$('#toast').classList.remove('on');if(cur(p))pump(cur(p));draw()}
+function go(s){if(s==='deck'&&S.q<Q.length+1)s='quiz';if(s==='home'&&S.reg)first('アプリの外　※行き先不明');dwell();if(s===S.wr)S.wr=0;if(s==='draft'&&S.ch===3&&!S.album)arm('w1',9000);S.scr=s;hintN=s==='home'?hintN:0;draw();if(s==='bed')bed();if(s==='walk')walk();if(s==='door')snd('open');if(s==='door')later(()=>ending('go'),10000)}
 function dwell(){if(S.mt)return;if(t0&&S.scr==='deck'&&S.deck[0]&&S.ch===1){const k=S.deck[0];S.dw[k]=(S.dw[k]||0)+Math.min(Date.now()-t0,60000)}t0=Date.now()}
 const topLike=()=>{const e=Object.entries(S.dw).filter(([k])=>P[k].like).sort((a,b)=>b[1]-a[1])[0];return e?P[e[0]].like:'犬'};
 const bio=id=>id!=='ren'?P[id].bio:`線路沿いのアパート暮らし。電車の音にも慣れました。休みの日は、${HOB[topLike()]}終わります。`;
@@ -187,15 +202,16 @@ const V={
    if(N.free)c=`<form class="cmp" data-f="1"><div class="free"><input id="fr" autocomplete="off" maxlength="60" aria-label="返信を入力" value="${esc(freeVal)}"><button class="btn">送信</button></div></form>`;
    else if(L){if(!S.gl&&KEY.includes(id)&&t.n===1&&t.dr==null){S.gl=1;later(()=>{S.gl=2;draw()},750)}const gx=S.gl===1&&(S.qa[0]?'今日は家に誰もいません':'今日は一人です');
     c=t.dr!=null?`<div class="cmp"><div class="dr">${L[t.dr][0]}</div><div class="two"><button class="btn g" data-a="erase">消す</button><button class="btn" data-a="send">送信</button></div></div>`:`<div class="cmp">${hint?`<p style="font-size:15px;font-weight:700">${hint}</p>`:''}<small>${lab}</small>${L.map((x,i)=>`<button class="o" data-d="${i}">${gx&&i===L.length-1?gx:x[0]}</button>`).join('')}</div>`}}
+  else if(S.wr&&!S.wt&&['ren','miura'].includes(p)&&t?.done)c=`<div class="cmp"><button class="btn g" data-go="${S.wr}">さっきの画面に戻る</button></div>`;
   else if(p==='tk'&&S.file)c=`<div class="cmp"><button class="btn" data-go="file">記録を確認する</button></div>`;
   const rep=S.ch===1&&ALL.includes(p)&&!g&&id!=='fin',ds=dist(p);
   return `<div class="hd">${!S.reg?'':`<button data-go="${h?'hito':'list'}">戻る</button>`}<span class="av">${g?'':img(p,1)}</span><div><b>${g?'退会したユーザー':P[p].n}</b><small>${h?'ひとこと':g?'':ds==='非表示'?'距離は非表示です':ds?'現在地から '+ds:'運営スタッフ'}</small></div>${rep?'<button data-a="ask">通報</button>':''}${p==='m'&&S.ch===3?'<button data-go="album">アルバム</button>':''}</div>
-  <div class="log" aria-live="polite">${g?'<p class="m sys">退会処理が行われました。過去のメッセージは表示できません。</p>':logOf(p).map(x=>bub(x,{rd:h})).join('')}${t?.ty&&!g?TYD:''}</div>${g?'':c}
+  <div class="log" aria-live="polite">${g?'<p class="m sys">退会処理が行われました。過去のメッセージは表示できません。</p>':(p==='m'?`${(S.pg||0)<PAST.length?'<button class="more" data-a="more">もっと前のトークを見る</button>':''}${PAST.slice(0,S.pg||0).reverse().flat().map(x=>bub(x,{rd:h})).join('')}`:'')+logOf(p).map(x=>bub(x,{rd:h})).join('')}${t?.ty&&!g?TYD:''}</div>${g?'':c}
   ${S.ask?`<div class="sheet"><div><b>${P[p].n}さんを通報しますか？</b><p>担当の三浦が確認します。取り消せません。</p><button class="btn" data-a="report">通報する</button><button class="btn g" data-a="noask">やめる</button></div></div>`:''}`},
  acc(){if(!S.acc)return head('アカウントを切り替える','list')+`<p style="text-align:center;margin-top:24px">misaki_24</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<S.num.length?'on':''}"></i>`).join('')}</div><p style="text-align:center;font-size:14px;color:var(--sub)">${S.miss?'暗証番号がちがいます':'4けたの暗証番号'}</p>${pad('w','<span></span>')}`;
   const dr=S.ch>2||(S.rd.ren&&S.rd.near);return head('美咲のアカウント','list')+`<div class="list">${['ren','haruto'].map(k=>`<button class="row" data-ml="${k}"><span class="av">${img(k,1)}</span><span><b>${P[k].n}</b><em>${esc(ML[k]().at(-1)[1])}</em></span>${(k==='haruto'&&S.album&&!S.rd.har)||(S.ch===2&&k==='ren'&&!S.rd.ren)?'<span class="d"><u></u></span>':''}</button>`).join('')}<div class="row"><span class="av"></span><span><b>退会したユーザー</b><em>メッセージは表示できません</em></span></div><button class="lk" data-go="near"><span>すれちがい記録</span></button>${dr?`<button class="lk" data-go="draft"><span>下書き　${DR.length}件${S.ch===2?'<br><small style="font-weight:400">たった今、保存されました</small>':''}</span></button>`:''}</div>`},
  ml(){const k=S.mk,same=new Set(k==='ren'?[...logOf('ren'),...logOf('miura')].filter(x=>x[0]===0).map(x=>x[1]):[]);return head(P[k].n,'acc')+`<div class="log top">${ML[k]().map(x=>bub(x,{same})).join('')}<div class="note"><button class="btn g" data-a="mlnote">${MLNOTE[k]()}</button></div></div>`},
- near:()=>head('すれちがい記録','acc')+`<div class="list"><p style="padding:12px 18px;font-size:14px;color:var(--sub)">100m以内に近づいた相手を、端末が自動で記録します。運営でも変更できません。</p><h3 style="margin:8px 18px 0;font-size:16px">美咲</h3>${near(['レン','10月8日 0:14　自宅付近'])}<h3 style="margin:22px 18px 0;font-size:16px">あなた</h3>${near(['美咲の端末','10月22日 0:14　自宅付近'])}${near(['レン','10月22日 0:14　自宅付近'])}<div style="padding:18px"><button class="btn g" style="line-height:1.5" data-a="nearok">あの夜、窓の外にいたのは、レンだ。</button></div></div>`,
+ near:()=>head('すれちがい記録','acc')+`<div class="list"><p style="padding:12px 18px;font-size:14px;color:var(--sub)">100m以内に近づいた相手を、端末が自動で記録します。運営でも変更できません。</p><h3 style="margin:8px 18px 0;font-size:16px">美咲</h3>${near(['レン','10月8日 0:14　自宅付近'])}<h3 style="margin:22px 18px 0;font-size:16px">あなた</h3>${near(['美咲の端末','10月22日 0:14　自宅付近'])}${near(['レン','10月22日 0:14　自宅付近'])}${S.wx?near(['レン','10月23日 18:36　自宅付近']):''}<div style="padding:18px"><button class="btn g" style="line-height:1.5" data-a="nearok">あの夜、窓の外にいたのは、レンだ。</button></div></div>`,
  draft:()=>head('下書き','acc')+`<div class="list" style="padding:14px 16px"><p style="font-size:14px;color:var(--sub);margin-bottom:12px">送信されていない文章です。自動で保存されます。${S.ch===3?'文を押すと、印を付けられます。':''}</p>${S.ch===3?'<p style="margin-bottom:12px;font-weight:700">弟？　美咲は、一人っ子だ。</p>':''}${DR.map((x,i)=>`<button class="dr1 ${S.lie.includes(i)?'on':''}" data-l="${i}" aria-pressed="${S.lie.includes(i)}"><small>${x[0]}${S.lie.includes(i)?'　うそ':''}</small>${x[1]}</button>`).join('')}${S.ch===2?'<button class="btn" data-a="ch3" style="line-height:1.5">今日の日付だ。美咲は、生きている。</button>':'<button class="btn g" data-a="toalb">緑のアプリのアルバムを開く</button>'}</div>`,
  album:()=>S.album?`${head('アルバム','hito')}<div class="alb">${ALB.map(x=>x[0]==='h'?`<h2>${x[1]}</h2>`:x[0]==='s'?`<small>${x[1]}</small>`:x[0]==='p'?`<p>${x[1]}</p>`:x[0]==='e'?`<div class="e"><small>${x[1]}</small>${x[2]}</div>`:`<figure>${img(x[1])}<figcaption>${x[2]}</figcaption></figure>`).join('')}<button class="btn" data-a="albok">${S.rd.har?'閉じる':'レンは、三浦だった。'}</button></div>`:head('アルバム「ないしょ」','hito')+`<div class="dots ${S.miss?'bad':''}">${[0,1,2,3].map(i=>`<i class="${i<S.num.length?'on':''}"></i>`).join('')}</div><p style="text-align:center;font-size:14px;color:var(--sub)">${S.miss?'暗証番号がちがいます':'10月9日 23:52 作成　4けたの暗証番号'}</p>${pad('w','<span></span>')}`,
  map(){const D=HOUSE[0],r=o=>Math.hypot(o.x-D.x,o.y-D.y),km=o=>(r(o)/60).toFixed(1)+'km',pts=[HOME,...S.mp.map(i=>SPOT[i])],last=S.mp.at(-1),all=S.mp.length===3;
@@ -228,7 +244,7 @@ function draw(){const s=view==='game'?S.scr:view;if(s==='deck'&&drag)return;if(s
  const mir=s==='end'&&S.end==='next'&&!S.mir,dk=view!=='game'||(DARK.includes(s)&&!mir),gr=view==='game'&&(s==='hito'||s==='album'||s==='file'||(s==='chat'&&HITO.includes(S.p)));
  app.className=(dk?'dark ':'')+(gr?'msg ':'')+(view==='game'&&(S.night>1||S.dk||mir)?'night':'');$('#bar').className=dk?'lt':'';$('#clk').textContent=clock();
  $('#home').style.visibility=view==='game'&&canLeave()?'visible':'hidden';
- v.innerHTML=V[s]();const l=v.querySelector('.log,.list,.alb,.mapv,.scrl');
+ v.innerHTML=wbar(s)+V[s]();const l=v.querySelector('.log,.list,.alb,.mapv,.scrl');
  if(l){const isLog=l.classList.contains('log')&&!l.classList.contains('top');l.scrollTop=key===lastKey&&(up||!isLog)?top:isLog?l.scrollHeight:0}
  if(fk&&key===lastKey)for(const b of v.querySelectorAll('button,input'))if(JSON.stringify(b.dataset)===fk){b.focus({preventScroll:true});break}
  lastKey=key;if(s==='deck'&&S.deck.length)bind();save()}
@@ -248,7 +264,7 @@ function swipe(yes){const c=$('#top');if(!c||fly||S.mt)return;fly=1;dwell();cons
   t0=Date.now();checkNight();draw()},280)}
 
 /* ---------- 操作 ---------- */
-function pin(){if(S.num.length<4)return;const w=S.scr==='acc'?'acc':'album';if(S.num===PIN[w]){S.miss=0;S.num='';snd('note');if(w==='acc'){S.acc=1;S.goal='mlog'}else S.album=1}else{S.miss=1;S.num=''}}
+function pin(){if(S.num.length<4)return;const w=S.scr==='acc'?'acc':'album';if(S.num===PIN[w]){S.miss=0;S.num='';snd('note');if(w==='acc'){S.acc=1;S.goal='mlog'}else{S.album=1;if(S.ch===3)arm('w2',7000)}}else{S.miss=1;S.num=''}}
 const A={mtgo(){const id=S.mt;S.mt=0;t0=Date.now();if(S.ch===1)start(id,id);open(id)},mtx(){S.mt=0;t0=Date.now();draw()},cont(){load(DB.S);if(DB.t)back(Date.now()-DB.t)},new(){gen++;Object.values(timers).forEach(x=>x&&clearTimeout(x.h));timers={};S=init();view='game';S.scr='chat';S.p='m';start('old','m',copy(SEED));draw()},
  wipe(){if(S.wipe){DB={ends:[],snap:{},mute:DB.mute,sp:DB.sp};store();S=init();view='title'}else S.wipe=1;draw()},
  card(){const c=S.card;FLOW[c]()},qend(){S.q++;S.goal='c1a';t0=Date.now();go('deck');later(()=>{start('miura','miura');draw()},wait(2500))},
@@ -256,6 +272,7 @@ const A={mtgo(){const id=S.mt;S.mt=0;t0=Date.now();if(S.ch===1)start(id,id);open
  send:()=>send(cur(S.p)),erase:()=>erase(cur(S.p)),ask(){S.ask=1;draw()},noask(){S.ask=0;draw()},
  report(){S.ask=0;const p=S.p,ren=p==='ren';if(ren||S.rep)S.tried=ren?1:S.tried;else{S.rep=p;S.gone.push(p);const x=timers[p];if(x){clearTimeout(x.h);timers[p]=0}}
   if(!S.seg.miura)start('miura','miura');const m=!ren&&S.rep===p?`${P[p].n}さんのアカウントを削除しました。もう連絡は来ません。よく知らせてくれましたね。`:`${P[p].n}さんを確認しました。問題のない方でしたので、どうぞ安心してお話しください。`;th('miura').log.push([0,m]);S.un.miura=1;toast(P.miura.n,m,()=>open('miura'));checkNight();draw()},
+ more(){const l=$('.log'),h=l.scrollHeight,y=l.scrollTop;S.pg=(S.pg||0)+1;draw();const n=$('.log');n.scrollTop=n.scrollHeight-h+y},
  vo(){snd('bell',.13,1500,14,.3)},hint(){hintN++;draw()},chika(){go(S.goal==='map'||S.goal==='like'?'deck':S.ch===1&&!S.night&&S.deck.length?'deck':'list')},
  acc(){S.num='';S.miss=0;go('acc')},mlnote(){S.rd[S.mk]=1;if(S.mk==='haruto'&&S.album&&!S.rd.har){S.rd.har=1;return ring('c3b')}go('acc');mdr()},nearok(){S.rd.near=1;go('acc');mdr()},
  ch3(){chapter(3)},toalb(){S.num='';S.miss=0;go('album')},albok(){if(S.rd.har)return go('hito');S.goal='har';go('home');later(()=>toast('美咲のアカウント','ハルトさんから新着メッセージ',()=>{S.mk='haruto';go('ml')}),wait(900))},
