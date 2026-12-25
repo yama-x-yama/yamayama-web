@@ -2,6 +2,7 @@
 // 案内はしない。まわりの人が自然に動くだけ。約束は docs/hb-api.md、判定の変更は docs/hb-brief/chapters.md の「14:59 の知らせ」
 import { THREE, G, part, group, bake } from '../toon.js';
 import { onFrame, view } from '../core.js';
+import { front } from './guide.js';
 
 const PI = Math.PI;
 const RESERVE = 19 * 60, TRIP = 30, OPEN = RESERVE - 20, GRACE = 3; // 予約、家から店まで、早すぎない一番早い時刻、遅刻と見なさない幅（分）
@@ -82,8 +83,27 @@ function makeSelf(parent) {
 // ================================================================ 場面
 let s = null; // 今回の遊びの状態（関数には S として渡す）
 
+/** お題と、その場のボタン（guide.js） */
+function guide(X) {
+  const S = s; if (!S || S.over || S.phoneOpen) return null; const { E, cast } = X, g = cast.guest, z = E.me.z, say = (id, w, label) => ({ id, label, talk: w }), near = (d, m) => d.root.visible && gap([E.me.x, z], xz(d)) < m, ph = { id: 'ph', label: 'スマホを見る', run: () => { usePhone(S); } };
+  if (S.seated) {
+    if (S.asking) return { id: 'keep', goal: '手荷物を、かたづけろ！', moves: [say('ask', 'onegai', 'お願いします')] };
+    const put = p => () => E.doDrag('bag', p), bag = S.bagObj && S.bagAt !== 'cloak' && E.get('bag')?.on ? [S.bagAt !== 'back' && { id: 'b1', label: 'バッグを、背中のうしろへ', run: put({ self: 1 }) }, S.bagAt !== 'table' && { id: 'b2', label: 'バッグを、机の上へ', run: put({ p: [-0.3, 0.745, -5.72] }) }, S.bagAt !== 'feet' && { id: 'b3', label: 'バッグを、足もとへ', run: put({ p: [-0.55, 0, -5.05] }) }] : [];
+    if (S.bag === 'big') bag.shift(); return { id: 'keep', goal: '手荷物を、かたづけろ！', moves: [...bag, S.phoneAt === 'table' ? { id: 'p2', label: 'スマホを、しまう', run: () => E.doDrag('phone', { self: 1 }) } : { id: 'p1', label: 'スマホを、机の上へ', run: () => E.doDrag('phone', { p: [0.3, 0.745, -5.75] }) }, ph] };
+  }
+  if (z > 5 && !S.inside) return { id: 'street', goal: 'ミナトさんと、店に入れ！', sub: 'きょうの主催者は、あなた', moves: [...front({ door: () => !S.doorOpen && !S.doorBusy && 'ドアを開ける' }), near(g, 3) && say('dozo', 'dozo', 'お先にどうぞ'), S.doorOpen && { id: 'in', label: '先に入る', run: () => led(S, [[0, 6.2], [0, 3.4]], 1.5) }, S.coat === 'on' && { id: 'co', label: 'コートをぬぐ', run: () => coatOff(S) }, ph] };
+  if (!S.led) {
+    const cl = E.dist(...CLOAK) < 1.9 && !S.giving, both = async () => { if (S.coat === 'on') await coatOff(S); if (S.coat === 'hand') { await E.wait(0.3); E.bg(give(S, 'coat')); } };
+    return { id: 'foyer', goal: '食堂の席へ、進め！', moves: [cl && /on|hand/.test(S.coat) && { id: 'co', label: 'コートを預ける', run: both }, cl && S.bag === 'big' && S.bagAt === 'body' && { id: 'bg', label: 'リュックを預ける', run: () => { give(S, 'bag'); } }, !cl && S.coat === 'on' && { id: 'co2', label: 'コートをぬぐ', run: () => coatOff(S) }, z > 0.2 && { id: 'go', label: '食堂へ入る', run: () => led(S, [[0, 1.3], [0, -0.7]], 1.5) }, !S.named && say('name', 'name', '予約した者です'), ph] };
+  }
+  if (!S.leadDone || E.dist(0, -5.4) > 2.6) return { id: 'lead', goal: '席まで、かっこよく歩け！', moves: [] };
+  if (S.sitting) return { id: 'sit', goal: '正しく、席につけ！', moves: [] };
+  const from = side => async () => { E.mode('still'); const b = [side * 0.85, -4.25]; if (Math.sign(E.me.x || side) !== side && z < -4.2) await E.goTo([E.me.x < 0 ? -0.9 : 0.9, -3.95], 0.5); await E.goTo(b, Math.max(0.3, E.dist(...b) / 1.8)); await sit(S, side); };
+  return { id: 'sit', goal: '正しく、席につけ！', moves: S.pulled > 0.5 && !S.pulling ? [{ id: 'l', label: 'いすの左から、すわる', run: from(-1) }, { id: 'r', label: 'いすの右から、すわる', run: from(1) }, !S.guestSitting && say('dozo', 'dozo', 'お先にどうぞ')] : [!S.pulling && !S.staffNear && { id: 'pull', label: '自分で、いすを引く', run: () => useChair(S) }, !S.guestSitting && say('dozo', 'dozo', 'お先にどうぞ')] };
+}
+
 export default {
-  id: 'door', name: '入口から席まで', place: 'シェ・ドキドキ', clock: RESERVE - 5,
+  guide, id: 'door', name: '入口から席まで', place: 'シェ・ドキドキ', clock: RESERVE - 5,
 
   async start(X) {
     const { E, D, UI, rest, cast, mem } = X, o = rest.o ?? {};

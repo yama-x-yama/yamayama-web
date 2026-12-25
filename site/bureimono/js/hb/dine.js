@@ -206,7 +206,7 @@ function dishThing(c) {
     move(i) {
       m.t += i.dt; const on = Math.hypot(i.v.x - C[0], i.v.z - C[1]) < 0.18, step = Math.hypot(i.mx, i.my); c.speed(i);
       if (m.mode === 'scoop') {
-        if (on && !i.self && !m.full) { m.path += step; if (m.path > 16) { m.full = true; vm = 0; const p = c.soup ? d.scoop(clamp(i.v.x - C[0], -0.06, 0.06), clamp(i.v.z - C[1], -0.06, 0.06), 0.1) : spoonful(); if (c.soup) sfx('soupScoop'); if (p || c.soup) load(m.S, p); else m.full = false; } }
+        if (on && !i.self && !m.full) { m.path += step; if (m.path > 16) { m.full = true; vm = 0; const p = c.soup ? d.scoop(clamp(i.v.x - C[0], -0.06, 0.06), clamp(i.v.z - C[1], -0.06, 0.06), c.amount ?? 0.1) : spoonful(); if (c.soup) sfx('soupScoop'); if (p || c.soup) load(m.S, p); else m.full = false; } }
         if (!i.self) i.v.y = TY + (m.full ? 0.055 : 0.03); pose(m.S, i.v, { pitch: i.self > 0.3 ? 0.02 : m.full ? -0.12 : -0.4 }); const o = m.S === m.R ? m.L : m.R; if (o) hang(o); if (i.self > 0.72 && m.full) { m.full = false; m.path = -30; c.eatLoad(m.S); } return;
       }
       if (m.mode === 'cut') {
@@ -238,6 +238,8 @@ function dishThing(c) {
     },
     drop() { [m.L, m.R].forEach(t => { if (t) t.free = false; }); if (m.mode === 'lift' && m.moved) { if (!m.lifted) c.emit('tap'); pos0(d, [C[0], 0.004, C[1]], 0.2); sfx('plateSet'); } if (m.mode === 'hand' && m.got && !m.eaten && m.piece) { c.handed = m.piece; d.add(m.piece); m.piece.position.set(0, 0.012, 0.045); } m = { mode: 'none' }; return true; },
   });
+  /** ボタン用：次にねらう所（世界の場所）。k＝かたまりの左からの割合。もう小さく切れた物があれば、それ */
+  c.spot = (k = 0.2) => { const ps = d.pieces ?? []; if (!ps.length) return null; const y = TY + 0.03; if (d.stage === 1) return { p: [C[0], y, C[1]], bone: true }; if (c.kind === 'shrimp') { ps[0].getWorldPosition(v2); return { p: [v2.x, y, v2.z], small: true }; } const small = (c.loose?.parent && (c.loose.frac ?? 0) <= SMALL ? c.loose : null) ?? ps.find(q => (q.frac ?? q.userData.frac ?? 1) <= SMALL); if (small) { small.getWorldPosition(v2); return { p: [v2.x, y, v2.z], small: true }; } const b = ps.reduce((a, q) => (q.userData.x0 ?? 0) < (a.userData.x0 ?? 0) ? q : a), a = b.userData, h = b.parent; h.updateWorldMatrix(true, false); h.localToWorld(v2.set(b.position.x - (a.x1 - a.x0) / 2 + (a.x1 - a.x0) * Math.min(0.5, k / (a.frac ?? 1)), 0, 0)); return { p: [v2.x, y, C[1]], frac: a.frac ?? 1 }; };
   // 試験用：食べる動きを1回分、直に起こす
   c.sim = async (o = {}) => { use(); if (c.soup) { d.scoop(0, 0.02, o.k ?? 0.1); await E.wait(0.4); if (o.slurp) { sfx('slurp'); c.emit('slurp'); } ate(false); } else if (c.kind === 'shrimp') { d.take?.()?.removeFromParent?.(); await E.wait(0.4); D.fingers = true; ate(false); } else { if (d.stage === 1) { if (o.flip) { d.flip?.(); c.emit('flip'); } const b = d.take(); if (b) boneAside(d, b); if (!o.flip) c.emit('bones'); await E.wait(0.4); } const u = o.u ?? -1 + 2 * Math.min(1, 1 - (d.stage === undefined ? d.left : d.stage ? d.left * 2 : d.left * 2 - 1) + (o.k ?? 0.17)); const p = d.cutAt?.(u); c.big = (p?.frac ?? 0) > 0.36; c.emit('cut', u); D.emit('cut', u); await E.wait(0.5); d.take(p)?.removeFromParent(); ate(c.big); if (c.big) c.emit('bigbite'); } done(c); await E.wait(o.sec ?? 0.8); };
 }

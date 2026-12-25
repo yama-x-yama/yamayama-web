@@ -1,4 +1,4 @@
-/* 本番モードの画面。遊んでいる間は静かに（黒い半透明と白い線だけ）、止まる画面は太い線のテロップ調 */
+/* 本番モードの画面。お題とその場のボタンはクイズと同じテロップ調、そのほかは静かに（黒い半透明と白い線だけ） */
 #hb-root { --ink: #1a1410; --red: #e3122d; --yel: #ffd800; --wine: #6b1026; --deep: #123a2e; --gold: #d9a63a; --paper: #fffaf0; --hbt: max(10px, env(safe-area-inset-top)); --hbb: max(14px, env(safe-area-inset-bottom)); --hbl: max(14px, env(safe-area-inset-left)); --hbr: max(12px, env(safe-area-inset-right)); color: var(--ink); font-family: "Zen", "Hiragino Sans", "Yu Gothic", sans-serif; font-weight: 900; line-height: 1.4; }
 :where(#hb-root *) { box-sizing: border-box; margin: 0; padding: 0; }
 :where(#hb-root *)::before, :where(#hb-root *)::after { box-sizing: border-box; }
@@ -32,6 +32,32 @@
 .hb-sit .hb-body button { flex: 1 1 auto; width: auto; min-width: 48px; height: 46px; padding: 0 5px; border-radius: 12px; grid-auto-flow: column; justify-content: center; gap: 4px; background: #1a1410b8; border-width: 1.5px; } .hb-sit .hb-body button.on { background: #fff; } .hb-sit .hb-body svg { width: 19px; height: 19px; } .hb-sit .hb-body span { font-size: 11.5px; }
 .hb-talking .hb-body, .hb-talking .hb-stick { visibility: hidden; }
 
+/* お題と、その場のボタン。席では下のボタンの上、歩く時はスティックの右とその上 */
+.hb-guide { position: fixed; z-index: 5; left: var(--hbl); right: var(--hbr); bottom: calc(var(--hbb) + 47px); max-width: 480px; margin: 0 auto; display: grid; gap: 6px; pointer-events: none; transition: opacity .15s; }
+.hb-guide p { justify-self: start; display: flex; align-items: stretch; max-width: 100%; border: 3px solid var(--ink); background: var(--ink); animation: hb-in .2s; }
+.hb-guide p b { flex: none; display: grid; place-items: center; padding: 0 8px; background: var(--red); color: #fff; font: 400 13px/1 "Dela"; }
+.hb-guide p span { padding: 4px 11px 5px 9px; background: var(--yel); color: var(--ink); font: 400 clamp(14px, 4.2vw, 17px)/1.3 "Dela"; word-break: auto-phrase; }
+.hb-guide p.aux b { background: #1f7a54; }
+.hb-guide div { display: flex; flex-wrap: wrap; gap: 6px; }
+.hb-guide button { flex: 1 1 calc(50% - 6px); min-height: 44px; padding: 4px 8px 5px; pointer-events: auto; background: var(--paper); border: 3px solid var(--ink); border-radius: 11px; font-size: clamp(14px, 3.9vw, 16px); line-height: 1.2; text-wrap: balance; word-break: auto-phrase; transition: opacity .12s; }
+.hb-guide button.lite { flex: 1 1 calc(33% - 6px); min-height: 37px; padding: 2px 6px 3px; font-size: clamp(12.5px, 3.5vw, 14px); background: #f3e3c4; }
+.hb-guide button.more::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 1px 3px 7px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.hb-guide button.back { flex: 0 1 74px; background: #1a1410c9; color: #fff; border-color: #ffffff80; }
+.hb-guide button.on { background: var(--yel); transform: scale(.97); } .hb-guide button:disabled { opacity: .62; } .hb-guide.busy button { opacity: .45; }
+.hb-walk .hb-guide { left: calc(var(--hbl) + 138px); right: calc(var(--hbr) + 72px); bottom: calc(var(--hbb) + 4px); margin: 0; max-width: 330px; }
+.hb-walk .hb-guide div { flex-direction: column; } .hb-walk .hb-guide button { flex: none; min-height: 41px; padding: 3px 6px 4px; font-size: clamp(13px, 3.6vw, 15px); }
+.hb-walk .hb-guide p { position: fixed; left: var(--hbl); right: calc(var(--hbr) + 74px); bottom: calc(var(--hbb) + max(146px, var(--gh, 0px) + 6px)); width: fit-content; }
+.hb-dragging .hb-guide { opacity: 0; } .hb-dragging .hb-guide button { pointer-events: none; } .hb-noguide .hb-guide, .hb-talking .hb-guide { visibility: hidden; } .hb-noguide .hb-guide button, .hb-talking .hb-guide button { pointer-events: none; }
+.hb-sit #hb-inner { bottom: calc(var(--hbb) + 52px + var(--gh, 0px)); } .hb-walk #hb-inner { bottom: calc(var(--hbb) + 12px + var(--ph, 34px) + max(146px, var(--gh, 0px) + 6px)); }
+/* 新しいお題と、クリアの判 */
+.hb-task { position: fixed; inset: 0 0 24% 0; z-index: 10; display: grid; place-items: center; pointer-events: none; text-align: center; }
+.hb-task .new { padding: 12px 10px 16px; width: 100%; background: linear-gradient(#0000, #1a1410d1 18% 82%, #0000); animation: hb-slam .24s cubic-bezier(.2, 1.5, .4, 1); transition: opacity .22s, transform .22s; } .hb-task .new.out { opacity: 0; transform: translateY(26vh) scale(.5); }
+.hb-task em { display: inline-block; font: 400 17px/1.2 "Dela"; padding: 3px 14px 4px; background: var(--red); color: #fff; border: 3px solid #fff; outline: 3px solid var(--ink); transform: skewX(-8deg); }
+.hb-task h2 { margin-top: 12px; font-weight: 400; font-size: clamp(27px, 8.3vw, 46px); line-height: 1.25; } .hb-task h2 .hb-t { color: var(--yel); --sw: 10px; }
+.hb-task p { margin-top: 9px; color: #fff; font-size: clamp(15px, 4.2vw, 18px); line-height: 1.5; text-wrap: balance; word-break: auto-phrase; }
+.hb-task .done { font-size: clamp(38px, 12vw, 66px); transform: rotate(-7deg); animation: hb-pon .3s cubic-bezier(.2, 1.7, .4, 1); } .hb-task .done .hb-t { color: #fff; --sc: #1f7a54; --sw: 13px; } .hb-task .hm { transform: rotate(4deg); } .hb-task .hm .hb-t { --sc: #57476e; }
+@keyframes hb-pon { from { opacity: 0; transform: scale(2) rotate(-14deg); } }
+
 /* 腕時計：左のはしから、ベルトが少しだけ見える */
 .hb-watch { position: fixed; z-index: 5; left: 0; top: calc(var(--hbt) + 2px); height: 32px; padding: 0 13px 0 max(17px, env(safe-area-inset-left)); display: flex; align-items: center; background: repeating-linear-gradient(90deg, #4a2417 0 5px, #57301f 5px 7px); border: 2px solid var(--ink); border-left: 0; border-radius: 0 7px 7px 0; pointer-events: none; }
 .hb-watch b { display: block; min-width: 66px; margin: -8px 0; padding: 7px 7px 8px; text-align: center; background: var(--paper); border: 3px solid var(--ink); outline: 2px solid var(--gold); outline-offset: -5px; border-radius: 13px; font: 400 16px/1.1 "Dela"; font-variant-numeric: tabular-nums; }
@@ -60,7 +86,7 @@
 @keyframes hb-type { from { opacity: 0; transform: scale(1.5); } }
 .hb-place p { margin-top: 9px; font-size: 19px; text-shadow: 0 0 6px #000, 0 0 12px #000; animation: hb-soft .7s .8s both; } .hb-place.out { opacity: 0; }
 
-.hb-quiet :is(.hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say), :is(#shout, #cap):not([hidden]) ~ #hb-root :is(.hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say) { visibility: hidden; pointer-events: none; }
+.hb-quiet :is(.hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say), :is(#shout, #cap):not([hidden]) ~ #hb-root :is(.hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say) { visibility: hidden; pointer-events: none; }
 
 /* 言葉の一覧 */
 .hb-sheet { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; padding: 0 10px var(--hbb); background: #1a1410d9; border-top: 3px solid #ffffff73; animation: hb-up .2s cubic-bezier(.2, .9, .3, 1); max-height: 64vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }

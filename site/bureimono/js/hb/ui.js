@@ -1,4 +1,4 @@
-// 本番モードの画面。遊んでいる間は、できるだけ何も出さない（ゲージ・正解・「今すること」は無い）
+// 本番モードの画面。遊んでいる間に出すのは、お題と、その場のボタンだけ（ゲージと正解は出さない）
 // 見た目は hb.css。要素は全部 #hb-root の中。initUI() で作り、destroyUI() で消す（待っていた物は core.js の CANCEL で止まる）
 import { CANCEL } from '../core.js';
 import { audio } from '../audio.js';
@@ -67,14 +67,15 @@ export function initUI(o = {}) {
   E = {
     vig: add('vig', 'hb-vig'), stick: add('stick', 'hb-stick', '<i></i>'), body: add('body', 'hb-body'),
     watch: add('watch', 'hb-watch', '<b></b>'), tools: add('tools', 'hb-tools', `<button data-k="help" aria-label="操作の説明">${icon('q')}</button><button data-k="quit" aria-label="やめる">やめる</button>`),
-    line: add('line', 'hb-line'), inner: add('inner', 'hb-inner'), fade: add('fade', 'hb-fade'), place: add('place', 'hb-place'),
+    guide: add('guide', 'hb-guide', '<p></p><div></div>'), task: add('task', 'hb-task'), line: add('line', 'hb-line'), inner: add('inner', 'hb-inner'), fade: add('fade', 'hb-fade'), place: add('place', 'hb-place'),
     say: add('say', 'hb-say'), phone: add('phone', 'hb-phone'), menu: add('menu', 'hb-menu'), help: add('help', 'hb-help'), quit: add('quit', 'hb-quit'), review: add('review', 'hb-review'), chap: add('chap', 'hb-chap'),
   };
-  for (const k of ['stick', 'body', 'watch', 'tools', 'line', 'inner', 'fade', 'place', 'say', 'phone', 'menu', 'help', 'quit', 'review', 'chap']) E[k].hidden = true;
+  for (const k of ['guide', 'task', 'stick', 'body', 'watch', 'tools', 'line', 'inner', 'fade', 'place', 'say', 'phone', 'menu', 'help', 'quit', 'review', 'chap']) E[k].hidden = true;
   E.line.setAttribute('role', 'status'); E.watch.setAttribute('role', 'timer');
   initStick(); tap(E.tools, 'button', b => { click(); b.dataset.k === 'help' ? help(true) : quit(); });
   E.tools.hidden = false; acts = []; onAct = null;
   tap(E.body, 'button', b => { click(); onAct?.(b.dataset.id); });
+  gKey = ''; tap(E.guide, 'button', b => { click(); opt.onMove?.(b.dataset.id); });
   return cssReady;
 }
 export function destroyUI() {
@@ -121,6 +122,25 @@ export function body(actions = ACTIONS, fn) { if (!root) return; acts = (actions
 export const bodyShow = on => { if (root) E.body.hidden = !on; };
 /** 例：setAct('stand', { label: 'すわる', icon: 'sit' }) */
 export function setAct(id, o) { const a = acts.find(z => z.id === id); if (!a || !root) return; Object.assign(a, o); drawActs(); }
+
+// ---------------------------------------------------------------- お題と、その場のボタン（guide.js が呼ぶ）
+let gKey = '', taskN = 0;
+/** g = { goal, moves: [{ id, label, off, more, back }], busy, small } か null */
+export function guide(g) {
+  if (!root) return; const e = E.guide, k = g && (g.goal || g.moves.length) ? JSON.stringify(g) : ''; if (k === gKey) return; const was = gKey; gKey = k; e.hidden = !k; if (!k) { root.style.setProperty('--gh', '0px'); return; }
+  const [p, box] = e.children; p.hidden = !g.goal; if (g.goal && p.dataset.t !== g.goal) { p.dataset.t = g.goal; p.innerHTML = `<b>お題</b><span>${esc(g.goal)}</span>`; if (was) again(p); } p.classList.toggle('aux', !!g.small);
+  const list = JSON.stringify(g.moves); if (box.dataset.k !== list) { box.dataset.k = list; box.innerHTML = g.moves.map(m => `<button data-id="${esc(m.id)}" class="${m.back ? 'back ' : ''}${m.more ? 'more ' : ''}${m.lite ? 'lite' : ''}" ${m.off ? 'disabled' : ''}>${esc(m.label)}</button>`).join(''); } box.dataset.n = g.moves.length; e.classList.toggle('busy', !!g.busy);
+  gH = e.offsetHeight + 6; root.style.setProperty('--gh', `${gH}px`); root.style.setProperty('--ph', `${p.offsetHeight}px`);
+}
+let gH = 0; export const guideH = () => root && !E.guide.hidden ? gH : 0;
+export const guideShow = on => { if (root) root.classList.toggle('hb-noguide', !on); };
+/** 新しいお題を、大きく出す */
+export async function task(goal, sub = '', delay = 0) {
+  if (!root) return; const n = ++taskN; if (delay) await wait(delay); if (n !== taskN) return; const e = E.task;
+  e.innerHTML = `<div class="new"><em>お題</em><h2>${String(goal).split('、').map((s, i, a) => T(s + (i < a.length - 1 ? '、' : ''))).join('<br>')}</h2>${sub ? `<p>${br(sub)}</p>` : ''}</div>`; e.hidden = false; again(e); sfx('drum'); await wait(sub ? 2.4 : 1.7); if (n !== taskN) return; e.firstChild.classList.add('out'); await wait(0.25); if (n === taskN) e.hidden = true;
+}
+/** お題が終わった。clean＝その間に、失礼がなかった。何がいけなかったかは、ふり返りで */
+export function stamp(clean) { if (!root) return; const e = E.task, n = ++taskN; e.innerHTML = `<div class="done ${clean ? '' : 'hm'}">${T(clean ? 'クリア！' : 'クリア……？')}</div>`; e.hidden = false; again(e); sfx(clean ? 'correct' : 'awkward'); wait(0.95).then(() => { if (n === taskN) e.hidden = true; }).catch(() => {}); }
 
 // ---------------------------------------------------------------- 言葉の一覧
 let sayEnd = null;
@@ -214,18 +234,16 @@ export function menuView(pages, o = {}) {
 }
 
 // ---------------------------------------------------------------- 操作の説明・やめる
-const SEEN = 'bureimono.hb.help';
+const SEEN = 'bureimono.hb.help2';
 const art = s => `<svg viewBox="0 0 64 56" aria-hidden="true">${s}</svg>`;
 const finger = (x, y) => `<g transform="translate(${x} ${y})"><path class="sk" d="M-5 22V2a4.500 4.500 0 0 1 9 0v9l7 2c3 1 4 3 4 6v9H1c-3 0-4-2-6-6z"/></g>`;
 /** 操作の言葉。土台の動きに合わせて、進行役が変えてよい（1つ2行まで。7つで 320×568 に入る） */
 export const HELP = [
-  { t: '見回す', d: '画面を、指でなぞる', a: art(`<path class="ar" d="M8 16h48M8 16l7-6M8 16l7 6M56 16l-7-6M56 16l-7 6"/>${finger(32, 22)}`) },
-  { t: 'じっと見る', d: '見たい所を、おさえたまま待つ', a: art(`<circle class="rg" cx="30" cy="24" r="17"/><path class="ar" d="M42 37l12 13M23 24h14M30 17v14"/>`) },
+  { t: 'お題', d: '画面の下に出る。1つずつ、やりきる', a: art('<path class="kn" d="M6 14h52v28H6z"/><path class="ar" d="M14 28l8 8 18-17"/>') },
+  { t: 'その場のボタン', d: 'いま、できる事。わなも、まじっている', a: art(`<path class="wh" d="M5 6h25v17H5zM34 6h25v17H34zM5 28h25v17H5z"/>${finger(44, 26)}`) },
+  { t: '見回す', d: '画面を、指でなぞる。止めたまま待つと、よく見える', a: art(`<path class="ar" d="M8 16h48M8 16l7-6M8 16l7 6M56 16l-7-6M56 16l-7 6"/>${finger(32, 22)}`) },
   { t: '歩く', d: '左下の丸を、行きたい方へ', a: art('<circle class="rg" cx="32" cy="28" r="22"/><circle class="kn" cx="38" cy="19" r="10"/><path class="ar" d="M46 10l7-6M53 4h-7M53 4v7"/>') },
-  { t: 'つかむ・動かす', d: 'ふれたまま動かす。切る・ぬるは、行ったり来たり', a: art(`<path class="mt" d="M12 6v9c0 4 6 4 6 0V6M15 6v8M15 18v30"/><path class="ar" d="M26 14h22M48 14l-6-6M48 14l-6 6"/>${finger(24, 26)}`) },
-  { t: '持った物を置く', d: '置きたい所へ動かして、はなす', a: art('<path class="kn" d="M5 45h54v7H5z"/><path class="kn" d="M12 21h15l-2.500 21h-10z"/><path class="ar" d="M44 6v30M44 36l-8-8M44 36l8-8"/>') },
-  { t: 'すばやくこする', d: '物の上で、さっと。ちぎる・たたむ', a: art(`<path class="bd" d="M9 24c0-9 9-13 23-13s23 4 23 13v7H9z"/><path class="ar" d="M12 40l9-7 5 9 9-9"/>${finger(43, 28)}`) },
-  { t: '口へ運ぶ', d: '持った物を、画面のいちばん下へ', a: art('<path class="fc" d="M14 38c8-9 28-9 36 0-8 12-28 12-36 0z"/><path class="ar" d="M14 38h36"/><path class="ar" d="M32 4v18M32 22l-6-6M32 22l6-6"/>') },
+  { t: '自分の指でも、できる', d: '物は、さわってもよい。つかんで動かす、画面の下へ運ぶと口へ', a: art(`<path class="mt" d="M12 6v9c0 4 6 4 6 0V6M15 6v8M15 18v30"/><path class="ar" d="M26 14h22M48 14l-6-6M48 14l-6 6"/>${finger(24, 26)}`) },
   { t: '話す', d: '下のボタン。いつ、何を言うかは自分で', a: art('<path class="wh" d="M8 8h48v28H34L22 48V36H8z"/><path class="ar" d="M17 18h30M17 27h18"/>') },
 ];
 /** 最初の1回だけ出る。help(true) はいつでも */
@@ -234,7 +252,7 @@ export function help(force = false) {
   if (!root || (seen && !force) || !E.help.hidden) return Promise.resolve();
   hold(true);
   return promise(res => {
-    const e = E.help; e.innerHTML = `<div class="hb-card" role="dialog" aria-label="操作の説明"><h2>${T('操作は、これだけ')}</h2><ul>${HELP.map(h => `<li>${h.a}<div><b>${esc(h.t)}</b><span>${esc(h.d)}</span></div></li>`).join('')}</ul><p class="warn">何をすればいいかは、教えません。</p><button class="hb-go">${force && seen ? 'もどる' : 'はじめる'}</button></div>`;
+    const e = E.help; e.innerHTML = `<div class="hb-card" role="dialog" aria-label="操作の説明"><h2>${T('操作は、これだけ')}</h2><ul>${HELP.map(h => `<li>${h.a}<div><b>${esc(h.t)}</b><span>${esc(h.d)}</span></div></li>`).join('')}</ul><p class="warn">どのボタンが正しいかは、教えません。</p><button class="hb-go">${force && seen ? 'もどる' : 'はじめる'}</button></div>`;
     e.hidden = false; const born = performance.now();
     e.onclick = ev => { if (!ev.target.closest('.hb-go') || performance.now() - born < 300) return; click(); try { localStorage.setItem(SEEN, '1'); } catch { /* 同じ */ } e.hidden = true; e.onclick = null; hold(false); res(); };
   });
@@ -351,7 +369,7 @@ export function chapters(list, prog) {
   return promise(res => {
     const e = E.chap, p = { ch: {}, ...prog }, re = list.find(c => c.id === p.resume), free = c => !!(p.full || p.ch?.[c.id]?.done), some = list.some(free);
     e.innerHTML = `<div class="hb-scroll"><div class="hb-in"><button class="bk" data-k="back" aria-label="もどる">${icon('back')}</button>
-      <h1>${T('本番モード')}</h1>${p.name ? `<p class="nm"><span>${esc(p.name)}</span></p>` : ''}<p class="ld">${br(p.lead ?? '選択肢なし。ヒントなし。\n家を出てから店を出るまで、ひとりで。')}</p>
+      <h1>${T('本番モード')}</h1>${p.name ? `<p class="nm"><span>${esc(p.name)}</span></p>` : ''}<p class="ld">${br(p.lead ?? 'お題をこなして、家から店を出るまで。\nボタンには、わなもまじっています。')}</p>
       ${re ? `<button class="big" data-k="resume"><b>続きから</b><small>${esc(re.name)}</small></button><button class="mid" data-k="full">最初から、通しで</button>` : `<button class="big" data-k="full"><b>通しで遊ぶ</b><small>${p.best ? `これまでの教養 ${p.best.got}／${p.best.all}` : `${esc(p.name ?? 'フランス料理のコース')}を、最後まで`}</small></button>`}
       ${re && p.best ? `<p class="best">これまでの教養 <b>${p.best.got}</b>／${p.best.all}</p>` : ''}
       <section class="course"><h2>場面だけの練習</h2>${some ? '' : '<p class="why">一度通すと、ひらきます。先に見せると、本番になりません。</p>'}<ol>${list.map((c, i) => { const q = p.ch?.[c.id], on = free(c); return `<li><button data-ch="${esc(c.id)}" ${on ? '' : 'disabled'}><i>${i + 1}</i><b>${esc(c.name)}</b>${on ? q?.all ? `<em>${q.got}／${q.all}</em>` : icon('next') : `<em class="lk">${icon('lock')}<span>${some ? '通しで、ここを終えると' : 'まだ'}</span></em>`}</button></li>`; }).join('')}</ol></section></div></div>`;

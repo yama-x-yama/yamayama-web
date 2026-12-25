@@ -109,6 +109,20 @@ export const E = {
   doSwipe(id, d) { const t = things.get(id); if (!t?.on || !t.swipe) { note('NOSWIPE', id); return false; } E.idle = 0; note('swipe', id, d); return E.bg(Promise.resolve(t.swipe(d, { len: 90 }))); },
   async doDrag(id, to = {}) { const t = things.get(id); if (!t?.on || !t.drag) { note('NODRAG', id); return false; } E.idle = 0; note('drag', id, JSON.stringify(to)); begin(t, view.W / 2, view.H / 2); if (!E.drag) return false; const d = E.drag; d.sim = to; await E.wait(to.sec ?? 0.35); if (E.drag !== d) return false; const over = to.over && things.get(to.over); const p = to.p ? new V3(...to.p) : over ? world(over.o) : world(t.o); return finish({ self: !!to.self, up: !!to.up, out: !!to.out, fast: !!to.fast, over: to.over ?? null, p: p.toArray(), v: p }); },
   doAct: id => E.bg(E.act(id)), doTalk: id => E.bg(E.talk(id)),
+
+  // ------------------------------------------------ ボタンの手（guide.js）
+  /** 目の前にあって、手がとどく物なら、まん中からのずれ（0〜1）。そうでなければ null */
+  ahead(t) { if (!t.o || !shown(t.o)) return null; const b = rect(t); if (!b || b.depth > t.reach) return null; const W = view.W, H = view.H, x = clamp(W / 2, b.x0, b.x1), y = clamp(H * 0.48, b.y0, b.y1), dx = Math.abs(x - W / 2) / W, dy = Math.abs(y - H * 0.48) / H; if (dx > 0.46 || dy > 0.5) return null; return dx + dy * 0.5 + b.depth * 0.12 + Math.abs((b.x0 + b.x1) / 2 - W / 2) / W * 0.2; },
+  /** 指のかわりに、物を持って動かす。本物の指と同じ道を通る。keys＝[{ p:[x,y,z], self:0〜1, up, sec, dy:指の動き(px), wig:行き来の回数, amp }]。はじめの1つは、つかむ所 */
+  async puppet(id, keys, end = {}) {
+    const t = things.get(id); if (!live || !t?.on || !t.drag || E.drag || E.busy) return false; E.idle = 0; note('puppet', id); const a = new V3(...keys[0].p), o = eye(), q0 = E.px(a), W = view.W, H = view.H, x = clamp(q0[0], 0, W), y = clamp(q0[1], 0, H * 0.7);
+    begin(t, x, y, x, y, 400, new THREE.Ray(o, a.clone().sub(o).normalize())); const d = E.drag; if (!d) return false; const s = d.sim = { auto: 1, p: a.toArray(), self: 0, up: false };
+    for (const k of keys.slice(1)) { const p0 = [...s.p], s0 = s.self, x0 = d.x, y0 = d.y, to = k.self ?? 0, dy = k.dy ?? (to - s0) * 230; s.up = !!k.up; await E.tween(k.sec ?? 0.35, e => { if (E.drag !== d) return; const P = typeof k.p === 'function' ? k.p() : k.p ?? p0; for (let i = 0; i < 3; i++) s.p[i] = lerp(p0[i], P[i], e); s.self = lerp(s0, to, e); const w = Math.sin(e * PI * 2 * (k.wig ?? 0)) * (k.amp ?? 24); d.x = x0 + (k.dx ?? 0) * e; d.y = y0 + dy * e + w; }, k.wig ? z => z : undefined); if (E.drag !== d) return false; }
+    const v = new V3(...s.p); return finish({ self: s.self > 0.5, up: s.up, out: false, fast: false, over: null, p: s.p.slice(), v, ...end });
+  },
+  pointOf: o => world(o).toArray(),
+  /** 目の前の、画面で見た場所（右・上・前。m） */
+  seen: (x, y, z) => new V3(x, y, -z).applyMatrix4(cam.matrixWorld).toArray(),
 };
 export const note = (t, ...a) => { E.trail.push({ t, a, c: +E.clock.toFixed(2) }); if (E.trail.length > 900) E.trail.splice(0, 200); };
 
@@ -176,8 +190,8 @@ const back = (m, p, now) => { if (m.s === 0) { if (Math.abs(p - m.a) > 14) { m.s
 /** 指をはなさずに、講師が出た・電話が来た時など */
 function letGo() { const d = E.drag; E.drag = null; if (!d) return; try { d.t.cancel?.(d); } catch (e) { console.error(e); } if (!d.t.fixed && d.t.o.parent) E.home(d.t.o, d.home); }
 function where(d) {
-  const raw = d.sim ? (d.sim.self ? 1 : 0) : low(d), self = d.t.noself?.() ? 0 : raw; d.raw = raw; d.ey = d.y - (d.sim ? 0 : d.lift); ray.setFromCamera(v2.set(d.x / view.W * 2 - 1, 1 - d.ey / view.H * 2, 0), cam); const r = ray.ray, up = d.sim ? !!d.sim.up : r.direction.y > -0.16;
-  const p = new V3(); if (d.sim && !d.sim.self && !d.sim.up) { const o = d.sim.over && things.get(d.sim.over); if (d.sim.p) p.set(...d.sim.p); else if (o) p.copy(world(o.o)); else p.copy(d.w); p.y += 0.05; } else { const h = (d.t.plane ?? (E.me.mode === 'sit' ? TY : null)); let ok = false; if (h !== null && !up) { plane.constant = -(h + (d.t.lift ?? 0.05)); ok = !!r.intersectPlane(plane, p) && p.distanceTo(r.origin) < 1.7; } if (!ok) p.copy(r.origin).addScaledVector(r.direction, d.t.hold ?? 0.72); }
+  const raw = d.sim ? +d.sim.self || 0 : low(d), self = d.t.noself?.() ? 0 : raw; d.raw = raw; d.ey = d.y - (d.sim ? 0 : d.lift); ray.setFromCamera(v2.set(d.x / view.W * 2 - 1, 1 - d.ey / view.H * 2, 0), cam); const r = ray.ray, up = d.sim ? !!d.sim.up : r.direction.y > -0.16;
+  const p = new V3(); if (d.sim?.auto) p.set(...d.sim.p); else if (d.sim && !d.sim.self && !d.sim.up) { const o = d.sim.over && things.get(d.sim.over); if (d.sim.p) p.set(...d.sim.p); else if (o) p.copy(world(o.o)); else p.copy(d.w); p.y += 0.05; } else { const h = (d.t.plane ?? (E.me.mode === 'sit' ? TY : null)); let ok = false; if (h !== null && !up) { plane.constant = -(h + (d.t.lift ?? 0.05)); ok = !!r.intersectPlane(plane, p) && p.distanceTo(r.origin) < 1.7; } if (!ok) p.copy(r.origin).addScaledVector(r.direction, d.t.hold ?? 0.72); }
   if (self > 0) { v.set(...(d.t.mouth ?? [0, -0.17, -0.3])).applyMatrix4(cam.matrixWorld); p.lerp(v, self); }
   return { p, self, up };
 }

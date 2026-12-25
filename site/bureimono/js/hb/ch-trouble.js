@@ -7,6 +7,7 @@ import { onFrame, shake, cam, ease } from '../core.js';
 import { audio } from '../audio.js';
 import { note } from './engine.js';
 import * as TB from './table.js';
+import { H, holding, drinkMoves, breadMoves, restMoves } from './hands.js';
 
 const TY = 0.74, WINE = 0x8c1230, V3 = THREE.Vector3, PI = Math.PI;
 const OUT = [-0.97, -4.95], STAND = [-1.55, -7.75], SIDE = [1.06, -5.8], HOME = [-5.2, -7], WC = [6, -9];   // いすの左／店の人が見守る所／席の横／厨房の前／化粧室
@@ -58,7 +59,7 @@ function appear(X) {
 async function come(X, sp = 1.5) { const w = wt(X); if (Math.hypot(pos(w).x - SIDE[0], pos(w).z - SIDE[1]) > 0.3) await lim(X, w.go(...SIDE, sp), 12); await lim(X, w.face(0, -5.25), 2); }
 const back = X => { const w = wt(X); X.E.bg(w.go(...HOME, 1.15).then(() => w.face(0, -6))); };
 /** 手もとや床に、目が行く。そのまま何もさわらなければ、顔を上げる（まわりの人の様子が見えるように） */
-const glimpse = (X, p, sec = 0.45, keep = 0.3) => X.E.bg((async () => { const { E } = X, a = E.me.yaw, b = Math.max(E.me.pitch, -0.3); await E.face(p, sec); const y = E.me.yaw, q = E.me.pitch; await E.wait(1.7); if (E.me.mode === 'sit' && !E.drag && E.me.yaw === y && E.me.pitch === q) await E.turn(a + Math.atan2(Math.sin(y - a), Math.cos(y - a)) * keep, Math.max(b, q), 0.7); })());
+const glimpse = (X, p, sec = 0.45, keep = 0.3) => X.E.bg((async () => { const { E } = X, a = E.me.yaw, b = Math.max(E.me.pitch, -0.4); await E.face(p, sec); const y = E.me.yaw, q = E.me.pitch; await E.wait(1.7); if (E.me.mode === 'sit' && !E.drag && E.me.yaw === y && E.me.pitch === q) await E.turn(a + Math.atan2(Math.sin(y - a), Math.cos(y - a)) * keep, Math.max(b, q), 0.7); })());
 
 /** 店の人への合図：手をあげる／「すみません」／目が合う。給仕の方を一度でも見て、待っていれば 'wait'。まったく見ずにだまっていれば null */
 async function signal(X, H, { max = WATCH, onTalk, stop, hint } = {}) {
@@ -369,7 +370,32 @@ export async function tick(X, mode) {
 
 // ================================================================ 練習の場面：席で、食事のとちゅう
 let R = null;
+/** お題と、その場のボタン（guide.js）。食事の途中（ch-meal）からも呼ばれる */
+export function guide(X) {
+  const n = now, { E, D } = X; if (!n?.live || !n.step) return null; const w = (id, label) => ({ id: 'w.' + id, label, talk: id }), hand = { id: 'hand', label: 'だまって、手をあげる', run: () => { E.doAct('hand'); } }, act = (id, label) => ({ id: 'a.' + id, label, run: () => { E.doAct(id); } }), tap = (id, t, label) => ({ id, label, run: () => { E.doTap(t); } });
+  if (n.kind === 'drop' && n.step === 1) return { id: 'drop', goal: '落とした食器を、なんとかしろ！', moves: [{ id: 'pk', label: '自分で、拾う', run: () => { for (const k of E.things.keys()) if (k.startsWith('floor:')) { E.doTap(k); break; } } }, hand, w('sumimasen', 'ミナトさんに、あやまる')] };
+  if (n.kind === 'spill' && n.step === 1) return { id: 'spill', goal: 'こぼしたワインを、なんとかしろ！', moves: [{ id: 'rub', label: 'ナプキンで、ごしごしふく', run: () => E.doSwipe('tr-stain', 'left') }, tap('dab', 'tr-stain', 'ナプキンで、そっとおさえる'), hand, w('sumimasen', '「すみません」')] };
+  if (n.kind === 'ring' && n.step === 1) return { id: 'ring', goal: '鳴っている電話を、なんとかしろ！', moves: [tap('ph', 'tr-phone', 'スマホを、手に取る'), act('stand', '席の外へ、出る'), w('sumimasen', '「すみません」')] };
+  if (n.kind === 'wrong' && n.step === 1) return { id: 'wrong', goal: 'たのんでいない料理を、なんとかしろ！', moves: [tap('eatx', 'tr-dish', 'だまって、食べる'), hand, w('nani', '「これは何ですか？」')] };
+  if (n.kind === 'hat' && n.step === 1) return { id: 'hat', goal: 'スープのぼうしを、なんとかしろ！', moves: [{ id: 'show', label: 'かかげて、見せる', run: () => E.doDrag('tr-hat', { up: 1 }) }, { id: 'chew', label: '食べてみる', run: () => E.doDrag('tr-hat', { self: 1 }) }, hand, tap('see', 'tr-hat', 'つついてみる')] };
+  if (n.kind === 'away') {
+    if (n.step === 1) return { id: 'away', goal: 'お手洗いへ、行ってこい！', sub: 'いつ立つかは、自分で決める', moves: [act('stand', 'だまって、立つ'), w('sekihazusu', '「少し、席を外します」'), ...(D.current && !D.current.fin && D.current.left > 0.05 && holding().length ? [{ id: 'eat', label: D.chewing ? 'もぐもぐ……' : 'もう少し、食べる', off: D.chewing, run: () => D.current?.soup ? H.spoon() : H.bite() }] : []), ...restMoves(holding().length > 1)] };
+    if (n.step === 2) return { id: 'away', goal: 'お手洗いへ、行ってこい！', moves: [w('sekihazusu', '「少し、席を外します」')] };
+    if (n.step === 3) { const h = D.napkin.state === 'hand' || /^lap/.test(D.napkin.state); return { id: 'away', goal: 'お手洗いへ、行ってこい！', moves: E.dist(...OUT) < 1.5 && h ? [tap('seat', 'chairMe', 'ナプキンを、いすの上に'), tap('tbl', 'tr-table', 'ナプキンを、机の上に')] : [E.dist(...WC) < 2.2 ? tap('wc', 'tr-wc', 'お手洗いに入る') : { id: 'go', label: 'お手洗いの方を見る', run: () => E.face([WC[0], 1.3, WC[1]], 0.5) }] }; }
+    if (n.step === 5) return { id: 'back', goal: '席へ、もどれ！', moves: E.dist(...OUT) < 1.7 ? [act('stand', 'すわる')] : [{ id: 'go', label: '席の方を見る', run: () => E.face([0, 1.1, -5.6], 0.5) }] };
+  } return null;
+}
+const PSP = { soup: { dish: 'soup', tools: ['soupspoon'] }, fish: { dish: 'fish', tools: ['fishfork', 'fishknife'] }, beef: { dish: 'beef', tools: ['fork', 'knife'] } };
+/** 練習の場面だけの時：出来事のない間は、食べる */
+async function lazyEat() { eatM ??= (await import('./ch-meal.js')).eatMoves; }
+let eatM = null, wayC = null, way = {};
+function practice(X) {
+  const g = guide(X), c = R?.c, { E, D } = X; if (g) return g; if (now?.step && now.kind !== 'away') return null; if (!c || !eatM) { lazyEat(); return { id: 'rest', side: true, goal: '次に、そなえろ！', moves: drinkMoves() }; }
+  const sp = PSP[c.kind] ?? PSP.beef; if (wayC !== c) { wayC = c; way = {}; } if (c.left <= 0.03) return { id: 'fin', side: true, goal: '食べ終わったと、伝えろ！', moves: holding().length ? restMoves(sp.tools.length > 1)[0].sub() : [] };
+  return { id: 'eat', side: true, goal: '食事を、続けろ！', moves: [...eatM(X, c, sp, way), ...[...breadMoves(), ...drinkMoves(), ...restMoves(sp.tools.length > 1)].map(m => ({ ...m, end: true }))] };
+}
 export default {
+  guide: practice,
   id: 'trouble', name: 'こまった時', clock: 19 * 60 + 25,
   async start(X) {
     const { E, D, mem, rest, cast } = X; sweep(); R = { X, live: true, c: null, clean: false }; mem.menu = 'A'; mem.silent ??= true;

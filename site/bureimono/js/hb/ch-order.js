@@ -5,6 +5,7 @@ import { group } from '../toon.js';
 import { shake, onFrame } from '../core.js';
 import { sign } from '../set-restaurant.js';
 import { note } from './engine.js';
+import { H, napkinMoves } from './hands.js';
 import * as T from './table.js';
 
 const TY = 0.74, STBY = [-1.75, -8.35], TALK = [-0.82, -7.2], SOMM_TALK = [0.82, -7.1], CELLAR = [2.0, -8.0];
@@ -424,8 +425,25 @@ async function endPart(X) {
   await guestSay(X, any(['……いいにおいが、してきました', '……おなかが、鳴りました。聞こえました？', '……来ますね。においで、わかります', '……足音が、おいしそうです']));
 }
 
+/** お題と、その場のボタン（guide.js） */
+function guide(X) {
+  if (!S?.live || S.end || S.reading) return null; const { E, D, cast } = X, w = (id, label) => ({ id: 'w.' + id, label, talk: id }), a = (id, label) => ({ id: 'a.' + id, label, run: () => { E.doAct(id); } }), nap = napkinMoves(), menu = { id: 'menu', label: 'メニューを開く', run: () => { openMenu(X); } };
+  if (S.wait4) return { id: 'talk', side: true, goal: 'ミナトさんの話に、こたえろ！', moves: [a('bow', 'うなずく'), w('arigato', 'ありがとうございます'), w(Object.keys(S.wait4.by ?? {})[0] ?? 'nani', { nani: 'これは何ですか？', oishii: 'おいしいですね', dozo: 'お先にどうぞ', arigato: 'お礼を言う', name: '予約した者です', onegai: 'お願いします' }[Object.keys(S.wait4.by ?? {})[0] ?? 'nani'])] };
+  switch (S.step) {
+    case 'menu': return { id: 'call', goal: '料理を決めて、店の人を呼べ！', moves: [menu, a('hand', 'だまって、手をあげる'), w('sumimasen', '「すみません！」'), ...nap] };
+    case 'order': case 'more': if (S.staff !== 'waiter') return { id: 'order', goal: '注文を、伝えろ！', moves: [] }; return { id: 'order', goal: '注文を、伝えろ！', moves: S.step === 'more' ? [w('nigate', '苦手な物があります'), w('arigato', '「ありません。ありがとう」')] : [menu, ...['A', 'B'].filter(k => !(S.picked ?? S.suggest) || k === (S.picked ?? S.suggest)).map(k => ({ id: 'c' + k, label: `${COURSE[k].name}を、お願いします`, talk: 'onegai', run: () => { S.picked = k; } })), w('nani', 'これは何ですか？'), w('nigate', '苦手な物があります')] };
+    case 'between': return { id: 'wait', goal: '席で、落ち着いて待て！', moves: nap };
+    case 'bottle': return { id: 'drink', goal: '乾杯の飲み物を、えらべ！', moves: S.drink ? [] : [['champagne', 'シャンパン'], ['na', 'お酒なしの泡'], ['water', '水']].map(([k, label]) => ({ id: k, label, run: () => E.doTap('btl-' + k) })) };
+    case 'aperitif': case 'fill': { const k = S.pouring || (S.step === 'aperitif' ? 'champagne' : 'wine'); return { id: S.step, goal: 'グラスに、ついでもらえ！', moves: [S.pouring && !S.lifted && { id: 'up', label: 'グラスを持って、受ける', run: () => H.glass(k, 'hold') }, S.pouring && w('arigato', '「ありがとうございます」'), ...nap] }; }
+    case 'toast': if (!S.poured) return null; return S.toasted ? { id: 'toast', goal: '乾杯しろ！', moves: S.drank || S.clinked ? [] : [{ id: 'sip', label: 'ひと口、飲む', run: () => H.glass('champagne') }] } : { id: 'toast', goal: '乾杯しろ！', sub: '始めるのは、招いたあなたから', moves: S.raised ? [{ id: 'look', label: 'ミナトさんの目を見る', run: () => E.face(cast.guest, 0.4) }, { id: 'look2', label: 'グラスを見つめる', run: () => {} }] : [{ id: 'up', label: 'グラスを、目の高さに', run: () => H.glass('champagne', 'up') }, { id: 'clink', label: 'グラスを、カチン！', run: () => { S.touch = 1; S.touchAt = S.t; return H.glass('champagne', 'clink'); } }, { id: 'sip', label: 'まず、ひと口飲む', run: () => H.glass('champagne') }, !S.kanpai && w('kanpai', '「乾杯」と言う')] };
+    case 'chat': return { id: 'wait2', goal: '席で、会話を楽しめ！', moves: nap };
+    case 'taste': return { id: 'taste', goal: 'ワインの味見に、こたえろ！', moves: S.pouring || S.staff !== 'somm' ? [] : [{ id: 'sip', label: 'ひと口、飲む', run: () => H.glass('wine') }, { id: 'gulp', label: 'ぐいっと、飲みほす', run: () => H.glass('wine', 'gulp') }, { id: 'swirl', label: 'グラスを回す', run: () => H.glass('wine', 'swirl') }, { id: 'yes', label: 'うなずいて、「お願いします」', talk: 'onegai' }].filter(m => m.id === 'yes' || D.glasses.wine.lv > 0.01) };
+    case 'last': return { id: 'last', goal: '料理を、むかえる準備をしろ！', moves: nap };
+  } return null;
+}
+
 export default {
-  id: 'order', name: '注文と乾杯', clock: 19 * 60 + 8,
+  guide, id: 'order', name: '注文と乾杯', clock: 19 * 60 + 8,
   async start(X) {
     const { E, D, rest, cast, snd, mem } = X; S = fresh(); X.order = S;
     mem.silent ??= true; mem.allergyTold ??= false; S.told = S.pre = mem.allergyTold; mem.sawInfo ??= true;
