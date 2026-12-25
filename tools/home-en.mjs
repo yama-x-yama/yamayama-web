@@ -8,6 +8,7 @@ const at = path => new URL('../site/' + path, import.meta.url);
 
 // ゲームの名前。一覧では、日本語の名前も小さく添える。
 const games = {
+  '無礼者！マナーサバイバル': 'Japan Manners',
   '十五年目の空き瓶': 'The Empty Bottle',
   '見てて': 'Keep Watching',
   'おじゃまします': 'Pardon the Intrusion',
@@ -120,7 +121,8 @@ const words = {
   '>新作<': '>New<',
   '>今すぐ遊ぶ<': '>Play now<',
   '>ゲームの紹介<': '>About the game<',
-  '十五年間、手つかずで戻ってきた牛乳瓶が、今朝、空になっていた。夜明け前の町を配達するミステリー。': 'For fifteen years the milk bottle came back untouched. This morning, it was empty. A mystery told on a delivery round before dawn.',
+  'まちがえると、マナー講師がとんでもない所から出てくる。笑っているうちに、ちょっとだけ作法が身につく3Dゲーム。': 'Get a custom wrong and the manners teacher bursts in from somewhere absurd. Choose EN on the title screen for nine stages in English, from sushi to onsen.',
+  'レストランの席。飛び出す絵本から、赤いメガネのマナー講師が大きな口をあけて現れ、向かいの人がかたまっている': 'A restaurant table. A manners teacher in red glasses bursts out of a pop-up book, mouth wide open, while the other diner freezes',
   '夜明けの町の道。自転車の荷台に、帆布をかけた白い牛乳瓶が並んでいる': 'A town road at dawn. White milk bottles under a canvas sheet in the crate of a bicycle',
   '暗い廊下の白黒の映像。奥の居間で、毛布をかぶった人が背を向けて座っている': 'Black-and-white footage of a dark hallway. In the room beyond, someone sits under a blanket, facing away',
   '夕方のリビング。こたつに入ってテレビを見ているお母さんを、うしろの部屋の隅から見ている': 'A living room in the evening. Seen from a corner behind her, a mother watches TV at the kotatsu',
