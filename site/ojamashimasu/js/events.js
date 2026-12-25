@@ -19,7 +19,7 @@ export const EVENTS = {
   // 外を通る大きな音
   cover(G) { const night = G.tod === 'night'; G.cover = 15; G.coverKind = night ? 'train' : 'imo'; G.ui.toast(night ? '遠くを貨物列車が通る（今なら音がまぎれる）' : '石焼き芋の車が来た（今なら音がまぎれる）', 'get'); },
   // 電話
-  call(G) { callPhone(G); G.ui.toast('家の電話が鳴っている', 'warn'); },
+  call(G) { if (G.info.phone.gone) return; callPhone(G); G.ui.toast('家の電話が鳴っている', 'warn'); },
   // 戸締まり:開いている入口を1つ閉めてしまう
   lockup(G) {
     const w = G.helper('genkan'), open = G.info.entries.filter((e) => e.door && !e.door.locked && !e.floor && e.door.open < 0.1); if (!w || open.length < 1 || G.info.entries.filter((e) => e.open && !e.floor).length < 2) return;

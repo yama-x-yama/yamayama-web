@@ -5,12 +5,13 @@ import { nameOf } from './npc.js';
 
 // やったことの称号と一言。前にあるものほど優先して表示する
 export const DEEDS = [
-  ['bigLoot', '大物泥棒', '大物を担いで道路まで運んだ'], ['domino', '将棋倒し', '自転車をまとめて倒した'], ['smash', '器物損壊', '割れ物を割った'], ['dive', '飛び降り名人', '2階から飛び降りた'], ['bonk', 'ノーコン', '投げた物を住人に当てた'],
+  ['drive', 'ドライブ泥棒', '家の車に乗って帰った'], ['dig', 'トレジャーハンター', '「たからのちず」の宝を掘り出した'], ['safe', '金庫やぶらない人', '番号を見つけて金庫を開けた'], ['rode', 'ちゃりんこ泥棒', '自転車をこいで帰った'], ['heso', 'へそくり発見器', '隠してあったへそくりを見つけた'],
+  ['tvs', 'テレビ泥棒', 'テレビを盗って帰った'], ['zero', 'がらくた収集家', '0円の物ばかり持ち帰った'], ['crow', 'カラスの好敵手', '屋根の上でカラスの宝物を見つけた'], ['mover', '引っ越し業者', '15点以上持ち帰った'], ['brush', '歯ブラシ泥棒', '家族の歯ブラシを持ち帰った'], ['bigLoot', '大物泥棒', '大物を担いで道路まで運んだ'], ['spice', '台所荒らし', '調味料を3つ以上盗った'], ['domino', '将棋倒し', '自転車をまとめて倒した'], ['smash', '器物損壊', '割れ物を割った'], ['dive', '飛び降り名人', '2階から飛び降りた'], ['bonk', 'ノーコン', '投げた物を住人に当てた'],
   ['putbackAll', '返却泥棒', '盗った物を全部もどして帰った'], ['forgotShoes', '裸足の逃亡者', '靴を置き忘れて帰った'], ['pudding', 'プリン泥棒', '名前入りのプリンを食べた'], ['pianica', '夜の音楽会', 'ピアニカを踏んだ'], ['tidy3', '家事代行', 'なぜか部屋を片づけた'],
   ['fooled', '家族の一員', '布団で寝ているふりが通じた'], ['pray', '信心深い泥棒', '仏壇に手を合わせた'], ['note', '礼儀正しい泥棒', '「おじゃましました」と書き置きした'], ['neko', '身代わりの術', '招き猫を身代わりに置いた'], ['box', '段ボールの人', '段ボールをかぶった'], ['catOk', 'ねこ語話者', 'ねこの鳴きまねでごまかした'], ['catNg', 'ニセねこ', 'ねこのいない家で鳴きまねをした'],
   ['wary', 'ピンポン連打魔', 'ピンポンを連打して怒られた'], ['dash', 'ピンポンダッシャー', 'ピンポンダッシュを決めた'], ['noTrace', '足跡なき訪問者', '痕跡を1つも残さなかった'], ['game', '遊びに来ただけ', '人の家でゲームをした'], ['shoesTidy', '靴をそろえる泥棒', '玄関の靴をそろえた'], ['breaker', '停電の犯人', 'ブレーカーを落とした'], ['bath', '風呂焚き係', 'お風呂を沸かした'],
   ['robot', 'ロボ使い', 'お掃除ロボットを走らせた'], ['phone', '無言電話', '固定電話を鳴らした'], ['alarm', '時限の男', '目覚ましをかけた'], ['stone', '小石の投手', '小石で気をそらした'], ['dogfood', '犬の友だち', '番犬におやつをあげた'], ['catfood', 'ねこの友だち', 'ねこにおやつをあげた'], ['tea', '麦茶どろぼう', '麦茶をいただいた'], ['kotatsu', 'こたつむり', 'こたつに潜った'], ['curtain', '足が見えてる人', 'カーテンの裏に立った'],
-  ['tv', 'テレビっ子', '勝手にテレビをつけた'], ['flush', '音を立てる人', 'トイレを流した'], ['hose', '水やり係', '庭の水を出した'], ['dirty', '土足の侵入者', '土足で上がった'], ['potKey', '鉢の下の法則', '鉢の下から合鍵を見つけた'], ['fence', '塀の上の散歩', '塀の上に乗った'], ['toss', '物を投げる人', '家の物を投げた'], ['bike', '自転車とケンカ', '自転車を倒した'], ['raise', '律儀な泥棒', '倒れた自転車を起こした'], ['chime', 'お客さん', 'ピンポンを押した'],
+  ['tv', 'テレビっ子', '勝手にテレビをつけた'], ['flush', '音を立てる人', 'トイレを流した'], ['hose', '水やり係', '庭の水を出した'], ['dirty', '土足の侵入者', '土足で上がった'], ['potKey', '鉢の下の法則', '鉢の下から合鍵を見つけた'], ['fence', '塀の上の散歩', '塀の上に乗った'], ['roof', '屋根の上の散歩者', '屋根の上を歩いた'], ['window', 'ガラス代は払えない', '窓ガラスを割った'], ['crack', 'ピシッ', '窓にヒビを入れた'], ['toss', '物を投げる人', '家の物を投げた'], ['bike', '自転車とケンカ', '自転車を倒した'], ['raise', '律儀な泥棒', '倒れた自転車を起こした'], ['chime', 'お客さん', 'ピンポンを押した'],
 ];
 
 const key = (G, a, none) => { const k = G.info.key; if (k.at === a && !k.found) { k.found = true; a.empty = true; G.sound.play('keys'); G.ui.toast('合鍵を見つけた！ 玄関が開けられる', 'big'); return true; } a.empty = true; if (none) G.ui.toast(none); return false; };
@@ -48,7 +49,7 @@ export function openFront(G, who, visitor) {
   G.later(5.6, () => { who.answering = false; if (G.over) return; if (Math.hypot(d.pos.x - p.x, d.pos.z - p.z) > 0.7) d.anim = { to: 0, speed: 1.8 }; d.leftOpen = false; d.locked = !G.rng.chance(0.4); d.entry.open = !d.locked; });
 }
 export function callPhone(G) {
-  const st = G.info.phone.pos, pos = { x: st.x, y: st.y, z: st.z }; let n = 0; G.phoneOn = true;
+  if (G.info.phone.gone) return; const st = G.info.phone.pos, pos = { x: st.x, y: st.y, z: st.z }; let n = 0; G.phoneOn = true;
   const bell = () => { if (!G.phoneOn || G.over) return; G.emit('ring', pos); if (n === 1 || n === 4) G.noise(6, pos, null, null, 'ring'); if (++n < 7) G.later(1.9, bell); else G.phoneOn = false; };
   bell();
   G.later(1.6, () => { const who = G.helper('phone'); if (!who || !G.phoneOn) return; who.errand('phone', { say: 'はいはい、電話ね', speed: 1.25, stay: 9, at: () => { G.phoneOn = false; who.say('もしもし？ ……もしもーし？'); } }); });
@@ -66,7 +67,7 @@ export const ACTS = {
   pot: { short: '持ち上げる', hold: 0.8, label: () => '植木鉢を持ち上げる', can: (G, a) => !a.empty, run: (G, a) => { G.done('pot'); key(G, a, G.rng.pick(['ダンゴムシがいた。丸くなった', '土だけだった', 'なめくじ……見なかったことにしよう'])); } },
   mat: { short: 'めくる', hold: 0.8, label: () => '玄関マットをめくる', can: (G, a) => !a.empty, run: (G, a) => { G.done('pot'); key(G, a, '砂ぼこりだけだった'); } },
   acback: { short: 'のぞく', hold: 0.8, label: () => '室外機の裏を見る', can: (G, a) => !a.empty, run: (G, a) => { key(G, a, '落ち葉がたまっていた'); } },
-  pebble: { short: '拾う', label: (G) => (G.info.key.at?.kind === 'pebble' || G.player.stones >= 3 ? '石の下を見る' : '小石を拾う'), can: (G, a) => G.player.stones < 3 || !a.empty, run: (G, a) => { const p = G.player; if (!a.empty) key(G, a); p.stones = 3; G.sound.play('take'); say(G, '小石を3つ拾った（何もない所で押すと投げる）'); } },
+  pebble: { short: '拾う', label: () => '石の下を見る（小石も拾う）', can: (G, a) => !a.empty || (G.player.stones < 3 && !G.phys), run: (G, a) => { if (!a.empty) key(G, a); a.empty = true; const n = G.gather(a.pos); G.sound.play('take'); say(G, n ? `小石を${n}つ拾った（何もない所で押すか、Qで投げる）` : '石の下を見た'); } },
   laundry: { short: '見る', label: () => '洗濯物を見る', can: (G) => !G.laundryIn, run: (G) => { G.done('laundry'); const w = { father: '大きなワイシャツ', mother: 'エプロン', child: '体操服', gran: '割烹着' }; say(G, `${family(G).map((t) => w[t]).filter(Boolean).join('、')}が干してある`); } },
   bell: { short: '鳴らす', label: () => '自転車のベルを鳴らす', run: (G, a) => { G.done('bell'); if (!a.empty) key(G, a); G.sound.play('bell'); G.noise(8, a.pos); G.passer.wait = Math.min(G.passer.wait, 12); say(G, 'チリンチリン！', 'noise'); } },
   shed: { short: '開ける', hold: 1.1, label: () => '物置を開ける', can: (G, a) => !a.done, run: (G, a) => { a.done = true; G.done('shed'); const p = G.player; key(G, a); G.noise(3, a.pos, 'door'); const [k, t] = G.rng.pick([['gloves', '軍手があった（引き出しを探る音が小さくなる）'], ['ladder', '脚立があった（よじ登るのが速く静かになる）'], ['boots', '長靴があった（砂利の音が小さくなる）']]); p[k] = true; say(G, t, 'get'); } },
@@ -108,9 +109,10 @@ export const ACTS = {
 export function actTargets(G, out) {
   const p = G.player, fl = floorOf(p.y);
   for (const a of G.info.acts) {
-    const d = ACTS[a.kind]; if (!d || (d.can && !d.can(G, a))) continue;
+    const d = ACTS[a.kind]; if (!d || a.gone || (d.can && !d.can(G, a))) continue;
     const pos = d.pos ? d.pos(G) : a.pos; if (Math.abs(pos.x - p.x) > 3 || Math.abs(pos.z - p.z) > 3) continue;
-    out.push({ type: 'act', a, d, pos, label: d.label(G, a), sub: d.sub?.(G, a) || (d.hold ? '長押し' : ''), short: d.short, hold: d.hold, reach: a.reach || 1.9 });
+    const s = a.prop && !a.prop.taken ? a.prop : null;
+    out.push({ type: 'act', a, d, pos, steal: !!s, label: d.label(G, a), sub: s ? `長押し：${s.name}を盗る（${s.value.toLocaleString('ja-JP')}円${s.weight >= 1 ? `、${s.weight}kg` : ''}）` : d.sub?.(G, a) || (d.hold ? '長押し' : ''), short: d.short, hold: s ? 0 : d.hold, reach: a.reach || 1.9 });
   }
   if (p.snack > 0) for (const r of G.residents) if (r.type === 'cat' && !r.fed && r.floor === fl) out.push({ type: 'act', a: { res: r }, d: ACTS.catfood, pos: { x: r.x, y: r.y + 0.3, z: r.z }, label: ACTS.catfood.label(G), short: 'あげる', reach: 1.9 });
   if (p.snack > 0 && G.dog && !G.dog.fed) out.push({ type: 'act', a: {}, d: ACTS.dogfood, pos: { x: G.dog.x, y: 0.5, z: G.dog.z }, label: ACTS.dogfood.label(G), short: 'あげる', reach: 2.4 });
@@ -126,6 +128,7 @@ export function idleTarget(G) {
   const near = G.info.entries.some((e) => (e.floor || 0) === floorOf(p.y) && Math.hypot(e.pos[0] - p.x, e.pos[1] - p.z) < 1.7);
   if (p.shoes && near) return { type: 'act', a: {}, d: ACTS.shoes, label: '靴を脱ぐ', sub: ACTS.shoes.sub(G), short: '脱ぐ' };
   if (G.residents.some((r) => r.hunting && r.person && Math.hypot(r.x - p.x, r.z - p.z) < 8)) return { type: 'meow', label: 'ねこの鳴きまねをする', sub: G.hasCat ? '' : 'この家にねこはいるだろうか……', short: '鳴く' };
+  if (G.keyFor('carkey') && !G.carAway && G.time >= G.beepT && Math.hypot(G.info.carPos.x - p.x, G.info.carPos.z - p.z) < 15) return { type: 'beep', label: '車のカギのボタンを押す', sub: '車が鳴って光る。気をそらせる', short: 'ピッ' };
   if (p.stones > 0) return { type: 'throw', label: `小石を投げる（残り${p.stones}）`, sub: '音のした場所に気を引く', short: '投げる' };
   return null;
 }
@@ -135,15 +138,6 @@ export function meow(G) {
   G.meowT = G.time; G.meows = (G.meows || 0) + 1; G.done('catcall'); G.sound.play('meow'); G.ui.toast('にゃ〜ん', 'noise');
   const near = G.people().filter((r) => r.awake && !r.doze && r.floor === floorOf(p.y) && Math.hypot(r.x - p.x, r.z - p.z) < 9);
   if (G.hasCat && G.meows <= 3) { for (const r of near) { r.alert = 0; if (r.hunting) { r.checks = 0; r.backHome(); } } if (near.length) { near[0].say('なんだ、ねこか'); G.done('catOk'); } } else if (near.length) { const r = near[0]; r.say(G.hasCat ? 'うちの子、そんな声だっけ……？' : 'うち、ねこ飼ってないけど……'); G.done('catNg'); r.investigate(p.x, r.floor, p.z); }
-}
-
-export function throwStone(G) {
-  const p = G.player; p.stones--; G.done('stone');
-  const c = Math.cos(p.pitch), dx = -Math.sin(p.yaw) * c, dz = -Math.cos(p.yaw) * c, eye = { x: p.x, y: p.y + p.eye, z: p.z }; let d = 0.6;
-  for (; d < 7.5; d += 0.25) if (!G.world.los(eye, { x: p.x + dx * d, y: eye.y - d * 0.1, z: p.z + dz * d })) break;
-  const at = { x: p.x + dx * (d - 0.2), y: p.y + 0.3, z: p.z + dz * (d - 0.2) }; G.sound.play('throw');
-  const m = G.stoneMesh || (G.stoneMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.03, 0), new THREE.MeshLambertMaterial({ color: 0x8a8a86 }))); G.scene.add(m); m.position.set(at.x, p.y + 0.03, at.z);
-  G.later(0.5, () => { G.emit('stone', at); G.noise(7.2, at); });
 }
 
 // 窓ごし・戸ごしにわかること

@@ -4,6 +4,7 @@ import { F1, F2 } from './util.js';
 import { textTexture } from './textures.js';
 import { lambert, mergeBy } from './world.js';
 import { V, ANG } from './kit.js';
+import { makeYard } from './yard.js';
 
 const PI = Math.PI;
 export function makeShell(K) {
@@ -23,7 +24,7 @@ export function makeShell(K) {
     for (const s of [-1, 1]) for (let i = 0; i < 6; i++) b(gate + s * 0.72, 0.06, 9.1 - i * 0.12, 0.02, 0.95, 0.02, C.black);
     for (const s of [-1, 1]) for (const y of [0.12, 0.95]) b(gate + s * 0.72, y, 8.8, 0.025, 0.03, 0.72, C.black);
     // 表札・インターホン・郵便受け
-    const gx = gate - 0.95; K.poster(gx, 1.2, 9.366, 0.2, 0.3, [info.surname[0], info.surname.slice(1)], { w: 110, h: 160, bg: '#e9e2cf', size: 56, border: '#5a4632' }, 's'); K.act('nameplate', '表札', [gx, 1.2, 9.4], { reach: 2.4 });
+    const gx = gate - 0.95; K.poster(gx, 1.2, 9.366, 0.2, 0.3, [info.surname[0], info.surname.slice(1)], { w: 110, h: 160, bg: '#e9e2cf', size: 56, border: '#5a4632' }, 's', { name: `「${info.surname}」の表札`, value: 500, weight: 0.6, act: K.act('nameplate', '表札', [gx, 1.2, 9.4], { reach: 2.4 }) });
     const ix = gate + 0.95; b(ix, 1.02, 9.375, 0.1, 0.17, 0.03, C.metal, { r: 0.008 }); W.cyl(ix, 1.13, 9.385, 0.014, 0.012, C.blackGloss, { rx: PI / 2 }); W.cyl(ix, 1.055, 9.39, 0.016, 0.01, C.white, { rx: PI / 2 });
     K.act('chime', 'インターホン', [ix, 1.1, 9.4], { gate: true, reach: 1.9 });
     b(ix, 0.45, 9.4, 0.3, 0.32, 0.12, C.red, { r: 0.02 }); b(ix, 0.68, 9.462, 0.22, 0.02, 0.006, C.black); info.postPos = V(ix, 0.62, 9.47);
@@ -33,7 +34,7 @@ export function makeShell(K) {
     for (const x of [-7, 9.6]) { b(x, 7.7, 9.55, 0.1, 0.1, 1.2, C.metal); W.cyl(x + 0.22, 6.6, 9.6, 0.17, 0.6, C.gray); }
     b(-7, 5.6, 9.85, 0.08, 0.08, 0.7, C.gray); b(-7, 5.55, 10.2, 0.3, 0.09, 0.2, M(0xfff2cc, { emissive: 0x554422 }), { r: 0.03 }); info.streetLamp = V(-7, 5.3, 10.2);
     W.cyl(8.9, 0, 9.6, 0.035, 2.5, C.orange); W.geo(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 20), 8.9, 2.6, 9.6, C.orange, { rx: PI / 2 - 0.15 }); W.geo(new THREE.CylinderGeometry(0.26, 0.26, 0.055, 20), 8.9, 2.6, 9.605, C.mirror, { rx: PI / 2 - 0.15 });
-    b(-3.4, 0, 9.45, 0.4, 0.02, 0.3, C.gray); W.cyl(4.2, -0.005, 11.4, 0.32, 0.012, C.gray, { seg: 20 });
+    b(-3.4, 0, 9.45, 0.4, 0.02, 0.3, C.gray); W.cyl(4.2, -0.005, 11.4, 0.32, 0.012, C.dark, { seg: 24 });
     // 近所の家
     const lit = M(0xffd99a, { emissive: 0x7a5a20 }), dark = M(0x2b3844, { shine: 90 }), frame = C.metal;
     const house = (x, z, w, d, h, wall, roof, face) => {
@@ -43,7 +44,7 @@ export function makeShell(K) {
     };
     house(px0 - 6, -1, 8, 8, 5, 'siding', 'roof', 'x+'); house(px1 + 6.4, 0, 8, 8.5, 5.1, 'plasterGray', 'roofBrown', 'x-'); house(-7, -12.6, 9, 7.5, 5, 'plaster', 'roof', 'z+'); house(5.5, -12.8, 8.5, 7.5, 2.9, 'siding', 'roofBrown', 'z+');
     house(-12.5, 19, 9, 7.5, 5, 'plaster', 'roofBrown', 'z-'); house(-0.5, 19.5, 9, 7.5, 5.3, 'sidingBrick', 'roof', 'z-'); house(11.5, 19, 9, 7.5, 5, 'plasterGray', 'roof', 'z-');
-    info.fp = [x0, x1, z0, z1]; info.plot = [px0, px1]; info.gate = gate;
+    info.fp = [x0, x1, z0, z1]; info.plot = [px0, px1]; info.gate = gate; S.street(gate);
   };
   // 三角の妻壁
   S.gable = (x0, x1, z, d, y, rise, mat) => { for (const [x, s] of [[x0, -1], [x1, 1]]) { const g = new THREE.BufferGeometry(), p = [[x, y, z - d / 2], [x, y, z + d / 2], [x, y + rise, z]], q = s > 0 ? [1, 0, 2] : [0, 1, 2]; g.setAttribute('position', new THREE.Float32BufferAttribute(q.flatMap((i) => p[i]), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([s, 0, 0, s, 0, 0, s, 0, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(q.flatMap((i) => [p[i][2] / 1.6, p[i][1] / 1.6]), 2)); W.addStatic(g, M(mat)); } };
@@ -51,9 +52,11 @@ export function makeShell(K) {
     const d = z1 - z0, zc = (z0 + z1) / 2, xc = (x0 + x1) / 2, pitch = o.pitch || 0.3, over = o.over || 0.65, half = d / 2 + over, len = half / Math.cos(pitch), rise = half * Math.tan(pitch), oy = y - over * Math.tan(pitch);
     for (const s of [-1, 1]) { W.box(xc, oy + rise / 2 + 0.06, zc + s * half / 2, x1 - x0 + 1.0, 0.12, len, M(mat), { rx: s * pitch }); b(xc, oy - 0.06, zc + s * half, x1 - x0 + 1.0, 0.14, 0.05, C.wwood); W.geo(new THREE.CylinderGeometry(0.055, 0.055, x1 - x0 + 1.0, 8), xc, oy - 0.02, zc + s * (half + 0.07), C.brown, { rz: PI / 2 }); }
     W.geo(new THREE.CylinderGeometry(0.11, 0.11, x1 - x0 + 1.06, 10), xc, oy + rise + 0.1, zc, M(mat), { rz: PI / 2 }); S.gable(x0 - 0.12, x1 + 0.12, zc, d + 0.2, y, (d / 2 + 0.1) * Math.tan(pitch), wall);
+    // 上を歩ける。軒の先から手をかけて上がる
+    { const t = Math.tan(pitch), h = (x, z) => oy + 0.122 + Math.max(0, half - Math.abs(z - zc)) * t, r = { x0: x0 - 0.5, x1: x1 + 0.5, z0: zc - half, z1: zc + half, h, zc, pitch, half }; W.roofs.push(r); W.surface(r.x0, r.x1, r.z0, r.z1, h, 'roof'); info.roofY = y - 0.4; }
     for (const [x, z] of [[x1 + 0.17, z1 + 0.14], [x0 - 0.17, z0 - 0.14]]) W.cyl(x, 0, z, 0.04, oy, C.brown, { seg: 8 });
     // アンテナ
-    if (o.antenna !== false) { W.cyl(xc + 2, oy + rise, zc, 0.018, 1.3, C.metal, { seg: 6 }); for (let i = 0; i < 6; i++) b(xc + 2 - 0.35 + i * 0.14, oy + rise + 1.2, zc, 0.012, 0.012, 0.6 - i * 0.05, C.metal); b(xc + 2, oy + rise + 1.2, zc, 0.8, 0.014, 0.014, C.metal); }
+    if (o.antenna !== false) { W.addCollider(xc + 1.95, xc + 2.05, oy + rise, oy + rise + 1.3, zc - 0.05, zc + 0.05, false).wall = true; W.cyl(xc + 2, oy + rise, zc, 0.018, 1.3, C.metal, { seg: 6 }); for (let i = 0; i < 6; i++) b(xc + 2 - 0.35 + i * 0.14, oy + rise + 1.2, zc, 0.012, 0.012, 0.6 - i * 0.05, C.metal); b(xc + 2, oy + rise + 1.2, zc, 0.8, 0.014, 0.014, C.metal); }
   };
 
   // ---------- 外壁と窓 ----------
@@ -68,7 +71,7 @@ export function makeShell(K) {
   // 閉まったままの窓(引き違い)
   S.pane = (axis, fixed, out, y0, o) => {
     const h = o.t - o.b, y = y0 + o.b, f = at(axis === 'x' ? o.c : fixed, y, axis === 'x' ? fixed : o.c, axis === 'x' ? (out > 0 ? 's' : 'n') : out > 0 ? 'e' : 'w');
-    const fr = o.frame ? M(o.frame) : C.frame; f.b(0, 0, 0, o.w, h, 0.01, o.frost ? M(0xe4eeee, { transparent: true, opacity: 0.75 }) : C.glass);
+    const fr = o.frame ? M(o.frame) : C.frame, o3 = f.p(0, 0, 0); W.prop({ pane: { axis, x: o3[0], z: o3[2], y, w: o.w, h, out } }, () => f.b(0, 0, 0, o.w, h, 0.01, o.frost ? M(0xe4eeee, { transparent: true, opacity: 0.75 }) : C.glass));
     for (const dy of [0, h - 0.04]) f.b(0, dy, 0.02, o.w + 0.06, 0.045, 0.1, fr); for (const s of [-1, 1]) f.b(s * o.w / 2, 0, 0.02, 0.045, h, 0.1, fr); f.b(0, 0, 0.005, 0.045, h, 0.04, fr); f.b(o.w * 0.02, h * 0.5, -0.03, 0.025, 0.07, 0.03, C.metal);
     f.b(0, -0.035, 0.12, o.w + 0.14, 0.03, 0.1, fr); if (o.eave) f.b(0, h + 0.1, 0.24, o.w + 0.4, 0.05, 0.4, C.frame, { rx: 0.12 });
     const q = f.p(0, 0, 0), hw = axis === 'x' ? o.w / 2 : 0.05, hd = axis === 'x' ? 0.05 : o.w / 2; W.addCollider(q[0] - hw, q[0] + hw, y, y + h, q[2] - hd, q[2] + hd, false).pane = true; winInfo(axis, fixed, out, y0, o);
@@ -78,7 +81,7 @@ export function makeShell(K) {
   // 掃き出し窓:2枚のうち片方だけが動く
   S.sliding = (axis, fixed, out, c, y0, name, room, o = {}) => {
     const face = axis === 'x' ? (out > 0 ? 's' : 'n') : out > 0 ? 'e' : 'w', f = at(axis === 'x' ? c : fixed, y0, axis === 'x' ? fixed : c, face), frame = o.frame || 0x9aa0a6, fm = M(frame, { shine: 40 }), k = axis === 'x' ? 1 : -1;
-    f.b(-0.45, 0.05, -0.03, 0.86, 1.92, 0.01, C.glass); for (const dx of [-0.43, 0.43]) f.b(-0.45 + dx, 0, -0.03, 0.045, 2.0, 0.04, fm); f.b(-0.45, 0, -0.03, 0.9, 0.09, 0.04, fm); f.b(-0.45, 1.95, -0.03, 0.9, 0.05, 0.04, fm); f.b(-0.45, 0.84, -0.03, 0.9, 0.03, 0.035, fm);
+    { const g = f.p(-0.45, 0, -0.03); W.prop({ pane: { axis, x: g[0], z: g[2], y: y0 + 0.05, w: 0.86, h: 1.92, out } }, () => f.b(-0.45, 0.05, -0.03, 0.86, 1.92, 0.01, C.glass)); } for (const dx of [-0.43, 0.43]) f.b(-0.45 + dx, 0, -0.03, 0.045, 2.0, 0.04, fm); f.b(-0.45, 0, -0.03, 0.9, 0.09, 0.04, fm); f.b(-0.45, 1.95, -0.03, 0.9, 0.05, 0.04, fm); f.b(-0.45, 0.84, -0.03, 0.9, 0.03, 0.035, fm);
     f.b(0, -0.02, 0, 1.84, 0.025, 0.14, fm); f.b(0, 1.985, 0.02, 1.86, 0.03, 0.14, fm); for (const s of [-1, 1]) f.b(s * 0.915, 0, 0.02, 0.035, 2.0, 0.14, fm);
     if (o.shutter !== false) { f.b(0, 2.03, 0.19, 1.95, 0.26, 0.2, M(0xcfcabd), { r: 0.02 }); for (const s of [-1, 1]) f.b(s * 0.96, 0, 0.16, 0.05, 2.05, 0.06, M(0xcfcabd)); }
     const q = f.p(-0.45, 0, 0), hw = axis === 'x' ? 0.45 : 0.05, hd = axis === 'x' ? 0.05 : 0.45; W.addCollider(q[0] - hw, q[0] + hw, y0, y0 + 2, q[2] - hd, q[2] + hd, false).pane = true;
@@ -92,7 +95,7 @@ export function makeShell(K) {
   };
   S.finishSmall = () => { for (const s of info.small) {
     const e = info.entries.find((q) => q.id === s.id), h = s.t - s.bt, f = at(s.axis === 'x' ? s.c : s.fixed, F1 + s.bt, s.axis === 'x' ? s.fixed : s.c, s.axis === 'x' ? (s.out > 0 ? 's' : 'n') : s.out > 0 ? 'e' : 'w');
-    f.b(e.open ? s.w * 0.27 : 0, 0.02, 0.05, e.open ? s.w * 0.46 : s.w, h - 0.04, 0.02, s.frost ? M(0xdbe8ea, { transparent: true, opacity: 0.7 }) : C.glass); for (const dy of [-0.02, h - 0.02]) f.b(0, dy, 0.05, s.w + 0.08, 0.045, 0.12, C.frame); for (const k of [-1, 1]) f.b(k * s.w / 2, 0, 0.05, 0.04, h, 0.12, C.frame); for (let i = 1; i < 4 && !e.open; i++) f.b(-s.w / 2 + i * s.w / 4, 0, 0.14, 0.014, h, 0.014, C.metal);
+    { const u = e.open ? s.w * 0.27 : 0, w = e.open ? s.w * 0.46 : s.w, g = f.p(u, 0, 0.05), pane = { axis: s.axis, x: g[0], z: g[2], y: F1 + s.bt + 0.02, w, h: h - 0.04, out: s.out, small: s.id }; W.prop({ pane }, () => f.b(u, 0.02, 0.05, w, h - 0.04, 0.02, s.frost ? M(0xdbe8ea, { transparent: true, opacity: 0.7 }) : C.glass)); } for (const dy of [-0.02, h - 0.02]) f.b(0, dy, 0.05, s.w + 0.08, 0.045, 0.12, C.frame); for (const k of [-1, 1]) f.b(k * s.w / 2, 0, 0.05, 0.04, h, 0.12, C.frame); for (let i = 1; i < 4 && !e.open; i++) f.b(-s.w / 2 + i * s.w / 4, 0, 0.14, 0.014, h, 0.014, C.metal);
     const q = f.p(0, 0, 0), hw = s.axis === 'x' ? s.w / 2 : 0.05, hd = s.axis === 'x' ? 0.05 : s.w / 2; W.addCollider(q[0] - hw, q[0] + hw, F1 + s.bt, F1 + s.t, q[2] - hd, q[2] + hd, !e.open);
   } };
 
@@ -124,7 +127,7 @@ export function makeShell(K) {
 
   // ベランダ
   S.veranda = (x0, x1, z0, z1, mat = 'siding') => {
-    b((x0 + x1) / 2, F2 - 0.18, (z0 + z1) / 2, x1 - x0 + 0.2, 0.18, z1 - z0 + 0.1, M('plasterGray')); W.surface(x0, x1, z0, z1, F2, 'stone');
+    b((x0 + x1) / 2, F2 - 0.18, (z0 + z1) / 2, x1 - x0 + 0.2, 0.18, z1 - z0 + 0.1, M('plasterGray')); W.addCollider(x0 - 0.1, x1 + 0.1, F2 - 0.18, F2 - 0.01, z0, z1 + 0.05, true).wall = true; W.surface(x0, x1, z0, z1, F2, 'stone');
     for (const [axis, fixed, from, to] of [['x', z1 - 0.02, x0, x1], ['z', x0, z0 + 0.05, z1], ['z', x1, z0 + 0.05, z1]]) { const len = to - from, mid = (from + to) / 2, [x, z, w, d] = axis === 'x' ? [mid, fixed, len + 0.1, 0.1] : [fixed, mid, 0.1, len]; b(x, F2 - 0.18, z, w, 0.95, d, M(mat)); b(x, F2 + 0.77, z, w + 0.03, 0.03, d + 0.03, C.frame); b(x, F2 + 0.98, z, w, 0.05, 0.05 + (d > 0.5 ? d - 0.05 : 0), C.frame, { r: 0.012 }); for (let p = from + 0.3; p < to; p += 0.9) b(axis === 'x' ? p : fixed, F2 + 0.78, axis === 'x' ? fixed : p, 0.035, 0.2, 0.035, C.frame); W.addCollider(x - w / 2, x + w / 2, F2, F2 + 1.0, z - d / 2, z + d / 2, false); }
   };
   // 物干し。取り込める洗濯物は1つのまとまり
@@ -135,38 +138,17 @@ export function makeShell(K) {
   };
 
   // ---------- 庭の物 ----------
-  S.shed = (x, z) => { const m = M(0x93a08e); W.on(x, 0.06, z, 1.3, 1.78, 1.5, m, { solid: true }); for (let i = 0; i < 9; i++) b(x + 0.655, 0.12, z - 0.65 + i * 0.163, 0.012, 1.66, 0.02, M(0x84917f)); b(x + 0.67, 0.8, z + 0.08, 0.02, 0.22, 0.03, C.black); b(x, 1.84, z, 1.46, 0.07, 1.66, C.gray, { rz: -0.03 }); b(x, 0, z, 1.2, 0.08, 1.4, M('concrete')); K.act('shed', '物置', [x + 0.7, 1.0, z], {}); };
   S.ac = (x, y, z, face) => { const f = at(x, y, z, face); f.r(0, 0.05, 0, 0.78, 0.55, 0.28, C.gloss, 0.015); for (const s of [-1, 1]) f.b(s * 0.28, 0, 0, 0.1, 0.06, 0.32, C.dark); f.geo(new THREE.CylinderGeometry(0.21, 0.21, 0.012, 20), -0.12, 0.33, 0.143, C.dark, { rx: PI / 2 }); for (let i = 1; i < 5; i++) f.torus(-0.12, 0.33, 0.152, 0.045 * i, 0.005, C.white, { seg: 16 }); for (const a of [0, PI / 2]) f.b(-0.12, 0.325, 0.152, a ? 0.01 : 0.42, a ? 0.42 : 0.01, 0.006, C.white); f.cyl(0.44, 0.15, -0.08, 0.028, 1.6, C.cream, { seg: 8 }); f.col(0, 0, 0, 0.8, 0.6, 0.32); info.acs.push(V(...f.p(0.42, 0.45, 0.12))); };
-  S.heater = (x, z, face) => { const f = at(x, 0, z, face); f.r(0, 0.95, 0.09, 0.47, 0.62, 0.2, C.gloss, 0.015); f.b(0, 1.38, 0.195, 0.2, 0.08, 0.02, C.dark); f.b(0, 1.0, 0.195, 0.1, 0.02, 0.005, C.gray); for (const dx of [-0.14, -0.04, 0.08, 0.16]) f.cyl(dx, 0, 0.07, 0.013, 0.95, C.metal, { seg: 6 }); };
-  S.trashcans = (x, z) => { for (const [dx, m] of [[0, C.blue], [0.46, C.green]]) W.movable({ name: 'ポリバケツ', kind: 'plastic', mass: 3.4, loud: 1.5 }, () => { W.cyl(x + dx, 0, z, 0.17, 0.55, m, { rt: 0.2, seg: 14, solid: true }); W.cyl(x + dx, 0.55, z, 0.215, 0.05, C.gray, { seg: 14 }); W.contact(x + dx, 0, z, 0.36, 0.36, 0.08); }); };
-  S.bike = (x, z, ry = 0, m = C.red) => { W.movable({ name: '自転車', kind: 'bike', mass: 15, foot: [0.13, 0.2] }, () => {
-    const f = at(x, 0, z, 's'), c = (a, d, r = 0.014, mm = m) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...d), len = A.distanceTo(B), g = new THREE.CylinderGeometry(r, r, len, 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize())); const o = A.add(B).multiplyScalar(0.5); W.geo(g, x + o.x, o.y, z + o.z, mm); };
-    for (const dz of [-0.5, 0.5]) { f.torus(0, 0.32, dz, 0.3, 0.018, C.black, { ry: PI / 2, seg: 22 }); f.torus(0, 0.32, dz, 0.275, 0.008, C.metal, { ry: PI / 2, seg: 22 }); for (let i = 0; i < 5; i++) { const a = i * PI / 5; c([0, 0.32 + Math.sin(a) * 0.27, dz + Math.cos(a) * 0.27], [0, 0.32 - Math.sin(a) * 0.27, dz - Math.cos(a) * 0.27], 0.0025, C.metal); } f.torus(0, 0.32, dz, 0.33, 0.012, m, { ry: PI / 2, arc: PI * 0.8, seg: 12 }); }
-    c([0, 0.32, -0.5], [0, 0.3, -0.08]); c([0, 0.3, -0.08], [0, 0.72, -0.22]); c([0, 0.3, -0.08], [0, 0.62, 0.36]); c([0, 0.62, -0.18], [0, 0.72, 0.34]); c([0, 0.32, 0.5], [0, 0.95, 0.32]); c([0, 0.95, 0.32], [-0.26, 0.98, 0.2], 0.011, C.metal); c([0, 0.95, 0.32], [0.26, 0.98, 0.2], 0.011, C.metal); c([0, 0.72, -0.22], [0, 0.86, -0.27], 0.012, C.metal); f.soft(0, 0.85, -0.28, 0.17, 0.07, 0.25, C.black, { seg: 4 }); c([-0.1, 0.3, -0.08], [0.1, 0.3, -0.08], 0.012, C.black);
-    c([0.02, 0.32, -0.46], [0.13, 0.01, -0.56], 0.008, C.metal); f.r(0, 0.68, 0.62, 0.32, 0.22, 0.26, M(0x9aa0a4, { transparent: true, opacity: 0.75 }), 0.02); W.contact(x, 0, z, 0.3, 1.5, 0.05); W.addCollider(x - 0.15, x + 0.15, 0, 0.9, z - 0.75, z + 0.75, false); }); info.bikePos = info.bikePos || V(x, 1.0, z + 0.25); if (!info.bikeAct) { info.bikeAct = true; K.act('bell', '自転車', [x, 0.98, z + 0.25], {}); }
-  };
-  S.car = (x, z, plate = ['品川 500', 'あ 12-34']) => {
-    const g = new THREE.Group(), parts = [], body = M(rng.pick([0xf0f0ec, 0x2a2e36, 0x8fb4c9, 0xb0443c, 0x9aa0a6, 0xd9cfae]), { shine: 80 }), glass = M(0x1d2a36, { shine: 110 });
-    const ex = (pts, depth, m, bevel) => { const s = new THREE.Shape(); pts.forEach(([a, c], i) => (i ? s.lineTo(a, c) : s.moveTo(a, c))); const q = new THREE.ExtrudeGeometry(s, { depth: depth - bevel * 2, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2 }); q.translate(0, 0, -depth / 2 + bevel); q.rotateY(-PI / 2); parts.push([q, m]); };
-    ex([[-1.6, 0.32], [-1.62, 0.9], [-1.5, 1.46], [-1.2, 1.56], [0.42, 1.56], [0.62, 1.48], [1.0, 1.02], [1.5, 0.92], [1.62, 0.76], [1.62, 0.32]], 1.5, body, 0.06); ex([[-1.4, 1.0], [-1.32, 1.42], [0.4, 1.46], [0.84, 1.03]], 1.52, glass, 0); W.box(0, 1.24, 0.86, 1.24, 0.5, 0.02, glass, { into: parts, rx: -0.72 }); W.box(0, 1.2, -1.635, 1.2, 0.4, 0.03, glass, { into: parts, rx: 0.16 });
-    for (const s of [-1, 1]) { W.box(s * 0.763, 1.22, -0.42, 0.012, 0.46, 0.07, body, { into: parts }); W.box(s * 0.6, 0.76, 1.63, 0.26, 0.14, 0.06, M(0xf6f3dc, { emissive: 0x222014, shine: 100 }), { into: parts, r: 0.03 }); W.box(s * 0.66, 0.8, -1.65, 0.12, 0.34, 0.04, M(0xa32222, { shine: 90 }), { into: parts, r: 0.02 }); W.box(s * 0.86, 1.02, 0.66, 0.16, 0.13, 0.08, body, { into: parts, r: 0.03 }); W.box(s * 0.764, 0.86, 0.02, 0.014, 0.03, 0.14, C.metal, { into: parts }); W.box(s * 0.764, 0.86, -0.85, 0.014, 0.03, 0.14, C.metal, { into: parts }); for (const q of [-1.05, 1.05]) { W.geo(new THREE.CylinderGeometry(0.29, 0.29, 0.18, 20), s * 0.7, 0.29, q, C.black, { rz: PI / 2, into: parts }); W.geo(new THREE.CylinderGeometry(0.18, 0.18, 0.19, 14), s * 0.705, 0.29, q, C.metal, { rz: PI / 2, into: parts }); } }
-    W.box(0, 0.48, 1.65, 1.3, 0.16, 0.06, C.dark, { into: parts, r: 0.02 }); parts.push([new THREE.PlaneGeometry(0.33, 0.165).translate(0, 0.5, 1.685), lambert({ map: textTexture(plate, { w: 180, h: 90, size: 30, fg: '#1d5b35', font: 'sans-serif' }) })]);
-    mergeBy(parts).forEach((m) => { m.castShadow = true; m.receiveShadow = true; g.add(m); }); const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 3.8).rotateX(-PI / 2), W.under); sh.position.y = 0.02; g.add(sh);
-    g.position.set(x, 0, z); W.scene.add(g); info.car = g; info.carPos = V(x, 0.8, z); info.carCollider = W.addCollider(x - 0.8, x + 0.8, 0, 1.55, z - 1.65, z + 1.65, true); K.act('car', '車', [x - 0.8, 1.15, z + 0.1], { reach: 2.0 });
-  };
   S.tree = (x, z, h = 1.5) => { W.cyl(x, 0, z, 0.11, h, C.brown, { rt: 0.07, seg: 9, solid: true }); for (const [dx, dy, dz, r] of [[0, 0.4, 0, 0.62], [-0.42, 0.15, 0.2, 0.42], [0.4, 0.25, -0.15, 0.45], [0.1, 0.8, 0.1, 0.42]]) W.bush(x + dx, h + dy, z + dz, r, C.leaf); W.contact(x, 0, z, 0.8, 0.8, 0.4); };
   S.hedge = (list) => { for (const [x, z, r] of list) { W.bush(x, r * 0.55, z, r, rng.chance(0.75) ? C.leaf : C.leafDry, 0.85); W.contact(x, 0, z, r * 1.6, r * 1.6, 0.15); } };
-  S.hose = (x, z, face) => { const f = at(x, 0, z, face); f.cyl(0, 0, 0.12, 0.04, 0.65, C.cream, { seg: 10 }); f.bar(0, 0.55, 0.17, 0.012, 0.12, C.metal, 'z'); f.b(0, 0.6, 0.17, 0.06, 0.012, 0.012, C.metal); f.torus(0.35, 0.3, 0.12, 0.15, 0.022, M(0x3f8f6a), { seg: 18 }); f.torus(0.35, 0.3, 0.155, 0.13, 0.022, M(0x3f8f6a), { seg: 18 }); f.r(0.2, 0, 0.18, 0.5, 0.06, 0.36, M('concrete'), 0.02); K.act('hose', '庭の水道', f.p(0, 0.6, 0.18), {}); };
-  S.kennel = (x, z) => { const m = M(0xa2543a); b(x, 0, z, 0.75, 0.5, 0.85, C.maple, { solid: true }); for (const s of [-1, 1]) W.box(x + s * 0.22, 0.62, z, 0.56, 0.04, 1.0, m, { rz: -s * 0.55 }); b(x, 0.03, z + 0.427, 0.34, 0.36, 0.01, C.black); W.geo(new THREE.CylinderGeometry(0.17, 0.17, 0.012, 16, 1, false, 0, PI), x, 0.385, z + 0.427, C.black, { rx: PI / 2, rz: 0 }); K.poster(x, 0.62, z + 0.436, 0.24, 0.09, [info.dogName], { w: 128, h: 48, size: 28, bg: '#f2e8cf' }, 's'); W.lathe(x + 0.55, 0, z + 0.5, [[0.09, 0], [0.12, 0.05]], M(0x4a7fa8, { side: THREE.DoubleSide }), { seg: 14 }); };
-  S.meter = (x, z, face) => { const f = at(x, 0, z, face); f.r(0, 1.35, 0.06, 0.2, 0.3, 0.12, C.gloss, 0.02); f.geo(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 16), 0, 1.52, 0.125, C.glass, { rx: PI / 2 }); f.b(0, 1.44, 0.122, 0.12, 0.02, 0.004, C.black); f.r(0, 0.72, 0.05, 0.24, 0.3, 0.1, C.gray, 0.01); };
   S.sensor = (x, y, z, face, o) => { const f = at(x, y, z, face); f.r(0, 0, 0.05, 0.1, 0.1, 0.08, C.white, 0.02); for (const s of [-1, 1]) f.geo(new THREE.CylinderGeometry(0.055, 0.03, 0.09, 12), s * 0.09, 0.03, 0.12, M(0xfdf6dc, { emissive: 0x332c18 }), { rx: PI / 2 - 0.5 }); f.ball(0, -0.02, 0.09, 0.024, C.dark); info.sensors.push({ pos: V(...f.p(0, 0, 0.35)), zone: o.zone, room: o.room, t: 0 }); };
   // 玄関まわり:鉢植え、マット、玄関灯、呼び鈴
   S.porch = (x, z, o = {}) => {
-    b(x, 0, z + 0.62, 1.7, 0.08, 1.1, M('concrete'), { r: 0.02 }); W.surface(x - 0.85, x + 0.85, z + 0.05, z + 1.17, 0.08, 'stone'); b(x, 0.08, z + 0.42, 0.7, 0.016, 0.42, C.brown, { r: 0.006 }); b(x, 0.094, z + 0.42, 0.55, 0.003, 0.28, C.beige); if (o.roof !== false) { b(x, 2.55, z + 0.6, 2.2, 0.1, 1.25, C.wwood); b(x, 2.65, z + 0.6, 2.3, 0.04, 1.35, C.dark); }
+    b(x, 0, z + 0.62, 1.7, 0.08, 1.1, M('concrete'), { r: 0.02 }); W.surface(x - 0.85, x + 0.85, z + 0.05, z + 1.17, 0.08, 'stone'); b(x, 0.08, z + 0.42, 0.7, 0.016, 0.42, C.brown, { r: 0.006 }); b(x, 0.094, z + 0.42, 0.55, 0.003, 0.28, C.beige); if (o.roof !== false) { b(x, 2.55, z + 0.6, 2.2, 0.1, 1.25, C.wwood); b(x, 2.65, z + 0.6, 2.3, 0.04, 1.35, C.dark); const pc = W.addCollider(x - 1.15, x + 1.15, 2.55, 2.69, z + 0.02, z + 1.27, true); pc.fence = false; }
     b(x + 0.78, 1.85, z + 0.17, 0.12, 0.22, 0.12, M(0xfff2d8, { emissive: 0x6a5226 }), { r: 0.03 }); K.plant(x - 0.75, 0, z + 1.4, 1, 'round', C.leaf); K.plant(x - 1.12, 0, z + 1.3, 0.85, 'round', C.leafDry); K.plant(x + 1.15, 0, z + 0.9, 1.05, 'leafy'); K.plant(x + 1.45, 0, z + 1.2, 0.8, 'round');
     b(x + 0.72, 1.18, z + 0.13, 0.09, 0.15, 0.03, C.metal, { r: 0.008 }); W.cyl(x + 0.72, 1.205, z + 0.145, 0.014, 0.01, C.white, { rx: PI / 2 }); K.act('chime', '呼び鈴', [x + 0.72, 1.25, z + 0.16], {});
     info.pots = [V(x - 0.75, 0.14, z + 1.4), V(x + 1.45, 0.12, z + 1.2)]; info.mat = V(x, 0.12, z + 0.42);
   };
   S.dish = (x, y, z) => { W.cyl(x, y, z, 0.05, 0.12, C.white); };
-  return S;
+  makeYard(S, K); return S;
 }

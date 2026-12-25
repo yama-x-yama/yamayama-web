@@ -32,10 +32,13 @@
   /* 書体は使う文字だけに絞って同梱(tools/fonts.mjs で作り直す) */
   @font-face{font-family:Dela;src:url(./fonts/dela.woff2) format("woff2");font-display:swap;unicode-range:U+0-33FF}
   @font-face{font-family:Dela;src:url(./fonts/dela-k.woff2) format("woff2");font-display:swap;unicode-range:U+3400-FFFF}
+  @font-face{font-family:Dela;src:url(./fonts/dela-k2.woff2) format("woff2");font-display:swap;unicode-range:U+93e1,U+9451,U+9577,U+9589,U+958b,U+9593,U+95a2,U+9632,U+964d,U+9650,U+9664,U+9670,U+967a,U+968e,U+969c,U+96a0,U+96a3,U+96c6,U+96d1,U+96e2,U+96e8,U+96ea,U+96fb,U+9732,U+9759,U+9762,U+9774,U+97f3,U+97ff,U+9806,U+9808,U+982d,U+984c-984d,U+98a8,U+98db,U+98df,U+98ef,U+98f2,U+98fc,U+9903,U+9999,U+99c4,U+99d2,U+9aa8,U+9ad8,U+9aea,U+9b54,U+9cf4,U+9ea6,U+9eba,U+ff01,U+ff08-ff0a,U+ff0f,U+ff1a,U+ff1f,U+ff5c,U+ff5e}
   @font-face{font-family:Zen;font-weight:500;src:url(./fonts/zen500.woff2) format("woff2");font-display:swap;unicode-range:U+0-33FF}
   @font-face{font-family:Zen;font-weight:500;src:url(./fonts/zen500-k.woff2) format("woff2");font-display:swap;unicode-range:U+3400-FFFF}
+  @font-face{font-family:Zen;font-weight:500;src:url(./fonts/zen500-k2.woff2) format("woff2");font-display:swap;unicode-range:U+93e1,U+9451,U+9577,U+9589,U+958b,U+9593,U+95a2,U+9632,U+964d,U+9650,U+9664,U+9670,U+967a,U+968e,U+969c,U+96a0,U+96a3,U+96c6,U+96d1,U+96e2,U+96e8,U+96ea,U+96fb,U+9732,U+9759,U+9762,U+9774,U+97f3,U+97ff,U+9806,U+9808,U+982d,U+984c-984d,U+98a8,U+98db,U+98df,U+98ef,U+98f2,U+98fc,U+9903,U+9999,U+99c4,U+99d2,U+9aa8,U+9ad8,U+9aea,U+9b54,U+9cf4,U+9ea6,U+9eba,U+ff01,U+ff08-ff0a,U+ff0f,U+ff1a,U+ff1f,U+ff5c,U+ff5e}
   @font-face{font-family:Zen;font-weight:700;src:url(./fonts/zen700.woff2) format("woff2");font-display:swap;unicode-range:U+0-33FF}
   @font-face{font-family:Zen;font-weight:700;src:url(./fonts/zen700-k.woff2) format("woff2");font-display:swap;unicode-range:U+3400-FFFF}
+  @font-face{font-family:Zen;font-weight:700;src:url(./fonts/zen700-k2.woff2) format("woff2");font-display:swap;unicode-range:U+93e1,U+9451,U+9577,U+9589,U+958b,U+9593,U+95a2,U+9632,U+964d,U+9650,U+9664,U+9670,U+967a,U+968e,U+969c,U+96a0,U+96a3,U+96c6,U+96d1,U+96e2,U+96e8,U+96ea,U+96fb,U+9732,U+9759,U+9762,U+9774,U+97f3,U+97ff,U+9806,U+9808,U+982d,U+984c-984d,U+98a8,U+98db,U+98df,U+98ef,U+98f2,U+98fc,U+9903,U+9999,U+99c4,U+99d2,U+9aa8,U+9ad8,U+9aea,U+9b54,U+9cf4,U+9ea6,U+9eba,U+ff01,U+ff08-ff0a,U+ff0f,U+ff1a,U+ff1f,U+ff5c,U+ff5e}
   :root{--kusa:#1f6148;--fuka:#12402f;--sumi:#17201b;--kami:#fbfaf5;--akari:#ffc845;--shu:#d63a26;--kage:rgba(13,24,18,.74);
     --karakusa:url(./images/karakusa.svg);--moji:Zen,"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;--kanban:Dela,Zen,"Hiragino Sans",Meiryo,sans-serif}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -72,6 +75,8 @@
   #best b{font:400 22px/1.3 var(--kanban);color:var(--akari);margin-right:.35em}
   #buttons{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px 4px;margin-top:14px;text-shadow:none}
   body.duel #start-daily{grid-column:auto;background:var(--kami);box-shadow:none;font:700 16px/1.35 var(--moji);min-height:50px}
+  #b-name{grid-column:1/-1;justify-self:start}
+  #start #b-name{padding:4px 0}
   body.duel #buttons{grid-template-columns:1fr 1fr}
   #buttons .main{grid-column:1/-1}
   .note{margin-top:14px;font-size:12px;line-height:1.7;text-wrap:balance;word-break:auto-phrase}
@@ -102,6 +107,8 @@
   #sanyaku b{writing-mode:vertical-rl;font:400 40px/1.1 var(--kanban);height:176px;display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
   #sanyaku button:nth-child(n+2) b{font-size:33px}
   #sanyaku button:nth-child(n+4) b{font-size:27px}
+  #sanyaku b{white-space:nowrap;--h:176px}
+  #sanyaku b.long{font-size:min(33px,calc(var(--h) / var(--n) / 1.1))!important}
   #sanyaku em{font:400 16px/1.3 var(--kanban);color:#a32313;white-space:nowrap}
   #sanyaku span{font-size:11.5px;line-height:1.35;font-weight:700;text-align:center;padding:0 3px}
   #hira{max-height:216px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
@@ -109,6 +116,37 @@
   #hira small{font-size:12.5px;font-weight:700}
   #hira em{font:400 15px/1.4 var(--kanban);color:#a32313}
   #hira span span{font-weight:500;font-size:12px;margin-left:.7em}
+  #sanyaku>div,#hira>div{cursor:default}
+  #sanyaku>div{flex:1 1 0;min-width:0;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 11px;border-left:1px solid var(--sumi)}
+  #sanyaku>div:last-child{border-left:0}
+  #hira>div{display:grid;grid-template-columns:6.6em 1fr auto;gap:0 10px;align-items:baseline;padding:7px 6px;border-bottom:1px solid rgba(23,32,27,.3);font-weight:700;font-size:14px;line-height:1.5}
+  #sanyaku .me,#hira .me{background:#ffdf85}
+  #bztabs{display:flex;gap:6px;margin-top:8px}
+  #bztabs button{flex:1;min-height:44px;font:700 15px/1.2 var(--moji);border:2px solid var(--sumi);border-radius:3px}
+  #bztabs button[aria-selected=true]{background:var(--sumi);color:#f6f1e2}
+  #bzhouse{display:flex;gap:6px;margin-top:8px}
+  #bzhouse button,#hpick{min-height:44px;border:1px solid var(--sumi);border-radius:3px;font:700 14px/1.2 var(--moji);color:var(--sumi);background:#fffdf6;padding:0 12px}
+  #hpick{flex:1;min-width:0;text-overflow:ellipsis}
+  #bzhouse #henter{background:var(--shu);border-color:var(--shu);color:#fff;white-space:nowrap}
+  #bzme{margin-top:10px;padding:7px 12px;background:#ffdf85;font-weight:700;font-size:15px}
+  #bzwho{display:flex;align-items:center;font-size:14px;font-weight:700;margin:0 4px 12px}
+  #bzwho b{overflow-wrap:anywhere}
+  #bzrename{margin-left:12px;min-height:40px;padding:0 10px;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+  #namebox{z-index:40}
+  #nameform{margin:auto;width:100%;max-width:400px;background:var(--kami);color:var(--sumi);padding:24px 26px 18px;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}
+  #nameform label{font:400 24px/1.3 var(--kanban)}
+  #nameinput{font:700 20px/1.3 var(--moji);padding:11px 12px;border:2px solid var(--sumi);border-radius:3px;background:#fff;color:var(--sumi);width:100%;user-select:text;-webkit-user-select:text;touch-action:auto}
+  #nameform p{font-size:13px;line-height:1.6}
+  #namemsg{color:#a32313;font-weight:700}
+  #namemsg:empty{display:none}
+  #nameform .moji{color:var(--sumi);font-size:14px}
+  #rank{margin-top:12px}
+  #rank h3{font:700 15px/1.4 var(--moji);margin-bottom:3px}
+  #rank div{display:flex;align-items:baseline;gap:10px;font-size:14px;font-weight:700}
+  #rank div span:first-child{min-width:5.2em}
+  #rank b{font:400 22px/1.35 var(--kanban);color:var(--akari)}
+  #rank p{font-size:14px;line-height:1.6;font-weight:700;margin-bottom:8px}
+  #rank .moji{padding:6px 0}
   #bzempty{padding:44px 10px;text-align:center;font-weight:700}
   .bznote{font-size:12px;line-height:1.6;margin:12px 4px}
   #bzbox .btn{width:100%;background:var(--kusa);color:#fff}
@@ -140,6 +178,7 @@
   #tasks div::before,#bagtasks div::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border:2px solid currentColor;border-radius:2px;vertical-align:-.5px}
   #tasks .done::before,#bagtasks .done::before{background:currentColor}
   #tasks .done{color:var(--akari)}
+  #memo{-webkit-text-stroke:0;text-shadow:none;margin-top:7px;width:max-content;max-width:min(270px,58vw);background:var(--kami);color:var(--sumi);font-size:12.5px;line-height:1.5;font-weight:700;padding:5px 11px 6px;border-radius:2px;transform:rotate(-.7deg);box-shadow:0 3px 8px rgba(0,0,0,.35)}
   #tasks .gone,#bagtasks .gone{opacity:.55;text-decoration:line-through}
   #bagtasks{background:var(--fuka);border-radius:4px;margin-top:10px;padding:10px 18px 11px;font-size:13.5px;font-weight:700;display:flex;flex-wrap:wrap;gap:1px 22px}
   #bagtasks .done{color:var(--akari)}
@@ -219,6 +258,13 @@
   #b-run{right:74px;bottom:146px;width:54px;height:54px}
   #b-torch{right:8px;bottom:146px;width:54px;height:54px}
   #b-throw{right:176px;bottom:44px;background:var(--akari);color:var(--sumi)}
+  #b-jump.ready{background:var(--akari);color:var(--sumi)}
+  #leap{position:absolute;left:50%;top:calc(50% - 74px);transform:translateX(-50%);font:400 16px/1.4 var(--kanban);white-space:nowrap}
+  .touch #leap{display:none}
+  /* 通報されて、警察が来るまで */
+  #alarm{width:max-content;margin:9px 0 0 auto;transform:rotate(-1.2deg);background:var(--kami);color:var(--shu);border:3px solid var(--shu);border-radius:3px;padding:3px 14px 4px;font-size:13px;line-height:1.4;text-align:center;text-shadow:none;white-space:nowrap}
+  #alarm b{font:400 22px/1.1 var(--kanban);margin-left:8px;vertical-align:-2px}
+  #alarm.near{background:var(--shu);color:var(--kami)}
   #hidebtns{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
   #hidebtns button{pointer-events:auto;border-radius:5px;background:var(--kami);color:var(--sumi);font-weight:700;padding:15px 18px;touch-action:none;text-shadow:none}
   #hidebtns button.held{background:var(--akari)}
@@ -226,6 +272,16 @@
 
   /* ---------- 風呂敷(バッグ) ---------- */
   #bagpanel{z-index:15}
+  /* 金庫の番号。押しているあいだも家の中が見えるよう、右下に寄せる */
+  #safepad{position:fixed;z-index:14;right:max(26px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));width:248px;padding:14px;background:#343a41;border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16);touch-action:none;user-select:none;-webkit-user-select:none}
+  #safememo{font-size:13px;font-weight:700;color:var(--akari);margin:0 2px 8px}
+  #safenum{background:#0f1a14;color:#9ef0b0;font:700 30px/1.5 var(--moji);text-align:center;border-radius:4px;box-shadow:inset 0 2px 6px rgba(0,0,0,.7);margin-bottom:12px;font-variant-numeric:tabular-nums}
+  #safenum.bad{color:#ff8a76}
+  #safekeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #safekeys button{border:0;min-height:48px;border-radius:5px;background:#e8e6df;color:var(--sumi);font:700 20px/1 var(--moji);box-shadow:0 3px 0 #a9a79f;cursor:pointer;touch-action:none}
+  #safekeys button:active{transform:translateY(2px);box-shadow:0 1px 0 #a9a79f}
+  #safekeys button[data-k=back],#safeclose{font-size:14px!important;background:#c9c7be!important}
+  body.padding #pad,body.padding #prompt,body.driving #pad,body.driving #hint{visibility:hidden}
   #bagbox{position:relative;margin:auto;width:100%;max-width:720px;max-height:100%;overflow:auto;overscroll-behavior:none;touch-action:pan-y;background:var(--kusa) var(--karakusa) center/170px;border-radius:9px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:hirogeru .26s cubic-bezier(.2,.9,.3,1)}
   @keyframes hirogeru{from{transform:scale(.55) rotate(-5deg);opacity:.2}}
   #baghead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 20px;background:var(--fuka);border-radius:4px;padding:13px 18px 15px}
@@ -290,14 +346,15 @@
     #clock{font-size:15px}
     #bzbox{padding:18px 16px 20px}
     #bzhead h2{font-size:28px}
-    #sanyaku b{font-size:31px;height:138px}
+    #sanyaku b{font-size:31px;height:138px;--h:138px}
+    #hira span span{display:block;margin-left:0}
     #sanyaku button:nth-child(n+2) b{font-size:26px}
     #sanyaku button:nth-child(n+4) b{font-size:22px}
     #sanyaku em{font-size:12.5px}
     #sanyaku span{font-size:10.5px}
     #tasks,#goal{font-size:11.5px;max-width:56vw}
     #record{text-align:left}
-    #toasts{left:16px;top:calc(158px + env(safe-area-inset-top));transform:none;align-items:flex-start;width:calc(100vw - 162px);text-align:left}
+    #toasts{left:16px;top:calc(158px + var(--memo,0px) + env(safe-area-inset-top));transform:none;align-items:flex-start;width:calc(100vw - 162px);text-align:left}
     .toast{font-size:13px}
     .toast.big{font-size:16px}
     .toast.noise{font-size:24px;margin-left:8px}
@@ -336,6 +393,7 @@
       <button class="btn kami" id="start-random">ちがう家を探す</button>
       <button class="btn moji" id="b-banzuke">番付</button>
       <button class="btn moji" id="b-how">遊び方</button>
+      <button class="btn moji" id="b-name">泥棒名を決める</button>
     </div>
     <p class="note">音が出ます（イヤホン推奨）。登場する家と人物は架空です。現実の侵入・窃盗は犯罪です。</p>
   </div>
@@ -350,9 +408,11 @@
       <li>画面の輪が、足音や声の方向</li>
       <li>物はぶつかると倒れるし、落とせば割れる。音を聞いた住人が見に来る</li>
       <li>逆に、物を投げれば気をそらせる</li>
+      <li>置き物も、台所の小物も、だいたい盗れる。隠れたへそくりや、金庫の番号の手がかりもある</li>
+      <li>車のカギを見つけたら、盗った物を積んで、車ごと持って帰れる</li>
       <li>重い物を盗るほど、足が遅く、足音が大きくなる。大物は両手で担いで運ぶ</li>
       <li>姿を見られるか、隠れ場所を開けられたら通報されて終わり</li>
-      <li>道路まで戻って「帰る」を選べば成功</li>
+      <li>道路まで戻って「帰る」を選べば成功。泥棒名を決めておくと、みんなの番付にのる</li>
     </ul>
     <div id="keys" class="pc">
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 歩く</span><span>マウス　見回す</span>
@@ -373,12 +433,28 @@
 <div id="banzuke" class="maku" hidden>
   <div id="bzbox">
     <div id="bzhead"><h2>泥棒番付</h2><p id="bzsum"></p></div>
+    <div id="bztabs" role="tablist"><button role="tab" data-tab="all">全体</button><button role="tab" data-tab="house">家ごと</button><button role="tab" data-tab="mine">この端末</button></div>
+    <div id="bzhouse" hidden><button id="hprev" aria-label="前の家">前</button><select id="hpick" aria-label="家を選ぶ"></select><button id="hnext" aria-label="次の家">次</button><button id="henter">この家に入る</button></div>
     <div id="sanyaku"></div>
     <div id="hira"></div>
     <p id="bzempty">まだ白紙です。どこかの家から無事に帰ると、その家の最高額がここに載ります。</p>
-    <p class="bznote">番付はこの端末にだけ残ります。家を選ぶと、同じ家にもう一度入れます。</p>
+    <p id="bzme" hidden></p>
+    <p class="bznote" id="bznote"></p>
+    <p id="bzwho">あなたの泥棒名：<b></b><button id="bzrename">変える</button></p>
     <button class="btn" id="bzclose">閉じる</button>
   </div>
+</div>
+
+<div id="namebox" class="maku" hidden>
+  <form id="nameform" autocomplete="off">
+    <label for="nameinput">泥棒名を決める</label>
+    <input id="nameinput" maxlength="10" enterkeyhint="done" placeholder="例：ねずみ小僧">
+    <p>10文字まで。番付でだれでも見られるので、本名や連絡先は書かないでください。</p>
+    <p id="namemsg" role="alert"></p>
+    <button class="btn main" id="nameok">この名前にする</button>
+    <button type="button" class="btn moji" id="nameclose">やめる</button>
+    <button type="button" class="btn moji" id="nameforget" hidden>自分の記録を番付から消す</button>
+  </form>
 </div>
 
 <div id="hud" hidden>
@@ -391,7 +467,8 @@
   <div id="targetdot"></div>
   <div id="progress"></div>
   <div id="prompt"><div class="line"><kbd>E</kbd><span id="plabel" data-clear></span></div><div id="psub" data-clear></div></div>
-  <div id="top"><div><span id="money">0</span><span id="yen">円</span></div><div id="weight" data-clear></div><div id="kg"><span id="kgbar"></span></div><div id="goal" data-clear></div><div id="tasks"></div></div>
+  <div id="leap" hidden><kbd>Space</kbd> <span id="leapword" data-clear></span></div>
+  <div id="top"><div><span id="money">0</span><span id="yen">円</span></div><div id="weight" data-clear></div><div id="kg"><span id="kgbar"></span></div><div id="goal" data-clear></div><div id="tasks"></div><div id="memo" hidden></div></div>
   <div id="right">
     <div id="hudbtns">
       <button id="b-bag" aria-label="風呂敷を開く"><svg viewBox="0 0 24 24"><path d="M4.5 13.5C4.5 10 8 9 12 9s7.500 1 7.500 4.500S17 20.500 12 20.500 4.500 17 4.500 13.500Z"/><path d="M12 9C10 7 7.500 6.500 5.500 3.500 9 3.500 11 5.500 12 9ZM12 9c2-2 4.500-2.500 6.500-5.500C15 3.500 13 5.500 12 9Z"/></svg></button>
@@ -399,6 +476,7 @@
     </div>
     <canvas id="map" width="316" height="286"></canvas>
     <div id="clock" data-clear></div><div id="where" data-clear></div>
+    <div id="alarm" hidden>警察が来るまで<b id="alarmt" data-clear></b></div>
   </div>
   <div id="seen"><svg viewBox="0 0 100 54"><g class="lid"><path d="M3 27C20 3 80 3 97 27 80 51 20 51 3 27Z" fill="#fbfaf5" stroke="#17201b" stroke-width="4"/><circle class="iris" cx="50" cy="27" r="16"/><circle cx="50" cy="27" r="7" fill="#17201b"/></g></svg><div id="seenword" data-clear></div></div>
   <div id="toasts"></div>
@@ -417,6 +495,11 @@
 </div>
 <div id="flash"></div>
 
+<div id="safepad" hidden>
+  <p id="safememo"></p><div id="safenum" aria-live="polite"></div>
+  <div id="safekeys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="back">消す</button><button data-k="0">0</button><button id="safeclose">やめる</button></div>
+</div>
+
 <div id="bagpanel" class="maku" hidden>
   <div id="bagbox">
     <div id="baghead"><h2>風呂敷の中身</h2><span id="bagsum"></span><div id="bagkg"><span></span><div id="baggauge"><i></i></div></div></div>
@@ -434,6 +517,7 @@
       <p id="rreason"></p>
       <p id="ramount"></p>
       <div id="record" hidden></div>
+      <div id="rank" hidden></div>
       <div id="deeds" hidden></div>
     </div>
     <div id="rbtns">

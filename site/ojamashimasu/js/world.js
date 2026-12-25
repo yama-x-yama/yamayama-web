@@ -2,8 +2,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { segBox, makeRng } from './util.js';
+import { segBox, makeRng, clamp } from './util.js';
 import { foliage, plantMats } from './nature.js';
+import { labelRect } from './labels.js';
+import { KIND, fuse, bakeKind, paint, paintMat } from './finish.js';
 
 // ---------- 照明:点光源ごとに「照らしてよい部屋」の箱を持たせ、壁の向こうへ漏らさない ----------
 export const LIGHTS = 9; // 室内6 + 目の慣れ + 街灯 + センサーライト
@@ -31,7 +33,7 @@ float inBox( vec3 p, vec3 a, vec3 b ) {
     .replace('#include <lights_fragment_begin>', `${begin}
 #if defined( RE_IndirectDiffuse )
 irradiance *= mix( vec3( 1.0 ), indoor, max( inBox( wPos, inMin[ 0 ], inMax[ 0 ] ), inBox( wPos, inMin[ 1 ], inMax[ 1 ] ) ) );
-#ifdef PHONG
+#if defined( PHONG ) && ! defined( FINISH )
 // つやのある面は、浅い角度で見るほどまわりの明るさを映す
 { float fr = pow( 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ), 4.0 ); reflectedLight.indirectSpecular += irradiance * RECIPROCAL_PI * fr * 0.55 * specularStrength; }
 #endif
@@ -40,14 +42,15 @@ irradiance *= mix( vec3( 1.0 ), indoor, max( inBox( wPos, inMin[ 0 ], inMax[ 0 ]
 export function lit(m) { m.onBeforeCompile = patch; return m; }
 export const lambert = (o) => lit(new THREE.MeshLambertMaterial(o));
 
-export function mergeBy(list) { // [[geometry, material], ...] → 材質ごとに1つのメッシュ
-  const by = new Map();
-  for (const [g, m] of list) { if (!by.has(m)) by.set(m, []); by.get(m).push(g.index ? g.toNonIndexed() : g); }
-  return [...by].map(([m, gs]) => new THREE.Mesh(mergeGeometries(gs, false), m));
-}
+const tones = new Map(), tone = (c) => { if (!tones.has(c)) tones.set(c, new THREE.Color(c)); return tones.get(c); };
+export const mergeBy = (list) => fuse(list, patch); // [[geometry, material], ...] → できるだけ少ないメッシュ
 
-const RELIEF = { floor: 1.2, floorLight: 1.2, floorDark: 1.2, engawa: 1.4, siding: 1.5, sidingBrick: 3, itakabe: 3, block: 2, roof: 5, roofBrown: 5, tatami: 1.6, gravel: 7, grass: 5, asphalt: 2, concrete: 1, plaster: 0.6, plasterGray: 0.6, juraku: 1.8, jurakuGreen: 1.8, shikkui: 1, wall: 0.5, wallWarm: 0.5, wallGreen: 0.5, wallBlue: 0.5, wallGray: 0.5, carpet: 2.6, rug: 2.2, tile: 1.4, walltile: 1.2, oldtile: 2, genkan: 2, cushion: 1.2 };
+const RELIEF = { floor: 1.2, floorLight: 1.2, floorDark: 1.2, engawa: 1.4, siding: 1.5, sidingBrick: 3, itakabe: 3, block: 2, roof: 5, roofBrown: 5, tatami: 1.6, gravel: 2.4, grass: 5, asphalt: 2, concrete: 1, plaster: 0.6, plasterGray: 0.6, juraku: 1.8, jurakuGreen: 1.8, shikkui: 1, wall: 0.5, wallWarm: 0.5, wallGreen: 0.5, wallBlue: 0.5, wallGray: 0.5, carpet: 2.6, rug: 2.2, tile: 1.4, walltile: 1.2, oldtile: 2, genkan: 2, cushion: 1.2 };
 const GLOSS = { floor: [38, 0x33302a], floorLight: [38, 0x33302a], floorDark: [46, 0x3c362e], engawa: [52, 0x40382e], tile: [60, 0x3a3e40], walltile: [80, 0x44484a], bathwall: [80, 0x44484a], oldtile: [70, 0x40484a], genkan: [26, 0x26241f], walnut: [34, 0x2a241e], oak: [30, 0x26221c], cherry: [48, 0x382a22], darkwood: [36, 0x2a2620], frontdoor: [40, 0x302a26] };
+
+export const detail = { k: 1 }; // 形の細かさ。スマホでは 0.7
+const seg = (n) => (detail.k < 1 && n > 7 ? Math.max(7, Math.round(n * 0.68)) : n);
+const col3 = new THREE.Color();
 
 let salt = 1;
 const jitter = () => { salt = (salt * 16807) % 2147483647; return salt / 2147483647; };
@@ -55,18 +58,18 @@ const jitter = () => { salt = (salt * 16807) % 2147483647; return salt / 2147483
 export class World {
   constructor(scene, tex) {
     this.scene = scene; this.tex = tex;
-    this.colliders = []; this.surfaces = []; this.doors = []; this.hides = []; this.walls = [];
-    this.buckets = new Map(); this.mats = new Map(); this.movers = []; this.cap = null; this.plain = new Map();
+    this.colliders = []; this.surfaces = []; this.roofs = []; this.panes = []; this.doors = []; this.hides = []; this.walls = [];
+    this.buckets = new Map(); this.mats = new Map(); this.movers = []; this.cap = null; this.tag = null; this.props = [];
     salt = 1; this.leaves = plantMats(); this.leafRng = makeRng(3);
     this.ao = new THREE.MeshBasicMaterial({ map: tex.edge, transparent: true, opacity: 0.36, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     this.under = new THREE.MeshBasicMaterial({ map: tex.contact, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   }
 
-  // 色または模様のマテリアル(同じ指定は使い回す)。shine を付けるとつやが出る
+  // 色または模様のマテリアル(同じ指定は使い回す)。shine でつや、metal で金属の映り込み、kind で質感(js/finish.js)が付く
   mat(key, opts = {}) {
     const id = key + JSON.stringify(opts);
     if (!this.mats.has(id)) {
-      const { shine, ...o } = opts;
+      const { shine, metal, kind, gloss: gl, glow, ...o } = opts;
       if (typeof key === 'number') o.color = key;
       else if (this.tex[key]) o.map = this.tex[key];
       else throw new Error(`模様がない: ${key}`);
@@ -75,20 +78,21 @@ export class World {
       const gloss = typeof key === 'string' ? GLOSS[key] : 0;
       const m = lit(gloss ? new THREE.MeshPhongMaterial({ ...o, shininess: gloss[0], specular: gloss[1] }) : shine ? new THREE.MeshPhongMaterial({ ...o, shininess: shine, specular: 0x3a3a3a }) : new THREE.MeshLambertMaterial(o));
       m.userData.scale = o.map?.userData.scale || 0; m.userData.grain = !!o.map?.userData.grain;
+      if (typeof key === 'number' || key === 'fabric') { const lum = (c) => c.r + c.g + c.b, e = m.emissive ? lum(m.emissive) : 0; m.userData.scale = 0; m.userData.fin = { gloss: gl ?? (shine ? Math.min(0.96, 0.12 + shine / 125) : 0), metal: metal || 0, kind: KIND[kind || (key === 'fabric' ? 'weave' : 'plain')], glow: glow ?? Math.min(1, e / Math.max(0.05, lum(m.color)) / 1.6) }; }
       this.mats.set(id, m);
     }
     return this.mats.get(id);
   }
 
   // 模様を実寸に合わせる。木目は長い辺に沿わせる
-  fitUV(g, w, h, d, mat, scale) {
+  fitUV(g, w, h, d, mat, scale, at) {
     const s = scale || mat?.userData.scale;
     if (!s) return g;
-    const uv = g.attributes.uv, n = uv.count / 6, grain = mat?.userData.grain, ou = grain ? jitter() : 0, ov = grain ? jitter() : 0;
+    const uv = g.attributes.uv, n = uv.count / 6, grain = mat?.userData.grain, ou = grain ? jitter() : 0, ov = grain ? jitter() : 0, X = at ? [at[2] - d / 2, at[2] - d / 2, 0, 0, at[0] - w / 2, at[0] - w / 2] : null; // at=壁の位置。となりの板と目地をそろえる
     const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
     for (let f = 0; f < 6; f++) {
       const [a, b] = dims[f], swap = grain && a > b;
-      for (let v = 0; v < n; v++) { const i = f * n + v, x = uv.getX(i) * a / s, y = uv.getY(i) * b / s; uv.setXY(i, (swap ? y : x) + ou, (swap ? x : y) + ov); }
+      for (let v = 0; v < n; v++) { const i = f * n + v, x = X ? (X[f] + (f === 0 || f === 5 ? 1 - uv.getX(i) : uv.getX(i)) * a) / s : uv.getX(i) * a / s, y = (uv.getY(i) * b + (X && f !== 2 && f !== 3 ? at[1] - h / 2 : 0)) / s; uv.setXY(i, (swap ? y : x) + ou, (swap ? x : y) + ov); }
     }
     return g;
   }
@@ -104,10 +108,32 @@ export class World {
     this.movers.push(rec); return rec;
   }
 
-  addStatic(geo, mat) { if (this.cap) { this.cap.parts.push([geo, mat]); return; } if (!this.buckets.has(mat)) this.buckets.set(mat, []); this.buckets.get(mat).push(geo); }
+  // 盗れる小物。まわりの家具と一緒に描いて、盗られたらその分だけ消す(描画の回数を増やさない)
+  // o: name, value, weight
+  prop(o, build) {
+    if (this.cap || this.tag) { build(); return null; }
+    const rec = { ...o, geos: [], ranges: [], cols: [] }; this.tag = rec; build(); this.tag = null; if (!rec.geos.length) return null;
+    const box = new THREE.Box3(); for (const g of rec.geos) { g.computeBoundingBox(); box.union(g.boundingBox); } rec.geos = null; rec.box = box; rec.mid = box.getCenter(new THREE.Vector3()); rec.pos = rec.mid.clone(); rec.fl = rec.floor = box.min.y > 2.8 ? 1 : 0; (o.pane ? this.panes : this.props).push(rec); return rec;
+  }
+  // 小物を画面から消して、同じ形の独立したまとまり(底の中心が原点)を返す
+  lift(rec) {
+    if (rec.group) return rec.group;
+    const g = new THREE.Group(), c = rec.box.getCenter(new THREE.Vector3()), y = rec.box.min.y;
+    for (const r of rec.ranges) { if (r.mesh.material === this.under || r.mesh.material === this.ao) continue; const src = r.mesh.geometry, q = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(src.attributes)) q.setAttribute(k, new THREE.BufferAttribute(a.array.slice(r.start * a.itemSize, (r.start + r.count) * a.itemSize), a.itemSize, a.normalized)); q.translate(-c.x, -y, -c.z); const m = new THREE.Mesh(q, r.mesh.material); m.receiveShadow = true; g.add(m); }
+    g.position.set(c.x, y, c.z); g.userData.h = Math.max(0.004, rec.box.max.y - y); rec.group = g; return g;
+  }
+  // 動く物の、独立した写し(風呂敷の絵に使う)
+  copyMover(rec) { const g = new THREE.Group(), c = rec.box.getCenter(new THREE.Vector3()), y = rec.box.min.y; for (const m of mergeBy(rec.parts.map(([a, b]) => [a.clone(), b]))) g.add(m); for (const m of g.children) m.geometry.translate(-c.x, -y, -c.z); g.userData.h = rec.box.max.y - y; return g; }
+  showProp(rec, on) {
+    for (const r of rec.ranges) { const a = r.mesh.geometry.attributes.position, i = r.start * 3, n = r.count * 3; r.keep ||= a.array.slice(i, i + n); if (on) a.array.set(r.keep, i); else a.array.fill(0, i, i + n); a.addUpdateRange?.(i, n); a.needsUpdate = true; }
+    for (const c of rec.cols) if (on) { if (!this.colliders.includes(c)) this.colliders.push(c); } else { const i = this.colliders.indexOf(c); if (i >= 0) this.colliders.splice(i, 1); }
+  }
+
+  addStatic(geo, mat) { if (this.cap) { this.cap.parts.push([geo, mat]); return; } if (this.tag) { geo.userData.tag = this.tag; if (mat !== this.under) this.tag.geos.push(geo); } if (!this.buckets.has(mat)) this.buckets.set(mat, []); this.buckets.get(mat).push(geo); }
 
   // どんな形でも置ける。回転は rx → rz → ry の順
   geo(g, x, y, z, mat, o = {}) {
+    if (o.tint) { const p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { col3.copy(mat.color); const c = o.tint(p.getX(i), p.getY(i), p.getZ(i)); if (c) col3.lerp(tone(c[0]), c[1] ?? 1); a[i * 3] = col3.r; a[i * 3 + 1] = col3.g; a[i * 3 + 2] = col3.b; } g.setAttribute('tint', new THREE.BufferAttribute(a, 3)); }
     if (o.rx) g.rotateX(o.rx);
     if (o.rz) g.rotateZ(o.rz);
     if (o.ry) g.rotateY(o.ry);
@@ -118,7 +144,7 @@ export class World {
 
   // (x, y, z) は中心。opts: solid=通れない, see=視線を通す, uv=模様の大きさ, r=角の丸み, ry/rx/rz=回転, into=動く物の部品置き場
   box(x, y, z, w, h, d, mat, opts = {}) {
-    if (mat) this.geo(this.fitUV(opts.r ? new RoundedBoxGeometry(w, h, d, opts.seg || 1, opts.r) : new THREE.BoxGeometry(w, h, d), w, h, d, mat, opts.uv), x, y, z, mat, opts);
+    if (mat) this.geo(this.fitUV(opts.r && (detail.k === 1 || opts.r > 0.011) ? new RoundedBoxGeometry(w, h, d, detail.k < 1 ? 1 : opts.seg || 1, opts.r) : new THREE.BoxGeometry(w, h, d), w, h, d, mat, opts.uv, opts.lined && [x, y, z]), x, y, z, mat, opts);
     if (opts.solid) {
       let hw = w / 2, hd = d / 2;
       if (opts.ry && Math.abs(Math.sin(opts.ry)) > 0.7) [hw, hd] = [hd, hw];
@@ -139,22 +165,62 @@ export class World {
   }
 
   cyl(x, y, z, r, h, mat, o = {}) {
-    const g = new THREE.CylinderGeometry(o.rt ?? r, r, h, o.seg || 12, 1, !!o.open);
+    const g = new THREE.CylinderGeometry(o.rt ?? r, r, h, seg(o.seg || 14), 1, !!o.open);
     this.geo(g, x, y + h / 2, z, mat, o);
     if (o.solid) this.addCollider(x - r, x + r, y, y + h, z - r, z + r, false);
   }
 
   ball(x, y, z, r, mat, sy = 1, o = {}) {
-    const g = new THREE.SphereGeometry(r, o.seg || 12, o.seg2 || 8);
+    const g = new THREE.SphereGeometry(r, seg(o.seg || 14), seg(o.seg2 || 9));
     g.scale(o.sx || 1, sy, o.sz || 1);
     this.geo(g, x, y, z, mat, o);
   }
 
   // 回して作る形(器・壺・電球のかさ)。pts は [半径, 高さ]
-  lathe(x, y, z, pts, mat, o = {}) { this.geo(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), o.seg || 14), x, y, z, mat, o); }
+  lathe(x, y, z, pts, mat, o = {}) {
+    if (o.sub > 1) pts = pts.flatMap((p, i) => (i ? Array.from({ length: o.sub }, (_, k) => { const a = pts[i - 1], t = (k + 1) / o.sub; return [a[0] + (p[0] - a[0]) * t, a[1] + (p[1] - a[1]) * t]; }) : [p]));
+    this.geo(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), seg(o.seg || 16)), x, y, z, mat, o); }
+
+  // 輪を積んで作るなめらかな形(壺、動物、かばん、靴)。rings は [高さ, 横の半径, 奥の半径, 中心x, 中心z, 角ばり(2=丸、4=角丸の四角)]
+  loft(x, y, z, rings, mat, o = {}) {
+    const n = seg(o.seg || 20), sub = detail.k < 1 ? 1 : o.sub ?? 2, R = [], at = (i) => rings[Math.max(0, Math.min(rings.length - 1, i))], full = (r) => [r[0], r[1], r[2] ?? r[1], r[3] || 0, r[4] || 0, r[5] || 2];
+    for (let i = 0; i < rings.length; i++) { const p0 = full(at(i - 1)), p1 = full(at(i)), p2 = full(at(i + 1)), p3 = full(at(i + 2)); for (let s = 0; s < (i < rings.length - 1 ? sub : 1); s++) { const t = s / sub; R.push(p1.map((v, k) => { const q = 0.5 * (2 * v + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * v + 4 * p2[k] - p3[k]) * t * t + (3 * v - p0[k] - 3 * p2[k] + p3[k]) * t * t * t); return k === 1 || k === 2 ? Math.max(0.0004, q) : q; })); } }
+    const P = [], I = [], m = R.length, pw = (v, e) => Math.sign(v) * Math.abs(v) ** (2 / e);
+    for (const r of R) for (let j = 0; j < n; j++) { const a = j / n * Math.PI * 2; P.push(r[3] + r[1] * pw(Math.sin(a), r[5]), r[0], r[4] + r[2] * pw(Math.cos(a), r[5])); }
+    for (let i = 0; i < m - 1; i++) for (let j = 0; j < n; j++) { const a = i * n + j, b = i * n + (j + 1) % n; I.push(a, b, a + n, b, b + n, a + n); }
+    const cap = (i, up) => { const s = P.length / 3; for (let j = 0; j < n; j++) P.push(P[(i * n + j) * 3], P[(i * n + j) * 3 + 1], P[(i * n + j) * 3 + 2]); P.push(R[i][3], R[i][0], R[i][4]); for (let j = 0; j < n; j++) up ? I.push(s + j, s + (j + 1) % n, s + n) : I.push(s + (j + 1) % n, s + j, s + n); };
+    if (o.cap !== false) { if (R[0][1] > 0.003) cap(0, false); if (R[m - 1][1] > 0.003 && !o.open) cap(m - 1, true); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals(); return this.geo(g, x, y, z, mat, o);
+  }
+
+  // 点を通るひも・管・針金。r は太さ(両端の太さを変えるなら r2)
+  tube(x, y, z, pts, r, mat, o = {}) {
+    const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), !!o.closed, 'centripetal'), n = seg(o.seg || Math.max(4, pts.length * 4)), m = seg(o.seg2 || 7), g = new THREE.TubeGeometry(c, n, r, m, !!o.closed), p = g.attributes.position, v = new THREE.Vector3();
+    if (o.r2 !== undefined || o.flat) for (let i = 0; i <= n; i++) { c.getPointAt(i / n, v); const k = 1 + ((o.r2 ?? r) / r - 1) * i / n; for (let j = 0; j <= m; j++) { const q = i * (m + 1) + j; p.setXYZ(q, v.x + (p.getX(q) - v.x) * k * (o.flat?.[0] ?? 1), v.y + (p.getY(q) - v.y) * k * (o.flat?.[1] ?? 1), v.z + (p.getZ(q) - v.z) * k * (o.flat?.[2] ?? 1)); } }
+    return this.geo(g, x, y, z, mat, o);
+  }
+
+  // 輪郭 [[x, y], ...] に厚みを付けた板。o.bevel=角の面取り、o.smooth=輪郭をなめらかに、o.lay=寝かせる(厚みが上下になる)
+  slab(x, y, z, pts, d, mat, o = {}) {
+    const s = new THREE.Shape(), v = pts.map((p) => new THREE.Vector2(...p)), b = o.bevel ?? 0; if (o.smooth) { s.moveTo(v[0].x, v[0].y); s.splineThru([...v.slice(1), v[0]]); } else s.setFromPoints(v);
+    for (const h of o.holes || []) { const q = new THREE.Path(); q.absellipse(h[0], h[1], h[2], h[3] ?? h[2], 0, Math.PI * 2); s.holes.push(q); }
+    const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(1e-4, d - b * 2), bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: detail.k < 1 ? 1 : o.bseg || 2, curveSegments: seg(o.seg || (o.smooth ? 4 : 10)) }); g.translate(0, 0, b - d / 2); if (o.lay) g.rotateX(-Math.PI / 2); return this.geo(g, x, y, z, mat, o);
+  }
+
+  // 印刷物(js/labels.js の絵)。正面は +z。o.lay=上向きに寝かせる
+  label(x, y, z, w, h, name, o = {}) {
+    const g = new THREE.PlaneGeometry(w, h); if (o.lay) g.rotateX(-Math.PI / 2); return this.geo(this.printUV(g, name, o), x, y, z, this.printMat(o), o);
+  }
+  // 筒に巻いたラベル。arc は巻く角度
+  wrap(x, y, z, r, h, arc, name, o = {}) {
+    const n = seg(o.seg || 14), g = new THREE.CylinderGeometry(o.rt ?? r, r, h, n, 1, true, -arc / 2, arc); return this.geo(this.printUV(g, name, o), x, y + h / 2, z, this.printMat(o), o);
+  }
+  printUV(g, name, o) { const [u0, v0, u1, v1] = labelRect(name), uv = g.attributes.uv, [a, b, c, d] = o.part || [0, 0, 1, 1]; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + (u1 - u0) * (a + (c - a) * uv.getX(i)), v0 + (v1 - v0) * (b + (d - b) * uv.getY(i))); return g; }
+  printMat(o) { return this.mat(0xffffff, { kind: 'label', gloss: o.gloss ?? 0.12, glow: o.glow || 0 }); }
 
   // 茂み:でこぼこの球に、葉の束を散らす(葉の材質は js/nature.js)
   bush(x, y, z, r, mat, sy = 0.85) {
+    (this.bushes ||= []).push({ x, y, z, r });
     if (this.leaves) { const m = mat === this.leafDry ? this.leaves.leafDry : this.leaves.leaf; foliage(this, x, y, z, r, m, sy, this.leafRng); r *= 0.8; }
     const g = new THREE.IcosahedronGeometry(r, 2), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), k = 1 + 0.13 * Math.sin(a * 23 / r * 0.4 + 1) * Math.sin(b * 19 / r * 0.4) + 0.1 * Math.sin(c * 31 / r * 0.4 + a * 9); p.setXYZ(i, a * k, b * k * sy, c * k); const l = Math.hypot(a, b, c) || 1; g.attributes.normal.setXYZ(i, a / l, b / l, c / l); }
@@ -187,6 +253,26 @@ export class World {
     this.geo(g, x, y, z, mat, { ...o, rx: -Math.PI / 2 });
   }
 
+  // 脱いだ服。帯(袖、胴、脚)を中心線にそって並べ、しわを寄せる。縁は床まで下がる
+  wear(x, y, z, w, d, amp, mat, o = {}) {
+    const a = jitter() * 9, b = jitter() * 9, kind = o.kind || ['tee', 'long', 'pants', 'tee'][Math.floor(Math.abs(a * 7.3 + b * 3.1)) % 4], P = [], U = [], I = [], k = Math.max(w, d) / 0.6, bend = Math.sin(a * 3) * 0.05;
+    const fold = (X, Z) => { const q = 1 - Math.abs(Math.sin(X * 17 + Math.sin(Z * 11 + a) * 1.4 + b)), r = 1 - Math.abs(Math.sin(Z * 15 - X * 9 + Math.sin(X * 13 + b) * 1.2 + a)); return 0.3 + 0.5 * q * q + 0.42 * r * r; };
+    const strip = (c, wide, nu, nt, lift = 0) => {
+      const line = new THREE.CatmullRomCurve3(c.map(([X, Z]) => new THREE.Vector3(X * k, 0, Z * k))), at0 = P.length / 3;
+      for (let j = 0; j <= nt; j++) { const t = j / nt, p = line.getPoint(t), n = line.getTangent(t), f = t * (wide.length - 1), i0 = Math.min(wide.length - 2, Math.floor(f)), hw = (wide[i0] + (wide[i0 + 1] - wide[i0]) * (f - i0)) * k;
+        for (let i = 0; i <= nu; i++) { const u = i / nu * 2 - 1, X = p.x - n.z * u * hw + Math.sin(p.z * 30 + u * 2 + a) * 0.006, Z = p.z + n.x * u * hw + Math.sin(p.x * 28 + u * 3 + b) * 0.006, e = (1 - u ** 4) * (1 - Math.abs(t * 2 - 1) ** 7); P.push(X, 0.002 + e * (0.006 + lift + amp * 0.62 * fold(X, Z)), Z); U.push(X / 0.55 + 0.5, Z / 0.55 + 0.5); if (i && j) { const q = at0 + j * (nu + 1) + i; I.push(q, q - 1, q - nu - 2, q, q - nu - 2, q - nu - 1); } } }
+    };
+    if (kind === 'pants') for (const s of [-1, 1]) strip([[s * 0.07, -0.3], [s * 0.078, -0.1], [s * 0.1 + bend, 0.08], [s * (0.13 + 0.05 * Math.sin(b)) + bend * 2.4, 0.32]], [0.095, 0.1, 0.086, 0.074, 0.07], 5, 8, s > 0 ? 0.01 : 0);
+    else if (kind === 'sock') strip([[0, -0.15], [0.004, -0.02], [0.03, 0.06], [0.1, 0.12]], [0.052, 0.05, 0.058, 0.05, 0.036], 4, 6);
+    else {
+      strip([[0, -0.24], [bend * 0.5, -0.05], [bend, 0.12], [bend * 1.6, 0.27]], [0.14, 0.18, 0.176, 0.182, 0.186], 8, 8, 0.004); const L = kind === 'long' ? 0.3 : 0.11;
+      for (const s of [-1, 1]) { const c = Math.sin(a * 5 + s) * 0.5 + 0.35, e = [s * (0.15 + L * Math.cos(c)), -0.17 + L * Math.sin(c)]; strip([[s * 0.1, -0.19], [s * 0.17, -0.16], [(s * 0.17 + e[0]) / 2 + s * 0.02, (e[1] - 0.16) / 2 - 0.01], e], [0.07, 0.075, kind === 'long' ? 0.055 : 0.07, kind === 'long' ? 0.045 : 0.068], 4, kind === 'long' ? 6 : 3, s > 0 ? 0.012 : 0.002); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); this.geo(g, x, y, z, mat, o);
+    // えりぐり、腰まわりのゴム
+    if (kind === 'tee' || kind === 'long') { const t = new THREE.TorusGeometry(0.066 * k, 0.0075, 3, 11); t.scale(1, 0.62, 1); t.rotateX(-Math.PI / 2); t.translate(0, 0.024, -0.196 * k); this.geo(t, x, y, z, mat, o); } else if (kind === 'pants') { const t = new THREE.TorusGeometry(0.15 * k, 0.012, 3, 12); t.scale(1, 0.2, 1); t.rotateX(-Math.PI / 2); t.translate(0, 0.022, -0.3 * k); this.geo(t, x, y, z, mat, o); }
+  }
+
   // ひだのある布(カーテン・のれん)。上端が y、横は x 方向
   drape(x, y, z, w, h, mat, o = {}) {
     const folds = o.folds || Math.max(3, Math.round(w / 0.11)), g = new THREE.PlaneGeometry(w, h, folds * 4, 2), p = g.attributes.position, amp = o.amp ?? 0.035;
@@ -203,7 +289,7 @@ export class World {
 
   addCollider(x0, x1, y0, y1, z0, z1, opaque = true) {
     const c = { x0, x1, y0, y1, z0, z1, opaque, door: null, wall: false, dyn: null, top: null };
-    this.colliders.push(c); if (this.cap) this.cap.cols.push(c);
+    this.colliders.push(c); if (this.cap) this.cap.cols.push(c); if (this.tag) this.tag.cols.push(c);
     return c;
   }
 
@@ -215,7 +301,7 @@ export class World {
     this.pieces(from, to, y0, y1, ops, (a, b, lo, hi) => {
       const len = b - a, mid = (a + b) / 2;
       const [x, z, w, d] = axis === 'x' ? [mid, fixed, len, thick] : [fixed, mid, thick, len];
-      const c = this.box(x, (lo + hi) / 2, z, w, hi - lo, d, mat, { solid: collide, noShadow: true });
+      const c = this.box(x, (lo + hi) / 2, z, w, hi - lo, d, mat, { solid: collide, noShadow: true, lined: true });
       if (c) c.wall = true;
     });
     if (collide) this.walls.push({ axis, fixed, from, to, y0, y1, ops, thick });
@@ -319,22 +405,13 @@ export class World {
     }
   }
 
-  // 模様も光りもしない材質は、色を頂点に焼いて1つの材質にまとめる(描画の回数を減らす)
-  bake(mat) {
-    if (mat.map || mat.transparent || mat.vertexColors || mat.side !== THREE.FrontSide || mat.emissive?.getHex() || !(mat.isMeshLambertMaterial || mat.isMeshPhongMaterial)) return null;
-    const id = mat.isMeshPhongMaterial ? (mat.shininess > 95 ? 115 : mat.shininess > 55 ? 75 : 40) : 0;
-    if (!this.plain.has(id)) this.plain.set(id, lit(id ? new THREE.MeshPhongMaterial({ vertexColors: true, shininess: id, specular: 0x3a3a3a }) : new THREE.MeshLambertMaterial({ vertexColors: true })));
-    return this.plain.get(id);
-  }
-  paint(g, color) { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = color.r; a[i * 3 + 1] = color.g; a[i * 3 + 2] = color.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
-
   // 動く物をまとめて描く。物1つ = 骨1本
   buildMovers() {
     const by = new Map(), flat = (g) => (g.index ? g.toNonIndexed() : g), n = this.movers.length;
     if (!n) return;
     for (const r of this.movers) {
       for (const [g0, m] of r.parts) {
-        const g = flat(g0), p = this.bake(m), key = p || m; if (p) this.paint(g, m.color);
+        const p = bakeKind(m), g = p ? paint(g0, m) : flat(g0), key = p ? paintMat(p, patch, '-骨') : m;
         const c = g.attributes.position.count, idx = new Uint16Array(c * 4), w = new Float32Array(c * 4); for (let i = 0; i < c; i++) { idx[i * 4] = r.id; w[i * 4] = 1; }
         g.setAttribute('skinIndex', new THREE.BufferAttribute(idx, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4));
         if (!by.has(key)) by.set(key, []); by.get(key).push(g);
@@ -344,7 +421,7 @@ export class World {
     this.skeleton = new THREE.Skeleton(bones, this.movers.map((r) => new THREE.Matrix4().makeTranslation(-r.home.x, -r.home.y, -r.home.z)));
     const sphere = new THREE.Sphere(new THREE.Vector3(), 60);
     for (const [m, gs] of by) {
-      const own = m.clone(); if (m.userData.wind) { own.onBeforeCompile = m.onBeforeCompile; const k = m.customProgramCacheKey(); own.customProgramCacheKey = () => k; } else lit(own); const mesh = new THREE.SkinnedMesh(mergeGeometries(gs, false), own); // 骨の有無で描き方が変わるので、材質は分ける
+      const own = m.userData.paint ? m : m.clone(); if (m.userData.paint) { /* 質感つきの材質は、骨の分をはじめから分けてある */ } else if (m.userData.wind) { own.onBeforeCompile = m.onBeforeCompile; const k = m.customProgramCacheKey(); own.customProgramCacheKey = () => k; } else lit(own); const mesh = new THREE.SkinnedMesh(mergeGeometries(gs, false), own); // 骨の有無で描き方が変わるので、材質は分ける
       mesh.geometry.boundingSphere = sphere; mesh.boundingSphere = sphere; mesh.frustumCulled = false; mesh.castShadow = !m.transparent; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
       mesh.bind(this.skeleton, new THREE.Matrix4()); this.scene.add(mesh);
     }
@@ -355,18 +432,24 @@ export class World {
   shardMat() { return this._shard || (this._shard = lit(new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 60, specular: 0x3a3a3a }))); }
   blob(r, x, y, z, w, d) { const e = this.blobs.instanceMatrix.array, i = r.id * 16; e.fill(0, i, i + 16); e[i] = w; e[i + 5] = 1; e[i + 10] = d; e[i + 12] = x; e[i + 13] = y; e[i + 14] = z; e[i + 15] = 1; this.blobs.instanceMatrix.needsUpdate = true; }
 
-  finalize() {
+  // zoneOf: 形の中心から、部屋の番号を返す。色だけの物は部屋ごとに分けて、見えない部屋を描かない
+  finalize(zoneOf = () => 0) {
     this.buildMovers();
-    const plain = new Map();
-    for (const [mat, geos] of this.buckets) { const p = this.bake(mat); if (!p) continue; if (!plain.has(p)) plain.set(p, []); for (const g of geos) plain.get(p).push(this.paint(g.index ? g.toNonIndexed() : g, mat.color)); this.buckets.delete(mat); }
-    for (const [p, geos] of plain) this.buckets.set(p, geos);
-    for (const [mat, geos] of this.buckets) {
-      const merged = mergeGeometries(geos.map((g) => (g.index ? g.toNonIndexed() : g)), false);
+    const groups = new Map(), c = new THREE.Vector3();
+    for (const [mat, geos] of this.buckets) for (const g of geos) {
+      const p = bakeKind(mat); let key = mat;
+      let zone = null, small = false; if (p) { const b = (g.computeBoundingBox(), g.boundingBox); b.getCenter(c); zone = zoneOf(c); small = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) < 0.26; key = `${p}|${zone}|${small}`; }
+      if (!groups.has(key)) groups.set(key, { mat: p ? paintMat(p, patch) : mat, geos: [], tags: [], n: 0, zone, small });
+      const e = groups.get(key), q = p ? paint(g, mat) : g.index ? g.toNonIndexed() : g, k = q.attributes.position.count; if (g.userData.tag) e.tags.push([g.userData.tag, e.n, k]); e.n += k; e.geos.push(q);
+    }
+    this.zones = []; for (const { mat, geos, tags, zone, small } of groups.values()) {
+      const merged = mergeGeometries(geos, false);
       if (!merged) throw new Error('結合できない形がある');
       const flat = mat === this.ao || mat === this.under, mesh = new THREE.Mesh(merged, mat);
       mesh.castShadow = !mat.transparent; mesh.receiveShadow = !flat;
       mesh.matrixAutoUpdate = false;
-      if (flat) mesh.renderOrder = -1;
+      if (flat) mesh.renderOrder = -1; if (typeof zone === 'number') { mesh.userData = { zone, small }; this.zones.push(mesh); }
+      for (const [rec, start, count] of tags) { const last = rec.ranges.at(-1); if (last?.mesh === mesh && last.start + last.count === start) last.count += count; else rec.ranges.push({ mesh, start, count }); }
       this.scene.add(mesh);
     }
     this.buckets.clear();
@@ -398,8 +481,20 @@ export class World {
     return best;
   }
   // 頭の上の空き。天井や棚の下面までの高さ
-  headroom(x, z, y) { let h = 99; for (const c of this.colliders) if (c.y0 > y + 0.7 && c.y0 < h && !c.dyn && x > c.x0 - 0.12 && x < c.x1 + 0.12 && z > c.z0 - 0.12 && z < c.z1 + 0.12) h = c.y0; return h; }
+  headroom(x, z, y) { let h = 99; for (const r of this.roofs) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) { const u = r.h(x, z) - 0.24; if (u > y + 0.25) h = Math.min(h, u); } for (const c of this.colliders) if (c.y0 > y + 0.7 && c.y0 < h && !c.dyn && x > c.x0 - 0.12 && x < c.x1 + 0.12 && z > c.z0 - 0.12 && z < c.z1 + 0.12) h = c.y0; return h; }
 
+  // 半径 r の体が、当たり判定 c にどれだけ食い込んでいるか(0 以下なら触れていない)
+  bite(c, x, z, r) {
+    const cx = clamp(x, c.x0, c.x1), cz = clamp(z, c.z0, c.z1);
+    if (cx !== x || cz !== z) return r - Math.hypot(x - cx, z - cz);
+    return r + Math.min(x - c.x0, c.x1 - x, z - c.z0, c.z1 - z);
+  }
+  // 体の高さの範囲にあって、触れている物の全部
+  bites(x, z, feet, height, r, step, loose) {
+    const lo = feet + step, hi = feet + height, out = [];
+    for (const c of this.colliders) { if ((loose && c.dyn) || (c.door && c.door.open > 0.72) || (c.top ?? c.y1) <= lo || c.y0 >= hi) continue; const d = this.bite(c, x, z, r); if (d > 1e-4) out.push({ c, d }); }
+    return out;
+  }
   // 丸い体(半径r)が入れる位置かどうか。step より低い物はまたげる。loose = 動く物は物理で押すので無視する
   blocked(x, z, feet, height, r, step = 0.46, loose = false) {
     const lo = feet + step, hi = feet + height;

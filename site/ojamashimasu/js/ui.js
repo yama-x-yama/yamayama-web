@@ -2,11 +2,15 @@
 import { rankOf } from './loot.js';
 import { drawCard } from './card.js';
 import { duelUrl, banzuke, totals, seat } from './record.js';
+import { today, TOWN, townSeed, placeName } from './town.js';
+import { myName, setName, trim, board, submit, runOf, forget } from './rank.js';
 
 const $ = (id) => document.getElementById(id);
 export const SHARE_URL = 'https://yamaxyama.com/ojamashimasu/';
 const fmt = (n) => n.toLocaleString('ja-JP');
 const mmss = (t) => `${Math.floor(t / 60)}分${String(Math.floor(t % 60)).padStart(2, '0')}秒`;
+// 番付に出る名前用の書体は、名前を出すときに初めて読む
+const nameFonts = () => { if ($('namecss')) return; const l = el('link'); l.id = 'namecss'; l.rel = 'stylesheet'; l.href = './fonts/names.css'; document.head.append(l); };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export const TIME = { day: '昼 14:00', evening: '夕方 18:30', night: '深夜 2:00' };
 const SURF = { wood: '板の間', tatami: '畳', carpet: 'じゅうたん', tile: 'タイル', stone: 'かたい地面', stairs: '階段', gravel: '砂利！', grass: '土と草', road: '道路', furniture: '家具の上', wall: '塀の上' };
@@ -43,9 +47,11 @@ export class UI {
     const goal = g.goal, left = goal ? goal.y - g.loot : 0;
     this.set('goal', !goal ? '' : left > 0 ? `${goal.duel ? '挑戦状' : '自己最高'} ${fmt(goal.y)}円まで あと${fmt(left)}円` : goal.duel ? '挑戦状の金額を超えた。無事に帰れ！' : '自己最高を超えた。無事に帰れ！');
     const tk = g.tasks.map((t) => t.id + (t.done ? 1 : t.gone ? 2 : 0)).join(); if (this.cache.tasks !== tk) { this.cache.tasks = tk; this.taskList($('tasks'), g.tasks); }
+    const mm = g.memo.map((m) => m.text).join('\n'); if (this.cache.memo !== mm) { this.cache.memo = mm; $('memo').hidden = !mm; $('memo').replaceChildren(...g.memo.map((m) => el('div', '', m.text))); $('hud').style.setProperty('--memo', `${mm ? $('memo').offsetHeight + 8 : 0}px`); }
+    document.body.classList.toggle('driving', !!p.driving);
     this.set('where', `${g.info.surname}さん家　${TIME[g.tod]}`);
     this.set('clock', mmss(g.time));
-    this.set('pose', p.hidden ? '隠れている' : p.box ? '段ボール' : p.climbing ? 'よじ登り中' : p.air ? '空中' : p.crouch ? 'しのび足' : p.run ? '走っている' : '歩き');
+    this.set('pose', p.hidden ? '隠れている' : p.driving ? '運転中' : p.riding ? '自転車' : p.box ? '段ボール' : p.climbing ? 'よじ登り中' : p.air ? '空中' : p.crouch ? 'しのび足' : p.run ? '走っている' : '歩き');
     this.set('foot', `${SURF[p.surface] || '道路'}${p.shoes ? '' : '、靴なし'}${g.masking() < 0.99 ? '、音がまぎれている' : ''}`);
     $('boxview').hidden = !p.box || !!p.hidden;
     $('noise').style.width = `${Math.min(100, g.noiseLevel * 11)}%`;
@@ -55,7 +61,11 @@ export class UI {
     $('prompt').style.display = t ? 'block' : 'none';
     if (t) { this.set('plabel', t.label); this.set('psub', t.sub || ''); }
     this.set('b-act', t?.short || '調べる'); $('b-act').classList.toggle('ready', !!t);
-    $('b-throw').hidden = !p.held;
+    $('b-throw').hidden = !p.held && !(p.stones > 0) || !!p.hidden; this.set('b-throw', p.held ? '投げる' : `小石 ${p.stones}`);
+    // 手をかけて上がれる所の前では「のぼる」と出す
+    if ((this.leapT = (this.leapT || 0) - dt) <= 0) { this.leapT = 0.16; const free = !p.riding && !p.driving && !p.hidden && !p.climbing && !p.air && !p.box && !g.over && !(p.held?.mass > 6), l = free ? g.ledge() : null; this.leap = !l ? '' : l.c.fence ? 'こえる' : 'のぼる'; }
+    this.set('b-jump', this.leap || 'とぶ'); $('b-jump').classList.toggle('ready', !!this.leap); $('leap').hidden = !this.leap; if (this.leap) this.set('leapword', this.leap);
+    $('alarm').hidden = !(g.alarm > 0) || !!g.over; if (g.alarm > 0) { this.set('alarmt', mmss(Math.ceil(g.alarm))); $('alarm').classList.toggle('near', g.alarm < 28); }
     const a = g.act;
     let prog = 0;
     if (a) prog = a.t.type === 'door' ? (a.to ? a.t.door.open : 1 - a.t.door.open) : a.time / a.t.hold;
@@ -139,14 +149,59 @@ export class UI {
   taskList(box, tasks, long) { box.replaceChildren(...tasks.map((t) => el('div', t.done ? 'done' : t.gone ? 'gone' : '', `${t.text}${long ? `（+${fmt(t.bonus)}円）` : ''}`))); }
 
   // ---------- 番付 ----------
-  showBanzuke(enter) {
-    const list = banzuke(), t = totals(), man = (n) => (n >= 1000000 ? `${Math.floor(n / 10000)}万円` : n >= 100000 ? `${(Math.floor(n / 1000) / 10).toFixed(1)}万円` : `${fmt(n)}円`); $('banzuke').hidden = false; $('banzuke').scrollTop = 0; $('bzempty').hidden = !!list.length; $('sanyaku').hidden = !list.length;
-    $('bzsum').textContent = t.tries ? `入った家 ${t.houses}軒、挑戦 ${t.tries}回、通報 ${t.caught}回` : '';
-    $('sanyaku').replaceChildren(...list.slice(0, 5).map((h, i) => { const b = el('button'); b.append(el('small', '', seat(i).replace('筆頭', '')), el('b', '', h.name), el('em', '', man(h.best)), el('span', '', TIME[h.tod]?.split(' ')[0] || '')); b.setAttribute('aria-label', `${seat(i)} ${h.name}さん家 ${fmt(h.best)}円。もう一度入る`); b.onclick = () => enter(h.seed); return b; }));
-    $('hira').replaceChildren(...list.slice(5).map((h, i) => { const b = el('button'), n = el('span', '', `${h.name}さん家`); n.append(el('span', '', h.kind)); b.append(el('small', '', seat(i + 5)), n, el('em', '', `${fmt(h.best)}円`)); b.onclick = () => enter(h.seed); return b; }));
+  // 番付は3枚:みんなの最高額、家ごと、この端末の記録
+  showBanzuke(enter, tab = 'all', seed) {
+    $('banzuke').hidden = false; $('banzuke').scrollTop = 0; this.enter = enter; this.bz = { tab, seed: seed ?? today() };
+    const pick = $('hpick'), rec = new Map(banzuke().map((h) => [h.seed, h.name])), list = [today(), ...Array.from({ length: TOWN }, (_, i) => townSeed(i + 1))]; if (!list.includes(this.bz.seed)) list.unshift(this.bz.seed);
+    pick.replaceChildren(...list.map((s) => { const o = el('option', '', placeName(s) + (rec.has(s) ? `（${rec.get(s)}さん家）` : '')); o.value = s; return o; }));
+    for (const b of $('bztabs').children) b.onclick = () => { this.bz.tab = b.dataset.tab; this.drawBanzuke(); };
+    pick.onchange = () => { this.bz.seed = Number(pick.value); this.drawBanzuke(); }; const step = (d) => () => { pick.selectedIndex = (pick.selectedIndex + d + pick.length) % pick.length; pick.onchange(); }; $('hprev').onclick = step(-1); $('hnext').onclick = step(1); $('henter').onclick = () => enter(this.bz.seed);
+    $('bzrename').onclick = () => this.askName(() => this.drawBanzuke()); this.drawBanzuke();
+  }
+  async drawBanzuke() {
+    const { tab, seed } = this.bz, turn = this.bzTurn = (this.bzTurn || 0) + 1, say = (t) => { $('bzempty').textContent = t; $('bzempty').hidden = !t; };
+    for (const b of $('bztabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === tab)); $('bzhouse').hidden = tab !== 'house'; $('hpick').value = seed; $('bzwho').firstElementChild.textContent = myName() || 'まだない'; $('bzrename').textContent = myName() ? '変える' : '決める'; $('bzwho').hidden = tab === 'mine'; $('bzme').hidden = true; $('bzsum').textContent = '';
+    if (tab === 'mine') {
+      const list = banzuke(), t = totals(); $('bzsum').textContent = t.tries ? `入った家 ${t.houses}軒、挑戦 ${t.tries}回、通報 ${t.caught}回` : ''; $('bznote').textContent = 'この端末にだけ残る記録です。家を選ぶと、同じ家にもう一度入れます。';
+      this.rows(list.map((h) => ({ name: h.name, y: h.best, foot: placeName(h.seed), sub: `${placeName(h.seed)}　${h.kind}`, wide: `${h.name}さん家`, go: () => this.enter(h.seed) }))); say(list.length ? '' : 'まだ白紙です。どこかの家から無事に帰ると、その家の最高額がここに載ります。'); return;
+    }
+    $('bznote').textContent = tab === 'all' ? 'ひとり1行、いちばん高い1回の金額です。行を選ぶと、その家の番付を見られます。' : '同じ家に入った人どうしの番付です。';
+    this.rows([]); say('番付を取り寄せています……'); let d; try { d = await board(tab === 'house' ? seed : undefined); } catch { if (turn === this.bzTurn) say('番付につながりません。少し待って、もう一度開いてください。この端末の記録は「この端末」で見られます。'); return; }
+    if (turn !== this.bzTurn) return; const q = tab === 'house' ? d.house : d.all; $('bzsum').textContent = q.n ? `${fmt(q.n)}人` : '';
+    this.rows(q.rows.map((r) => { const s = parseInt(r.ie, 36), where = tab === 'house' ? mmss(r.t) : placeName(s); return { name: r.name, y: r.y, foot: where, sub: tab === 'house' ? where : `${where}　${mmss(r.t)}`, wide: r.name, me: r.me, go: tab === 'house' ? null : () => { this.bz = { tab: 'house', seed: s }; if (![...$('hpick').options].some((o) => o.value === String(s))) { const o = el('option', '', placeName(s)); o.value = s; $('hpick').prepend(o); } this.drawBanzuke(); } }; }));
+    say(q.rows.length ? '' : tab === 'house' ? 'この家から帰った人は、まだいません。いちばん乗りになれます。' : 'まだ白紙です。最初に名前をのせるのは、だれ？');
+    if (q.me) { $('bzme').hidden = false; $('bzme').textContent = `あなたは${fmt(q.me.rank)}位（${fmt(q.me.y)}円）`; }
+  }
+  // 上位5人は縦書きで大きく、あとは一覧で
+  rows(list) {
+    const man = (n) => (n >= 1000000 ? `${Math.floor(n / 10000)}万円` : n >= 100000 ? `${(Math.floor(n / 1000) / 10).toFixed(1)}万円` : `${fmt(n)}円`); $('sanyaku').hidden = !list.length;
+    nameFonts(); const make = (h, label) => { const b = el(h.go ? 'button' : 'div', h.me ? 'me' : ''); if (h.go) { b.onclick = h.go; b.setAttribute('aria-label', label); } return b; };
+    $('sanyaku').replaceChildren(...list.slice(0, 5).map((h, i) => { const b = make(h, `${seat(i)} ${h.wide} ${fmt(h.y)}円`), n = el('b', '', h.name), len = [...h.name].length; if (len > 4) n.style.setProperty('--n', len); if (len > 4) n.className = 'long'; b.append(el('small', '', seat(i).replace('筆頭', '')), n, el('em', '', man(h.y)), el('span', '', h.foot)); return b; }));
+    $('hira').replaceChildren(...list.slice(5).map((h, i) => { const b = make(h, `${seat(i + 5)} ${h.wide} ${fmt(h.y)}円`), n = el('span', '', h.wide); n.append(el('span', '', h.sub)); b.append(el('small', '', seat(i + 5)), n, el('em', '', `${fmt(h.y)}円`)); return b; }));
+  }
+
+  // ---------- ニックネーム ----------
+  askName(after) {
+    const box = $('namebox'), input = $('nameinput'), close = () => { box.hidden = true; }; box.hidden = false; input.value = myName(); $('namemsg').textContent = ''; $('nameforget').hidden = !myName(); $('nameforget').textContent = '自分の記録を番付から消す'; if (!matchMedia('(pointer: coarse)').matches) input.focus();
+    $('nameform').onsubmit = async (e) => { e.preventDefault(); if (!trim(input.value)) { $('namemsg').textContent = '1文字以上、入れてください'; return; } $('nameok').disabled = true; await setName(input.value); $('nameok').disabled = false; close(); after?.(); };
+    $('nameclose').onclick = close; $('nameforget').onclick = async () => { const b = $('nameforget'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '本当に消す（元に戻せません）'; return; } b.dataset.sure = ''; try { await forget(); close(); after?.(); } catch { $('namemsg').textContent = '番付につながりません。少し待って、もう一度押してください'; } }; $('nameforget').dataset.sure = '';
+  }
+  // 結果の画面:名前があれば自動でのせて、順位を出す。なければ、その場で名前を決められる
+  async showRank(r) {
+    const box = $('rank'); box.textContent = ''; box.hidden = !(r.ok && r.total > 0); if (box.hidden) return; const turn = this.rankTurn = (this.rankTurn || 0) + 1;
+    if (!myName()) { const p = el('p', '', '泥棒名を決めると、みんなの番付にのせられます。'), b = el('button', 'btn main', '名前を決めてのせる'); b.onclick = () => this.askName(() => { if (this.result === r && myName()) this.showRank(r); }); box.append(p, b); return; }
+    box.append(el('p', '', '番付にのせています……')); let d; try { d = await submit(runOf(r)); } catch { if (turn === this.rankTurn) box.replaceChildren(el('p', '', '番付につながりませんでした。記録は取ってあり、次に帰ったときにいっしょに送ります。')); return; }
+    if (turn !== this.rankTurn || this.result !== r) return; const row = (label, q) => { const e = el('div'); e.append(el('span', '', label), el('b', '', q.me ? `${fmt(q.me.rank)}位` : '圏外'), el('span', '', `${fmt(q.n)}人中`)); return e; }, more = el('button', 'btn moji', '番付を見る'); more.onclick = () => this.showBanzuke(this.enterHouse, 'house', r.seed);
+    box.replaceChildren(el('h3', '', `${myName()}の順位`), row(placeName(r.seed), d.house), row('全体', d.all), more);
   }
 
   // ---------- 風呂敷 ----------
+  // 金庫の番号を押す画面。ゲームは止まらない
+  pad(g) {
+    const P = g.pad, box = $('safepad'); box.hidden = !P; document.body.classList.toggle('padding', !!P); if (!P) return;
+    const s = P.digits.padEnd(4, '・'); $('safenum').textContent = s.split('').join(' '); $('safenum').classList.toggle('bad', P.bad !== undefined && g.time - P.bad < 0.6 && !P.digits); const m = g.safeMask(); $('safememo').textContent = /\d/.test(m) ? `メモ：${m}` : '手がかりは、まだない';
+  }
+
   showBag(g, drop) {
     const list = $('baglist'), w = g.bagWeight(); list.textContent = '';
     $('bagsum').textContent = `${fmt(g.loot)}円`; $('bagkg').firstElementChild.textContent = `${w.toFixed(1)} / 12kg　重いほど足が遅くなる`; $('baggauge').firstElementChild.style.cssText = `width:${Math.min(1, w / 12) * 100}%;background:${w > 10 ? 'var(--shu)' : w > 6 ? 'var(--akari)' : 'var(--kami)'}`;
@@ -188,7 +243,7 @@ export class UI {
     $('rtitle').textContent = r.ok ? 'おじゃましました' : '通報されました';
     $('rreason').textContent = r.ok ? `脱出成功。${n ? `${n}点を持ち帰った${!r.traces.length ? '（痕跡ゼロのボーナスつき）' : ''}` : '何も盗らずに帰った'}` : r.reason;
     const amount = $('ramount'); amount.className = r.ok ? 'ok' : 'ng'; amount.hidden = !r.ok && !r.total; this.count(amount, r.total, r.ok ? '円' : '円は没収');
-    this.showRecord(r);
+    this.showRecord(r); this.showRank(r);
     $('deeds').textContent = '';
     const row = (head, text) => { const e = el('div'); e.append(el('b', '', head), text || ''); $('deeds').append(e); };
     if (r.ok) row(`「${rankOf(r.total)}」`, '今回の称号');
@@ -206,7 +261,7 @@ export class UI {
   // この家の記録(上位3つと今回)
   showRecord(r) {
     const box = $('record'), q = r.record; box.textContent = ''; box.hidden = !q || (!q.runs.length && !r.duel); if (box.hidden) return;
-    const h = el('h3', '', `${r.surname}さん家の記録`); h.append(el('span', '', '')); box.append(h);
+    const h = el('h3', '', `${r.surname}さん家（${placeName(r.seed)}）の記録`); h.append(el('span', '', '')); box.append(h);
     q.runs.forEach((n, i) => { if (i > 2 && !n.now) return; const e = el('div', n.now ? 'now' : ''); e.append(el('span', '', `${i + 1}位`), el('b', '', `${fmt(n.y)}円`), el('span', '', n.now ? `今回 ${mmss(n.t)}` : `${new Date(n.d).getMonth() + 1}/${new Date(n.d).getDate()} ${mmss(n.t)}`)); box.append(e); });
     if (r.duel?.y) box.append(el('p', '', !r.ok ? `挑戦状 ${fmt(r.duel.y)}円：失敗` : r.total > r.duel.y ? `挑戦状 ${fmt(r.duel.y)}円に勝った！` : `挑戦状 ${fmt(r.duel.y)}円まで、あと${fmt(r.duel.y - r.total)}円`));
     const win = r.ok && r.duel?.y && r.total > r.duel.y; if (win || q.best) box.append(el('i', '', win ? '挑戦に勝利' : '自己最高'));

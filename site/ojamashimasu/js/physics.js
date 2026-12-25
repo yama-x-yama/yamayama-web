@@ -6,16 +6,16 @@ let R = null;
 export const physicsReady = import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js')
   .then(async (m) => { const r = m.default?.init ? m.default : m; await r.init(); R = r; return true; }).catch((e) => { console.warn('物理は使えません', e?.message); return false; });
 
-const STEP = 1 / 60, SHARDS = 72, ALL = 0xffff, G_FIX = 1, G_DYN = 2, G_BODY = 4, G_HELD = 8;
+const STEP = 1 / 60, SHARDS = 110, ALL = 0xffff, G_FIX = 1, G_DYN = 2, G_BODY = 4, G_HELD = 8;
 const group = (me, hit) => (me << 16) | hit;
 // 音、うるささ、滑りにくさ、はね返り、割れる速さ(m/s)
 const KIND = {
   wood: ['k_wood', 1.0, 0.45, 0.06], metal: ['k_metal', 1.35, 0.4, 0.12], bike: ['k_bike', 1.25, 0.55, 0.05], plastic: ['k_plastic', 0.75, 0.4, 0.22], can: ['can', 1.5, 0.35, 0.3], paper: ['k_box', 0.6, 0.6, 0.02], soft: ['k_soft', 0.22, 0.8, 0.02], bag: ['bag', 0.8, 0.7, 0.01],
-  toy: ['toy', 1.6, 0.6, 0.4], pot: ['k_pot', 1.1, 0.6, 0.05, 3.1], glass: ['k_pot', 1.0, 0.4, 0.05, 2.9], stone: ['k_pot', 1.3, 0.7, 0.03], stuff: ['k_plastic', 0.7, 0.5, 0.1],
+  toy: ['toy', 1.6, 0.6, 0.4], pebble: ['stone', 1.0, 0.55, 0.42], pot: ['k_pot', 1.1, 0.6, 0.05, 3.1], glass: ['k_pot', 1.0, 0.4, 0.05, 2.9], stone: ['k_pot', 1.3, 0.7, 0.03], stuff: ['k_plastic', 0.7, 0.5, 0.1],
 };
 const ITEM = { vase: 'glass', whisky: 'glass', sake: 'glass', neko: 'glass', pouch: 'soft', bag: 'soft', paper: 'soft', tanuki: 'stone', bear: 'wood', golf: 'metal', rice: 'soft', cards: 'paper', dict: 'paper', mikan: 'soft' };
 // 形の代表点:いろいろな向きで、いちばん出っぱった点だけを残す
-const DIRS = []; for (let i = 0; i < 46; i++) { const y = 1 - (i + 0.5) / 46 * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; DIRS.push([Math.cos(a) * r, y, Math.sin(a) * r]); } for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) DIRS.push([a, b * 0.98, c * 1.01]); for (const s of [-1, 1]) DIRS.push([0, s, 0], [s, 0, 0], [0, 0, s]);
+const TINT = new THREE.Color(), DIRS = []; for (let i = 0; i < 46; i++) { const y = 1 - (i + 0.5) / 46 * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; DIRS.push([Math.cos(a) * r, y, Math.sin(a) * r]); } for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) DIRS.push([a, b * 0.98, c * 1.01]); for (const s of [-1, 1]) DIRS.push([0, s, 0], [s, 0, 0], [0, 0, s]);
 function hull(geos, cx, cy, cz, m) {
   const best = DIRS.map(() => -1e9), pick = DIRS.map(() => null), v = new THREE.Vector3();
   for (const g of geos) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (m) v.applyMatrix4(m); const x = v.x - cx, y = v.y - cy, z = v.z - cz; for (let k = 0; k < DIRS.length; k++) { const d = DIRS[k], q = x * d[0] + y * d[1] + z * d[2]; if (q > best[k]) { best[k] = q; pick[k] = [x, y, z]; } } } }
@@ -32,11 +32,12 @@ export class Physics {
     const box = (x0, x1, y0, y1, z0, z1, fr = 0.6) => w.createCollider(R.ColliderDesc.cuboid((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2).setTranslation((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).setFriction(fr).setCollisionGroups(fix), base);
     // 床と階段
     box(-45, 45, -1, 0, -45, 45, 0.8);
-    for (const s of W.surfaces) { if (typeof s.h === 'function') { const n = 14, d = (s.z1 - s.z0) / n; for (let i = 0; i < n; i++) { const z = s.z1 - (i + 0.5) * d, h = s.h((s.x0 + s.x1) / 2, z - d * 0.5); box(s.x0, s.x1, h - 0.2, h, z - d / 2, z + d / 2); } } else if (s.h > 0.01) box(s.x0, s.x1, s.h - (s.h > 2.5 ? 0.18 : Math.min(0.25, s.h)), s.h, s.z0, s.z1, 0.6); }
+    for (const r of W.roofs) for (const s of [-1, 1]) { const y = r.h(0, r.zc + s * r.half / 2) - 0.063; w.createCollider(R.ColliderDesc.cuboid((r.x1 - r.x0) / 2, 0.06, r.half / 2 / Math.cos(r.pitch)).setTranslation((r.x0 + r.x1) / 2, y, r.zc + s * r.half / 2).setRotation({ x: Math.sin(s * r.pitch / 2), y: 0, z: 0, w: Math.cos(r.pitch / 2) }).setFriction(0.5).setCollisionGroups(fix), base); }
+    for (const s of W.surfaces) { if (s.kind === 'roof') continue; if (typeof s.h === 'function') { const n = 14, d = (s.z1 - s.z0) / n; for (let i = 0; i < n; i++) { const z = s.z1 - (i + 0.5) * d, h = s.h((s.x0 + s.x1) / 2, z - d * 0.5); box(s.x0, s.x1, h - 0.2, h, z - d / 2, z + d / 2); } } else if (s.h > 0.01) box(s.x0, s.x1, s.h - (s.h > 2.5 ? 0.18 : Math.min(0.25, s.h)), s.h, s.z0, s.z1, 0.6); }
     // 壁、家具、戸
-    this.solid = [];
-    for (const c of W.colliders) { if (c.dyn) continue; const top = c.top ?? c.y1, q = box(c.x0, c.x1, Math.min(c.y0, top - 0.01), top, c.z0, c.z1, c.wall ? 0.3 : 0.5); if (c.door) this.doors.push([c.door, q, true]); else if (c === G.info.carCollider) this.car = q; if (!c.door) this.solid.push(c); }
-    if (G.carAway) this.car?.setEnabled(false);
+    this.solid = []; this.glass = new Map();
+    for (const c of W.colliders) { if (c.dyn) continue; const top = c.top ?? c.y1, q = box(c.x0, c.x1, Math.min(c.y0, top - 0.01), top, c.z0, c.z1, c.wall ? 0.3 : 0.5); if (c.door) this.doors.push([c.door, q, true]); else if (G.info.carCols.includes(c)) (this.car ||= []).push(q); else if (c.pane) this.glass.set(c, q); if (!c.door) this.solid.push(c); }
+    if (G.carAway) for (const q of this.car) q.setEnabled(false);
     // 動く物
     for (const r of W.movers) {
       const c = r.home, cut = r.split ? [r.parts.slice(0, r.split), r.parts.slice(r.split)] : [r.parts];
@@ -88,14 +89,16 @@ export class Physics {
   setupShards() {
     const g = new THREE.TetrahedronGeometry(0.03, 0); g.scale(1, 0.35, 1.2); this.shards = new THREE.InstancedMesh(g, this.G.world.shardMat(), SHARDS); this.shards.count = 0; this.shards.frustumCulled = false; this.shards.setColorAt(0, new THREE.Color(1, 1, 1)); this.G.scene.add(this.shards); this.bits = [];
   }
+  // 破片を1つ飛ばす
+  bit(x, y, z, vx, vy, vz, s, color) {
+    const k = this.bits.length < SHARDS ? this.bits.length : (this.next = ((this.next ?? -1) + 1) % SHARDS), r = () => Math.random() * 14 - 7; if (this.bits[k]) this.w.removeRigidBody(this.bits[k].body);
+    const body = this.w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x, y, z).setLinvel(vx, vy, vz).setAngvel({ x: r(), y: r(), z: r() }).setAngularDamping(1.5));
+    this.w.createCollider(R.ColliderDesc.cuboid(0.02 * s, 0.007 * s, 0.024 * s).setMass(0.02).setFriction(0.8).setCollisionGroups(group(G_DYN, G_FIX)), body);
+    this.bits[k] = { body, s, still: false }; this.shards.setColorAt(k, TINT.set(color)); this.shards.count = Math.max(this.shards.count, k + 1);
+  }
   shatter(b, color) {
-    const t = b.body.translation(), v = b.body.linvel(), n = 11, c = new THREE.Color(color);
-    for (let i = 0; i < n; i++) {
-      const s = 0.7 + Math.random() * 0.9, a = Math.random() * 6.28, k = this.bits.length < SHARDS ? this.bits.length : (this.next = ((this.next || 0) + 1) % SHARDS); if (this.bits[k]) this.w.removeRigidBody(this.bits[k].body);
-      const body = this.w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(t.x + Math.cos(a) * 0.05, t.y + Math.random() * 0.06, t.z + Math.sin(a) * 0.05).setLinvel(v.x * 0.3 + Math.cos(a) * (0.5 + Math.random() * 1.4), 0.6 + Math.random() * 1.3, v.z * 0.3 + Math.sin(a) * (0.5 + Math.random() * 1.4)).setAngvel({ x: Math.random() * 14 - 7, y: Math.random() * 14 - 7, z: Math.random() * 14 - 7 }).setAngularDamping(1.5));
-      this.w.createCollider(R.ColliderDesc.cuboid(0.02 * s, 0.007 * s, 0.024 * s).setMass(0.02).setFriction(0.8).setCollisionGroups(group(G_DYN, G_FIX)), body);
-      this.bits[k] = { body, s, still: false }; this.shards.setColorAt(k, c); this.shards.count = Math.max(this.shards.count, k + 1);
-    }
+    const t = b.body.translation(), v = b.body.linvel();
+    for (let i = 0; i < 11; i++) { const a = Math.random() * 6.28, q = 0.5 + Math.random() * 1.4; this.bit(t.x + Math.cos(a) * 0.05, t.y + Math.random() * 0.06, t.z + Math.sin(a) * 0.05, v.x * 0.3 + Math.cos(a) * q, 0.6 + Math.random() * 1.3, v.z * 0.3 + Math.sin(a) * q, 0.7 + Math.random() * 0.9, color); }
     this.shards.instanceColor.needsUpdate = true;
   }
 
@@ -108,6 +111,17 @@ export class Physics {
     b.thrown = vel ? 1 : 0; b.body.setLinvel(vel || { x: 0, y: 0, z: 0 }, true); b.body.setAngvel({ x: (Math.random() - 0.5) * spin, y: (Math.random() - 0.5) * spin, z: (Math.random() - 0.5) * spin }, true); b.v = vel ? [vel.x, vel.y, vel.z] : [0, 0, 0]; b.awake = true; b.cool = 0;
   }
   at(b) { return b.body.translation(); }
+  // ポケットから出して投げる
+  launch(b, at, v, spin) {
+    const B = b.body, r = () => (Math.random() - 0.5) * spin; b.gone = false; b.stuck = false; if (b.rec) b.rec.gone = false; B.setEnabled(true); B.setBodyType(R.RigidBodyType.Dynamic, true); this.groups(b, group(G_DYN, G_FIX | G_DYN | G_BODY));
+    B.setTranslation(at, true); B.setLinvel(v, true); B.setAngvel({ x: r(), y: r(), z: r() }, true); b.v = [v.x, v.y, v.z]; b.wv = 0; b.thrown = 1; b.by = 'player'; b.moved = b.awake = b.dirty = true; b.cool = 0;
+  }
+  // 割れた窓は、物が通り抜ける
+  openPane(q, t, b) {
+    if (q.door) { const d = this.doors.find((e) => e[0] === q.door); d?.[1].setEnabled(false); } else for (const [c, k] of this.glass) if (Math.abs((c.x0 + c.x1) / 2 - q.x) < 0.12 && Math.abs((c.z0 + c.z1) / 2 - q.z) < 0.12 && Math.abs(c.y0 - q.y) < 0.12) k.setEnabled(false);
+    const s = b.pv || [0, 0, 0], ax = q.axis === 'x'; for (let i = 0; i < 34; i++) { const near = i < 20 ? 0.32 : 1, u = (ax ? t.x - q.x : t.z - q.z) * (1 - near) + (Math.random() - 0.5) * q.w * near, y = (t.y - q.y) * (1 - near) + Math.random() * q.h * near, k = 0.1 + Math.random() * 0.3; this.bit(ax ? q.x + u : q.x, Math.max(q.y, q.y + y), ax ? q.z : q.z + u, s[0] * k + (Math.random() - 0.5) * 1.4, s[1] * k + Math.random() * 0.8, s[2] * k + (Math.random() - 0.5) * 1.4, 0.8 + Math.random() * 1.7, 0xd4ecf0); }
+    this.shards.instanceColor.needsUpdate = true;
+  }
   // 盗った・置いた
   remove(b) { b.gone = true; b.body.setEnabled(false); if (b.rec) { b.rec.gone = true; b.rec.matrix.makeScale(0, 0, 0); this.G.world.blob(b.rec, 0, 0, 0, 0, 0); for (const c of b.rec.cols) c.y0 = c.y1 = -9; } }
   restore(b, mesh) { const c = b.mid.clone().applyQuaternion(mesh.quaternion).add(mesh.position); b.gone = false; b.stuck = false; b.body.setEnabled(true); b.body.setTranslation(c, false); b.body.setRotation(mesh.quaternion, false); b.body.setLinvel({ x: 0, y: 0, z: 0 }, false); b.body.setAngvel({ x: 0, y: 0, z: 0 }, false); b.v = [0, 0, 0]; b.body.sleep(); b.awake = false; }
@@ -115,7 +129,7 @@ export class Physics {
   // ---------- 1コマ ----------
   step(dt) {
     const G = this.G, p = G.player; this.acc = Math.min(0.1, this.acc + dt); this.quiet -= dt;
-    for (const d of this.doors) { const shut = d[0].open < 0.25; if (shut !== d[2]) { d[2] = shut; d[1].setEnabled(shut); } }
+    for (const d of this.doors) { const shut = d[0].open < 0.25 && !d[0].broken; if (shut !== d[2]) { d[2] = shut; d[1].setEnabled(shut); } }
     const on = !p.hidden && !p.climbing && !G.over; if (on !== this.capOn) { this.capOn = on; this.cap.setEnabled(on); if (on) this.me.setTranslation({ x: p.x, y: p.y + p.height / 2, z: p.z }, false); }
     let n = 0; this.pushing *= Math.exp(-dt * 8);
     while (this.acc >= STEP && n < 6) { this.acc -= STEP; n++; this.tick(p, on); }
@@ -138,9 +152,9 @@ export class Physics {
       const v = B.linvel(), a = B.angvel(), av = Math.hypot(a.x, a.y, a.z), dv = Math.hypot(v.x - b.v[0], v.y - b.v[1] + 9.81 * STEP, v.z - b.v[2]), sp = Math.hypot(v.x, v.y, v.z), before = Math.hypot(...b.v);
       if (sp > 9) { const k = 9 / sp; B.setLinvel({ x: v.x * k, y: v.y * k, z: v.z * k }, true); }
       if (b.thrown && sp > 1.5) { const t = B.translation(); for (const r of G.residents) if (!r.gone && Math.hypot(r.mesh.position.x - t.x, r.mesh.position.z - t.z) < 0.34 && t.y > r.y && t.y < r.y + 1.7 * r.s) { b.thrown = 0; B.setLinvel({ x: -v.x * 0.2, y: 0.4, z: -v.z * 0.2 }, true); G.bonk(r, b); break; } }
-      b.awake = true; b.cool -= STEP; b.v = [v.x, v.y, v.z];
+      b.awake = true; b.cool -= STEP; b.pv = b.v; b.v = [v.x, v.y, v.z];
       const tip = Math.abs(b.wv - av) * Math.min(0.55, (b.box.max.y - b.box.min.y) * 0.5); b.wv = av;
-      const hit = Math.max(dv, tip); if (hit > 0.55 && before + b.wv > 0.25) this.hit(b, hit, before);
+      const hit = Math.max(dv, tip); if (hit > 0.55 && before + b.wv > 0.25) { if (b.by === 'player' && before > 2 && G.strike(b, B.translation(), before)) { const [x, y, z] = b.pv; B.setLinvel({ x: x * 0.55, y: y * 0.55, z: z * 0.55 }, true); b.v = [x * 0.55, y * 0.55, z * 0.55]; b.thrown = 0; } else this.hit(b, hit, before); }
       if (B.translation().y < -2) { B.setTranslation(b.home, true); B.setLinvel({ x: 0, y: 0, z: 0 }, true); }
     }
   }
@@ -163,7 +177,7 @@ export class Physics {
     if (k[4] && dv > k[4]) { this.smash(b, t); return; }
     if (b.cool > 0) return; b.cool = 0.16;
     // 投げた物が最初に当たった音は、転がり方の運にかかわらず、ちゃんと聞こえる大きさにする
-    const toss = mine && b.thrown && speed > 2 && b.kind !== 'soft', size = Math.sqrt(Math.min(16, b.mass) + 0.12), r = Math.max(toss ? 5.5 : 0, k[1] * (b.loud || 1) * dv * (1.1 + size * 0.95) * (b.thrown ? 1.15 : 1)), sp = G.spatial(t), loud = clamp(r / 9, 0.06, 1); if (r < 0.5) return;
+    const toss = mine && b.thrown && speed > 2 && b.kind !== 'soft', size = Math.sqrt(Math.min(16, b.mass) + 0.12), r = Math.max(toss ? (b.kind === 'pebble' ? 7.2 : 5.5) : 0, k[1] * (b.loud || 1) * dv * (1.1 + size * 0.95) * (b.thrown ? 1.15 : 1)), sp = G.spatial(t), loud = clamp(r / 9, 0.06, 1); if (r < 0.5) return;
     G.sound.play(k[0], { ...sp, gain: loud * (0.35 + 0.65 * sp.gain) }, loud);
     if (b.thrown && speed > 2) { G.thrownHit?.(b, t); b.thrown = 0; }
     if (mine && r > 1.1) { G.noise(Math.min(11, r), { x: t.x, y: t.y, z: t.z }, null, null, toss ? 'toss' : undefined); G.knocked?.(b, r); if (r > 3) G.markers.push({ x: t.x, z: t.z, type: 'crash', df: sp.df, str: Math.min(1, r / 9), t: 0.7 }); }
@@ -180,7 +194,7 @@ export class Physics {
 
   carry(p) {
     const b = this.held, big = b.mass > 6, cp = Math.cos(clamp(p.pitch, -0.7, 0.8)), s = Math.sin(p.yaw), c = Math.cos(p.yaw), d = big ? 0.52 : 0.5, side = big ? 0 : 0.2, W = this.G.world;
-    let x = p.x - s * d * cp + c * side, z = p.z - c * d * cp - s * side; const y = p.y + p.eye - (big ? 0.62 : 0.36) + Math.sin(clamp(p.pitch, -0.7, 0.8)) * 0.4 + Math.sin(p.bob || 0) * 0.012;
+    let x = p.x - s * d * cp + c * side, z = p.z - c * d * cp - s * side; const y = p.y + p.eye - (big ? 0.54 : 0.29) + Math.sin(clamp(p.pitch, -0.7, 0.8)) * 0.4 + Math.sin(p.bob || 0) * 0.012;
     if (!W.los({ x: p.x, y, z: p.z }, { x, y, z }, null)) { x = p.x - s * 0.24; z = p.z - c * 0.24; }
     const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw + (b.turn || 0)); b.body.setNextKinematicTranslation({ x, y, z }); b.body.setNextKinematicRotation(q);
   }

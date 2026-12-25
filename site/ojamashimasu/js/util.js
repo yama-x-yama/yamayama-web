@@ -52,4 +52,5 @@ export function segBox(ax, ay, az, bx, by, bz, c) {
 
 export const F1 = 0.4;   // 1階の床の高さ
 export const F2 = 3.2;   // 2階の床の高さ
+export const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const floorOf = (y) => (y > 2.3 ? 1 : 0);

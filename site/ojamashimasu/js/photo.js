@@ -4,6 +4,8 @@ import * as THREE from 'three';
 export class Photo {
   constructor(renderer) { this.renderer = renderer; this.cache = new Map(); this.scene = null; }
 
+  // 家が変わったら、その家の小物の絵は捨てる
+  forget() { for (const k of this.cache.keys()) if (typeof k === 'object') this.cache.delete(k); }
   // 物の絵(320×240、背景つき)
   thumb(game, shape) {
     if (this.cache.has(shape)) return this.cache.get(shape);
@@ -25,7 +27,7 @@ export class Photo {
     c.getContext('2d').drawImage(el, 0, 0, Math.round(W * pr), Math.round(H * pr), 0, 0, 320, 240);
     r.setScissorTest(false); r.setViewport(0, 0, size.x, size.y);
     this.scene.remove(g); g.traverse((o) => o.geometry?.dispose());
-    this.cache.set(shape, c);
+    this.cache.set(shape, c); if (this.cache.size > 90) this.cache.delete(this.cache.keys().next().value);
     return c;
   }
 

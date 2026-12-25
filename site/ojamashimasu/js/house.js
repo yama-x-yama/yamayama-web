@@ -5,9 +5,14 @@ import { makeKit, V } from './kit.js';
 import { makeShell } from './shell.js';
 import { LAYOUTS, LAYOUT_IDS } from './layouts.js';
 import { mergeBy } from './world.js';
+import { placeLife } from './life.js';
 import { makeItems } from './items.js';
+import { placeStones, collectPanes } from './stones.js';
 
 const SURNAMES = ['佐藤', '鈴木', '高橋', '田中', '伊藤', '渡辺', '山本', '中村', '小林', '加藤', '吉田', '山田', '佐々木', '松本', '井上', '木村', '清水', '斎藤', '森', '橋本'];
+
+// 正面をこちらに向けたまとまり
+const turned = (g, ry = 0) => { const q = new THREE.Group(); g.position.set(0, 0, 0); g.rotation.y = -ry; q.add(g); return q; };
 
 export function buildHouse(W, rng, force = {}) {
   const pick = rng.pick(LAYOUT_IDS), layout = LAYOUTS[force.layout] ? force.layout : pick;
@@ -23,7 +28,7 @@ export function buildHouse(W, rng, force = {}) {
   const pairs = Array.from({ length: 4 }, (_, i) => ({ m: shoeCol[(i + rng.int(0, 5)) % 6], x: tcx + (i - 1.5) * 0.24 + rng.range(-0.05, 0.05), z: tz0 + 0.38 + rng.range(-0.08, 0.28), ry: rng.range(-1.3, 1.3), nx: tcx + (i - 1.5) * 0.25, nz: tz0 + 0.3 }));
   const shoeGroup = (neat) => {
     const parts = [];
-    for (const q of pairs) { const x = neat ? q.nx : q.x, z = neat ? q.nz : q.z, ry = neat ? 0 : q.ry, s = Math.sin(ry), c = Math.cos(ry); for (const kx of [-0.055, 0.055]) { const px = x + kx * c, pz = z - kx * s; W.on(px, 0.1, pz, 0.085, 0.022, 0.25, q.m === C.white ? C.gray : C.dark, { ry, r: 0.01, into: parts }); W.ball(px + s * 0.05, 0.135, pz + c * 0.05, 0.044, q.m, 0.85, { sz: 1.9, ry, seg: 9, seg2: 6, into: parts }); W.on(px - s * 0.055, 0.115, pz - c * 0.055, 0.076, 0.07, 0.115, q.m, { ry, r: 0.024, into: parts }); W.on(px - s * 0.055, 0.176, pz - c * 0.055, 0.05, 0.012, 0.08, C.cream, { ry, into: parts }); } }
+    for (const q of pairs) { const x = neat ? q.nx : q.x, z = neat ? q.nz : q.z, ry = neat ? Math.PI : q.ry, s = Math.sin(ry), c = Math.cos(ry); for (const kx of [-0.055, 0.055]) K.shoe(x + kx * c, 0.1, z - kx * s, ry + kx * 0.6, q.m, { into: parts }); }
     const g = new THREE.Group(); mergeBy(parts).forEach((m) => { m.receiveShadow = true; g.add(m); }); g.visible = !neat; W.scene.add(g); return g;
   };
   K.act('shoesTidy', '玄関の靴', [tcx, 0.16, tz0 + 0.36], { messy: shoeGroup(false), neat: shoeGroup(true) });
@@ -33,7 +38,7 @@ export function buildHouse(W, rng, force = {}) {
   for (const a of info.acts.filter((q) => q.kind === 'fridge')) { info.fridge = a.pos.clone(); a.kind = 'pudding'; a.pos.y += 0.16; info.acts.push({ ...a, kind: 'tea', pos: a.pos.clone().setY(a.pos.y - 0.46) }); }
 
   // ---------- 置いてあるお宝 ----------
-  const { shapes, make } = makeItems(K); info.makeItem = (shape) => make(shapes[shape] || shapes.pouch);
+  const { shapes, make } = makeItems(K); info.makeItem = (shape) => (typeof shape === 'object' ? (shape.isObject3D ? turned(shape.clone(), 0) : shape.parts ? W.copyMover(shape) : turned(W.lift(shape).clone(), shape.ry)) : make(shapes[shape] || shapes.pouch)); // 小物や動く物は、そのままの形を写す
   // [名前, 金額の幅, 重さkg, 置き場所の候補, 形, 出る確率]
   const catalog = [
     ['お父さんの財布', [8000, 42000], 0.2, ['dining', 'rack', 'getabako', 'pcdesk'], 'wallet', 0.8], ['携帯ゲーム機', [15000, 38000], 0.4, ['kotatsu', 'kidbed', 'sofa'], 'handheld', 0.75], ['ノートパソコン', [25000, 90000], 1.6, ['pcdesk', 'dining'], 'laptop', 0.65], ['タブレット', [12000, 60000], 0.5, ['sofa', 'kidbed', 'counter', 'cupboard'], 'tablet', 0.45],
@@ -52,10 +57,10 @@ export function buildHouse(W, rng, force = {}) {
 
   // ---------- 散らかり ----------
   const litter = [
-    ['服', null, (x, y, z, ry) => W.cloth(x, y, z, rng.range(0.4, 0.62), rng.range(0.34, 0.5), 0.085, rng.pick(K.cloths), { ry })],
-    ['雑誌', null, (x, y, z, ry) => { W.on(x, y, z, 0.21, 0.009, 0.28, rng.pick(K.colors), { ry }); W.on(x, y + 0.009, z, 0.17, 0.0015, 0.1, C.white, { ry }); }],
-    ['靴下', null, (x, y, z, ry) => { const m = rng.pick(K.colors); W.soft(x, y, z, 0.075, 0.028, 0.17, m, { ry, seg: 4 }); W.soft(x + Math.sin(ry + 1) * 0.09, y, z + Math.cos(ry + 1) * 0.09, 0.07, 0.026, 0.12, m, { ry: ry + 1, seg: 4 }); }],
-    ['チラシ', null, (x, y, z, ry) => { W.on(x, y, z, 0.21, 0.002, 0.297, rng.pick([C.paper, C.cream, C.yellow]), { ry }); W.on(x, y + 0.002, z, 0.17, 0.001, 0.05, C.red, { ry }); }],
+    ['服', null, (x, y, z, ry) => W.wear(x, y, z, rng.range(0.4, 0.62), rng.range(0.34, 0.5), 0.085, rng.pick(K.cloths), { ry }), ['脱ぎっぱなしの服', 300, 0.4]],
+    ['雑誌', null, (x, y, z, ry) => { const i = K.colors.indexOf(rng.pick(K.colors)); W.on(x, y, z, 0.21, 0.008, 0.28, C.paper, { ry }); W.label(x, y + 0.0085, z, 0.21, 0.28, `mag${i % 3}`, { lay: 1, ry, gloss: 0.5 }); }, ['読みかけの雑誌', 180, 0.3]],
+    ['靴下', null, (x, y, z, ry) => { const m = rng.pick(K.colors); W.wear(x, y, z, 0.44, 0.44, 0.05, m, { ry, kind: 'sock' }); W.wear(x + Math.sin(ry + 1) * 0.1, y, z + Math.cos(ry + 1) * 0.1, 0.42, 0.42, 0.06, m, { ry: ry + 2.2, kind: 'sock' }); }, ['丸まった靴下', 0, 0.1]],
+    ['チラシ', null, (x, y, z, ry) => { const i = [C.paper, C.cream, C.yellow].indexOf(rng.pick([C.paper, C.cream, C.yellow])); W.label(x, y + 0.003, z, 0.21, 0.28, ['notice', 'bill', 'chirashi'][i], { lay: 1, ry }); }, ['床のチラシ', 0, 0]],
     ['ペットボトル', 'can', (x, y, z, ry) => { W.geo(new THREE.CylinderGeometry(0.032, 0.032, 0.16, 10), x, y + 0.032, z, C.pet, { rx: Math.PI / 2, ry }); W.geo(new THREE.CylinderGeometry(0.033, 0.033, 0.06, 10), x, y + 0.033, z, C.green, { rx: Math.PI / 2, ry }); W.geo(new THREE.CylinderGeometry(0.013, 0.03, 0.05, 10), x + Math.sin(ry) * 0.105, y + 0.032, z + Math.cos(ry) * 0.105, C.pet, { rx: Math.PI / 2, ry }); }],
     ['レジ袋', 'bag', (x, y, z, ry) => { W.cloth(x, y, z, 0.32, 0.28, 0.13, C.bag, { ry }); for (const s of [-1, 1]) W.geo(new THREE.TorusGeometry(0.04, 0.008, 4, 8, Math.PI), x + s * 0.07, y + 0.05, z, C.bag, { ry }); }],
     ['空き缶', 'can', (x, y, z, ry) => { const m = rng.pick([C.metal, C.red, C.green]); W.cyl(x, y, z, 0.032, 0.115, m, { seg: 12 }); W.cyl(x, y + 0.115, z, 0.032, 0.006, C.metal, { rt: 0.027, seg: 12 }); }],
@@ -68,9 +73,9 @@ export function buildHouse(W, rng, force = {}) {
     for (let i = 0; i < r.litter; i++) {
       const x = rng.range(r.x0 + 0.35, r.x1 - 0.35), z = rng.range(r.z0 + 0.35, r.z1 - 0.35), t = rng.int(0, kid ? 8 : 6), ry = rng.range(0, 6.28);
       if (W.blocked(x, z, y - 0.4, 1.2, 0.17) || (info.stairs && Math.abs(x - info.stairs.x) < 0.65 && z > info.stairs.z1 - 0.1 && z < info.stairs.z0 + 0.1)) continue;
-      const [label, noise, put] = litter[t], up = info.rugs.some((q) => !r.floor && x > q[0] && x < q[1] && z > q[2] && z < q[3]) ? 0.031 : 0.002;
+      const [label, noise, put, good] = litter[t], up = info.rugs.some((q) => !r.floor && x > q[0] && x < q[1] && z > q[2] && z < q[3]) ? 0.031 : 0.002;
       if (noise && stood.some((s) => s.floor === r.floor && Math.hypot(s.x - x, s.z - z) < 0.3)) continue;
-      let rec = null; if (noise && noise !== 'block') rec = W.movable({ name: label, kind: noise === 'can' ? (label === '空き缶' ? 'can' : 'plastic') : noise, mass: noise === 'bag' ? 0.15 : noise === 'toy' ? 0.1 : 0.05, hold: true }, () => put(x, y + up, z, ry)); else put(x, y + up, z, ry);
+      let rec = null; if (noise && noise !== 'block') rec = W.movable({ name: label, kind: noise === 'can' ? (label === '空き缶' ? 'can' : 'plastic') : noise, mass: noise === 'bag' ? 0.15 : noise === 'toy' ? 0.1 : 0.05, hold: true }, () => put(x, y + up, z, ry)); else if (good) W.prop({ id: label, name: good[0], value: good[1], weight: good[2] }, () => put(x, y + up, z, ry)); else put(x, y + up, z, ry);
       if (noise) info.noisy.push({ x, z, y, floor: r.floor, kind: noise, label, rec });
     }
   }
@@ -79,7 +84,7 @@ export function buildHouse(W, rng, force = {}) {
 
   // ---------- 鳴る床、鍵、合鍵 ----------
   info.creaks = rng.shuffle(info.creakSpots).slice(0, 7).map(([x, z, floor]) => ({ x, z, floor }));
-  W.on(info.stone.x, 0, info.stone.z, 0.22, 0.07, 0.18, M('concrete'), { r: 0.03 }); for (let i = 0; i < 7; i++) W.ball(info.stone.x + rng.range(-0.2, 0.2), 0.02, info.stone.z + rng.range(-0.2, 0.2), rng.range(0.022, 0.035), C.gray, 0.7, { seg: 7, seg2: 5 });
+  W.on(info.stone.x, 0, info.stone.z, 0.22, 0.07, 0.18, M('concrete'), { r: 0.03 }); for (let i = 0; i < 21; i++) rng(); // 家の並びを変えないため、前と同じ数だけ引く
   const hide = [
     ...info.pots.map((p) => K.act('pot', '植木鉢', [p.x, p.y, p.z], { reach: 2.0 })), K.act('mat', '玄関マット', [info.mat.x, info.mat.y, info.mat.z], { reach: 2.0 }), K.act('post', '郵便受け', [info.postPos.x, info.postPos.y, info.postPos.z], { reach: 2.0 }),
     K.act('pebble', '庭の小石', [info.stone.x, info.stone.y, info.stone.z], { reach: 2.1 }), K.act('acback', '室外機の裏', info.acs[0].toArray(), { reach: 2.0 }), info.acts.find((a) => a.kind === 'shed'), info.acts.find((a) => a.kind === 'bell'),
@@ -105,6 +110,13 @@ export function buildHouse(W, rng, force = {}) {
     if (ok) { r.used = true; put(kind, ok[0], y, ok[1], [0, Math.PI, Math.PI / 2, -Math.PI / 2][ok[2]]); break; }
   }
   { const q = r2.shuffle(['shelf', 'cabinet', 'getabako', 'tvtop'].flatMap((k) => info.spots[k] || []).filter((p) => !used.has(p)))[0]; if (q && r2.chance(0.7)) { used.add(q); place('木彫りの熊', Math.round(r2.range(2000, 48000) / 100) * 100, 3.4, q, 'bear'); } }
+  // ---------- 家ごとの小さなお宝と、屋根の上のごほうび(これも別の乱数) ----------
+  { const r3 = makeRng((force.seed || 1) ^ 0x2b992d), old = layout === 'engawa' || layout === 'hiraya', L = [['だるま(片目)', [800, 9000], 0.6, 'daruma', 1], ['こけし', [1500, 24000], 0.3, 'kokeshi', 1], ['古いラジオ', [2000, 30000], 1.3, 'radio', 1], ['将棋の駒', [1500, 60000], 0.4, 'shogi', 1], ['レコード「BEST HITS」', [500, 18000], 0.3, 'record', 0], ['お父さんのコロン', [2000, 9000], 0.2, 'cologne', 0], ['町内ゴルフのトロフィー', [0, 1500], 1.1, 'trophy', 0], ['万年筆', [5000, 80000], 0.1, 'pen', 2], ['運動会の金メダル', [0, 0], 0.1, 'medal', 0]];
+    const free = r3.shuffle(['shelf', 'cabinet', 'getabako', 'tvtop', 'granny', 'counter', 'cupboard', 'rack', 'dresser', 'pcdesk', 'desk'].flatMap((k) => (info.spots[k] || []).map((p) => [k, p])).filter(([, p]) => !used.has(p))), pool = r3.shuffle(L.filter((q) => q[4] === 2 || q[4] === (old ? 1 : 0) || r3.chance(0.3)));
+    for (const [, p] of free.slice(0, r3.int(3, 5))) { const q = pool.pop(); if (!q) break; used.add(p); const g = make(shapes[q[3]]); g.position.set(...p); g.rotation.y = r3.range(-0.4, 0.4) + (p[3] || 0); W.scene.add(g); info.items.push({ name: q[0], value: Math.round(r3.range(...q[1]) / 100) * 100, weight: q[2], shape: q[3], pos: V(p[0], p[1] + g.userData.h / 2, p[2]), floor: p[1] > 2.8 ? 1 : 0, mesh: g, taken: false }); }
+    const roofs = W.surfaces.filter((s) => s.kind === 'roof' && s.x1 - s.x0 > 3 && s.z1 - s.z0 > 1.5), up = (id, o) => { const s = r3.pick(roofs), x = r3.range(s.x0 + 0.9, s.x1 - 0.9), z = r3.range(s.z0 + 0.6, s.z1 - 0.6), h = (a, b) => (typeof s.h === 'function' ? s.h(a, b) : s.h); if (roofs.some((q) => q !== s && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && (typeof q.h === 'function' ? q.h(x, z) : q.h) > h(x, z))) return; K.good(id, x, h(x, z) - 0.012, z, r3.range(0, 6), o); };
+    if (roofs.length) { up('nest', { value: Math.round(r3.range(9000, 90000) / 100) * 100 }); if (r3.chance(0.6)) up('ball', {}); } }
+  placeStones(W, M, info, force.seed); placeLife(K, force.seed, used); collectPanes(W, info);
   info.usable = usable;
   return info;
 }

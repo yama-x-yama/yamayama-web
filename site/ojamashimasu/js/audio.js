@@ -144,6 +144,13 @@ export class Sound {
       case 'purr': for (let i = 0; i < 14; i++) N({ at: i * 0.055, freq: 130, type: 'lowpass', gain: 0.45, dur: 0.045 }); break;
       case 'stone': N({ freq: 2100, q: 6, gain: 0.8, dur: 0.03 }); N({ at: 0.13, freq: 1900, q: 6, gain: 0.45, dur: 0.03 }); N({ at: 0.21, freq: 2300, q: 6, gain: 0.25, dur: 0.03 }); break;
       case 'throw': N({ freq: 700, q: 0.8, gain: 0.16, dur: 0.2, sweep: 900, attack: 0.05 }); break;
+      case 'pip': T({ freq: arg || 1900, type: 'triangle', gain: 0.22, dur: 0.07 }); if (!arg) T({ at: 0.13, freq: 1900, type: 'triangle', gain: 0.22, dur: 0.07 }); break;
+      case 'buzz': for (const k of [0, 0.28]) { T({ at: k, freq: 185, type: 'square', gain: 0.2, dur: 0.22 }); T({ at: k, freq: 192, type: 'sawtooth', gain: 0.16, dur: 0.22 }); } break;
+      case 'paper': N({ freq: 3400, q: 0.7, gain: 0.35, dur: 0.12, sweep: -900 }); N({ at: 0.11, freq: 2600, q: 0.7, gain: 0.26, dur: 0.14, sweep: 700 }); break;
+      case 'chain': for (let i = 0; i < 3; i++) N({ at: i * 0.09, freq: 3100, q: 7, gain: 0.16, dur: 0.018 }); break;
+      case 'clang': N({ freq: 900, q: 5, gain: 0.8, dur: 0.12 }); T({ freq: 1240, to: 1180, type: 'triangle', gain: 0.18, dur: 0.4 }); break;
+      case 'engine': for (let i = 0; i < 5; i++) T({ at: i * 0.13, freq: 150, to: 105, type: 'sawtooth', gain: 0.2, dur: 0.11 }); T({ at: 0.7, freq: 48, to: 96, type: 'sawtooth', gain: 0.34, dur: 0.55, attack: 0.05 }); N({ at: 0.7, freq: 170, type: 'lowpass', gain: 1.0, dur: 0.9, attack: 0.05 }); T({ at: 1.2, freq: 62, type: 'sawtooth', gain: 0.2, dur: 0.6 }); break;
+      case 'motor': { const f = 52 + (arg || 0) * 11; T({ freq: f, to: f * 1.12, type: 'sawtooth', gain: 0.18, dur: 1.0, attack: 0.12 }); N({ freq: 130 + (arg || 0) * 26, type: 'lowpass', gain: 0.6, dur: 1.0, attack: 0.12 }); break; }
       case 'click': N({ freq: 2400, q: 3, gain: 0.45, dur: 0.025 }); break;
       case 'breaker': N({ freq: 380, q: 1.5, gain: 1.0, dur: 0.07 }); N({ freq: 2600, q: 3, gain: 0.45, dur: 0.03 }); T({ at: 0.05, freq: 110, to: 45, type: 'triangle', gain: 0.3, dur: 0.5 }); break;
       case 'eat': for (let i = 0; i < 4; i++) N({ at: i * 0.2, freq: 500 + Math.random() * 300, q: 2, gain: 0.2, dur: 0.07 }); break;

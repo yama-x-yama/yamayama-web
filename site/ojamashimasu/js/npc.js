@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { F1, F2, floorOf, clamp, angleDiff } from './util.js';
-import { lambert } from './world.js';
+import { lambert, detail } from './world.js';
 
 const CELL = 0.2;
 
@@ -116,7 +116,7 @@ const tinted = (mat, list) => {
   const mesh = new THREE.Mesh(mergeGeometries(list.map(([g, col]) => { const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, a = new Float32Array(n * 3); c.set(col); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); q.deleteAttribute('uv'); return q; })), mat);
   return mesh;
 };
-export const detail = { k: 1 }; // 軽い設定(スマホ)では、人の面の数を減らす
+export { detail }; // 軽い設定(スマホ)では、面の数を減らす
 const ell = (rx, ry, rz, x = 0, y = 0, z = 0, n = 14) => new THREE.SphereGeometry(1, Math.max(6, Math.round(n * 0.75 * detail.k)), Math.max(4, Math.round(n * 0.5 * detail.k))).scale(rx, ry, rz).translate(x, y, z);
 const cap = (r, len, x = 0, y = 0, z = 0, sx = 1, sz = 1) => new THREE.CapsuleGeometry(r, len, 4, 10).scale(sx, 1, sz).translate(x, y, z);
 const lat = (pts, sx = 1, sz = 1, n = 16) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), Math.max(8, Math.round(n * (1 + detail.k) / 2))).scale(sx, 1, sz);
@@ -356,7 +356,7 @@ export class Resident {
   }
 
   canSee(p, range, fov) {
-    const eye = this.head();
+    const eye = this.head(); if (p.y > this.game.info.roofY && this.game.inside(this)) return 0; // 天井の上は見えない
     for (const py of [p.height - 0.12, p.height * 0.55]) {
       const dx = p.x - eye.x, dz = p.z - eye.z, ty = p.y + py, d = Math.hypot(dx, dz);
       if (d > range || Math.abs(ty - eye.y) > 2.2) continue;
@@ -402,6 +402,7 @@ export class Resident {
     const react = (add, text, pos) => { this.alert += add; this.say(text); if (this.alert >= 1) this.investigate(pos.x, this.floor, pos.z); };
     for (const d of g.world.doors) if (d.leftOpen && !d.noticed && d.open >= 0.25 && test(d.pos, floorOf(d.y0))) { d.noticed = true; react(d.exterior ? 1.1 : 0.55, d.exterior ? `えっ、${d.name}が開いてる……！` : `あれ？ ${d.name}、閉めたはず……`, d.pos); return; }
     for (const c of g.info.containers) if (c.opened && !c.noticed && test(c.pos, c.floor)) { c.noticed = true; react(0.8, `${c.name}が開けっぱなし……？`, c.pos); return; }
+    for (const b of g.returns) if (b.big && b.it.taken && !b.neko && !b.noticed && test(b.pos, b.it.fl)) { b.noticed = true; react(0.95, g.rng.pick([`えっ……${b.it.name}がない！？`, `ちょっと！ ${b.it.name}どこいったの！？`]), b.pos); return; }
     if (g.phys) for (const b of g.phys.bodies) if (b.rec && b.moved && !b.seen && !b.gone && !b.awake && b.mass > 1.5 && b !== p.held) { const t = b.body.translation(), lying = g.phys.tilt(b) < 0.7; if ((lying || Math.hypot(t.x - b.home.x, t.z - b.home.z) > 0.9) && test(t, floorOf(t.y - 0.2), 3.6)) { b.seen = true; react(lying ? 0.6 : 0.4, lying ? `あれ、${b.name}が倒れてる……` : `${b.name}、ここに置いたっけ？`, t); return; } }
     const s = g.shoes; if (s && !s.noticed && test(s, floorOf(s.y))) { s.noticed = true; react(1.2, '……この靴、誰の？', s); return; }
     if (g.prints.n && !g.prints.noticed) for (const q of g.prints.at) if (test(q, floorOf(q.y), 2.6)) { g.prints.noticed = true; react(1.0, 'え……土足の足跡！？', q); return; }

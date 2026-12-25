@@ -8,6 +8,8 @@ import { Sound } from './audio.js';
 import { Look } from './look.js';
 import { meow } from './actions.js';
 import { saveRun, houseRecord, readDuel } from './record.js';
+import { dayKey, today, placeName, pickHouse } from './town.js';
+import { myName } from './rank.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -36,13 +38,10 @@ let demo = null; // はじまりの画面の背景に映す「今日の家」
 const input = { move: { x: 0, y: 0 }, look: { x: 0, y: 0 }, run: false, breath: false, jump: false };
 const keys = new Set();
 
-const dayKey = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 // 書体は最初に読んでおく(画像の文字にも使うため)
-for (const f of ['20px Dela', '500 20px Zen', '700 20px Zen']) document.fonts?.load(f, 'おじゃまします家').catch(() => {});
+for (const f of ['20px Dela', '500 20px Zen', '700 20px Zen']) document.fonts?.load(f, 'おじゃまします家長').catch(() => {});
 
-const today = () => hash('ojama-' + dayKey());
 let duel = readDuel(location.search); // 友達からの挑戦状
 // 記録は、結果の画面に渡す直前に残す
 const showResult = ui.showResult.bind(ui);
@@ -51,7 +50,7 @@ ui.showResult = (r, ...rest) => { r.duel = duel && duel.seed === r.seed ? duel :
 // ---------- はじまりの画面 ----------
 const mute = new Proxy({}, { get: () => () => {} });
 function openTitle() {
-  document.body.classList.add('title');
+  document.body.classList.add('title'); $('b-name').textContent = myName() ? `泥棒名：${myName()}` : '泥棒名を決める';
   $('title').hidden = false; $('result').hidden = true; $('hud').hidden = true; paused = true;
   if (game) { stale?.dispose(); stale = game; game.disposed = true; game = null; sound.quiet(); }
   try {
@@ -85,17 +84,17 @@ function start(mode, seed, force = {}) {
   if (game) { stale?.dispose(); stale = game; game.disposed = true; sound.quiet(); }
   ui.clear();
   const key = dayKey();
-  const s = seed ?? (mode === 'daily' ? hash('ojama-' + key) : Math.floor(Math.random() * 4294967295));
+  const s = seed ?? (mode === 'daily' ? today() : pickHouse(houseRecord, current?.seed));
   current = { mode, seed: s };
   game = new Game({ renderer, sound, ui, seed: s, mode, dayKey: key, force });
-  window.__game = game; game.thumb = (shape) => photo.thumb(game, shape); game.shoot = () => { draw(); return photo.snap(); };
+  photo.forget(); window.__game = game; game.thumb = (shape) => photo.thumb(game, shape); game.shoot = () => { const m = game.hands?.mesh, v = m?.visible; if (m) m.visible = false; draw(); const s = photo.snap(); if (m) m.visible = v; return s; };
   resize();
   document.body.classList.remove('title');
   $('title').hidden = true; $('result').hidden = true; $('bagpanel').hidden = true; $('how').hidden = true; $('banzuke').hidden = true;
   $('hud').hidden = false;
   paused = false;
   if (touch) ui.toast('左で歩く、右をなぞって見回す');
-  ui.toast(`${game.info.surname}さん家。入れる場所を探そう`);
+  ui.toast(`${placeName(s)}、${game.info.surname}さん家。入れる場所を探そう`);
   const rec = houseRecord(s), mine = duel && duel.seed === s && duel.y ? { y: duel.y, duel: true } : rec?.best ? { y: rec.best } : null; game.goal = mine;
   lock();
 }
@@ -117,7 +116,7 @@ function toggleBag(open) {
 }
 
 const act = {
-  crouch: () => { const p = game.player; if (!p.hidden && !p.climbing && !p.box) { p.crouch = !p.crouch; $('b-crouch').classList.toggle('on', p.crouch); } },
+  crouch: () => { const p = game.player; if (!p.hidden && !p.climbing && !p.box && !p.riding && !p.driving) { p.crouch = !p.crouch; $('b-crouch').classList.toggle('on', p.crouch); } },
   torch: () => { game.player.torch = !game.player.torch; $('b-torch').classList.toggle('on', game.player.torch); },
 };
 
@@ -126,6 +125,7 @@ addEventListener('click', (e) => e.target.closest?.('button')?.blur());
 
 addEventListener('keydown', (e) => {
   if (!game || game.over || $('hud').hidden) return;
+  if (game.pad) { const k = /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1]; if (k) { e.preventDefault(); if (!e.repeat) game.padPress(k); return; } if (e.code === 'Backspace') { game.padPress('back'); return; } if (e.code === 'Escape' || e.code === 'KeyE') { game.closePad(); lock(); return; } }
   if (e.code === 'Tab') { e.preventDefault(); toggleBag(); return; }
   if (e.code === 'Escape' && !$('bagpanel').hidden) toggleBag(false);
   if (paused) return;
@@ -221,6 +221,9 @@ $('b-bag').onclick = () => toggleBag();
 $('bagclose').onclick = () => toggleBag(false);
 $('b-mute').onclick = () => { sound.setMuted(!sound.muted); $('b-mute').classList.toggle('off', sound.muted); };
 
+for (const b of document.querySelectorAll('#safekeys button')) b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (game?.pad && !paused) game.padPress(b.dataset.k); });
+$('safeclose').onclick = () => { game?.closePad(); lock(); };
+
 $('share').onclick = () => ui.share();
 
 $('start-daily').onclick = () => through(() => start('daily'));
@@ -228,8 +231,10 @@ $('start-random').onclick = () => through(() => start('random'));
 $('again').onclick = () => through(() => start(current.mode, current.seed));
 $('another').onclick = () => through(() => start('random'));
 $('start-duel').onclick = () => through(() => start('duel', duel.seed));
-$('b-banzuke').onclick = () => ui.showBanzuke((seed) => through(() => start(seed === today() ? 'daily' : 'random', seed)));
+ui.enterHouse = (seed) => through(() => start(seed === today() ? 'daily' : 'random', seed));
+$('b-banzuke').onclick = () => ui.showBanzuke(ui.enterHouse);
 $('bzclose').onclick = () => { $('banzuke').hidden = true; };
+$('b-name').onclick = () => ui.askName(() => { $('b-name').textContent = myName() ? `泥棒名：${myName()}` : '泥棒名を決める'; });
 $('b-how').onclick = () => { $('how').hidden = false; };
 $('howclose').onclick = () => { $('how').hidden = true; };
 $('save').onclick = () => ui.save();
@@ -277,13 +282,14 @@ function loop(now) {
 function tune(g) { const cast = look.q.torch; if (g.torchLight.castShadow !== cast) { g.torchLight.castShadow = cast; g.shadow(); } }
 function draw() {
   const g = demo || game, G = look.grade; tune(g); G.exposure = EXPO[g.tod]; G.tint.setRGB(...TINT[g.tod]); G.danger = demo ? 0 : g.danger || 0;
-  look.draw(g.scene, g.camera); if (stale) { stale.dispose(); stale = null; }
+  g.cull(); look.draw(g.scene, g.camera); if (stale) { stale.dispose(); stale = null; }
 }
 requestAnimationFrame(loop);
 window.__render = draw;
 window.__start = start;
 window.__renderer = renderer;
 window.__look = look;
+window.__ui = ui;
 
 $('buttons').hidden = false;
 // 背景の家は、画面を出してから建てる
