@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tactics Board — 8つの競技を、ひとつのボードで。</title>
+<meta name="description" content="ネットボール、ハンドボール、ホッケー、水球、アルティメット、フロアボール、ゲーリックフットボール、オーストラリアンフットボール。競技を選べばその競技のフィールドが開き、駒を動かすだけでプレーを記録して、動画で送れる作戦ボードアプリです。">
+<link rel="canonical" href="https://yamaxyama.com/tactics-board/">
+<link rel="alternate" hreflang="ja" href="https://yamaxyama.com/tactics-board/">
+<link rel="alternate" hreflang="en" href="https://yamaxyama.com/tactics-board/en/">
+<link rel="alternate" hreflang="x-default" href="https://yamaxyama.com/tactics-board/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tactics Board">
+<meta property="og:title" content="Tactics Board — 8つの競技を、ひとつのボードで。">
+<meta property="og:description" content="ネットボール、ハンドボール、ホッケー、水球、アルティメット、フロアボール、ゲーリックフットボール、オーストラリアンフットボール。競技を選べばその競技のフィールドが開き、駒を動かすだけでプレーを記録して、動画で送れる作戦ボードアプリです。">
+<meta property="og:url" content="https://yamaxyama.com/tactics-board/">
+<meta property="og:image" content="https://yamaxyama.com/tactics-board/assets/og-ja.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yamaxyama.com/tactics-board/assets/og-ja.png">
+<meta name="theme-color" content="#0F1114">
+<link rel="icon" type="image/png" href="/tactics-board/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/tactics-board/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tactics-board/tactics.css?v=1">
+<link rel="stylesheet" href="/notify.css?v=1">
+<script>document.documentElement.className += ' js';</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/tactics-board/"><img src="/tactics-board/assets/icon-256.png" alt="" width="30" height="30">Tactics Board</a>
+    <nav aria-label="メニュー">
+      <a class="hide-sm" href="#sports">競技</a>
+      <a class="hide-sm" href="#how">使い方</a>
+      <a class="hide-sm" href="#pro">料金</a>
+      <a href="/tactics-board/support/">サポート</a>
+      <a class="lang" href="/tactics-board/en/" hreflang="en" lang="en">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">8競技の作戦ボード</p>
+        <h1>8つの競技を、<br><em>ひとつのボードで。</em></h1>
+        <p class="lede">競技を選べば、その競技のフィールドとポジションが並びます。<br>駒を動かしてプレーを記録し、<b>そのまま再生できる動画</b>でチームへ。</p>
+        <div class="cta">
+          <a class="soon" data-notify="Tactics Board" href="mailto:yamasaki@yamaxyama.com?subject=Tactics%20Board%E3%81%AE%E9%85%8D%E4%BF%A1%E9%96%8B%E5%A7%8B%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%E3%82%92%E5%B8%8C%E6%9C%9B&amp;body=Tactics%20Board%E3%81%AE%E9%85%8D%E4%BF%A1%E3%81%8C%E5%A7%8B%E3%81%BE%E3%81%A3%E3%81%9F%E3%82%89%E3%80%81%E7%9F%A5%E3%82%89%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 6 8-6"/></svg><span>配信開始のお知らせを受け取る<small>App Storeで近日公開（iPhone・iPad）</small></span></a>
+          <span class="note"><b>無料</b>ではじめられます</span>
+        </div>
+        <div class="sport-pick" role="group" aria-label="競技を選ぶ">
+          <button type="button" data-sport="netball" aria-pressed="false">ネットボール</button>
+          <button type="button" data-sport="handball" aria-pressed="false">ハンドボール</button>
+          <button type="button" data-sport="fieldhockey" aria-pressed="false">ホッケー</button>
+          <button type="button" data-sport="waterpolo" aria-pressed="false">水球</button>
+          <button type="button" data-sport="ultimate" aria-pressed="false">アルティメット</button>
+          <button type="button" data-sport="floorball" aria-pressed="false">フロアボール</button>
+          <button type="button" data-sport="gaelic" aria-pressed="false">ゲーリックフットボール</button>
+          <button type="button" data-sport="aussierules" aria-pressed="false">オーストラリアンフットボール</button>
+        </div>
+      </div>
+      <div class="hero-phone">
+        <div class="phone"><div class="screen" id="hero-board"></div></div>
+        <button type="button" class="hero-pause" hidden>止める</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="sports">
+    <div class="wrap explorer" id="explorer">
+      <div class="reveal">
+        <p class="kicker">Eight sports</p>
+        <h2 class="h2">フィールドも配置も、<br><em>その競技のもの。</em></h2>
+        <p class="section-lede">線の位置も人数も、競技ごとの規則に合わせて描いています。フリースローやペナルティコーナーのようなリスタートは、守る側の距離まで含めてワンタップで並びます。</p>
+        <div class="sport-pick" role="group" aria-label="競技を選ぶ">
+          <button type="button" data-sport="netball" aria-pressed="false">ネットボール</button>
+          <button type="button" data-sport="handball" aria-pressed="false">ハンドボール</button>
+          <button type="button" data-sport="fieldhockey" aria-pressed="false">ホッケー</button>
+          <button type="button" data-sport="waterpolo" aria-pressed="false">水球</button>
+          <button type="button" data-sport="ultimate" aria-pressed="false">アルティメット</button>
+          <button type="button" data-sport="floorball" aria-pressed="false">フロアボール</button>
+          <button type="button" data-sport="gaelic" aria-pressed="false">ゲーリックフットボール</button>
+          <button type="button" data-sport="aussierules" aria-pressed="false">オーストラリアンフットボール</button>
+        </div>
+        <div class="tabs fields" role="group" aria-label="フィールド"></div>
+        <p class="spec" aria-live="polite"></p>
+        <p class="sets-label" data-label-for="setPiece">リスタート</p>
+        <div class="chips" data-sets="setPiece"></div>
+        <p class="sets-label" data-label-for="attack">攻撃</p>
+        <div class="chips" data-sets="attack"></div>
+        <p class="sets-label" data-label-for="defense">守備</p>
+        <div class="chips" data-sets="defense"></div>
+        <p class="hint">押してみてください。アプリと同じ配置で駒が動きます。</p>
+      </div>
+      <div class="stage reveal"></div>
+    </div>
+  </section>
+
+  <section class="band" id="how">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">How it works</p>
+        <h2 class="h2">選んで、動かして、<em>送る。</em></h2>
+        <p class="section-lede">練習前の5分で、今日のプレーをチーム全員に。</p>
+      </div>
+      <div class="steps">
+        <article class="step reveal">
+          <span class="num">01</span>
+          <h3>競技を選ぶ</h3>
+          <p>最初に自分の競技を選ぶだけ。ほかの競技には、ボードの左上からいつでも切り替えられます。</p>
+          <div class="board"><div class="thumbs" data-thumbs></div></div>
+        </article>
+        <article class="step reveal">
+          <span class="num">02</span>
+          <h3>動かして記録</h3>
+          <p>赤いボタンを押して駒を動かすと、1回のドラッグが1手に。同時に動く人もまとめられます。</p>
+          <div class="board" data-board="play" data-label="フロアボールのハーフ。LDからRDへパス、RDが右を持ち上がり、中へ入ったLWへ通してシュート。動き、パス、シュートが線で描かれていく"></div>
+        </article>
+        <article class="step reveal">
+          <span class="num">03</span>
+          <h3>チームに送る</h3>
+          <p>動画（MP4）、画像、プレーファイル。動画はLINEやメッセージでそのまま再生できます。</p>
+          <div class="board" data-board="video" data-label="プレーを動画にしたところ"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="playbook">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">Playbook</p>
+        <h2 class="h2">作戦帳は、<em>競技ごとに。</em></h2>
+      </div>
+      <div class="mini">
+        <article class="card reveal"><h3>競技ごとに分かれる</h3><p>プレー、自分の配置、チームカラーは、競技ごとに別々に残ります。</p></article>
+        <article class="card reveal"><h3>分類とメモ</h3><p>分類の名前もその競技のもの。プレーにメモも残せます。</p></article>
+        <article class="card reveal"><h3>直せる、くり返せる</h3><p>どの手もあとから直せます。0.5倍・1倍・2倍の再生、くり返し再生も。</p></article>
+        <article class="card reveal"><h3>バックアップ</h3><p>全競技のプレーを1つのファイルにまとめて、新しい端末へ。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="pro">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">Free &amp; Pro</p>
+        <h2 class="h2">ここまで、<em>無料。</em></h2>
+        <p class="section-lede">配置して、記録して、動画で送る。8競技とも、この流れは無料で使えます。</p>
+      </div>
+      <div class="plans">
+        <article class="plan reveal">
+          <span class="tag">Free</span>
+          <h3>無料</h3>
+          <p class="sub">8競技すべて</p>
+          <ul>
+            <li>8競技のすべてのフィールドと、用意した配置</li>
+            <li>プレーの記録と再生</li>
+            <li>動き・パス・シュートの線、コーン</li>
+            <li>動画・画像・プレーファイルでの共有</li>
+            <li>全プレーのバックアップ</li>
+          </ul>
+        </article>
+        <article class="plan pro reveal">
+          <span class="tag">Pro</span>
+          <h3>Pro</h3>
+          <p class="sub">月額・年額・買い切りから選べます</p>
+          <ul>
+            <li>線の全8色、ゾーン・実線・破線</li>
+            <li>向きを変えられるラダー、審判、マーカー、ニュートラルの選手、用具の全色</li>
+            <li>選手に好きな名前や番号を入れる</li>
+            <li>自分の配置を保存</li>
+          </ul>
+        </article>
+      </div>
+      <p class="plans-note reveal">Proは1つで8競技すべてに使えます。3つのプランはどれも中身が同じです。価格はアプリ内で、お住まいの地域の通貨で表示されます。</p>
+    </div>
+  </section>
+
+  <section class="band alt" id="faq">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">FAQ</p>
+        <h2 class="h2">よくある質問</h2>
+      </div>
+      <div class="faq reveal">
+        <details><summary>アカウント登録は必要ですか？</summary><p>いりません。名前もメールアドレスも聞きません。競技を選ぶと、すぐにボードが開きます。</p></details>
+        <details><summary>競技はあとから変えられますか？</summary><p>変えられます。ボードの左上のボタンから、いつでも切り替えられます。前の競技のボードやプレーはそのまま残ります。</p></details>
+        <details><summary>電波が入らない体育館やグラウンドでも使えますか？</summary><p>使えます。ボード、プレー、設定は端末の中に保存されるので、電波がなくても並べて記録できます。</p></details>
+        <details><summary>受け取ったプレーを見るのにProは必要ですか？</summary><p>いいえ。プレーファイルで受け取ったプレーは、Proでなくてもすべての線・色・駒のまま開けます。</p></details>
+        <details><summary>iPadでも使えますか？</summary><p>使えます（縦向き）。大きな画面で、ミーティングでの説明にも向いています。</p></details>
+        <details><summary>Android版はありますか？</summary><p>今のところiPhoneとiPadのみです。</p></details>
+        <details><summary>ラグビーやラクロスはありますか？</summary><p>このアプリには入っていません。それぞれ専用のアプリ、<a href="/rugby-board/">Rugby Board</a>と<a href="https://ourpins.app/lax-board/">Lacrosse Board</a>があります。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap reveal">
+      <img class="icon" src="/tactics-board/assets/icon-256.png" alt="" width="96" height="96">
+      <h2 class="h2">次の練習から、<br><em>ボードで説明しよう。</em></h2>
+      <div class="cta">
+        <a class="soon" data-notify="Tactics Board" href="mailto:yamasaki@yamaxyama.com?subject=Tactics%20Board%E3%81%AE%E9%85%8D%E4%BF%A1%E9%96%8B%E5%A7%8B%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%E3%82%92%E5%B8%8C%E6%9C%9B&amp;body=Tactics%20Board%E3%81%AE%E9%85%8D%E4%BF%A1%E3%81%8C%E5%A7%8B%E3%81%BE%E3%81%A3%E3%81%9F%E3%82%89%E3%80%81%E7%9F%A5%E3%82%89%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 6 8-6"/></svg><span>配信開始のお知らせを受け取る<small>App Storeで近日公開（iPhone・iPad）</small></span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <nav aria-label="フッター">
+      <a href="/tactics-board/support/">サポート・お問い合わせ</a>
+      <a href="/tactics-board/privacy/">プライバシーポリシー</a>
+      <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">利用規約（EULA）</a>
+      <a href="/tactics-board/en/" hreflang="en" lang="en">English</a>
+    </nav>
+    <div>© 2026 OurPins</div>
+  </div>
+</footer>
+
+<script src="/tactics-board/fields.js?v=1" defer></script>
+<script src="/tactics-board/tactics.js?v=1" defer></script>
+<script src="/notify.js?v=1" defer></script>
+</body>
+</html>
