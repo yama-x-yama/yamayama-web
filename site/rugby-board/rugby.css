@@ -128,6 +128,7 @@ section{position:relative}
 
 /* share */
 .share-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto auto;gap:18px}
+.share-grid.four{grid-template-columns:1fr 1fr}
 .card{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:26px}
 .card h3{margin:14px 0 6px;font-size:19px;line-height:1.4}
 .card p{margin:0;color:var(--muted);font-size:15px}
@@ -140,7 +141,7 @@ section{position:relative}
 .code-box .tags{display:flex;flex-wrap:wrap;gap:8px}
 .code-box .tags span{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
 @media (max-width:880px){.share-grid{grid-template-columns:1fr 1fr}.card.code{grid-column:1/-1;grid-row:auto}}
-@media (max-width:520px){.share-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.share-grid,.share-grid.four{grid-template-columns:1fr}}
 
 /* playbook */
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
