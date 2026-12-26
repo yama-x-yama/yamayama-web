@@ -17,11 +17,11 @@ const shown = o => { while (o) { if (!o.visible) return false; if (o === S) retu
 const world = p => p?.isObject3D ? p.getWorldPosition(new V3()) : p?.root ? p.head.getWorldPosition(new V3()) : Array.isArray(p) ? new V3(...p) : p;
 
 export const E = {
-  me: { x: 0, z: 0, yaw: 0, pitch: 0, h: STAND, mode: 'still', base: 0 }, clock: 0, rate: 0, idle: 0, busy: false, paused: false, dead: null, anger: 0, log: new Map(), armed: new Map(), trail: [], things, where: null, drag: null, onAct: null, onTalk: null, ch: null, fast: false, only: null, // only＝いま、さわってよい物か（guide.js が決める。null なら何でも）
+  me: { x: 0, z: 0, yaw: 0, pitch: 0, h: STAND, mode: 'still', base: 0 }, clock: 0, rate: 0, idle: 0, busy: false, paused: false, dead: null, anger: 0, log: new Map(), armed: new Map(), trail: [], things, where: null, drag: null, onAct: null, onTalk: null, ch: null, fast: false, hold: false, saying: 0, told: new Set(), asked: null, tapOnly: false, only: null, // hold＝選択肢を出している間（せりふも動きも止まる）。asked＝いま答えた選択肢。tapOnly＝指でつかめない。 only＝いま、さわってよい物か（guide.js が決める。null なら何でも）
   get X() { return X; }, get mem() { return X.mem; },
   /** はじめに1回 */
   init(x) { X = x; sets = { home: x.home, rest: x.rest }; },
-  start() { if (live) return; live = true; off = K.onFrame(frame); listen(true); view.sway = 0.35; },
+  start() { if (live) return; live = true; E.hold = false; E.asked = null; E.saying = 0; cards.length = 0; off = K.onFrame(frame); listen(true); view.sway = 0.35; },
   stop() { live = false; off?.(); off = null; listen(false); E.cancel(); things.clear(); for (const s of ['L', 'R']) { want[s] = null; hands[s].root.scale.setScalar(0.72); } view.sway = 1; },
   /** 待っている物を全部やめる（場面を途中でやめる時） */
   cancel() { const old = tasks; tasks = []; old.forEach(t => t.rej(CANCEL)); line = Promise.resolve(); gen++; letGo(); E.onAct = E.onTalk = null; },
@@ -65,7 +65,12 @@ export const E = {
   /** この要所が、今まさに起きうる */
   arm(id) { if (!E.armed.has(id)) { E.armed.set(id, E.clock); note('arm', id); } },
   has: id => E.log.get(id)?.state ?? null,
-  good(id, did) { E.arm(id); if (E.log.has(id)) return; E.log.set(id, { id, state: 'ok', did, clock: E.clock, ch: E.ch }); note('good', id); },
+  /** o.quiet＝小さな知らせも出さない */
+  good(id, did, o) { E.arm(id); if (E.log.has(id)) return; E.log.set(id, { id, state: 'ok', did, clock: E.clock, ch: E.ch }); note('good', id); const P = X.P?.[id]; if (P && !o?.quiet && !E.asked && !E.told.has(id)) X.UI?.slip?.({ good: P.title }); },
+  /** 解説の札。時間を止めて、押したら進む。k＝'ok' | 'miss' | 'soft'。同じ要所の同じ札は、1回の遊びで1度だけ（返り値 false） */
+  tell(id, k, o = {}) { const P = X.P?.[id] ?? (o.title ? {} : null); if (!P || !X.UI?.explain) return false; const key = o.key ?? id + (k === 'ok' ? '+' : '-'); if (E.told.has(key)) return false; E.told.add(key); E.told.add(id); cards.push({ k, title: o.title ?? P.title, did: k === 'ok' ? null : o.did ?? P.did, text: o.text ?? P.why, id }); note('tell', id, k); showCards(); return true; },
+  /** 札が、全部読まれるまで */
+  read: () => E.until(() => !cards.length && !showing),
   async miss(id, o = {}) {
     if (E.dead) return; const P = X.P?.[id] ?? { w: 2, title: id, teach: '無礼者！' }, old = E.log.get(id), big = P.w >= 3; if (E.busy && big) return; E.arm(id); note('miss', id, o.did); // 講師が出ている間も、○は記録だけする
    
@@ -81,7 +86,7 @@ export const E = {
     } finally { if (!E.dead) { E.busy = false; E.slip(id, o.did); X.snd?.chatter?.(0.6); if (E.where === 'rest' && E.me.z < 5) X.snd?.piano?.(true); } E.idle = 0; }
   },
   /** 失礼を、その場で見せる（何をしたか → どうすればよいか） */
-  slip(id, did) { const P = X.P?.[id]; if (P) X.UI?.slip?.({ did: did ?? P.did, right: P.title, soft: !!P.bonus }); },
+  slip(id, did) { const P = X.P?.[id]; if (!P) return; if (E.tell(id, P.bonus ? 'soft' : 'miss', { did, text: E.why?.[id] })) return; X.UI?.slip?.({ did: did ?? P.did, right: P.title, soft: !!P.bonus }); },
   spot: () => E.where === 'home' ? 'home' : E.me.z > 5 ? 'street' : E.me.z > 0 ? 'foyer' : 'hall',
   /** 場面の終わり：起きえたのに何も記録がない要所は「気づかなかった」 */
   close() { const lost = []; for (const [id, c] of E.armed) if (!E.log.has(id)) { E.log.set(id, { id, state: 'blind', clock: c, ch: E.ch }); note('blind', id); if (X.P?.[id] && !X.P[id].bonus) lost.push(X.P[id].title); if (!X.P?.[id]?.bonus) E.anger = Math.min(92, E.anger + 4); } E.armed.clear(); if (lost.length) X.UI?.slip?.({ lost: lost.slice(0, 3) }); },
@@ -95,8 +100,10 @@ export const E = {
   bg(p) { const x = typeof p === 'function' ? p() : p; x?.catch?.(e => { if (e !== CANCEL) { console.error(e); E.err = e; } }); return x; },
 
   // ------------------------------------------------ 話す・体
-  say(d, who, text, o = {}) { const sec = o.sec ?? clamp(0.7 + text.length * 0.095, 1.3, 4.6); const g = gen, go = line.catch(() => {}).then(async () => { if (g !== gen) throw CANCEL; /* 前の場面のせりふは、もう言わない */ note('say', who, text); X.UI?.line?.(who, text, sec); if (d) { d.talk = Math.min(sec - 0.3, 0.3 + text.length * 0.08); if (o.look !== false && d.root) d.look = view.pos; } await E.wait(sec); }); line = go.catch(() => {}); return go; },
-  inner(text, sec) { note('inner', text); X.UI?.inner?.(text, sec ?? clamp(1 + text.length * 0.09, 1.6, 4)); return E.wait((sec ?? clamp(1 + text.length * 0.09, 1.6, 4)) * 0.6); },
+  say(d, who, text, o = {}) { const sec = o.sec ?? clamp(0.55 + text.length * 0.09, 1.1, 4.2); E.saying++; const g = gen, go = line.catch(() => {}).then(async () => { if (g !== gen) throw CANCEL; /* 前の場面のせりふは、もう言わない */ note('say', who, text); X.UI?.line?.(who, text, sec); if (d) { d.talk = Math.min(sec - 0.3, 0.3 + text.length * 0.08); if (o.look !== false && d.root) d.look = view.pos; } await job({ t: sec, say: 1 }); }).finally(() => { E.saying = Math.max(0, E.saying - 1); }); line = go.catch(() => {}); return go; },
+  /** 字幕を、先へ送る */
+  skip() { const t = tasks.find(t => t.say); if (t && !E.busy && !E.paused && t.t > 0.12) { t.t = 0.05; X.UI?.line?.('', ''); } },
+  inner(text, sec) { note('inner', text); X.UI?.inner?.(text, sec ?? clamp(1 + text.length * 0.09, 1.6, 4)); return E.wait((sec ?? clamp(1 + text.length * 0.09, 1.6, 4)) * 0.45); },
   async act(id) { if (E.busy || !live) return; E.idle = 0; note('act', id); if (id === 'talk') { const w = await X.UI.phrases(WORDS.map(([id, label]) => ({ id, label }))); if (w) await E.talk(w); return; } if (id === 'hand') E.raise = 1.6; if (id === 'bow') E.bg(E.nod()); try { await E.onAct?.(id); } catch (e) { if (e !== CANCEL) throw e; } },
   async talk(id) { if (E.busy || !live) return; E.idle = 0; note('talk', id); const w = WORDS.find(x => x[0] === id)?.[1] ?? id; X.UI?.line?.('あなた', w, 1.2); try { const r = await E.onTalk?.(id); if (r === false || !E.onTalk) await E.defaultTalk(id); } catch (e) { if (e !== CANCEL) throw e; } },
   async defaultTalk(id) { await E.wait(0.5); if (id === 'fufu') await E.inner('（……だれにも見られていない。はず）'); else if (id === 'kanpai') await E.inner('（……ひとりで言ってしまった）'); else await E.inner(['（……だれも聞いていなかった）', '（声が小さかったかな）', '（……今じゃなかったかも）'][Math.random() * 3 | 0]); },
@@ -112,6 +119,12 @@ export const E = {
   async doDrag(id, to = {}) { const t = things.get(id); if (!t?.on || !t.drag) { note('NODRAG', id); return false; } E.idle = 0; note('drag', id, JSON.stringify(to)); begin(t, view.W / 2, view.H / 2); if (!E.drag) return false; const d = E.drag; d.sim = to; await E.wait(to.sec ?? 0.35); if (E.drag !== d) return false; const over = to.over && things.get(to.over); const p = to.p ? new V3(...to.p) : over ? world(over.o) : world(t.o); return finish({ self: !!to.self, up: !!to.up, out: !!to.out, fast: !!to.fast, over: to.over ?? null, p: p.toArray(), v: p }); },
   doAct: id => E.bg(E.act(id)), doTalk: id => E.bg(E.talk(id)),
 
+  /** 物をつかんで、自分で動かす（mini.js）。{ set({ p, self, up, x, y }), end(o) } か null。x,y＝画面での場所（動きの速さに使う） */
+  grip(id, p0) {
+    const t = things.get(id); if (!live || !t?.on || !t.drag || E.drag || E.busy) return null; E.idle = 0; note('grip', id); const a = new V3(...p0), o = eye(), q0 = E.px(a); begin(t, q0[0], q0[1], q0[0], q0[1], 400, new THREE.Ray(o, a.clone().sub(o).normalize())); const d = E.drag; if (!d) return null; const s = d.sim = { auto: 1, p: a.toArray(), self: 0, up: false };
+    return { get on() { return E.drag === d; }, get x() { return d.x; }, get y() { return d.y; }, set(k) { if (E.drag !== d) return; if (k.p) s.p = [...k.p]; s.self = k.self ?? s.self; s.up = !!k.up; if (k.x !== undefined) d.x = k.x; if (k.y !== undefined) d.y = k.y; }, end(o = {}) { if (E.drag !== d) return false; return finish({ self: s.self > 0.5, up: s.up, out: false, fast: false, over: null, p: s.p.slice(), v: new V3(...s.p), ...o }); } };
+  },
+
   // ------------------------------------------------ ボタンの手（guide.js）
   /** 目の前にあって、手がとどく物なら、まん中からのずれ（0〜1）。そうでなければ null */
   ahead(t) { if (!t.o || !shown(t.o)) return null; const b = rect(t); if (!b || b.depth > t.reach) return null; const W = view.W, H = view.H, x = clamp(W / 2, b.x0, b.x1), y = clamp(H * 0.48, b.y0, b.y1), dx = Math.abs(x - W / 2) / W, dy = Math.abs(y - H * 0.48) / H; if (dx > 0.46 || dy > 0.5) return null; return dx + dy * 0.5 + b.depth * 0.12 + Math.abs((b.x0 + b.x1) / 2 - W / 2) / W * 0.2; },
@@ -126,6 +139,11 @@ export const E = {
   /** 目の前の、画面で見た場所（右・上・前。m） */
   seen: (x, y, z) => new V3(x, y, -z).applyMatrix4(cam.matrixWorld).toArray(),
 };
+const cards = []; let showing = false;
+async function showCards() {
+  if (showing) return; showing = true;
+  try { while (cards.length) { await E.until(() => !E.busy && !E.drag && !E.hold); const c = cards[0]; await X.UI.explain(c); cards.shift(); } } catch (e) { cards.length = 0; if (e !== CANCEL) throw e; } finally { showing = false; }
+}
 export const note = (t, ...a) => { E.trail.push({ t, a, c: +E.clock.toFixed(2) }); if (E.trail.length > 900) E.trail.splice(0, 200); };
 
 /** 世界の場所 → 画面（CSSの座標）と奥行き */
@@ -155,12 +173,12 @@ E.guard = f => { const seen = new Set(); return (...a) => { try { return f(...a)
 const safe = E.guard((f, ...a) => f(...a)); let gen = 0, nodding = null;
 const frame = E.guard((...a) => each(...a));
 function each(dt) {
-  step++; const me = E.me; if (E.paused) { hide(dt); return; } if (!E.busy) { E.clock += E.rate * dt; E.idle += dt; }
+  step++; const me = E.me; if (E.paused) { hide(dt); return; } if (!E.busy && !E.hold) { E.clock += E.rate * dt; E.idle += dt; }
   // 待っている物
-  if (!E.busy && tasks.length) { const now = tasks; for (const t of now) { t.t -= dt; if (t.f) { safe(t.f, t.ease(clamp(1 - t.t / t.sec, 0, 1))); if (t.t <= 0) t.done = 1; } else if (t.fn) { if (safe(t.fn)) t.done = 1; else if (t.t <= 0) t.done = 2; } else if (t.t <= 0) t.done = 1; } const d = now.filter(t => t.done); if (d.length) { tasks = tasks.filter(t => !t.done); d.forEach(t => t.res(t.done === 1)); } }
+  if (!E.busy && !E.hold && tasks.length) { const now = tasks; for (const t of now) { t.t -= dt; if (t.f) { safe(t.f, t.ease(clamp(1 - t.t / t.sec, 0, 1))); if (t.t <= 0) t.done = 1; } else if (t.fn) { if (safe(t.fn)) t.done = 1; else if (t.t <= 0) t.done = 2; } else if (t.t <= 0) t.done = 1; } const d = now.filter(t => t.done); if (d.length) { tasks = tasks.filter(t => !t.done); d.forEach(t => t.res(t.done === 1)); } }
   if (E.busy) { hide(dt); return; }
   // 歩く
-  if (me.mode === 'walk') {
+  if (me.mode === 'walk' && !E.hold) {
     const s = X?.UI?.stick?.v ?? { x: 0, y: 0 }; let sx = s.x + (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0), sy = s.y + (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0); const l = Math.hypot(sx, sy); if (l > 1) { sx /= l; sy /= l; }
     if (l > 0.08) { E.idle = 0; const sp = (me.speed ?? 1.7) * dt, c = Math.cos(me.yaw), n = Math.sin(me.yaw), dx = (sx * c - sy * n) * sp, dz = (-sx * n - sy * c) * sp; let m = 0; if (E.can(me.x + dx, me.z)) { me.x += dx; m += Math.abs(dx); } if (E.can(me.x, me.z + dz)) { me.z += dz; m += Math.abs(dz); } walked += m; bob += m; if (walked > 0.68) { walked = 0; X.snd?.play?.(cur?.surface?.(me.x, me.z) ?? (E.where === 'home' ? 'stepWood' : me.z > 5 ? 'stepStone' : me.z > 0 ? 'stepWood' : 'stepCarpet'), { volume: 0.5 }); } }
   }
@@ -221,12 +239,12 @@ const going = new WeakMap(); // 帰る途中の物の、本当の置き場
 E.home = (o, h) => { going.set(o, h); if (o.parent !== h.parent) h.parent.add(o); const a = o.position.clone(), qa = o.quaternion.clone(); return E.bg(E.tween(0.22, k => { if (o.parent !== h.parent || going.get(o) !== h) return; o.position.lerpVectors(a, h.p, k); o.quaternion.slerpQuaternions(qa, h.q, k); o.scale.copy(h.s); }).finally(() => { if (going.get(o) === h) going.delete(o); })); };
 const H = {
   pointerdown(e) { if (e.target?.closest?.('button,dialog,[data-ui]') || X?.UI?.isUI?.(e.target) || E.busy || E.paused || E.me.mode === 'still') return; E.idle = 0; const x = e.clientX, y = e.clientY, t = E.drag ? null : E.pick(x, y); ray.setFromCamera(v2.set(x / view.W * 2 - 1, 1 - y / view.H * 2, 0), cam); P.set(e.pointerId, { ray: ray.ray.clone(), x, y, x0: x, y0: y, t0: performance.now(), t, look: !t || !(t.drag || t.swipe) }); try { e.target.setPointerCapture?.(e.pointerId); } catch { /* なくてもよい */ } },
-  pointermove(e) { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; const far = Math.hypot(p.x - p.x0, p.y - p.y0); if (E.busy) return;
+  pointermove(e) { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; const far = Math.hypot(p.x - p.x0, p.y - p.y0); if (E.busy) return; if (E.tapOnly) p.look = true;
     if (p.drag) { if (E.drag === p.drag) { p.drag.x = p.x; p.drag.y = p.y; p.drag.vx = p.drag.vx * 0.6 + dx * 0.4; p.drag.vy = p.drag.vy * 0.6 + dy * 0.4; } return; }
     if (far > 9 && !p.moved) { p.moved = true; p.t1 = performance.now(); } if (!p.moved) return; E.idle = 0;
     if (!p.look && p.t?.on) { if (p.t.lazy && performance.now() - p.t0 < 260) { p.look = true; return; } if (p.t.swipe && !p.t.drag) return; if (p.t.swipe && performance.now() - p.t0 < 130 && far < 60) return; if (E.drag) { p.look = true; return; } begin(p.t, p.x, p.y, p.x0, p.y0, (p.t1 ??= performance.now()) - p.t0, p.ray); p.drag = E.drag; if (!p.drag) p.look = true; return; }
     if (E.drag) E.drag.gaze = null; const me = E.me, k = 2 * Math.atan(0.38) / view.W * 1.35; me.yaw -= dx * k; me.pitch = clamp(me.pitch - dy * k * 0.9, -1.2, 0.85); if (me.mode === 'sit') { const a = Math.atan2(Math.sin(me.yaw - me.base), Math.cos(me.yaw - me.base)); me.yaw = me.base + clamp(a, -1.9, 1.9); } },
-  pointerup(e) { const p = P.get(e.pointerId); if (!p) return; P.delete(e.pointerId); if (p.drag) { if (E.drag === p.drag) E.bg(finish()); return; } if (E.busy) return; const ms = performance.now() - p.t0, dx = p.x - p.x0, dy = p.y - p.y0, t = p.t; if (!t?.on) return;
+  pointerup(e) { const p = P.get(e.pointerId); if (!p) return; P.delete(e.pointerId); if (p.drag) { if (E.drag === p.drag) E.bg(finish()); return; } if (E.busy) return; const ms = performance.now() - p.t0, dx = p.x - p.x0, dy = p.y - p.y0, t = p.t; if (!t?.on || E.hold) { if (!p.moved && ms < 480) E.skip(); return; }
     if (!p.moved && ms < 480) { if (t.tap) { note('tap', t.id); E.bg(Promise.resolve(t.tap({ x: p.x, y: p.y }))); } } else if (t.swipe && !p.look && Math.hypot(dx, dy) > 16) { const s = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'right' : 'left' : dy > 0 ? 'down' : 'up'; note('swipe', t.id, s); E.bg(Promise.resolve(t.swipe(s, { len: Math.hypot(dx, dy), dx, dy, ms }))); } },
   keydown(e) { keys.add(e.key.toLowerCase()); }, keyup(e) { keys.delete(e.key.toLowerCase()); }, blur() { keys.clear(); P.clear(); if (E.drag) E.bg(finish({ self: false, up: false, over: null, p: E.drag.w.toArray(), v: E.drag.w })); },
 };

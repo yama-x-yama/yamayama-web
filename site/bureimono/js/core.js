@@ -79,7 +79,7 @@ export const setSlow = v => { slow = v; };
 let before = null;
 export const onBefore = f => { before = f; };
 const visible = o => { while (o) { if (!o.visible) return false; o = o.parent; } return true; };
-export function step(dt, now) {
+export function step(dt, now) { dt *= view.rate ?? 1; // rate＝早送り（本番モードの、待つだけの時間）
   const now0 = jobs; 
   for (const j of now0) {
     j.t += dt;

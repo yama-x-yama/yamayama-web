@@ -109,7 +109,7 @@ async function pay(desk, by = cast.waiter) {
   if (!await within(70, () => Z.cardIn, () => desk ? maitre('……お支払いは、カードで、よろしいでしょうか') : guest(pick(['……だいじょうぶ、ですか？　息、していますか', '……数字って、見つめても変わらないんですよね'])), () => tell('お手もとのカードを、こちらに、おはさみください'))) { await tell('……カードを、おあずかりいたしますね'); insert(); }
   await E.until(() => !Z.open, 6); await closeBill(); if (!desk) { await go(who, ...SIDE, 1.45); toMe(who); } await tell('おあずかりいたします');
   Z.took = true; t.on = false; if (!Z.leak) E.good('e.show'); if (desk) await pass(who, f, B, 0.6, true); else { await lim(mv(who, 'clear', [f], 'left'), 6); }
-  if (Z.split) await tell('……では、お二つに、わけてまいります'); E.bg((async () => { await E.wait(desk ? 0.4 : 1.6); if (!Z.back) await E.inner(fresh(AWAY)); })()); if (!desk) { await go(who, ...WAIT, 1.7); mv(who, 'drop'); face(who, -6, -6.7); } await E.wait(desk ? 1.2 : 1.1); // 厨房までは行かない。少しはなれて、背中を向けて、通す
+  if (Z.split) await tell('……では、お二つに、わけてまいります'); E.bg((async () => { await E.wait(desk ? 0.4 : 1.6); if (!Z.back) await E.inner(fresh(AWAY)); })()); if (!desk) { await go(who, ...WAIT, 1.7); mv(who, 'drop'); face(who, -6, -6.7); } await E.wait(0.3); // 厨房までは行かない。少しはなれて、背中を向けて、通す
   const f2 = T.billFolder(); Z.fold = f2; if (desk) { place(f2, B); f2.rotation.y = turn; await pass(who, f2, B); } else { await lim(mv(who, 'serve', f2, B, 'left', { speed: 1.6 }), 14); place(f2, B); f2.rotation.set(0, 0, 0); f2.visible = true; }
   place(c, [B[0], y + 0.016, B[2]]); c.rotation.y = turn; c.visible = true; Z.back = true; k.on = true; ply('clothPut'); await tell(pick(['ありがとうございました', 'たしかに、いただきました']));
   E.thing('x.bill', f2, { reach: 2.4, tap: async () => { pocket(); E.get('x.bill').remove(); f2.visible = false; ply('cloth'); await E.inner('（ひかえも、しまっておこう。……家で、もう一回おどろくために）'); } });
@@ -117,7 +117,7 @@ async function pay(desk, by = cast.waiter) {
 }
 /** ミナトさん「わたしも出します」 */
 async function offer() {
-  Z.offered = true; await E.wait(3.4); if (Z.took) return; await guest(pick(['あの……わたしも、出します', '……わたしも、半分、出します'])); Z.offer = true; if (await E.until(() => !Z.offer, 16)) return; Z.offer = false; mem.offer = 'silent';
+  Z.offered = true; await E.wait(X.guide ? 0.6 : 3.4); if (Z.took) return; await guest(pick(['あの……わたしも、出します', '……わたしも、半分、出します'])); Z.offer = true; if (await E.until(() => !Z.offer, 12)) return; Z.offer = false; mem.offer = 'silent';
   await guest(Z.cardIn ? '……もう、払ったんですね。では、ごちそうになります' : '……顔が、「気持ちだけ」と言っていますね。では、ごちそうになります'); mv(cast.guest, 'react', 'glad');
 }
 async function answer(id) {
@@ -146,16 +146,16 @@ async function dessert() {
   const cr = place(T.crumbs(16, 0.11), [0.02, TY + 0.002, -5.78]), cg = place(T.crumbs(2, 0.05), [0.03, TY + 0.002, -6.22]), ct = E.thing('x.crumbs', cr, { tap: () => E.inner('（……わたしの前だけ、パンくずの天の川だ）'), swipe: async () => { ct.remove(); ply('brush'); await E.tween(0.3, k => { cr.position.z = -5.78 + 0.3 * k; }); cr.visible = false; Z.swept = true; await E.inner('（手ではらったら、全部ひざに引っこした）'); } });
   await E.wait(1.2); await job(async () => {
     await go(w, ...SIDE, 1.4); face(w, 0, -5.9); await waiter('失礼いたします'); if (!Z.swept) E.bg(E.inner(pick(['（……わたしの前だけ、パンくずの天の川だ）', '（ミナトさんの前には、くずが2つ。わたしの前は、数えないでおこう）'])));
-    for (let i = 0; i < 2; i++) { ply('brush'); mv(w, 'gesture', 'here', [0, TY, -5.9], 0.2); await E.tween(0.6, k => { for (const c of [cr, cg]) { c.position.x = 0.02 - 0.2 * (i + k); c.scale.setScalar(Math.max(0.01, 1 - 0.48 * (i + k))); } }); } ct.remove(); cr.visible = cg.visible = false;
+    for (let i = 0; i < 2; i++) { ply('brush'); mv(w, 'gesture', 'here', [0, TY, -5.9], 0.2); await E.tween(0.4, k => { for (const c of [cr, cg]) { c.position.x = 0.02 - 0.2 * (i + k); c.scale.setScalar(Math.max(0.01, 1 - 0.48 * (i + k))); } }); } ct.remove(); cr.visible = cg.visible = false;
     E.bg((async () => { await E.wait(1.2); await guest(pick(['デザートの前だけ、みんな、せすじがのびますね', '……あと一品、と思うと、少しさみしいですね', '甘い物を待つ時間って、甘いですね。……もう、始まっています'])); })()); await go(w, ...KITCHEN, 1.6);
     // 2人の皿を、2人で、いっしょに出す
     const dg = T.dish(kind), dm = T.dish(kind); const s2 = cast.somm; await Promise.all([lim(mv(s2, 'serve', dm, [0, TY + 0.004, -5.79], 'right', { speed: 1.5 }), 14), (async () => { await E.wait(1.1); await lim(mv(w, 'serve', dg, [0, TY + 0.004, -6.2], 'right', { speed: 1.3 }), 14); })()]); dm.rotation.set(0, 0, 0); E.bg((async () => { await go(s2, -5.0, -7.9, 1.3); face(s2, 0, -7); })());
     Z.course = D.course(dm, { tools: ['dessertfork', 'dessertspoon'], kind, soft: true }); Z.course.on('first', () => { if (chance(0.7)) E.bg(E.inner(say[2])); }); Z.course.on('empty', () => { Z.empty = true; }); Z.course.on('lift', () => E.inner('（皿ごと、いこうとしてしまった）'));
-    ply('plateSet'); glance(); Z.near = true; await waiter(say[0]); Z.eating = E.bg(D.guest.course(dg, { tools: [kind === 'cake' ? 'dessertfork' : 'dessertspoon'], kind, sec: 32, n: 7 })); await E.until(() => Z.ask === 'nani', 2); Z.near = false; await go(w, ...KITCHEN, 1.5); E.bg(coffee()); await Z.cup; E.bg(nextTable()); await leave();
+    ply('plateSet'); glance(); Z.near = true; await waiter(say[0]); Z.eating = E.bg(D.guest.course(dg, { tools: [kind === 'cake' ? 'dessertfork' : 'dessertspoon'], kind, sec: 17, n: 5 })); await E.until(() => Z.ask === 'nani', 0.8); Z.near = false; await go(w, ...KITCHEN, 1.5); E.bg(coffee()); await Z.cup; E.bg(nextTable()); await leave();
   });
-  E.bg((async () => { await E.wait(9); if (!Z.empty) await guest(pick(['デザートは、べつの胃に入るそうです。……その胃、毎日ひまそうですね', 'はじめて会った日も、甘い物を半分くれましたね。……大きい方を', '昔、落ちこんでいた時、プリンをくれましたよね。……ふただけ、先に開けて'])); })());
+  E.bg((async () => { await E.wait(4); if (!Z.empty) await guest(pick(['デザートは、べつの胃に入るそうです。……その胃、毎日ひまそうですね', 'はじめて会った日も、甘い物を半分くれましたね。……大きい方を', '昔、落ちこんでいた時、プリンをくれましたよね。……ふただけ、先に開けて'])); })());
   if (!await until(() => Z.empty, () => guest(say[3]), () => guest('……おなか、いっぱいですか？'))) await E.inner('（……もう、入らない）'); else { D.course && await E.until(() => Z.course.fin, 7); }
-  if (D.guest.progress < 1) await E.until(() => D.guest.progress >= 1, 25); await E.until(() => seated() || Z.gone, 240); if (Z.gone) return;
+  D.guest.fast = true; if (D.guest.progress < 1) await E.until(() => D.guest.progress >= 1, 7); D.guest.fast = false; await E.until(() => seated() || Z.gone, 240); if (Z.gone) return;
   // しあわせな、ひと息
   await E.wait(1.2); mv(cast.guest, 'react', 'glad'); await guest('……はあ。'); await E.wait(0.6); Z.ate = true; if (!Z.paid && !st('e.pay')) E.arm('e.pay');
   await guest(pick(['しあわせに音があるなら、いまの、ためいきです', 'おいしいものを食べると、だれかに電話したくなりますね。……あ、目の前にいました', '……帰りたくないですね。このいす、やさしすぎて']));
@@ -416,9 +416,9 @@ async function street() {
   const [near1, far1] = lastWords(); mem.lastWord = near1; mem.farWord = far1; await guest(near1); mv(g, 'nod', 1); await E.until(() => Z.reply, 3.2); await E.wait(0.4); await guest('では、わたしは、あちらなので'); await mv(g, 'bow', 0.6); g.look = null;
   // 少し歩いて、ふり返る。言いそびれた事を、ひとつ。手をふる。返すと、また返ってくる
   Z.watch = true; Z.bowNow = Z.waved = false; await walk(g, [[1.6, 9.8]], 1.2); await E.wait(0.25); toMe(g); await E.wait(0.6); let saw = E.looking(g, 34); if (!saw) { await guest('……あの！　もうひとつだけ'); saw = await E.until(() => E.looking(g, 34), 3); } mem.sendoff = saw;
-  if (saw) { await guest(far1); await wave(g); } else { await mv(g, 'bow', 0.6); await guest('……もう、見ていない。……べつに、いいんですけど'); } let n = 0;
-  for (; n < 3; n++) { if (!Z.bowNow && !await E.until(() => Z.bowNow, n ? 2.8 : 2.2)) break; const hand = Z.waved; Z.bowNow = Z.waved = false; await E.wait(0.7); if (hand) await wave(g, 1.4 + n * 0.3); else await mv(g, 'bow', 0.6 + n * 0.2); }
-  if (n >= 3) await guest('……きりがないので、帰ります！'); g.look = null; const last = n < 3 && saw; E.bg((async () => { await walk(g, [[2.3, 11.2]], n >= 3 ? 2.4 : 1.25); if (last) { await toMe(g); await wave(g, 1.3); } await walk(g, [[2.6, 12.9]], n >= 3 ? 2.6 : 1.3); g.root.visible = false; Z.gone2 = true; await fading(); })());
+  if (saw) { await guest(far1); await wave(g); await X.guide?.wait('bye', 6); } else { await mv(g, 'bow', 0.6); await guest('……もう、見ていない。……べつに、いいんですけど'); } let n = 0;
+  for (; n < (X.guide ? 1 : 3); n++) { if (!Z.bowNow && !await E.until(() => Z.bowNow, n ? 2.8 : 2.2)) break; const hand = Z.waved; Z.bowNow = Z.waved = false; await E.wait(0.7); if (hand) await wave(g, 1.4 + n * 0.3); else await mv(g, 'bow', 0.6 + n * 0.2); }
+  if (n >= 3) await guest('……きりがないので、帰ります！'); g.look = null; const last = n < 3 && saw; E.bg((async () => { await walk(g, [[2.3, 11.2]], n >= 3 ? 2.4 : 1.7); if (last) { await toMe(g); await wave(g, 1.3); } await walk(g, [[2.6, 12.9]], n >= 3 ? 2.6 : 1.8); g.root.visible = false; Z.gone2 = true; await fading(); })());
   await E.until(() => Z.gone2, 14); await E.wait(1.9); mem.sigh = fresh(['（……ふう。…………終わった）', '（……行ってしまった。……足が、いま、ふるえてきた）', '（……まがり角まで、手をふってしまった）']); await E.inner(mem.sigh); await E.wait(0.6); await teacher();
 }
 // 名言。やらかした事に、短くひとつ
@@ -495,26 +495,50 @@ async function eyes() {
 
 // ================================================================
 /** お題と、その場のボタン（guide.js） */
-function guide() {
-  if (!E || !Z.g) return null; const w = (id, label) => ({ id: 'w.' + id, label, talk: id }), a = (id, label) => ({ id: 'a.' + id, label, run: () => { E.doAct(id); } }), tap = (id, t, label) => E.get(t)?.on && ({ id, label, run: () => { E.doTap(t); } }), nap = napkin();
-  if (Z.bye) return Z.gone2 ? null : { id: 'bye', goal: 'ミナトさんを、見送れ！', moves: [Z.watch && a('hand', '手をふる'), a('bow', 'おじぎをする'), !Z.watch && w('arigato', 'ありがとうございます')] };
-  if (Z.offer) return { id: 'offer', side: true, goal: '「わたしも出します」に、こたえろ！', moves: [w('arigato', '「ありがとう。でも……」'), w('onegai', '「お願いします」'), a('hand', '手で、そっと止める')] };
-  if (Z.billing) { if (!Z.laid || Z.took && !Z.back) return { id: 'pay', goal: '会計を、スマートにすませろ！', moves: [] }; return { id: 'pay', goal: '会計を、スマートにすませろ！', moves: Z.cardIn ? [] : [!Z.open && tap('open', 'x.bill', '金額を、そっと見る'), Z.open && { id: 'count', label: '声に出して、数える', run: () => { E.doSwipe('x.bill', 'right'); } }, Z.open && !Z.desk && { id: 'show', label: 'ミナトさんに、見せる', run: () => E.doDrag('x.bill', { p: [0.1, TY, -6.3] }) }, E.get('x.card') && { id: 'card', label: 'カードを、はさむ', run: () => E.doDrag('x.card', { over: 'x.bill' }) }] }; }
-  if (Z.hall) return { id: 'leave', goal: 'わすれずに、店を出ろ！', moves: [tap('coat', 'x.coat', 'コートを受け取る') || tap('coat2', 'x.coat2', 'コートを受け取る'), !E.get('x.coat')?.on && !E.get('x.coat2')?.on && E.dist(2.3, 2.2) < 2 && tap('ct', 'x.counter', '番号札を出す'), !Z.said && w('oishii', '「おいしかったです」'), ...front({ 'x.door': () => !Z.door && 'ドアを開ける' })] };
+const coatDone = () => !!st('e.coat') || !deposited();
+/** 決まった道を、歩いて行く */
+const stroll = async path => { E.mode('still'); for (const p of path) { E.bg(E.face([p[0], E.me.h - 0.1, p[1]], 0.35)); await E.goTo(p, Math.max(0.1, E.dist(...p) / 2)); } E.mode('walk'); };
+const insertCard = async () => { if (!Z.open) { E.doTap('x.bill'); await E.wait(0.5); } if (!Z.cardIn) await E.doDrag('x.card', { over: 'x.bill' }); };
+/** マナーの分かれ道（guide.js の ask） */
+function asks() {
+  const G = X.guide, A = id => G?.asked(id); if (!G) return null;
+  if (Z.bye) return !Z.gone2 && Z.watch && !A('bye') ? { id: 'bye', q: '駅の前。ミナトさんが、ふり返った。\nどうする？', moves: [
+    { id: 'again', label: '手をふって「また、さそっていいですか？」', ok: true, title: 'さいごは、相手の目を見て', ex: '「楽しかった」と「また」は、その場で言うのがいちばん。家に着いたら、短いお礼のメッセージも。', run: async () => { mem.again = true; E.doAct('hand'); await E.wait(0.8); await E.say(null, 'あなた', 'また、さそっていいですか？'); await guest('……はい！'); } }, { id: 'phone', label: 'もう、スマホを見ている', did: '別れぎわに、もうスマホを見ていた', title: 'さいごは、相手の目を見て', ex: 'ふり返った時に、だれもこちらを見ていないと、さみしい。見えなくなるまで、見送る。', run: () => {} }, { id: 'review', label: '「今日のわたし、何点でした？」', did: '別れぎわに、採点をせまった', title: 'さいごは、相手の目を見て', ex: '点数を聞くより、「楽しかった」と伝える。答えは、次も会えるかでわかる。', run: () => {} }] } : null;
+  if (Z.offer && !A('offer')) return { id: 'offer', now: true, q: 'さそったのは、あなた。\nミナトさんが「わたしも、半分出します」。どうする？', moves: [
+    { id: 'mine', label: '「ありがとう。今日は、わたしに」', ok: true, talk: 'arigato', max: 12, title: '気持ちを受け取って、ひとこと', ex: 'だまって首をふるより、お礼を言ってからのほうが、相手も気持ちよくごちそうになれる。' }, { id: 'half', label: '「じゃあ、半分ずつにしましょう」', ok: true, talk: 'onegai', max: 12, title: '割り勘でも、よい', ex: 'だれが払うかに、決まりはない。2人が気持ちよければ、それでよい。お店には「別々に」と先に伝える。' }, { id: 'calc', label: '「あなたは、パンを2つ食べたので……」', run: () => E.doAct('hand'), did: '食べた物を、こまかく計算し始めた', title: '机の上で、計算大会をしない', ex: 'こまかい計算は、店を出てから。席では「今日は、わたしに」か「半分ずつ」で、さらりと。' }] };
+  if (Z.billing && Z.laid && !Z.open && !Z.cardIn && !Z.took && !Z.desk && !Z.offer && !A('show')) return { id: 'show', pt: 'e.show', q: '二つ折りの中に、金額の紙が入っている。\nどうする？', moves: [
+    { id: 'quiet', label: 'そっと見て、カードをはさむ', ok: true, max: 12, later: true, run: () => insertCard() }, { id: 'count', label: '指をさして、ゼロを数える', max: 14, run: async () => { E.doTap('x.bill'); await E.wait(0.8); E.doSwipe('x.bill', 'right'); await E.wait(3); }, did: '会計のゼロを、声に出して数えた', fix: () => insertCard() }, { id: 'show', label: '「見て、この金額！」と見せる', max: 14, run: async () => { E.doTap('x.bill'); await E.wait(0.8); await E.doDrag('x.bill', { p: [0.1, TY, -6.3] }); await E.wait(1.5); }, did: 'ミナトさんに、金額を見せてしまった', fix: () => insertCard() }] };
+  if (Z.hall) return !Z.said && !Z.thanksAsk && !A('thanks') && coatDone() && !Z.door ? { id: 'thanks', pt: 'e.thanks', q: 'お店の人が、見送ってくれる。\nどうする？', moves: [
+    { id: 'thanks', label: '「おいしかったです」と言う', ok: true, talk: 'oishii', max: 9 }, { id: 'mute', label: 'だまって、ドアへ', soft: true, run: () => {}, did: 'だまって、店を出ようとした' }, { id: 'score', label: '「まあまあでした」', soft: true, run: () => {}, did: 'お店の人に、点をつけた', ex: '感想は、よかった所だけで、じゅうぶん。作った人にも、運んだ人にも、ひとことお礼を。' }] } : null;
+  if (!seated()) return E.me.mode === 'walk' && !Z.rising && Z.paid && Z.ate && !Z.trip && !Z.gone && E.dist(...UP) < 0.4 && !A('stand') ? { id: 'stand', now: true, pt: 'e.stand', q: 'いすを、引いてもらった。\nどちらがわへ、出る？', moves: [
+    { id: 'left', label: 'いすの、左がわへ', ok: true, max: 9, later: true, run: () => stroll([[-0.75, -5.15], [-0.82, -3.85]]) }, { id: 'right', label: 'いすの、右がわへ', soft: true, max: 9, run: () => stroll([[0.75, -5.15], [0.82, -3.85]]), did: 'いすの右がわへ、出た' }, { id: 'back', label: 'いすごと、うしろへ下がる', soft: true, run: () => {}, did: 'いすごと、ずるずる下がろうとした' }] } : null;
+  if (Z.ate && !Z.paid && !Z.billing && !Z.asking && !A('pay')) return { id: 'pay', pt: 'e.pay', q: '料理は、全部終わった。会計をしたい。\nどうする？', moves: [
+    { id: 'seat', label: '席で合図して、「お会計を」', ok: true, max: 9, talk: 'kaikei' }, { id: 'desk', label: '立って、レジをさがしに行く', run: () => {}, did: 'レジをさがしに、食堂へ出て行こうとした', fix: () => E.doTalk('kaikei') }, { id: 'cross', label: '指で「×」を作って見せる', soft: true, run: () => {}, did: '両手の指で、「×」を作った', ex: '居酒屋では通じることもある。レストランでは、目を合わせて「お会計をお願いします」。', fix: () => E.doTalk('kaikei') }] };
+  if (Z.paid && Z.ate && !Z.billing && /^lap/.test(napkin()) && Z.back && !A('napkin')) return { id: 'napkin', pt: 'e.napkin', q: '会計が、すんだ。店を出る。\nひざのナプキンは、どうする？', moves: [
+    { id: 'loose', label: '軽くまとめて、机の上に', ok: true, later: true, run: () => D.setNapkin('table') }, { id: 'neat', label: 'きっちりたたんで、机の上に', ok: true, later: true, run: () => D.setNapkin('neat'), ex: '机の上なら、よい。ただ、きれいにたたみすぎると「おいしくなかった」の合図、という話もある。軽くまとめるくらいで、ちょうどよい。' }, { id: 'seat', label: 'いすの上に置く', run: () => D.setNapkin('seat'), did: 'ナプキンを、いすに置いて帰ろうとした', ex: 'いすの上は「まだ、もどってきます」の合図。帰る時は、机の上に。', fix: () => D.setNapkin('table') }] };
+  return null;
+}
+function guide() { const g = task(); if (g) { g.ask = asks(); if (seated()) g.touch = /^x\.(?!card|bill)/; } return g; }
+function task() {
+  if (!E || !Z.g) return null; const A = id => X.guide?.asked(id), w = (id, label) => ({ id: 'w.' + id, label, talk: id }), a = (id, label) => ({ id: 'a.' + id, label, run: () => { E.doAct(id); } }), tap = (id, t, label) => E.get(t)?.on && ({ id, label, run: () => { E.doTap(t); } }), nap = napkin();
+  if (Z.bye) return Z.gone2 ? null : { id: 'bye', goal: 'ミナトさんを、見送れ！', moves: Z.watch ? [A('bye') && a('hand', '手をふる')] : [a('bow', 'おじぎをする'), w('arigato', 'ありがとうございます')] };
+  if (Z.offer) return { id: 'offer', side: true, goal: '「わたしも出します」に、こたえろ！', moves: [] };
+  if (Z.billing) { if (!Z.laid || Z.took && !Z.back) return { id: 'pay', goal: '会計を、スマートにすませろ！', moves: [] }; return { id: 'pay', goal: '会計を、スマートにすませろ！', moves: Z.cardIn || Z.offer ? [] : [!Z.open && Z.desk && tap('open', 'x.bill', '金額を、そっと見る'), E.get('x.card') && { id: 'card', label: 'カードを、はさむ', run: () => E.doDrag('x.card', { over: 'x.bill' }) }] }; }
+  if (Z.hall) return { id: 'leave', goal: 'わすれずに、店を出ろ！', moves: [tap('coat', 'x.coat', 'コートを受け取る') || tap('coat2', 'x.coat2', 'コートを受け取る'), !E.get('x.coat')?.on && !E.get('x.coat2')?.on && !coatDone() && (E.dist(2.3, 2.2) < 2 ? !Z.tix && { id: 'ct', label: '番号札を出す', run: () => { Z.tix = true; E.doTap('x.counter'); } } : { id: 'go', label: 'クロークへ', run: () => stroll([[1.2, 2.2]]).then(() => E.face([2.8, 1.2, 2.2], 0.3)) }), !Z.door && coatDone() && E.me.z < 3.2 && { id: 'go2', label: 'ドアの前へ', run: () => stroll([[0, 3.6]]).then(() => E.face([0, 1.4, 6], 0.3)) }, Z.door && E.me.z > 2 && E.me.z < 6 && { id: 'go3', label: '外へ出る', run: () => stroll([[0, 6.6]]) }, ...front({ 'x.door': () => !Z.door && 'ドアを開ける' })] };
   if (Z.standReq || Z.rising && seated()) return { id: Z.paid ? 'up' : 'pay', goal: Z.paid ? '席を、美しく立て！' : '会計を、スマートにすませろ！', moves: [] };
   if (!seated()) {
     if (Z.rising) return { id: 'up', goal: '席を、美しく立て！', moves: [] }; const goal = Z.paid && Z.ate && !Z.trip ? { id: 'up', goal: '席を、美しく立て！' } : { id: 'pay', goal: '会計を、スマートにすませろ！' }, off = E.dist(...UP), out = x => async () => { await E.goTo([x, -5.15], 0.6); await E.goTo([x * 1.1, -3.85], 0.8); };
-    if (off < 0.4) return { ...goal, moves: [{ id: 'l', label: 'いすの左へ、出る', run: out(-0.75) }, { id: 'r', label: 'いすの右へ、出る', run: out(0.75) }, goal.id === 'pay' && a('stand', 'すわり直す')] };
-    if (Z.gone) return { id: 'walk', goal: '入口まで、歩け！', moves: [] }; return { ...goal, moves: [!Z.paid && near(cast.maitre, 4) && w('kaikei', '「お会計を、お願いします」'), off < 1.4 && goal.id === 'pay' && a('stand', 'すわる')] };
+    if (off < 0.4) return { ...goal, moves: [{ id: 'l', label: 'いすの左へ、出る', run: out(-0.75) }, goal.id === 'pay' && a('stand', 'すわり直す')] };
+    if (Z.gone) return { id: 'walk', goal: '入口まで、歩け！', moves: E.me.z < 0.3 ? [{ id: 'go', label: '入口へ、歩く', run: () => stroll([...(E.me.z < -4 ? [[E.me.x < 0 ? -0.8 : 0.8, -3.6]] : []), [0, -1.3], [0, 0.9]]) }] : [] }; return { ...goal, moves: [!Z.paid && near(cast.maitre, 4) && w('kaikei', '「お会計を、お願いします」'), off < 1.4 && goal.id === 'pay' && a('stand', 'すわる')] };
   }
   const c = Z.course; if (c && !Z.empty && !Z.ate) {
-    const h = holding(), full = D.chewing; return { id: 'sweet', goal: 'デザートを、味わえ！', touch: touchEat('cake'), moves: h.length ? [{ id: 'eat', label: full ? 'もぐもぐ……' : 'ひと口、食べる', off: full, run: () => h.some(k => /spoon/.test(k)) ? H.spoon() : H.bite(0.25) }, tap('cof', 'x.coffee', '') && { id: 'cof', label: 'コーヒーを飲む', run: () => E.doDrag('x.coffee', { self: 1, sec: 0.8 }) }] : [D.tool('dessertspoon') && { id: 'sp', label: 'スプーンを持つ', run: () => H.take('dessertspoon') }, D.tool('dessertfork') && { id: 'fk', label: 'フォークとスプーンを持つ', run: () => H.take('dessertfork', 'dessertspoon') }, w('nani', '「これは何ですか？」')] };
+    const h = holding(), full = D.chewing; return { id: 'sweet', goal: 'デザートを、味わえ！', touch: touchEat('cake'), moves: h.length ? [{ id: 'eat', label: full ? 'もぐもぐ……' : 'ひと口、食べる', off: full, run: () => h.some(k => /spoon/.test(k)) ? H.spoon() : H.bite(0.25) }, tap('cof', 'x.coffee', '') && { id: 'cof', label: 'コーヒーを飲む', end: true, run: () => E.doDrag('x.coffee', { self: 1, sec: 0.8 }) }] : [D.tool('dessertfork') && { id: 'fk', label: 'フォークとスプーンを持つ', run: () => H.take('dessertfork', 'dessertspoon') }, w('nani', '「これは何ですか？」')] };
   }
-  if (Z.empty && !Z.ate) return { id: 'sweet', goal: 'デザートを、味わえ！', touch: touchEat('cake'), moves: [...(holding().length ? restMoves(holding().length > 1) : []), E.get('x.coffee') && { id: 'cof', label: 'コーヒーを飲む', run: () => E.doDrag('x.coffee', { self: 1, sec: 0.8 }) }] };
-  if (!Z.ate) return { id: 'wait', side: true, goal: 'デザートを、待て！', moves: [tap('cr', 'x.crumbs', 'パンくずを見る'), E.get('x.crumbs')?.swipe && { id: 'sw', label: 'パンくずを、手ではらう', run: () => { E.doSwipe('x.crumbs', 'right'); } }] };
+  if (Z.empty && !Z.ate) return { id: 'sweet', goal: 'デザートを、味わえ！', touch: touchEat('cake'), moves: [...(holding().length ? restMoves(holding().length > 1) : []), E.get('x.coffee') && { id: 'cof', label: 'コーヒーを飲む', end: true, run: () => E.doDrag('x.coffee', { self: 1, sec: 0.8 }) }] };
+  if (!Z.ate) return { id: 'wait', side: true, goal: 'デザートを、待て！', moves: [E.get('x.crumbs')?.swipe && { id: 'sw', label: 'パンくずを、手ではらう', end: true, run: () => { E.doSwipe('x.crumbs', 'right'); } }] };
   if (Z.asking) return { id: 'pay', goal: '会計を、スマートにすませろ！', moves: [w('kaikei', '「お会計を、お願いします」'), w('arigato', '「ありがとうございます」')] };
-  if (!Z.paid) return { id: 'pay', goal: '会計を、スマートにすませろ！', moves: [Z.staff === 'away' && a('hand', '店の人に、手をあげる'), w('kaikei', '「お会計を、お願いします」'), a('stand', 'レジを、さがしに行く')] };
-  return { id: 'up', goal: '席を、美しく立て！', sub: 'わすれ物に、気をつけて', moves: [Z.back && !Z.pocket && tap('card', 'x.card', 'カードを、しまう'), tap('bag', 'x.bag', 'バッグを持つ'), tap('phone', 'x.phone', 'スマホを持つ'), /^lap/.test(nap) && { id: 'nap', label: 'ナプキンを、置く', sub: () => [{ id: 'n1', label: '軽くまとめて、机の上', run: () => D.setNapkin('table') }, { id: 'n2', label: 'きれいにたたんで、机の上', run: () => D.setNapkin('neat') }, { id: 'n3', label: 'いすの上', run: () => D.setNapkin('seat') }] }, a('stand', '席を立つ')] };
+  if (!Z.paid) return { id: 'pay', goal: '会計を、スマートにすませろ！', moves: A('pay') ? [w('kaikei', '「お会計を、お願いします」')] : [] };
+  return { id: 'up', goal: '席を、美しく立て！', sub: 'わすれ物に、気をつけて', moves: [Z.back && !Z.pocket && tap('card', 'x.card', 'カードを、しまう'), tap('bag', 'x.bag', 'バッグを持つ'), tap('phone', 'x.phone', 'スマホを持つ'), (!/^lap/.test(nap) || A('napkin')) && a('stand', '席を立つ')] };
 }
 
 export default {

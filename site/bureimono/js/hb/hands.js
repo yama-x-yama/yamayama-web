@@ -1,6 +1,7 @@
 // 机の上のボタンの中身：指の動き（engine.js の puppet）で、本物と同じ道を通して動かす。判定はしない。場面の guide() が、どれを出すかを決める
 import { E, TY } from './engine.js';
 import { D, C } from './dine.js';
+import { trace, saw } from './mini.js';
 
 const L = { L: 8, R: 4 }, P0 = [C[0], TY + 0.03, C[1]], down = async () => { if (E.me.pitch > -0.44 || Math.abs(E.me.yaw - E.me.base) > 0.3) await E.turn(E.me.base, -0.5, 0.28); };
 const isKnife = k => /knife/.test(k ?? ''), course = () => D.current;
@@ -21,15 +22,37 @@ export const H = {
   },
   /** すくって、口へ。fast＝いっきに（ズズッと鳴る） */
   async spoon(fast) {
-    const c = course(); if (!c) return; await down(); const S = D.tool(D.held.R) ?? D.tool(D.held.L); if (!S) return; if (c.soup) c.amount = 0.15; if (fast) c.zu = true;
-    const p = c.soup ? P0 : c.spot?.()?.p ?? P0; await E.puppet('dish', [{ p }, { p: [p[0] + 0.01, p[1], p[2] - 0.03], sec: 0.4, dy: -34, dx: 12 }, ...(fast ? [{ self: 1, sec: 0.2, dy: 620 }, { self: 1, sec: 0.12, dy: 330 }] : [{ self: 1, sec: 0.75, dy: 190 }]), { self: 1, sec: 0.15, dy: 0 }], { self: false });
+    const c = course(); if (!c) return; await down(); if (c.soup) await H.take('soupspoon'); const S = D.tool(D.held.R) ?? D.tool(D.held.L); if (!S) return; if (c.soup) c.amount = c.left < 0.4 ? 0.4 : 0.26; if (fast) c.zu = true;
+    const p = c.soup ? P0 : c.spot?.()?.p ?? P0; await E.puppet('dish', [{ p }, { p: [p[0] + 0.01, p[1], p[2] - 0.03], sec: 0.28, dy: -34, dx: 12 }, ...(fast ? [{ self: 1, sec: 0.2, dy: 620 }, { self: 1, sec: 0.12, dy: 330 }] : [{ self: 1, sec: 0.5, dy: 190 }]), { self: 1, sec: 0.12, dy: 0 }], { self: false });
   },
   /** 切って、刺して、口へ。k＝左はしからの割合。0.5 なら、まん中から */
-  async bite(k = 0.2) {
+  async bite(k = 0.3) {
     const c = course(); if (!c) return; await down(); const s = c.spot(k); if (!s || s.bone) return;
-    const up = [{ self: 1, sec: 0.6, dy: 210 }, { self: 1, sec: 0.12, dy: 0 }]; if (s.small) return E.puppet('dish', [{ p: s.p }, { p: s.p, sec: 0.2, dy: 2 }, ...up], { self: false });
-    return E.puppet('dish', [{ p: s.p }, { p: s.p, sec: 0.75, wig: 3, amp: 22, dy: 0 }, { p: s.p, sec: 0.25, dy: 85 }, ...up], { self: false });
+    const up = [{ self: 1, sec: 0.42, dy: 210 }, { self: 1, sec: 0.12, dy: 0 }]; if (s.small) return E.puppet('dish', [{ p: s.p }, { p: s.p, sec: 0.2, dy: 2 }, ...up], { self: false });
+    return E.puppet('dish', [{ p: s.p }, { p: s.p, sec: 0.55, wig: 3, amp: 22, dy: 0 }, { p: s.p, sec: 0.18, dy: 85 }, ...up], { self: false });
   },
+  // ---- 自分の指でやる（mini.js）
+  /** すくって口へ。way＝'far' 手前から向こうへ | 'near' 向こうから手前へ。返り値 hot＝速すぎた */
+  async spoonSelf(way = 'far') {
+    const c = course(); if (!c?.soup) return; await down(); await H.take('soupspoon'); const y = TY + 0.03, a = [C[0], y, C[1] + 0.062], b = [C[0], y, C[1] - 0.062], [p, q] = way === 'far' ? [a, b] : [b, a]; c.amount = 0.26; c.zu = true; c.vmax = 760; const v = c.left;
+    const r = await trace({ id: 'dish', keys: way === 'far' ? [{ p: [p[0] - 0.035, p[1], p[2]] }, { p: [q[0] - 0.02, q[1], q[2]] }, { p: [C[0] + 0.075, y + 0.04, C[1] - 0.02] }, { p: [C[0] + 0.16, y + 0.05, C[1] + 0.05], self: 0.3 }, { p: [C[0] + 0.1, y + 0.05, C[1] + 0.03], self: 1 }] : [{ p }, { p: q }, { p: [C[0], y + 0.05, C[1] + 0.09], self: 0.25 }, { p: [C[0], y + 0.05, C[1] + 0.09], self: 1 }], title: 'スープを、口へ！', hint: 'ゆっくり。速いと、ズズッと鳴る', limit: 600 * innerHeight / 780, from: 0.35, end: { self: false } }); c.vmax = null; if (c.left >= v - 0.01) await H.spoon(); return r;
+  },
+  /** ナイフを、行ったり来たり。切れたら、口へ */
+  async cutSelf(k = 0.3) {
+    const c = course(), s = c?.spot(k); if (!s || s.bone || s.small) return H.bite(k); await down(); const n = c.cuts ?? 0, x = s.p[0], y = s.p[1]; c.sawn = 0;
+    const r = await saw({ id: 'dish', a: [x, y, C[1] - 0.05], b: [x, y, C[1] + 0.06], title: 'ナイフで、切れ！', hint: '上下に、ゆっくり引く', done: () => (c.cuts ?? 0) > n, amount: () => c.sawn ?? 0, limit: 1100, after: async g => { const y0 = g.y; await E.tween(0.2, e => g.set({ y: y0 + e * innerHeight * 0.12 })); await E.tween(0.42, e => g.set({ self: e, y: y0 + (0.12 + e * 0.2) * innerHeight })); await E.wait(0.1); } });
+    if ((c.cuts ?? 0) === n) await H.bite(k); return r;
+  },
+  /** 骨を、指で外す */
+  async boneSelf() {
+    await down(); const y = P0[1], c = course(); await trace({ id: 'dish', keys: [{ p: [C[0] - 0.05, y, C[1]] }, { p: [C[0] + 0.055, y, C[1]] }, { p: [C[0] + 0.03, y + 0.03, C[1] - 0.14] }], title: '骨を、はがせ！', hint: '骨にそって。それから、皿の奥へ', limit: 700, end: {} }); if (c?.spot?.()?.bone) await H.bone('off');
+  },
+  /** 乾杯：グラスを、目の高さへ */
+  async raiseSelf(k = 'champagne') {
+    await E.turn(E.me.base - 0.2, -0.24, 0.3); const p = at(D.glasses[k], 0.1), e = [0.05, 1.13, -5.86]; return trace({ id: 'glass:' + k, keys: [{ p }, { p: e, up: true }], title: '目の高さで、止めろ！', hint: 'ミナトさんの目を見て', hold: 0.75, limit: 900, end: { up: true } });
+  },
+  /** 皿の手前を、少しだけ持ち上げて、奥に集める */
+  async tilt() { const c = course(); if (!c) return; await down(); await E.tween(0.35, e => { c.dish.rotation.x = -0.2 * e; }); await H.spoon(); await E.tween(0.3, e => { c.dish.rotation.x = -0.2 * (1 - e); }); },
   /** 食べずに、切るだけ */
   async cut(k = 0.2) { const c = course(), s = c?.spot(k); if (!s || s.bone || s.small) return; await down(); return E.puppet('dish', [{ p: s.p }, { p: s.p, sec: 0.6, wig: 3, amp: 22, dy: 0 }], {}); },
   /** 骨：'off' 外す | 'flip' 裏返す */
@@ -42,7 +65,7 @@ export const H = {
   /** グラス。to＝'sip' ひと口 | 'gulp' 飲みほす | 'up' 高くかかげる | 'clink' 当てる | 'hold' 持ちあげて待つ | 'swirl' 回す */
   async glass(k, to = 'sip', sec) {
     const g = D.glasses[k], p = at(g, 0.1); if (to === 'clink' || to === 'up') await E.turn(E.me.base, -0.16, 0.35); const eye = () => E.seen(0.05, -0.07, 0.6);
-    if (to === 'sip') return E.puppet('glass:' + k, [{ p }, { self: 1, sec: 0.7 }, { self: 1, sec: 0.42, dy: 0 }], { self: true });
+    if (to === 'sip') return E.puppet('glass:' + k, [{ p }, { self: 1, sec: 0.5 }, { self: 1, sec: 0.4, dy: 0 }], { self: true });
     if (to === 'gulp') return E.puppet('glass:' + k, [{ p }, { self: 1, sec: 0.6 }, { self: 1, sec: 3.2, dy: 0 }], { self: true });
     if (to === 'up') return E.puppet('glass:' + k, [{ p }, { p: eye, up: true, sec: 0.7 }, { p: eye, up: true, sec: sec ?? 0.9, dy: 0 }], { up: true });
     if (to === 'hold') return E.puppet('glass:' + k, [{ p }, { p: [p[0] - 0.02, p[1] + 0.12, p[2] + 0.05], sec: 0.4 }, { p: [p[0] - 0.02, p[1] + 0.12, p[2] + 0.05], sec: sec ?? 1.4, dy: 0 }], {});

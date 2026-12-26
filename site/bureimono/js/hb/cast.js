@@ -358,8 +358,21 @@ function diner(d) {
 
 // ================================================================ ミナトさん
 export const SEAT = { guest: [0, 0.3, -6.85, 0], me: [0, 0.3, -5.15, PI] };
-function makeGuest() {
-  const NAVY = 0x3d5a80, d = person({ top: NAVY, bottom: 0x2c3850, shoes: 0x3b2a22, hairColor: 0x4a3a34, scale: 0.92, lap: true, near: 1,
+/** 女性のミナトさん：肩までの髪と、えりの開いたワンピース */
+const ROSE = 0xa63d5a, LADY = { top: ROSE, bottom: ROSE, shoes: 0x5a1f30, hairColor: 0x4a2f26, scale: 0.89, lap: true, near: 1,
+  hair: (h, c) => {
+    part(h, G.dome(0.3, 24, 0.56), c, { p: [0, 0.04, -0.036], r: [-0.46, 0, 0] }); part(h, G.sphere(0.25, 18), c, { p: [0, -0.02, -0.105], s: [1.1, 1.16, 0.8] }); part(h, G.cap(0.15, 0.2, 14), c, { p: [0, -0.2, -0.15], s: [1.45, 1, 0.72] });
+    for (const s of [-1, 1]) { part(h, G.cap(0.068, 0.25, 12), c, { p: [s * 0.243, -0.115, -0.01], r: [0.08, 0, s * -0.06], s: [0.8, 1, 1.15] }); part(h, G.sphere(0.07, 12), c, { p: [s * 0.236, -0.285, 0.035], s: [0.85, 0.8, 1.1] }); }
+    part(h, G.sphere(0.17, 16), c, { p: [-0.085, 0.215, 0.118], s: [1.2, 0.42, 0.66], r: [0.12, 0, 0.36] }); part(h, G.sphere(0.1, 14), c, { p: [0.15, 0.2, 0.115], s: [1.05, 0.46, 0.7], r: [0.1, 0, -0.56] }); part(h, G.sphere(0.03, 10), GOLD, { p: [0.215, 0.115, 0.135], s: [1.3, 0.55, 0.6], r: [0, 0, -0.6], line: 0.6 });
+  },
+  dress: e => { const b = e.body;
+    part(b, G.torus(0.115, 0.034, PI * 2, 18), 0xfaf3e3, { p: [0, 0.56, 0.012], r: [PI / 2, 0, 0], line: 0.7 }); for (let i = 0; i < 9; i++) { const a = -1.2 + i * 0.3; part(b, G.sphere(0.024, 10), 0xfffbf2, { p: [Math.sin(a) * 0.155, 0.505 - Math.cos(a) * 0.085, 0.135 + Math.cos(a) * 0.085], line: 0.6 }); }
+    for (const s of [-1, 1]) for (const [x, y, r] of [[0.188, 0.112, 0.95], [0.203, 0.082, 1.25]]) part(e.head, G.cap(0.0085, 0.032, 6), 0x2a1a16, { p: [s * x, y, 0.2], r: [0, s * 0.5, s * -r], line: 0 });
+    part(b, G.cyl(0.235, 0.24, 0.05, 20), 0x7d2740, { p: [0, 0.165, 0.008], s: [1, 1, 0.86], line: 0.6 }); part(b, G.cyl(0.235, 0.37, 0.36, 22), ROSE, { p: [0, -0.04, 0.0], s: [1, 1, 0.9], line: 0.9 });
+    for (const s of [-1, 1]) { part(e.head, G.sphere(0.036, 10), 0xf08f86, { p: [s * 0.165, -0.06, 0.2], s: [1, 0.55, 0.4], line: 0 }); part(e.head, G.sphere(0.02, 10), GOLD, { p: [s * 0.262, -0.075, 0.035], line: 0.5 }); part(e.arms[(s + 1) / 2].el, G.torus(0.058, 0.009, PI * 2, 14), GOLD, { p: [0, -0.2, 0], r: [PI / 2, 0, 0], line: 0.4 }); } } };
+/** who＝'m' 男性 | 'f' 女性 */
+function makeGuest(who = 'm') {
+  const NAVY = 0x3d5a80, d = person(who === 'f' ? LADY : { top: NAVY, bottom: 0x2c3850, shoes: 0x3b2a22, hairColor: 0x4a3a34, scale: 0.92, lap: true, near: 1,
     hair: (h, c) => { part(h, G.dome(0.297, 24, 0.56), c, { p: [0, 0.04, -0.036], r: [-0.44, 0, 0] }); part(h, G.sphere(0.245, 18), c, { p: [0, 0.0, -0.1], s: [1.08, 1.02, 0.78] }); for (const s of [-1, 1]) part(h, G.sphere(0.1, 14), c, { p: [s * 0.238, 0.03, -0.035], s: [0.62, 1.35, 1.15] }); part(h, G.sphere(0.16, 16), c, { p: [0.075, 0.225, 0.115], s: [1.25, 0.46, 0.72], r: [0.1, 0, -0.32] }); part(h, G.sphere(0.1, 14), c, { p: [-0.135, 0.215, 0.115], s: [1.0, 0.5, 0.75], r: [0.1, 0, 0.5] }); },
     dress: e => { const b = e.body; part(b, G.round(0.17, 0.36, 0.05, 0.05), 0xfaf3e3, { p: [0, 0.35, 0.213], r: [-0.13, 0, 0], line: 0.6 }); part(b, G.torus(0.1, 0.036, PI * 2, 18), 0xfaf3e3, { p: [0, 0.575, 0.012], r: [PI / 2, 0, 0], line: 0.7 }); for (const s of [-1, 1]) { part(b, G.box(0.085, 0.34, 0.026), 0x33496a, { p: [s * 0.118, 0.36, 0.188], r: [-0.14, s * 0.32, s * -0.22], line: 0.7 }); part(e.head, G.sphere(0.034, 10), 0xf2a48c, { p: [s * 0.165, -0.06, 0.2], s: [1, 0.55, 0.4], line: 0 }); part(e.arms[(s + 1) / 2].el, G.torus(0.062, 0.016, PI * 2, 14), 0xfaf3e3, { p: [0, -0.215, 0], r: [PI / 2, 0, 0], line: 0.6 }); } part(b, G.sphere(0.022, 10), GOLD, { p: [0.135, 0.44, 0.205], line: 0.6 }); part(b, G.torus(0.03, 0.006, PI * 2, 14), GOLD, { p: [0.135, 0.44, 0.198], line: 0.4 }); } });
   diner(d); d.at = { plate: [0, 0.485, 0.7], bread: [0.326, 0.485, 0.79], water: [-0.185, 0.48, 0.87], wine: [-0.266, 0.48, 0.837], champagne: [-0.342, 0.48, 0.783], bowl: [0.2, 0.48, 0.8] }; dine(); // dine.js の並べ方に合わせる
@@ -393,7 +406,7 @@ function crew(d) {
   const spotOf = (seat, side) => SPOT[seat][side] ?? SPOT[seat].right, seatOf = p => p.z > -6 ? 'me' : 'guest';
   const PLATES = [[0, 0.76, -5.7], [0, 0.76, -6.3]], near = L => { const p = root.position; return L.map(q => v3(q)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; };
   /** 店の人は、遠く（1.8m より先）へは 1.3 倍の早足で行く。歩はばものびる（足の速さは walk が v に合わせる）。o.slow＝いつもの速さ */
-  d.go = async (x, z, speed = 1.2, o) => { const p = route([root.position.x, root.position.z], [x, z]); let l = 0, a = [root.position.x, root.position.z]; for (const q of p) { l += Math.hypot(q[0] - a[0], q[1] - a[1]); a = q; } await d.walk(p, l > 1.8 && !o?.slow ? speed * 1.3 : speed, o); };
+  d.go = async (x, z, speed = 1.2, o) => { const p = route([root.position.x, root.position.z], [x, z]); let l = 0, a = [root.position.x, root.position.z]; for (const q of p) { l += Math.hypot(q[0] - a[0], q[1] - a[1]); a = q; } await d.walk(p, l > 1.8 && !o?.slow ? speed * 1.75 : speed * 1.15, o); };
   /** 席の横へ行く */
   d.goSeat = async (seat = 'me', side = 'right', speed = 1.2, to) => { const s = spotOf(seat, side); await d.go(...s, speed); await d.face(...(to ? [to.x, to.z] : [0, SPOT[seat].right[1]])); };
   /** 皿を、席の横から静かに置く。obj を持っていなければ、その場で手に持つ */
@@ -488,15 +501,16 @@ async function chat(d) {
 export function buildCast(root) {
   stage = group(root); const cast = { root: stage, on: null, pause: false }; emit = (n, d, o) => { try { cast.on?.(n, d, o ?? {}); } catch (e) { console.error(e); } };
   const add = (k, d, x, z, ry, vis = true) => { d.id = k; cast[k] = d; addDoll(d, stage, [x, 0, z], ry); d.root.visible = vis; d.home = [x, z, ry]; return d; };
-  add('guest', makeGuest(), 0.75, 9.5, PI, true); add('maitre', makeMaitre(), -1.75, 1.35, 0.35); add('somm', makeSomm(), -5.0, -7.9, PI / 2); add('waiter', makeWaiter(), -5.0, -6.2, PI / 2); add('cloak', makeCloak(), 2.82, 2.2, -PI / 2);
+  add('guest', makeGuest('m'), 0.75, 9.5, PI, true); add('maitre', makeMaitre(), -1.75, 1.35, 0.35); add('somm', makeSomm(), -5.0, -7.9, PI / 2); add('waiter', makeWaiter(), -5.0, -6.2, PI / 2); add('cloak', makeCloak(), 2.82, 2.2, -PI / 2);
   crew.guest = cast.guest; cast.staff = [cast.maitre, cast.somm, cast.waiter, cast.cloak]; cast.others = LOOKS.map((o, i) => { const d = makeOther(o); d.id = 'other' + i; addDoll(d, stage, [0, 0, 0], 0); d.root.visible = false; return d; }); cast.bad = cast.others.find(d => d.bad);
-  cast.guest.partner = new V3(0, 1.22, -5.15); // 自分の顔のあたり
+  const guests = { m: cast.guest }, tidy = g => { g.partner = new V3(0, 1.22, -5.15); /* 自分の顔のあたり */ g.stand0 = () => { g.seated = false; g.o.sit = false; g.hipY = g.hip; g.legs.forEach(l => l.scale.setScalar(1)); g.lap.scale.setScalar(1e-4); g.relax(); }; }; tidy(cast.guest);
+  /** ミナトさんの姿を選ぶ。'm' 男性 | 'f' 女性（はじめての時に作る） */
+  cast.who = k => { const old = cast.guest; let g = guests[k]; if (g === old) return; if (!g) { g = guests[k] = add('guest', makeGuest(k), 0.75, 9.5, PI, true); tidy(g); } old.root.visible = false; if (old.root.parent) old.root.removeFromParent(); if (!g.root.parent) stage.add(g.root); g.root.visible = true; cast.guest = crew.guest = g; const i = all.indexOf(old); if (i >= 0) all[i] = g; };
   /** となりの客を、いすに座らせる */
   cast.seatOthers = (seats = []) => { cast.others.forEach((d, i) => { const s = seats[i]; d.on = !!s; d.root.visible = d.on; if (!s) return; d.put(s.p[0], s.p[2], s.ry ?? 0, 0.3); d.wait = rnd(0.3, 4); d.dish = pick(['meat', 'fish', 'soup', 'cake']); quiet(d.hands(0.01)); }); const L = cast.others.filter(d => d.on); for (const d of L) { d.mate = null; let m = 1.9; for (const q of L) if (q !== d) { const r = q.root.position.distanceTo(d.root.position); if (r < m) { m = r; d.mate = q; } } d.partner = d.mate?.head ?? null; } };
   /** 店じゅうの人が、こちらを見る（大声を出した時など） */
   cast.stare = async (at = [0, 1.2, -5.15], sec = 1.4) => { const L = [cast.guest, ...cast.staff, ...cast.others].filter(d => d.root.visible), o = L.map(d => [d.eye, d.mood]); L.forEach(d => { d.eye = v3(at); d.mood = 'shock'; }); await wait(sec).finally(() => L.forEach((d, i) => { [d.eye, d.mood] = o[i]; })); };
   cast.reset = () => { for (const d of [cast.guest, ...cast.staff]) { d.clearTools?.(); if (d.cup) { d.cup.removeFromParent(); d.cup = null; } d.bot = null; d.calm(); d.cloth?.removeFromParent(); d.lapped = false; if (d.seated) { d.stand0(); } d.put(...d.home); } };
-  cast.guest.stand0 = () => { const g = cast.guest; g.seated = false; g.o.sit = false; g.hipY = g.hip; g.legs.forEach(l => l.scale.setScalar(1)); g.lap.scale.setScalar(1e-4); g.relax(); };
   /** 見えない部屋にいる人は、かかない（動きは続ける）。部屋の出し入れは set-rest.js */
   /** となりの部屋の人は、壁の口（z＝Z、はば 2w）ごしに見える時だけ */
   const thru = (x, z, Z, w) => { const e = view.pos, a = e.z - Z, b = z - Z; return a * b >= 0 || Math.abs(a) < 0.5 || Math.abs(b) < 0.8 || Math.abs(e.x + (x - e.x) * a / (a - b)) < w + 0.5; };

@@ -5,6 +5,7 @@ import { THREE } from '../toon.js';
 import * as T from './table.js';
 import { pickTalk, nextStory } from './talk.js';
 import { guide as troubleGuide } from './ch-trouble.js';
+import { quiz, OPTION } from './ask-meal.js';
 import { H, holding, touchEat, WAITING, napkinMoves, drinkMoves, breadMoves, restMoves } from './hands.js';
 
 const { CANCEL } = K, rnd = Math.random, pick = a => a[rnd() * a.length | 0];
@@ -88,30 +89,25 @@ const TASK = { soup: 'スープを、上品に飲め！', shrimp: 'えびを、�
 /** 食べるボタン。dish＝料理の種類、st＝{ slips, way } */
 export function eatMoves(X, c, sp, st) {
   const { D, E } = X, two = sp.tools.length > 1, held = holding(), full = D.chewing, bold = id => { if (st.slips) st.slips[id] = 1; }, go = (id, label, run) => ({ id, label: full && !/^(blow|lift|lick)$/.test(id) ? 'もぐもぐ……' : label, off: full, run });
-  if (sp.hand || sp.dish === 'shrimp') return held.length ? [{ id: 'put', label: 'フォークを置く', run: () => H.put('hachi') }, go('bite', 'フォークで食べる', () => H.bite(0.3))] : [go('shrimp', '手で、殻をむいて食べる', H.shrimp), D.tool('fork') && { id: 'tk', label: 'ナイフとフォークを持つ', run: () => H.take('fork', 'knife') }];
-  if (!held.length || two && held.length < 2) {
-    if (!two) return [{ id: 'tk', label: 'スプーンを持つ', run: () => H.take(sp.tools[0]) }, c.first ? null : { id: 'lift', label: '皿を持って、飲む', run: H.lift }];
-    const sets = [['fishfork', 'fishknife'], ['fork', 'knife']].filter(p => p.every(k => D.tool(k) && D.tool(k).where !== 'floor')), used = sets.find(p => p.some(k => c.used.has(k)));
-    if (used || sets.length < 2) return sets.length ? [{ id: 'tk', label: 'ナイフとフォークを持つ', run: () => H.take(...(used ?? sets[0])) }] : [];
-    return [{ id: 'out', label: 'いちばん外側の2本を持つ', run: () => H.take(...sets[0]) }, { id: 'inn', label: '内側の、大きな2本を持つ', run: () => H.take(...sets[1]) }];
-  }
-  if (sp.dish === 'soup') return c.first && !st.again ? [go('sip', 'もうひと口', () => H.spoon()), { id: 'blow', label: 'ふうふう、さます', off: full, talk: 'fufu' }] : [go('sip', '音を立てずに、口へ', () => { st.again = 0; return H.spoon(); }), go('zu', 'ズズッと、いっきに', () => { bold('m.soup'); st.again = 1; return H.spoon(true); }), { id: 'blow', label: 'ふうふう、さます', off: full, talk: 'fufu' }];
-  const s = c.spot?.(); if (!s) return []; if (s.bone) return [{ id: 'off', label: '骨を外して、皿のはしへ', run: () => H.bone('off') }, { id: 'flip', label: '魚を、裏返す', run: () => H.bone('flip') }];
-  const lick = { id: 'lick', label: 'ナイフのソースを、なめる', off: full, run: () => { bold('m.knife'); return H.lick(); } };
-  if (s.small) return [go('bite', '切ったぶんを、食べる', () => H.bite()), c.cuts && !st.licked && lick];
-  if (st.way) return [go('bite', 'もうひと口', () => H.bite()), c.left < 0.7 && !E.has('m.knife') && lick];
-  return [go('bite', '左はしから、ひと口', () => { st.way = 1; return H.bite(); }), go('mid', 'まん中から、大きく', () => { st.way = 1; return H.bite(0.5); }), go('all', '先に、全部切っておく', async () => { st.way = 1; for (let i = 0; i < 3; i++) { await H.cut(); await E.wait(0.1); const p = c.spot?.(); if (p?.small) c.loose = null; } })];
+  if (sp.hand || sp.dish === 'shrimp') return [go('shrimp', '手で、殻をむいて食べる', async () => { if (held.length) await H.put('hachi'); await H.shrimp(); })];
+  if (!held.length || two && held.length < 2 || !two && !held.some(k => sp.tools.includes(k))) { const sets = [sp.tools, ['fishfork', 'fishknife'], ['fork', 'knife']].filter(p => p.every(k => D.tool(k) && D.tool(k).where !== 'floor')), used = sets.find(p => p.some(k => c.used.has(k))); return sets.length ? [{ id: 'tk', label: two ? 'ナイフとフォークを持つ' : 'スプーンを持つ', run: () => H.take(...(used ?? sets[0])) }] : []; }
+  if (sp.dish === 'soup') return [go('sip', c.first ? 'もうひと口' : 'ひと口、飲む', () => H.spoon())];
+  const s = c.spot?.(); if (!s) return []; if (s.bone) return [{ id: 'off', label: '骨を外して、皿の奥へ', run: () => H.bone('off') }]; void bold;
+  return [go('bite', c.first ? 'もうひと口' : 'ひと口、食べる', () => H.bite())];
 }
-function guide(X) { const st = R0, g = task(X); if (g && !st.hold) g.touch ??= X.E.get('fingerbowl') ? /^(fingerbowl|napkin)$/ : st.c && !st.clearing ? touchEat(st.sp.dish) : WAITING; return g; }
+function guide(X) { const st = R0, g = task(X);  if (g && !st.hold) { g.touch = NONE; g.ask = quiz(X, st); } return g; }
+const NONE = /^(x\.|floor:)/; // 食器は、指ではさわれない（ボタンと選択肢だけ）
 function task(X) {
   const st = R0; if (!st?.live) return null; const { E, D } = X, { sp, c } = st, w = (id, label) => ({ id: 'w.' + id, label, talk: id });
-  if (st.hold) return troubleGuide(X); if (E.get('fingerbowl')) return { id: 'finger', goal: '指を、きれいにしろ！', moves: [{ id: 'one', label: '片手ずつ、指先を', run: async () => { E.doTap('fingerbowl'); await E.wait(1.2); } }, { id: 'both', label: '両手いっぺんに', run: async () => { E.doTap('fingerbowl'); await E.wait(0.12); E.doTap('fingerbowl'); await E.wait(0.8); } }, { id: 'gulp', label: 'レモン水を、飲む', run: () => E.puppet('fingerbowl', [{ p: [0, 0.78, -5.79] }, { self: 1, sec: 0.7 }], { self: true }) }] };
-  const two = sp?.tools.length > 1, talk = st.ask && { id: 'talk', side: true, goal: 'ミナトさんに、返事をしろ！', moves: [{ id: 'say', label: 'すぐに、返事をする', talk: 'oishii' }, { id: 'nod', label: 'だまって、うなずく', run: () => { E.doAct('bow'); } }, ...restMoves(two)] };
-  if (talk) return talk; if (st.staffHere) return { id: 'staff', side: true, goal: '店の人に、こたえろ！', moves: [w('arigato', 'ありがとうございます'), w('onegai', 'お願いします'), w('nani', 'これは何ですか？'), two && st.endT <= -20 && { id: 'tk', label: 'まだ、食べます（持ち直す）', run: () => H.take(...[...(c?.used ?? [])].filter(k => k !== 'butterknife')) }] };
-  if (!sp || !st.mine || !c || st.clearing) return { id: 'wait' + st.i, side: true, goal: '次の料理を、待て！', moves: [...napkinMoves(), ...breadMoves(), ...drinkMoves()] };
+  if (st.hold) return troubleGuide(X); if (E.get('fingerbowl')) return { id: 'finger', goal: '指を、きれいにしろ！', moves: [] };
+  const two = sp?.tools.length > 1, talk = st.ask && !D.chewing && { id: 'talk', side: true, goal: 'ミナトさんに、返事をしろ！', moves: [{ id: 'say', label: 'すぐに、返事をする', talk: 'oishii' }, { id: 'nod', label: 'だまって、うなずく', run: () => { E.doAct('bow'); } }] };
+  if (talk && !midway(st)) return talk; if (st.staffHere) return { id: 'staff', side: true, goal: '店の人に、こたえろ！', moves: [w('arigato', 'ありがとうございます'), w('onegai', 'お願いします'), w('nani', 'これは何ですか？'), two && st.endT <= -20 && { id: 'tk', label: 'まだ、食べます（持ち直す）', run: () => H.take(...[...(c?.used ?? [])].filter(k => k !== 'butterknife')) }] };
+  if (!sp || !st.mine || !c || st.clearing) return { id: 'wait' + st.i, side: true, goal: '次の料理を、待て！', moves: [...napkinMoves(), ...breadMoves(), ...drinkMoves()].map(m => ({ ...m, end: true })) };
   if (st.empty) return sp.hand ? { id: 'eat' + st.i, goal: TASK[sp.dish], moves: [] } : { id: 'fin' + st.i, goal: '食べ終わったと、伝えろ！', sub: '声は、いらない', moves: holding().length ? restMoves(two)[0].sub() : D.rest() !== 'end' && c.used.size ? [{ id: 'tk', label: 'もう一度、持つ', run: () => H.take(...[...c.used].filter(k => k !== 'butterknife')) }] : [] };
-  if (lost(st)) return { id: 'lost', side: true, goal: '落とした食器を、なんとかしろ！', moves: [w('sumimasen', '店の人を、呼ぶ'), { id: 'pk', label: '自分で、拾う', run: () => { const t = D.tools.find(t => t.where === 'floor'); if (t) E.doTap('floor:' + t.kind); } }] };
-  return { id: 'eat' + st.i, goal: TASK[sp.dish], moves: [...eatMoves(X, c, sp, st), !st.hers && !st.first && { id: 'wt', label: '手を止めて、待つ', run: () => holding().length ? H.put('hachi') : E.turn(0, -0.16, 0.4) }, ...[...breadMoves(), ...drinkMoves(), ...(two || c.first ? restMoves(two) : []), ...napkinMoves()].map(m => ({ ...m, end: true }))] };
+  const also = talk || lost(st) && { id: 'lost', side: true, goal: '落とした食器を、なんとかしろ！', moves: [w('sumimasen', '店の人を、呼ぶ'), { id: 'pk', label: '自分で、拾う', run: () => { const t = D.tools.find(t => t.where === 'floor'); if (t) E.doTap('floor:' + t.kind); } }] };
+  if (also && also !== talk && !holding().length && !D.tool(sp.tools[0])) return also;
+  if (!st.hers && !st.first && !st.urged || !st.hers && X.guide?.asked('wait') === 'wait') return { id: 'hold' + st.i, side: true, goal: 'ミナトさんの皿を、待て！', moves: [] };
+  return { id: 'eat' + st.i, goal: TASK[sp.dish], also: also || null, moves: [...eatMoves(X, c, sp, st), ...[...breadMoves(), ...drinkMoves(), ...(two && c.first ? restMoves(two) : [])].map(m => ({ ...m, end: true }))] };
 }
 
 export default {
@@ -133,12 +129,12 @@ export default {
   async run(X) {
     const { E, D, mem } = X, list = [...(mem.menu !== 'B' ? [SOUP, MEUNIER] : [SHRIMP, POELE]), pick([BEEF, DUCK])];
     // どちらの皿が先に来るか。自分のほうが先の回が、必ず1度はある
-    const order = shuffle(['me', 'guest', pick(['me', 'guest', 'both'])]);
-    const st = R0 = { X, live: true, queue: Promise.resolve(), offs: [], tales: shuffle(TALES), used: book(mem), i: 0, sp: null, ate: 0, hold: 0, ask: null, answer: null, urge: rnd() < 0.65, said: {}, slips: {}, lifted: false, asked: false, mess: null, small: shuffle(SMALL), wait: shuffle(WAIT) };
+    const order = shuffle(['me', 'both', pick(['both', 'guest'])]); // 同時に出るほうが、早く進む
+    const st = R0 = { X, live: true, queue: Promise.resolve(), offs: [], tales: shuffle(TALES), used: book(mem), i: 0, sp: null, ate: 0, hold: 0, ask: null, answer: null, urge: rnd() < 0.65, said: {}, slips: {}, opt: new Set(shuffle(OPTION).slice(0, 4)), lifted: false, asked: false, mess: null, small: shuffle(SMALL), wait: shuffle(WAIT) };
     listen(st); hook(st); edge(st);
     for (const [i, sp] of list.entries()) { st.i = i; await course(st, sp, order[i]); }
-    if (st.ateAny) { E.good('m.pace'); if (!st.lifted) E.good('m.plate'); }
-    await st.gap; await E.wait(1.2);
+    if (st.ateAny) { E.good('m.pace', null, { quiet: true }); if (!st.lifted) E.good('m.plate', null, { quiet: true }); }
+    await st.gap; await E.wait(0.5);
     await say(st, pick(['……しあわせで、ことばが、見つかりません。', 'はあ。……いい夜ですねえ。', 'おなかも、むねも、いっぱいです。……甘いものは、別ですけど。']));
     await lim(E, st.queue, 12);
   },
@@ -176,7 +172,8 @@ function listen(st) {
   on('pick-floor', () => E.miss('t.drop', { did: '落とした食器を、自分で拾おうとした' }));
 }
 /** 手がすべっただけの人を守る。1回目は、まわりがちらっと見るだけ。2回目で本当のミス */
-function slip(st, id, thought, o) { const { E } = st.X; if (st.slips[id] || E.has(id) === 'miss') return E.miss(id, o); st.slips[id] = 1; E.arm(id); once(st, id, thought); }
+function slip(st, id, thought, o) { once(st, id, thought); return st.X.E.miss(id, o); }
+const X_asked = (st, id) => !st.X.guide || !!st.X.guide.asked(id);
 const midway = st => st.c && st.first && !st.empty && !st.clearing;
 /** グラスやパンに手をのばした時、食器はどうなっているか。how='both'＝両手がいる動き */
 function down(st, what, how) {
@@ -252,7 +249,7 @@ async function course(st, sp, order) {
   Object.assign(st, { sp, c: null, mine: false, hers: false, urged: false, guestOn: false, first: false, empty: false, cleared: false, clearing: false, wrong: false, cuts: 0, edge: [-1, 1], way: 0, again: 0, chatted: false, chat: null, last: 1, free: 0, freeT: 0, hush: 0, eased: 0, easing: false, remark: false, talking: !!st.talking, troubled: false, chatT: 0, slow: 0, endT: 0, nudged: 0 });
   // ---- 配膳
   if (order === 'both') await serveBoth(st);
-  else if (order === 'guest') { await serve(st, 'guest'); E.bg((async () => { await E.wait(2); if (!st.mine) await say(st, pick(['いい香り。……待ちます。待てます。', 'そろうまで、お皿と、にらめっこしています。'])); })()); await E.wait(1.5 + rnd() * 2); await serve(st, 'me'); }
+  else if (order === 'guest') { await serve(st, 'guest'); E.bg((async () => { await E.wait(2); if (!st.mine) await say(st, pick(['いい香り。……待ちます。待てます。', 'そろうまで、お皿と、にらめっこしています。'])); })()); await E.wait(0.4 + rnd()); await serve(st, 'me'); }
   else { await serve(st, 'me'); E.arm('m.wait'); E.bg(late(st)); }
   // ---- 食べる
   while (!st.empty && !st.cleared) {
@@ -261,7 +258,7 @@ async function course(st, sp, order) {
     const left = st.c?.left ?? 0, p = D.guest.progress ?? 0;
     { const ate = Math.max(0, st.last - left); st.last = left; if (!st.guestOn) st.free += ate; else if ((st.talking || !D.guest.on) && st.freeT < 0.3) { st.freeT += ate; st.free += ate; } } // 相手の手が止まっている間に食べた分は、速すぎに数えない
     // ちょうど口に入れた時に、話しかけてくる
-    if (st.first && st.guestOn && !st.chatted && !st.talking && left < 0.86) { st.chatT += 0.25; if (D.chewing || st.chatT > 14) startChat(st); }
+    if (st.first && st.guestOn && !st.chatted && !st.talking && left < 0.86 && (st.i || X_asked(st, 'sip'))) { st.chatT += 0.25; if (D.chewing || st.chatT > 5) startChat(st); }
     // ハプニング（ch-trouble.js）
     if (st.first && !st.troubled && st.chatted && !st.talking && !st.staffBusy && left < 0.66 && !D.chewing) { await trouble(st); if (st.empty && (st.c?.left ?? 0) > 0.06) st.empty = st.c.empty = st.c.fin = false; continue; }
     // そろえて置くと「終わりました」の合図になる。スープは、さじを置いたまま長く休んだ時だけ
@@ -272,7 +269,7 @@ async function course(st, sp, order) {
     if (st.fell && E.idle > 18 && !st.staffBusy && lost(st)) { st.fell = 0; come(st, false); }
     // 速さ
     if (st.guestOn && !st.talking && !st.remark && p < 0.85) { const ahead = p - (1 - left); if (ahead > 0.3 && D.guest.on && st.eased < 40) { st.easing = true; E.bg(hush(st)); } else if (st.easing && (ahead < 0.2 || st.eased >= 40)) { st.easing = false; D.guest.go(); } if (st.easing) st.eased += 0.25; }
-    if (st.first && p >= 1 && left > 0.4 && !st.talking) { st.slow += 0.25; if (st.slow === 12) E.bg(G?.drink?.('water')); if (st.slow === 25) E.bg(say(st, pick(['ゆっくりで、いいですよ。夜は、長いですから。', 'どうぞ、ごゆっくり。……お皿の絵を、見ています。']))); if (st.slow === 60 && left > 0.5) E.miss('m.pace', { did: 'ミナトさんが食べ終わって、だいぶたっても、皿に半分のこっていた' }); }
+    if (st.first && p >= 1 && left > 0.4 && !st.talking) { st.slow += 0.25; if (st.slow === 12) E.bg(G?.drink?.('water')); if (st.slow === 25) E.bg(say(st, pick(['ゆっくりで、いいですよ。夜は、長いですから。', 'どうぞ、ごゆっくり。……お皿の絵を、見ています。']))); if (st.slow === 60 && left > 0.5 && !st.X.guide) E.miss('m.pace', { did: 'ミナトさんが食べ終わって、だいぶたっても、皿に半分のこっていた' }); }
     // ずっと何もしない時
     if (st.mine && !st.staffBusy && !st.talking) {
       if (E.idle > 45 && st.nudged < 1 && (st.guestOn || !st.urged)) { st.nudged = 1; if (!st.hers) st.urged = true; E.bg(say(st, st.guestOn ? pick(['……おいしいですよ。ほんとうに。', 'お料理が、こちらを見ていますよ。']) : 'さめてしまいますから、お先にどうぞ。')); }
@@ -284,11 +281,11 @@ async function course(st, sp, order) {
   if (st.first) {
     verdict(st); if (!st.cleared) { await E.until(() => !st.talking, 40); if (!st.chatted) startChat(st); await st.chat; if (!st.troubled) await trouble(st); if (!sp.hand) await signal(st); }
   }
-  await E.until(() => !st.guestOn || (D.guest.progress ?? 1) >= 1, 60); await E.wait(1.2);
+  D.guest.fast = true; await E.until(() => !st.guestOn || (D.guest.progress ?? 1) >= 1, 7); await E.wait(0.3); D.guest.fast = false;
   await clear(st);
   if (st.cleared && st.first) { await E.until(() => !st.talking, 40); if (!st.chatted) startChat(st); await st.chat; if (!st.troubled) await trouble(st); } // 早めに下げてもらった人にも、話と出来事は来る
   if (sp.hand && st.first && D.fingers) await finger(st); 
-  if (st.i < 2 && st.first) { if (rnd() < 0.6) gapTalk(st); else E.bg((async () => { await E.wait(2); await say(st, st.wait.pop()); })()); }
+  if (st.i < 2 && st.first) { if (st.i && rnd() < 0.4) gapTalk(st); else E.bg((async () => { await E.wait(2); await say(st, st.wait.pop()); })()); }
 }
 
 /** 肉のソースは、くるみ。店に伝わっていなければ、置く前に、給仕がたしかめる */
@@ -336,13 +333,13 @@ async function bread(st, w) { const { E, D, snd } = st.X; if (D.bread) return; a
 /** 自分の皿だけ先に来た。相手の分は、少しおくれる */
 async function late(st) {
   const { E, cast } = st.X, G = cast?.guest;
-  if (st.urge) { await E.wait(3); if (!st.first) { E.bg(G?.gesture?.('please')); st.urged = true; await say(st, pick(['あ、さめますから、どうぞお先に。', 'わたしのは、まだ厨房で、気持ちを整えているみたいです。お先にどうぞ。'])); } st.urge = false; await E.wait(3 + rnd() * 4); }
-  else { G?.lookAt?.([-6, 1.4, -7]); await E.wait(7 + rnd() * 4); G?.lookAt?.(null); }
+  if (st.urge) { await E.wait(1); if (!st.first) { E.bg(G?.gesture?.('please')); st.urged = true; await say(st, pick(['あ、さめますから、どうぞお先に。', 'わたしのは、まだ厨房で、気持ちを整えているみたいです。お先にどうぞ。'])); } st.urge = false; await E.wait(1.5 + rnd() * 1.5); }
+  else { G?.lookAt?.([-6, 1.4, -7]); await E.wait(3 + rnd() * 2); G?.lookAt?.(null); }
   await serve(st, 'guest');
 }
 function guestStart(st) {
   const { E, D } = st.X, { sp } = st; st.guestOn = true; if (E.armed.has('m.wait')) E.good('m.wait');
-  E.bg((async () => { await E.wait(1); E.bg(D.guest.course(st.herDish, { kind: sp.dish, tools: sp.tools, sec: sp.hand ? 26 : 56 + rnd() * 8, n: sp.hand ? 3 : 9 })); await E.wait(6 + rnd() * 4); if (!st.talking && !st.staffHere && !st.empty && !st.hold) await remark(st, pick(sp.her)); })());
+  E.bg((async () => { await E.wait(1); E.bg(D.guest.course(st.herDish, { kind: sp.dish, tools: sp.tools, sec: sp.hand ? 15 : 30 + rnd() * 5, n: sp.hand ? 3 : 7 })); await E.wait(3 + rnd() * 2); if (!st.talking && !st.staffHere && !st.empty && !st.hold) await remark(st, pick(sp.her)); })());
 }
 
 /** この料理だけの出来事 */
@@ -355,7 +352,7 @@ function ears(st) {
   });
   on('empty', () => { st.empty = true; });
   on('wrongtool', () => { st.wrong = true; E.miss('m.outside', { did: '順番とちがうナイフやフォークを使った' }); react(st, 'waiter', 'glance'); once(st, 'tool', '（……フォークの数が、あとで合わなくなる気がする）'); });
-  on('slurp', async () => { react(st, 'guest', 'surprise'); if (!st.slips['m.soup']) return slip(st, 'm.soup', '（……今、小さく「ず」と鳴った）'); snd?.chatter?.(0); await E.wait(0.7); await E.miss('m.soup', { did: 'スープを、ズズーッとすすった' }); snd?.chatter?.(0.6); });
+  on('slurp', async () => { react(st, 'guest', 'surprise'); snd?.chatter?.(0); await E.wait(0.7); await E.miss('m.soup', { did: 'スープを、ズズーッとすすった' }); snd?.chatter?.(0.6); });
   on('lift', () => { st.lifted = true; react(st, 'guest', 'surprise'); E.miss('m.plate', { did: '皿を、持ち上げて動かした' }); once(st, 'plate', '（思ったより重い。……どこへ持っていく気だ）'); });
   on('flip', () => { react(st, 'guest', 'surprise'); E.miss('m.fish', { did: '魚を、くるんと裏返した' }); once(st, 'flip', '（着地は、きれいだった）'); });
   on('tool', () => { if (sp.hand) once(st, 'fork', '（……フォークでも、いける。たぶん、いけている）'); });
@@ -373,9 +370,9 @@ function cut(st, u) {
 }
 /** 食べ終わった時に、うまくできていた事 */
 function verdict(st) {
-  const { sp } = st, { E, D } = st.X, p = D.guest.progress ?? 1, ok = id => { if (E.armed.has(id) && !st.slips[id]) E.good(id); };
+  const { sp } = st, { E, D } = st.X, p = D.guest.progress ?? 1, ok = id => { if (E.armed.has(id) && !st.slips[id]) E.good(id, null, { quiet: true }); };
   ok('m.soup'); ok('m.blow'); ok('m.fish'); if (sp.tools.length > 1) { ok('m.cut'); ok('m.knife'); if (!st.wrong) ok('m.outside'); }
-  if (!st.cleared && st.guestOn && p < 0.4 - st.free) { E.miss('m.pace', { did: 'ミナトさんの皿が半分のこっているのに、食べ終えた' }); E.bg(say(st, pick(['え、もう？ ……手品ですか？', '……まばたき、しすぎましたかね、わたし。']))); }
+  if (!st.X.guide && !st.cleared && st.guestOn && p < 0.4 - st.free) { E.miss('m.pace', { did: 'ミナトさんの皿が半分のこっているのに、食べ終えた' }); E.bg(say(st, pick(['え、もう？ ……手品ですか？', '……まばたき、しすぎましたかね、わたし。']))); }
   st.ateAny = true;
 }
 
@@ -397,12 +394,12 @@ function faceUp(st) { const { E } = st.X; const side = Math.abs(E.me.yaw) > 0.45
 async function converse(st, t, atBite) {
   const { E, D, cast } = st.X, G = cast?.guest; if (st.talking || !st.live) return false; st.talking = true;
   try {
-    st.answer = null; const calm = hush(st); if (atBite && D.chewing) { D.eat(7); once(st, 'mogu', '（もぐ、もぐ……今、か）'); }
+    st.answer = null; const calm = hush(st); if (atBite && D.chewing) { D.eat(9); once(st, 'mogu', '（もぐ、もぐ……今、か）'); }
     await calm; st.ask = t; faceUp(st); for (const q of [t.q].flat()) await say(st, q);
     const waitFor = () => say(st, t.wait ?? (D.chewing || midway(st) ? pick(['あ、ごめんなさい。ゆっくり、どうぞ。', '……ちょうど、お口に入ったところでしたね。']) : 'あ、思い出さなくても、いいんですよ。わたしが、覚えてますから。'));
     if (!(await E.until(() => st.answer, D.chewing ? 3 : 8))) { E.bg(G?.gesture?.('wait')); await waitFor(); await E.until(() => st.answer, 9); }
     const a = st.answer; st.ask = null; await E.wait(0.5);
-    if (midway(st) && st.sp.tools.length > 1) { if (D.rest() === 'hachi') E.good('m.rest'); E.good('m.point'); }
+    if (midway(st) && st.sp.tools.length > 1) { if (D.rest() === 'hachi') E.good('m.rest'); E.good('m.point', null, { quiet: true }); }
     if (a) react(st, 'guest', 'glad'); const re = a ? t.yes ?? t.by?.[a] ?? HMM[a] ?? 'ふふ。' : t.no; if (re) await say(st, re);
     for (const x of t.more ?? []) await say(st, x);
     await E.wait(0.4); return true;
@@ -439,7 +436,7 @@ async function early(st, left) {
 /** 食べ終わり。そろえれば、だまって下げに来る。そろえないと、なかなか来ない */
 async function signal(st) {
   const { E, D } = st.X, end = () => ['end', 'none'].includes(D.rest()); E.arm('m.finish');
-  for (const s of [13, 9, 10]) { if (await E.until(end, s)) return E.good('m.finish'); react(st, 'waiter', 'glance'); }
+  for (const s of [10, 7, 7]) { if (await E.until(end, s)) return E.good('m.finish'); react(st, 'waiter', 'glance'); }
   await staff(st, async w => {
     await lim(E, w?.goSeat?.('me', 'right', 1.6), 9); if (end()) return E.good('m.finish');
     E.miss('m.finish', { did: '食べ終わったのに、食器をそろえなかった' }); st.staffHere = true; st.staffSaid = null; await wsay(st, 'お済みでしょうか？'); await E.until(() => st.staffSaid || end(), 7); st.staffHere = false;
