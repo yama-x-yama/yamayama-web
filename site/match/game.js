@@ -301,4 +301,4 @@ app.addEventListener('submit',e=>{e.preventDefault();sendFree($('#fr').value)});
 app.addEventListener('input',e=>{if(e.target.id==='fr')freeVal=e.target.value});
 addEventListener('keydown',e=>{if(view==='game'&&S.scr==='deck'){if(e.key==='ArrowLeft')swipe(false);if(e.key==='ArrowRight')swipe(true)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){ac?.suspend();if(view==='game'){DB.t=Date.now();store()}}else{ac?.resume();if(DB.t)back(Date.now()-DB.t)}});
-pre(['cover']);draw();setTimeout(()=>pre(['wall',...DECK,'misaki','dark','beach','miura','door','empty','mold','jelly','moon','choco','queue','nabe']),800);
+pre(['cover']);draw();setTimeout(()=>pre(['wall',...DECK,'misaki','dark','beach','miura','door','empty','mold','jelly','moon','choco','queue','nabe2']),800);
