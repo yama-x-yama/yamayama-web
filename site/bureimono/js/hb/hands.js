@@ -2,6 +2,8 @@
 import { E, TY } from './engine.js';
 import { D, C } from './dine.js';
 import { trace, saw } from './mini.js';
+import { fly, GAG } from './gags.js';
+import * as T from './table.js';
 
 const L = { L: 8, R: 4 }, P0 = [C[0], TY + 0.03, C[1]], down = async () => { if (E.me.pitch > -0.44 || Math.abs(E.me.yaw - E.me.base) > 0.3) await E.turn(E.me.base, -0.5, 0.28); };
 const isKnife = k => /knife/.test(k ?? ''), course = () => D.current;
@@ -10,7 +12,7 @@ export const holding = () => [D.held.L, D.held.R].filter(k => k && k !== 'butter
 const AROUND = 'napkin$|edge$|bread$|piece$|butter$|tool:butterknife$|glass:|floor:';
 export const WAITING = new RegExp(`^(${AROUND})`);
 export const touchEat = dish => new RegExp(`^(${AROUND}|dish$|x\\.coffee$|${dish === 'soup' ? 'tool:soupspoon$' : /cake|sorbet/.test(dish) ? 'tool:dessert' : 'tool:(fish)?(fork|knife)$'})`);
-const at = (g, y = 0.02) => { const v = E.pointOf(g); return [v[0], v[1] + y, v[2]]; };
+const any = a => a[Math.random() * a.length | 0], at = (g, y = 0.02) => { const v = E.pointOf(g); return [v[0], v[1] + y, v[2]]; };
 
 export const H = {
   async take(...ks) { await down(); for (const k of ks) if (D.tool(k) && D.tool(k).where !== 'held') { D.hold(k); await E.wait(0.12); } },
@@ -35,21 +37,43 @@ export const H = {
   /** すくって口へ。way＝'far' 手前から向こうへ | 'near' 向こうから手前へ。返り値 hot＝速すぎた */
   async spoonSelf(way = 'far') {
     const c = course(); if (!c?.soup) return; await down(); await H.take('soupspoon'); const y = TY + 0.03, a = [C[0], y, C[1] + 0.062], b = [C[0], y, C[1] - 0.062], [p, q] = way === 'far' ? [a, b] : [b, a]; c.amount = 0.26; c.zu = true; c.vmax = 760; const v = c.left;
-    const r = await trace({ id: 'dish', keys: way === 'far' ? [{ p: [p[0] - 0.035, p[1], p[2]] }, { p: [q[0] - 0.02, q[1], q[2]] }, { p: [C[0] + 0.075, y + 0.04, C[1] - 0.02] }, { p: [C[0] + 0.16, y + 0.05, C[1] + 0.05], self: 0.3 }, { p: [C[0] + 0.1, y + 0.05, C[1] + 0.03], self: 1 }] : [{ p }, { p: q }, { p: [C[0], y + 0.05, C[1] + 0.09], self: 0.25 }, { p: [C[0], y + 0.05, C[1] + 0.09], self: 1 }], title: 'スープを、口へ！', hint: 'ゆっくり。速いと、ズズッと鳴る', limit: 600 * innerHeight / 780, from: 0.35, end: { self: false } }); c.vmax = null; if (c.left >= v - 0.01) await H.spoon(); return r;
+    const r = await trace({ id: 'dish', keys: way === 'far' ? [{ p: [p[0] - 0.035, p[1], p[2]] }, { p: [q[0] - 0.02, q[1], q[2]] }, { p: [C[0] + 0.075, y + 0.04, C[1] - 0.02] }, { p: [C[0] + 0.16, y + 0.05, C[1] + 0.05], self: 0.3 }, { p: [C[0] + 0.1, y + 0.05, C[1] + 0.03], self: 1 }] : [{ p }, { p: q }, { p: [C[0], y + 0.05, C[1] + 0.09], self: 0.25 }, { p: [C[0], y + 0.05, C[1] + 0.09], self: 1 }], title: 'スープを、口へ！', hint: 'ゆっくり。速いと、ズズッと鳴る', limit: 600 * innerHeight / 780, from: 0.35, end: { self: false } }); c.vmax = null; if (c.left >= v - 0.01) await H.spoon(); const X = E.X;
+    if (r.off > 0.25) { const m = T.spill(0xe89a4a, 0.045); D.root.add(m); m.position.set(0.13, 0.002, -5.66); m.grow?.(1); X.UI?.pop?.('ぽたっ'); X.cast?.guest?.react?.('glance'); await E.say(X.cast?.guest, 'ミナトさん', '……クロスに、小さな夕日が'); return { fail: 'soft', did: 'スプーンがゆれて、クロスにスープをこぼした', title: 'ひとさじは、少なめに', ex: 'スプーンに7分目くらいだと、こぼれにくい。クロスのしみは、あわてず、そのままでよい。' }; }
+    if (r.ok && r.rush < 0.12) { X.UI?.pop?.('無音！', 'nice'); X.cast?.guest?.react?.('glad'); }
   },
   /** ナイフを、行ったり来たり。切れたら、口へ */
   async cutSelf(k = 0.3) {
-    const c = course(), s = c?.spot(k); if (!s || s.bone || s.small) return H.bite(k); await down(); const n = c.cuts ?? 0, x = s.p[0], y = s.p[1]; c.sawn = 0;
-    const r = await saw({ id: 'dish', a: [x, y, C[1] - 0.05], b: [x, y, C[1] + 0.06], title: 'ナイフで、切れ！', hint: '上下に、ゆっくり引く', done: () => (c.cuts ?? 0) > n, amount: () => c.sawn ?? 0, limit: 1100, after: async g => { const y0 = g.y; await E.tween(0.2, e => g.set({ y: y0 + e * innerHeight * 0.12 })); await E.tween(0.42, e => g.set({ self: e, y: y0 + (0.12 + e * 0.2) * innerHeight })); await E.wait(0.1); } });
-    if ((c.cuts ?? 0) === n) await H.bite(k); return r;
+    const c = course(), s = c?.spot(k); if (!s || s.bone || s.small) return H.bite(k); await down(); const n = c.cuts ?? 0, x = s.p[0], y = s.p[1]; c.sawn = 0; c.tough = 3.4;
+    const r = await saw({ id: 'dish', a: [x, y, C[1] - 0.05], b: [x, y, C[1] + 0.06], title: 'ナイフで、切れ！', hint: '上下に、ゆっくり引く', done: () => (c.cuts ?? 0) > n, amount: () => c.sawn ?? 0, limit: 1100, after: async (g, r) => { if (r.rush > 0.4) return; const y0 = g.y; await E.tween(0.2, e => g.set({ y: y0 + e * innerHeight * 0.12 })); await E.tween(0.42, e => g.set({ self: e, y: y0 + (0.12 + e * 0.2) * innerHeight })); await E.wait(0.1); } });
+    c.tough = 1; const X = E.X; if ((c.cuts ?? 0) === n) { await H.bite(k); return; }
+    if (r.rush > 0.4 && c.loose?.parent) { // 力まかせ：肉が、ミナトさんの皿へ飛ぶ
+      const q = c.loose, o = c.dish.pieces?.includes(q) ? c.dish.take(q) ?? q : q; c.loose = null; X.UI?.pop?.('すぽーーん!!'); X.snd?.play?.('plateScreech', { volume: 1 }); E.bg(E.turn(E.me.base, -0.3, 0.3)); E.bg(X.cast?.guest?.react?.('surprise')); E.bg(X.cast?.stare?.([0, 1.2, -5.3], 1.4)); await fly(X, o, [0.04, TY + 0.03, -6.2], 0.45, 0.8); if (D.guest.dish?.parent) D.guest.dish.attach(o); X.snd?.play?.('plateSet', { volume: 1 });
+      await E.say(X.cast?.guest, 'ミナトさん', ['……おすそわけ、ありがとうございます', '……お肉が、ひとつ、ふえました'][Math.random() * 2 | 0]); await H.bite(); return { fail: 'soft', did: '力まかせに切って、お肉を飛ばした', title: 'ナイフは、軽く引いて切る', ex: '押しつけず、手前に引く時に切る。フォークで、しっかりおさえておけば、飛ばない。' };
+    }
+    if (r.rush < 0.12) X.UI?.pop?.('お見事！', 'nice');
   },
   /** 骨を、指で外す */
   async boneSelf() {
-    await down(); const y = P0[1], c = course(); await trace({ id: 'dish', keys: [{ p: [C[0] - 0.05, y, C[1]] }, { p: [C[0] + 0.055, y, C[1]] }, { p: [C[0] + 0.03, y + 0.03, C[1] - 0.14] }], title: '骨を、はがせ！', hint: '骨にそって。それから、皿の奥へ', limit: 700, end: {} }); if (c?.spot?.()?.bone) await H.bone('off');
+    await down(); const y = P0[1], c = course(), X = E.X, r = await trace({ id: 'dish', keys: [{ p: [C[0] - 0.05, y, C[1]] }, { p: [C[0] + 0.055, y, C[1]] }, { p: [C[0] + 0.03, y + 0.03, C[1] - 0.14] }], title: '骨を、はがせ！', hint: '骨にそって。それから、皿の奥へ', limit: 620, end: {} }); if (c?.spot?.()?.bone) { await H.bone('off'); return; }
+    if (r.rush > 0.3) { const o = c.dish.children.at(-1); X.UI?.pop?.('びよーーん!!'); E.bg(E.turn(E.me.base, -0.2, 0.3)); E.bg(X.cast?.guest?.react?.('surprise')); await fly(X, o, [0, TY + 0.86, -6.72], 0.4, 0.8, 12); await E.say(X.cast?.guest, 'ミナトさん', ['……かみかざり、ありがとうございます', '……頭に、海が、乗りました'][Math.random() * 2 | 0]); o.removeFromParent(); return { fail: 'soft', did: 'いきおいよく、骨を飛ばした', title: '骨は、ゆっくり外す', ex: 'ナイフを骨にそって入れて、身からはがす。それから、皿の奥にそっと置く。' }; }
+    if (r.rush < 0.12) X.UI?.pop?.('するり！', 'nice');
   },
   /** 乾杯：グラスを、目の高さへ */
   async raiseSelf(k = 'champagne') {
-    await E.turn(E.me.base - 0.2, -0.24, 0.3); const p = at(D.glasses[k], 0.1), e = [0.05, 1.13, -5.86]; return trace({ id: 'glass:' + k, keys: [{ p }, { p: e, up: true }], title: '目の高さで、止めろ！', hint: 'ミナトさんの目を見て', hold: 0.75, limit: 900, end: { up: true } });
+    await E.turn(E.me.base - 0.2, -0.24, 0.3); const p = at(D.glasses[k], 0.1), e = [0.05, 1.13, -5.86], X = E.X, g = X.cast?.guest;
+    const r = await trace({ id: 'glass:' + k, keys: [{ p }, { p: e, up: true }, { p: [0.1, 1.5, -5.95], up: true }], stop: 1, title: '目の高さで、止めろ！', hint: '白い丸の所で、指を止める', hold: 0.7, limit: 900, end: { up: true } }), d = r.at - (r.goal ?? 0.7); D.emit('toast', { kind: k });
+    if (r.rush > 0.3) { // いきおいで、中身が飛ぶ
+      const m = T.spill(0xf3d98a, 0.1), q = D.glasses[k]; D.root.add(m); m.position.set(0.06, 0.002, -6.0); m.grow?.(1); X.UI?.pop?.('ばっしゃーん!!'); X.snd?.play?.('spill', { volume: 1 }); q.lv = 0.2; q.setLevel?.(0.2); E.bg(g?.react?.('wince')); E.bg(X.cast?.stare?.([0, 1.2, -5.3], 1.5));
+      await E.say(g, 'ミナトさん', any(['……乾杯の前に、シャワーを、いただきました', '……泡が、おでこで、はじけています'])); return { fail: 'soft', did: 'いきおいよく上げて、中身を飛ばした', title: '乾杯は、ゆっくり目の高さへ', ex: 'ゆっくり持ち上げて、相手と目を合わせてから、ほほえむ。いきおいは、いらない。' };
+    }
+    if (d > 0.13) {
+      X.UI?.pop?.('自由の女神！'); E.bg(E.turn(E.me.base, 0.12, 0.3)); E.bg(X.cast?.stare?.([0, 1.5, -5.3], 2)); X.snd?.play?.('applause', { volume: 0.7 }); for (const q of (X.cast?.others ?? []).filter(q => q.on && !q.busy).slice(0, 2)) E.bg(q.nod?.(1));
+      await E.say(g, 'ミナトさん', any(['……たいまつ、ですか？ ……まぶしいです', '……優勝、おめでとうございます'])); return { fail: 'soft', did: 'グラスを、頭より高くかかげた', title: '高さは、目の高さまで', ex: '高くかかげるのは、大きな宴会のやり方。静かな席では、目の高さで、目を合わせるだけ。' };
+    }
+    if (d < -0.16) {
+      E.bg((async () => { g?.set?.({ bow: 0.4 }); await E.wait(1.8); g?.set?.({ bow: 0 }); })()); await E.say(g, 'ミナトさん', '……グラス、どこですか？ ……あ、下に'); return { fail: 'soft', did: 'グラスが低すぎて、ミナトさんが、のぞきこんだ', title: '高さは、目の高さまで', ex: '低いままだと、乾杯に気づいてもらえない。胸より上、目の高さくらいまで上げる。' };
+    }
+    X.UI?.pop?.('キラーン！', 'nice'); E.bg(g?.react?.('glad'));
   },
   /** 皿の手前を、少しだけ持ち上げて、奥に集める */
   async tilt() { const c = course(); if (!c) return; await down(); await E.tween(0.35, e => { c.dish.rotation.x = -0.2 * e; }); await H.spoon(); await E.tween(0.3, e => { c.dish.rotation.x = -0.2 * (1 - e); }); },
@@ -73,6 +97,8 @@ export const H = {
     const q = at(D.gglass[k], 0.1); return E.puppet('glass:' + k, [{ p }, { p: [q[0] * 0.5, q[1] + 0.06, -5.98], sec: 0.45 }, { p: [q[0], q[1], q[2] + 0.03], sec: 0.14 }, { p: [q[0] * 0.5, q[1] + 0.04, -5.98], sec: 0.3 }], {});
   },
   wipe: () => D.wipe(),
+  /** 指で、そっと指さす */
+  point: () => E.tween(0.9, k => { E.handAt('R', E.seen(0.06, -0.12 + Math.sin(k * Math.PI) * 0.03, 0.42), { up: 1, point: 1, curl: 0.8 }); }, k => k),
   // ---- パン
   async tear() { await E.turn(E.me.base + 0.12, -0.5, 0.3); E.doTap('bread'); await E.wait(0.5); },
   async gnaw() { await E.turn(E.me.base + 0.12, -0.42, 0.3); return E.puppet('bread', [{ p: at(D.bread) }, { self: 1, sec: 0.6 }, { self: 1, sec: 0.75, dy: 0 }], { self: false }); },

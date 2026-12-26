@@ -64,6 +64,7 @@
 .hb-explain p { display: flex; justify-content: center; align-items: center; gap: 7px; font-size: clamp(16px, 4.6vw, 19px); line-height: 1.4; word-break: auto-phrase; text-wrap: balance; } .hb-explain p svg { flex: none; width: 23px; height: 23px; stroke-width: 3.6; }
 .hb-explain .did { color: var(--red); margin-bottom: 7px; } .hb-explain p.ok { color: #1f7a54; font-family: "Dela"; font-weight: 400; }
 .hb-explain .why { display: block; margin-top: 10px; padding-top: 10px; border-top: 3px dotted #1a141055; font-size: clamp(15px, 4.2vw, 17px); line-height: 1.6; text-align: left; text-wrap: pretty; }
+.hb-explain .how { display: block; margin-top: 9px; padding: 8px 11px 9px; background: #e3f2e6; border-left: 6px solid #1f7a54; font-size: clamp(14.5px, 4vw, 16.5px); line-height: 1.55; text-align: left; text-wrap: pretty; } .hb-explain .how b { display: block; color: #1f7a54; font: 400 14px/1.4 "Dela"; }
 .hb-explain .go { margin-top: 12px; min-height: 48px; padding: 4px 34px 6px; background: var(--ink); color: #fff; border-radius: 24px; font-size: 17px; }
 .hb-slip .good { box-shadow: 0 0 0 4px #1f7a54; padding-bottom: 9px; } .hb-slip .good b { background: #1f7a54; }
 /* ミニゲーム：光る線をなぞる */
@@ -119,7 +120,7 @@
 @keyframes hb-type { from { opacity: 0; transform: scale(1.5); } }
 .hb-place p { margin-top: 9px; font-size: 19px; text-shadow: 0 0 6px #000, 0 0 12px #000; animation: hb-soft .7s .8s both; } .hb-place.out { opacity: 0; }
 
-.hb-quiet :is(.hb-slip, .hb-mini, .hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say), :is(#shout, #cap):not([hidden]) ~ #hb-root :is(.hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say) { visibility: hidden; pointer-events: none; }
+.hb-quiet :is(.hb-pop, .hb-slip, .hb-mini, .hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say), :is(#shout, #cap):not([hidden]) ~ #hb-root :is(.hb-guide, .hb-task, .hb-stick, .hb-body, .hb-watch, .hb-tools, .hb-line, .hb-inner, .hb-say) { visibility: hidden; pointer-events: none; }
 
 /* 言葉の一覧 */
 .hb-sheet { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; padding: 0 10px var(--hbb); background: #1a1410d9; border-top: 3px solid #ffffff73; animation: hb-up .2s cubic-bezier(.2, .9, .3, 1); max-height: 64vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
@@ -232,3 +233,6 @@
 .hb-review .diary h2 { font-size: 18px; line-height: 34px; } .hb-review .diary p { font-size: 16.5px; line-height: 34px; text-align: left; } .hb-review .diary small { display: block; text-align: right; line-height: 34px; }
 /* 自分の性別 */
 .hb-chap .me { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 4px; padding: 0; border: 0; } .hb-chap .me legend { width: 100%; margin-bottom: 7px; text-align: center; font: 400 18px/1.3 "Dela"; } .hb-chap .me button { min-height: 50px; background: #fff; color: var(--ink); border: 4px solid var(--ink); border-radius: 12px; font: 400 19px/1.2 "Dela"; } .hb-chap .me button[aria-pressed="true"] { background: var(--yel); box-shadow: inset 0 0 0 3px #fff; } .hb-chap .me small { grid-column: 1 / -1; text-align: center; font-size: 15px; }
+/* 効果の字 */
+.hb-pop { position: fixed; z-index: 15; inset: 37% 0 auto; display: grid; place-items: center; pointer-events: none; text-align: center; } .hb-pop .hb-t { max-width: 94vw; font-size: clamp(36px, 11vw, 70px); --sw: 11px; animation: hb-bang .34s cubic-bezier(.2, 1.9, .4, 1) both; } .hb-pop.gag .hb-t { color: var(--yel); --sc: var(--red); rotate: -6deg; } .hb-pop.nice .hb-t { color: #fff; --sc: #1f7a54; rotate: 3deg; }
+@keyframes hb-bang { from { transform: scale(2.4); opacity: 0; } } .hb-flash { position: fixed; inset: 0; z-index: 14; background: #fff; pointer-events: none; animation: hb-white .26s both; } @keyframes hb-white { from { opacity: 1; } to { opacity: 0; } }

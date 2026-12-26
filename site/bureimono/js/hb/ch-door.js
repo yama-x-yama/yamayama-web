@@ -1,8 +1,10 @@
 // 場面：夜の道 → 店のドア → 受付 → 食堂を歩く → 席につく（要所 d.* と s.pull s.first s.side s.bag s.phone）
 // 案内はしない。まわりの人が自然に動くだけ。約束は docs/hb-api.md、判定の変更は docs/hb-brief/chapters.md の「14:59 の知らせ」
+import { GAG, act as play1 } from './gags.js';
 import { THREE, G, part, group, bake } from '../toon.js';
 import { onFrame, view } from '../core.js';
 import { front } from './guide.js';
+import { audio } from '../audio.js';
 
 const PI = Math.PI;
 const RESERVE = 19 * 60, TRIP = 30, OPEN = RESERVE - 20, GRACE = 3; // 予約、家から店まで、早すぎない一番早い時刻、遅刻と見なさない幅（分）
@@ -95,37 +97,39 @@ async function follow(S) { const { E, cast } = S.X; if (S.follow) return; S.foll
 function asks(X) {
   const S = s, { E, cast, mem } = X, G = X.guide, A = id => G?.asked(id), z = E.me.z; if (!G || S.tres || S.giving) return null; const near = m => cast.guest.root.visible && gap([E.me.x, z], xz(cast.guest)) < m;
   if (S.seated) {
+    if (mem.me !== 'f' && S.opt.has('button') && !A('button')) return { id: 'button', pt: 's.button', q: 'いすに、すわった。\n上着のボタンは、どうする？', moves: [
+      { id: 'open', label: '外す', ok: true, max: 6, run: () => play(S, 'cloth') }, { id: 'keep', label: 'きちんと、全部とめておく', soft: true, max: 14, run: async () => { play(S, 'cloth'); audio.play('pluck'); X.UI?.pop?.('ぴちっ……ポーン！'); await E.wait(0.5); X.snd?.play?.('glassClink', { volume: 0.8 }); await say(S, 'guest', '……今、ボタンが、グラスに当たりました'); }, did: '上着のボタンを、全部とめたまますわった' }, { id: 'belt', label: 'ついでに、ベルトもゆるめる', soft: true, max: 12, run: async () => { play(S, 'zipper'); await say(S, 'guest', '……まだ、何も、食べていませんよ'); }, did: 'すわったとたん、ベルトをゆるめた', ex: '食べすぎる気が、顔に出ている。外すのは、上着のボタンだけ。' }] };
     if (S.bagObj && S.bagAt === 'lap' && !A('bag')) return { id: 'bag', pt: 's.bag', q: '席についた。小さなバッグは、\nどこに置く？', moves: [
       { id: 'back', label: '背中と、いすの間', ok: true, run: () => tuck(S) }, { id: 'table', label: '机の上', run: async () => { E.doDrag('bag', { p: [-0.3, 0.745, -5.72] }); await E.wait(0.7); S.touched++; }, did: 'バッグを、机の上に置いた', fix: () => tuck(S) },
       { id: 'feet', label: '足もとの、通路がわ', soft: true, run: () => feet(S, [-0.62, 0, -5.0]), did: 'バッグを、通路がわの足もとに置いた', ex: '料理を運ぶ人が、つまずくことがある。床に置くなら、じゃまにならない右がわの、すぐ足もと。', fix: () => tuck(S) }] };
     if (!A('phone') && (A('bag') || !S.bagObj)) return { id: 'phone', pt: 's.phone', q: 'ポケットのスマホ。\n食事の間、どうする？', moves: [
       { id: 'in', label: 'ポケットに、しまったまま', ok: true, run: () => {} }, { id: 'table', label: '写真用に、机の上に出しておく', run: async () => { E.doDrag('phone', { p: [0.3, 0.745, -5.75] }); await E.wait(0.7); S.touched++; }, did: 'スマホを、机の上に出した', fix: () => { S.pocket(); play(S, 'cloth'); } },
-      { id: 'lap', label: 'ひざの上で、そっと見る', run: () => {}, did: '机の下で、スマホを見た', ex: 'かくしているつもりでも、顔が下を向くのでわかる。目の前の人より、スマホが大事に見えてしまう。' }] };
+      { id: 'lap', label: 'ひざの上で、そっと見る', max: 18, run: () => GAG.underTable(X), did: '机の下で、スマホを見た', ex: 'かくしているつもりでも、顔が下を向くのでわかる。目の前の人より、スマホが大事に見えてしまう。' }] };
     return null;
   }
   if (z > 5 && !S.inside) {
     if (!mem.silent && !A('silent') && near(3.4) && S.greet) return { id: 'silent', pt: 'd.silent', q: '店の前に着いた。スマホの着信音は「大」。\nどうする？', moves: [
-      { id: 'off', label: '今ここで、音を切る', ok: true, run: () => { mem.silent = true; play(S, 'phoneVibe', { volume: 0.5 }); } }, { id: 'later', label: '鳴ったら、その時に切る', run: () => {}, did: '音を切らずに、店へ入ることにした' }, { id: 'small', label: '音量を、半分にする', run: () => {}, did: 'スマホの音を、半分だけ小さくした', ex: '静かな店では、小さな音も、ひびく。食事の間は、音もふるえも切っておくと安心。' }] };
+      { id: 'off', label: '今ここで、音を切る', ok: true, run: () => { mem.silent = true; play(S, 'phoneVibe', { volume: 0.5 }); } }, { id: 'later', label: '鳴ったら、その時に切る', max: 14, run: () => play1(X, ['in', '（……フラグ、という言葉が、頭をよぎった）']), did: '音を切らずに、店へ入ることにした' }, { id: 'small', label: '音量を、半分にする', max: 14, run: () => play1(X, { sfx: 'phoneRing', v: 0.5, wait: 0.7 }, ['in', '（……半分でも、店の中なら、救急車くらい）']), did: 'スマホの音を、半分だけ小さくした', ex: '静かな店では、小さな音も、ひびく。食事の間は、音もふるえも切っておくと安心。' }] };
     if (S.doorOpen && !S.invited && !S.guestIn && !A('first')) return { id: 'first', pt: 'd.guest', q: 'ドアが、開いた。\nミナトさんと、どう入る？', moves: [
-      { id: 'dozo', label: '「お先にどうぞ」と、ゆずる', ok: true, talk: 'dozo' }, { id: 'me', label: '先に、自分が入る', max: 7, run: () => led(S, [[0, 6.2], [0, 3.4]], 2), did: 'ミナトさんより先に、店へ入った' }, { id: 'both', label: '「せーの」で、いっしょに入る', soft: true, run: () => { S.invited = true; }, did: '2人ならんで、入ろうとした', ex: '入口で、ぶつかる。どちらかが、ゆずればよい。招いた日は、相手に先に入ってもらう。' }] };
+      { id: 'dozo', label: '「お先にどうぞ」と、ゆずる', ok: true, talk: 'dozo' }, { id: 'me', label: '先に、自分が入る', max: 7, run: () => led(S, [[0, 6.2], [0, 3.4]], 2), did: 'ミナトさんより先に、店へ入った' }, { id: 'both', label: '「せーの」で、いっしょに入る', soft: true, max: 14, run: async () => { await GAG.squeeze(X); S.invited = true; }, did: '2人ならんで、入ろうとした', ex: '入口で、ぶつかる。どちらかが、ゆずればよい。招いた日は、相手に先に入ってもらう。' }] };
     return null;
   }
   if (!S.led) {
     if (!S.named && !A('name') && z < 4.2) return { id: 'name', pt: 'd.name', look: cast.maitre, q: '受付に、案内の人がいる。\nどうする？', moves: [
-      { id: 'name', label: '「予約した者です」と言って待つ', ok: true, talk: 'name' }, { id: 'go', label: 'あいている席を、さがしに行く', pt: 'd.wait', max: 20, run: async () => { await led(S, [[0, 1.3], [0, -0.7]], 2.4); await E.wait(0.6); }, did: '案内を待たずに、食堂へ入っていった', fix: () => E.doTalk('name') }, { id: 'mute', label: 'だまって、気づかれるのを待つ', run: () => {}, did: '受付で、だまって立っていた', fix: () => E.doTalk('name') }] };
+      { id: 'name', label: '「予約した者です」と言って待つ', ok: true, talk: 'name' }, { id: 'go', label: 'あいている席を、さがしに行く', pt: 'd.wait', max: 20, run: async () => { await led(S, [[0, 1.3], [0, -0.7]], 2.4); await E.wait(0.6); }, did: '案内を待たずに、食堂へ入っていった', fix: () => E.doTalk('name') }, { id: 'mute', label: 'だまって、気づかれるのを待つ', max: 14, run: () => play1(X, { wait: 0.6 }, ['m', '……お客様。……置き物かと、思いました'], { hit: 'gag' }), did: '受付で、だまって立っていた', fix: () => E.doTalk('name') }] };
     if (S.named && S.guestReady && (S.coat === 'on' || S.coat === 'hand' || S.bag === 'big' && S.bagAt === 'body') && !A('coat')) return { id: 'coat', pt: 'd.coat', q: S.bag === 'big' ? 'コートに、大きなリュック。\nどうする？' : '着てきたコート。\nどうする？', moves: [
-      { id: 'give', label: '入口のクロークに、預ける', ok: true, max: 30, run: () => deposit(S) }, { id: 'wear', label: '着たまま、席へ行く', run: () => {}, did: 'コートを着たまま、席へ行こうとした', fix: () => deposit(S) }, { id: 'chair', label: '席まで持っていき、背もたれに', run: () => {}, did: 'コートを、席まで持っていこうとした', ex: 'いすの背にかけると、すそが床について、料理を運ぶ人のじゃまになる。入口で預ける。', fix: () => deposit(S) }] };
+      { id: 'give', label: '入口のクロークに、預ける', ok: true, max: 30, run: () => deposit(S) }, { id: 'wear', label: '着たまま、席へ行く', max: 14, run: () => play1(X, { sfx: 'cloth' }, ['クローク', '……お外へ、お帰りですか？'], ['in', '（暑い。……もう、汗が）']), did: 'コートを着たまま、席へ行こうとした', fix: () => deposit(S) }, { id: 'chair', label: '席まで持っていき、背もたれに', max: 14, run: () => play1(X, { sfx: 'cloth', wait: 0.4 }, { sfx: 'plateClear', hit: 'crash', shake: 0.6, pop: 'ずるっ……ガシャン' }, ['m', '……すそを、ふまれた方が、いらっしゃいます']), did: 'コートを、席まで持っていこうとした', ex: 'いすの背にかけると、すそが床について、料理を運ぶ人のじゃまになる。入口で預ける。', fix: () => deposit(S) }] };
     return null;
   }
   if (!S.leadDone) return !A('follow') && z > 0 ? { id: 'follow', pt: 'd.follow', q: '「お席へ、ご案内いたします」。\nどの順で、歩く？', moves: [
-    { id: 'last', label: '案内の人、ミナトさん、自分', ok: true, later: true, run: () => {}, ex: '案内の人のすぐうしろを、ミナトさんに歩いてもらう。招いたあなたは、いちばんうしろ。' }, { id: 'top', label: '自分が、先頭', soft: true, run: () => {}, did: '案内の人より、前を歩こうとした', ex: 'どの席かを知っているのは、案内の人だけ。' }, { id: 'side', label: 'ミナトさんと、うでを組んで', soft: true, run: () => {}, did: 'せまい通路を、横にならんで歩こうとした', ex: '通路は、料理も通る。1列で歩けば、だれのじゃまにもならない。' }] } : null;
+    { id: 'last', label: '案内の人、ミナトさん、自分', ok: true, later: true, run: () => {}, ex: '案内の人のすぐうしろを、ミナトさんに歩いてもらう。招いたあなたは、いちばんうしろ。' }, { id: 'top', label: '自分が、先頭', soft: true, max: 18, run: () => GAG.usher(X), did: '案内の人より、前を歩こうとした', ex: 'どの席かを知っているのは、案内の人だけ。' }, { id: 'side', label: 'ミナトさんと、うでを組んで', soft: true, max: 18, run: () => GAG.jam(X), did: 'せまい通路を、横にならんで歩こうとした', ex: '通路は、料理も通る。1列で歩けば、だれのじゃまにもならない。' }] } : null;
   if (S.sitting || E.dist(0, -5.4) > 2.7) return null;
   if (!S.guestSitting && !A('order')) return { id: 'order', pt: 's.first', q: '席に着いた。\nどちらが、先にすわる？', moves: [
-    { id: 'guest', label: '「どうぞ」と、奥の席をすすめる', ok: true, talk: 'dozo' }, { id: 'me', label: '招いたのだから、自分から', run: () => {}, did: '席をすすめずに、先にすわろうとした', fix: () => { S.offered = true; } }, { id: 'race', label: 'じゃんけんで、決める', run: () => {}, did: '高級レストランで、じゃんけんを始めた', fix: () => { S.offered = true; } }] };
+    { id: 'guest', label: '「どうぞ」と、奥の席をすすめる', ok: true, talk: 'dozo' }, { id: 'me', label: '招いたのだから、自分から', max: 14, run: () => play1(X, { sfx: 'chairPull', v: 1 }, { react: 'surprise', hush: 1.2 }, ['m', '……そちらは、奥の、いちばん、よいお席で……'], ['g', '……わたし、立って、いただきますね']), did: '席をすすめずに、先にすわろうとした', fix: () => { S.offered = true; } }, { id: 'race', label: 'じゃんけんで、決める', max: 18, run: () => GAG.janken(X), did: '高級レストランで、じゃんけんを始めた', fix: () => { S.offered = true; } }] };
   if (S.guestSitting && S.pulled < 0.5 && !S.pulling && !A('pull')) return { id: 'pull', pt: 's.pull', q: '次は、あなたの番。\nいすは、だれが引く？', moves: [
-    { id: 'staff', label: '店の人が引くのを、待つ', ok: true, later: true, run: () => {} }, { id: 'me', label: '自分で、ガタンと引く', max: 5, run: () => useChair(S), did: '店の人を待たずに、自分でいすを引いた' }, { id: 'over', label: '背もたれを、またぐ', soft: true, run: () => {}, did: 'いすの背もたれを、またごうとした' }] };
+    { id: 'staff', label: '店の人が引くのを、待つ', ok: true, later: true, run: () => {} }, { id: 'me', label: '自分で、ガタンと引く', max: 5, run: () => useChair(S), did: '店の人を待たずに、自分でいすを引いた' }, { id: 'over', label: '背もたれを、またぐ', soft: true, max: 18, run: () => GAG.vault(X), did: 'いすの背もたれを、またごうとした' }] };
   if (S.pulled > 0.5 && !S.pulling && !A('side')) return { id: 'side', pt: 's.side', q: 'いすが、引かれている。\nどちらがわから、すわる？', moves: [
-    { id: 'left', label: 'いすの、左がわから', ok: true, max: 14, run: from(S, -1) }, { id: 'right', label: 'いすの、右がわから', max: 14, run: from(S, 1), did: 'いすの右側から入った' }, { id: 'jump', label: 'うしろから、とびのる', max: 14, soft: true, run: from(S, -1), did: 'うしろから、いすにとびのろうとした' }] };
+    { id: 'left', label: 'いすの、左がわから', ok: true, max: 14, run: from(S, -1) }, { id: 'right', label: 'いすの、右がわから', max: 14, run: from(S, 1), did: 'いすの右側から入った' }, { id: 'jump', label: 'うしろから、とびのる', max: 18, soft: true, run: async () => { S.leap = true; await sit(S, -1); }, did: 'うしろから、いすにとびのった', ex: 'いすも、机の上も、ふっとぶ。いすの左に立って、まっすぐ、しずかに腰をおろす。' }] };
   return null;
 }
 function task(X) {
@@ -147,7 +151,7 @@ export default {
       X, offs: [], ids: [], props: [], solids: [], arr: mem.leftAt + TRIP, zone: null, doorOpen: 0, pulled: 0, touched: 0, t: 1,
       coat: mem.coat ? 'on' : 'none', bag: mem.bag === 'big' ? 'big' : mem.bag === 'small' ? 'small' : null, bagAt: 'body', phoneAt: 'pocket',
     };
-    S.late = S.arr > RESERVE + GRACE; S.lateMin = Math.round(S.arr - RESERVE); S.guestHere = S.arr >= OPEN;
+    S.opt = new Set(Math.random() < 0.6 ? ['button'] : []); S.late = S.arr > RESERVE + GRACE; S.lateMin = Math.round(S.arr - RESERVE); S.guestHere = S.arr >= OPEN;
     E.clock = S.arr; E.rate = 0.03; E.place('rest', { yaw: 0, pitch: -0.02 }); E.mode('walk');
     UI?.setAct?.('stand', { label: 'すわる', icon: 'sit' });
 
@@ -168,7 +172,7 @@ export default {
     S.phone = makePhone(S.body); S.pocket = () => { S.body.add(S.phone); S.phoneAt = 'pocket'; S.phone.position.set(...(S.seated ? [0.19, 0.64, -0.17] : S.coat === 'on' ? [0.19, 0.98, -0.3] : [0.18, 0.98, -0.24])); S.phone.rotation.set(-0.5, 0.15, -0.12); }; S.pocket();
     if (S.coat === 'on') { S.coatFront = makeCoatFront(S.body, tan); S.coatFold = makeCoatFold(S.body, tan); S.coatFold.position.set(-0.08, 1.15, -0.46); S.coatFold.visible = false; S.coatHung = makeCoatHung(tan); }
     if (S.bag) { S.bagObj = makeBag(S.body, S.bag === 'big'); S.bagObj.rotation.y = S.bag === 'big' ? 0 : 1.2; S.bagObj.position.set(...(S.bag === 'big' ? [-0.22, 0.72, -0.26] : [-0.25, 0.86, -0.2])); }
-    S.offs.push(onFrame(dt => { S.t += S.X.E.busy || S.X.E.paused ? 0 : dt; frame(S); })); things(S);
+    S.offs.push(onFrame(dt => { S.t += S.X.E.busy || S.X.E.paused || S.X.E.hold ? 0 : dt; frame(S); })); things(S);
     E.arm('d.silent'); E.arm('d.early'); E.arm('d.guest');
     E.onTalk = id => talk(S, id); E.onAct = id => act(S, id);
   },
@@ -548,8 +552,8 @@ async function sit(S, side) {
   const { E, cast, UI, rest } = S.X, g = cast.guest, m = cast.maitre, me = E.me; if (S.sitting) return; S.sitting = true; E.mode('still');
   // すわる順は国で逆。席をすすめず、待ちもせずに、先にすわった時だけミス
   if (S.guestSitting) E.good('s.first'); else if (S.offered || S.nearT && S.t - S.nearT >= 4) E.good('s.first', '席をすすめてから、すわった'); else { E.bg(E.miss('s.first', { did: '席をすすめずに、先にすわった' })); doing(S, g, 'react', 'surprise'); }
-  if (side < 0) E.good('s.side'); else E.bg(E.miss('s.side', { did: 'いすの右側から入った' }));
-  await Promise.all([E.goTo([side * 0.52, -4.98], 0.7), E.turn(0, -0.25, 0.7)]); await E.goTo([0, -5.0], 0.5); play(S, 'cloth');
+  if (S.leap) await GAG.leap(S.X); else if (side < 0) E.good('s.side'); else E.bg(E.miss('s.side', { did: 'いすの右側から入った' }));
+  if (!S.leap) { await Promise.all([E.goTo([side * 0.52, -4.98], 0.55), E.turn(0, -0.25, 0.55)]); await E.goTo([0, -5.0], 0.4); } play(S, 'cloth');
   S.self.st.visible = false; S.self.si.visible = true; S.self.up.position.set(0, -0.36, 0.03); if (S.coatFront) S.coatFront.position.set(0, -0.36, 0.03); if (S.coatFold) S.coatFold.position.set(-0.05, 0.64, -0.2); for (const id of ['coat', 'coatfold']) { const t = E.get(id); if (t) t.on = false; }
   E.mode('sit'); const push = k => { rest.set?.('chairMe', k); me.z = EYE[1] + k * 0.24; };
   if (S.staffNear) { const t = m.pushChair('me', push); E.bg(t); await Promise.race([t, E.wait(4)]); } else { play(S, 'chairPull', { volume: 0.6 }); await E.tween(0.7, k => push(1 - k)); }

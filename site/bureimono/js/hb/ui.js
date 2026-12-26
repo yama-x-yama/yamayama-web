@@ -67,10 +67,10 @@ export function initUI(o = {}) {
   E = {
     vig: add('vig', 'hb-vig'), stick: add('stick', 'hb-stick', '<i></i>'), body: add('body', 'hb-body'),
     watch: add('watch', 'hb-watch', '<b></b>'), tools: add('tools', 'hb-tools', `<button data-k="help" aria-label="操作の説明">${icon('q')}</button><button data-k="quit" aria-label="やめる">やめる</button>`),
-    guide: add('guide', 'hb-guide', '<p></p><p class="aux"></p><div></div>'), task: add('task', 'hb-task'), slip: add('slip', 'hb-slip'), mini: add('mini', 'hb-mini'), explain: add('explain', 'hb-explain'), line: add('line', 'hb-line'), inner: add('inner', 'hb-inner'), fade: add('fade', 'hb-fade'), place: add('place', 'hb-place'),
+    guide: add('guide', 'hb-guide', '<p></p><p class="aux"></p><div></div>'), task: add('task', 'hb-task'), slip: add('slip', 'hb-slip'), mini: add('mini', 'hb-mini'), explain: add('explain', 'hb-explain'), pop: add('pop', 'hb-pop'), flash: add('flash', 'hb-flash'), line: add('line', 'hb-line'), inner: add('inner', 'hb-inner'), fade: add('fade', 'hb-fade'), place: add('place', 'hb-place'),
     say: add('say', 'hb-say'), phone: add('phone', 'hb-phone'), menu: add('menu', 'hb-menu'), help: add('help', 'hb-help'), quit: add('quit', 'hb-quit'), review: add('review', 'hb-review'), chap: add('chap', 'hb-chap'),
   };
-  slips = []; slipping = false; for (const k of ['guide', 'task', 'slip', 'mini', 'explain', 'stick', 'body', 'watch', 'tools', 'line', 'inner', 'fade', 'place', 'say', 'phone', 'menu', 'help', 'quit', 'review', 'chap']) E[k].hidden = true;
+  slips = []; slipping = false; for (const k of ['guide', 'task', 'slip', 'mini', 'explain', 'pop', 'flash', 'stick', 'body', 'watch', 'tools', 'line', 'inner', 'fade', 'place', 'say', 'phone', 'menu', 'help', 'quit', 'review', 'chap']) E[k].hidden = true;
   E.line.setAttribute('role', 'status'); E.watch.setAttribute('role', 'timer');
   initStick(); tap(E.tools, 'button', b => { click(); b.dataset.k === 'help' ? help(true) : quit(); });
   E.tools.hidden = false; acts = []; onAct = null;
@@ -147,11 +147,16 @@ export function stamp(n = 0) { if (!root) return; const e = E.task, k = ++taskN;
 export function explain(o) {
   if (!root) return Promise.resolve(); hold(true);
   return promise(res => {
-    const e = E.explain; e.innerHTML = `<div class="card ${o.k}" role="alertdialog" aria-label="解説"><b class="hd">${T(o.k === 'ok' ? '正解！' : o.k === 'soft' ? 'おしい！' : '失礼！')}</b>${o.did ? `<p class="did">${icon('x')}<span>${esc(o.did)}</span></p>` : ''}<p class="ok">${icon('ok')}<span>${esc(o.title)}</span></p><p class="why">${br(o.text)}</p><button class="go">つづける</button></div>`;
+    const e = E.explain; e.innerHTML = `<div class="card ${o.k}" role="alertdialog" aria-label="解説"><b class="hd">${T(o.k === 'ok' ? '正解！' : o.k === 'soft' ? 'おしい！' : '失礼！')}</b>${o.did ? `<p class="did">${icon('x')}<span>${esc(o.did)}</span></p>` : ''}<p class="ok">${icon('ok')}<span>${esc(o.title)}</span></p><p class="why">${br(o.text)}</p>${o.how ? `<p class="how"><b>こうする</b>${br(o.how)}</p>` : ''}<button class="go">つづける</button></div>`;
     e.hidden = false; sfx(o.k === 'ok' ? 'correct' : 'awkward'); const born = performance.now(); e.querySelector('.go').focus?.({ preventScroll: true });
     e.onclick = () => { if (performance.now() - born < 350) return; click(); e.onclick = null; e.hidden = true; hold(false); res(); };
   });
 }
+/** 大きな効果の字。k＝'gag' ふざけた時・失敗 | 'nice' うまくいった時 */
+let popN = 0;
+export function pop(text, k = 'gag') { if (!root) return; const e = E.pop, n = ++popN; e.className = `hb-pop ${k}`; e.innerHTML = T(text); e.hidden = false; again(e.firstChild); if (k === 'nice') sfx('twinkle'); wait(1.25).then(() => { if (n === popN) e.hidden = true; }).catch(() => {}); }
+/** 画面が、白く光る */
+export function flash() { if (!root) return; const e = E.flash; e.hidden = false; again(e); wait(0.26).then(() => { e.hidden = true; }).catch(() => {}); }
 /** ミニゲームの重ね絵（mini.js が中身を書く） */
 export const miniLayer = () => root ? E.mini : null;
 export const playing = on => { if (root) root.classList.toggle('hb-playing', !!on); };

@@ -5,8 +5,10 @@
 //   side＝話しかけられた時など、とちゅうに割りこむお題（終わっても「クリア」を出さない）。sub（関数）＝押すと、次のボタンに変わる。end＝いつも最後にならべる
 //   also＝同時に進む、もう1つのお題 { id, goal, moves }
 //   ask＝マナーが試される瞬間の選択肢 { id, q, pt, moves, now }。時間を止めて出す。1回答えたら、もう出ない（G.asked(id)）
+//     look＝そちらを見てから。show＝出す時に起きる事（ナプキンが落ちるなど。短く）
 //     q＝何の場面か（「〜。どうする？」）。moves＝[{ id, label, run か talk, ok, pt, ex, did, title, soft }]。ok＝正しい（いくつあってもよい）。ex＝解説（なければ points.js の why）
 //     まちがいを選んだら、本当にその動きをする。動きの中で E.miss が出なければ、did の文でミスにする。did も無ければ、何も言わない
+//     run が { fail:'soft'|'miss', did, ex, title } を返したら（ミニゲームの失敗など）、正しい選択でも、その結果の札を出す
 //     soft＝流儀でちがう事など、ミスにしないで「おしい！」とだけ言う。fix＝解説のあとに、やり直す動き
 import { CANCEL, view } from '../core.js';
 import { E, note } from './engine.js';
@@ -24,6 +26,10 @@ export function front(names, max = 3) {
 
 /** touch（正規表現）が無い時：席では、机の食器にさわれない。歩いている時も同じ */
 const SEAT = /^(napkin$|x\.|btl-|menu$|phone$|bag$|tr-|floor:)/, TABLE = /^(tool:|glass:|guestglass$|dish$|bread$|piece$|butter$)/;
+/** その選択肢を、これまで何回見たか（次に遊ぶ時、まだ見ていない物から出す） */
+const SEEN = 'bureimono.hb.seen', book = () => { try { return JSON.parse(localStorage.getItem(SEEN)) ?? {}; } catch { return {}; } }, count = id => { const b = book(), k = id.replace(/-\d+$/, ''); b[k] = (b[k] ?? 0) + 1; try { localStorage.setItem(SEEN, JSON.stringify(b)); } catch { /* 保存できなくても遊べる */ } };
+/** ids から、あまり見ていない n 個を選ぶ */
+export function fewest(ids, n) { const b = book(); return ids.map(id => [id, (b[id] ?? 0) + Math.random() * 0.9]).sort((a, c) => a[1] - c[1]).slice(0, n).map(x => x[0]); }
 export function makeGuide(X) {
   const UI = X.UI, G = { moves: [], goal: null, ask: null, done: new Map(), press, get talking() { return talk > 0; } }; const seed = Math.random() * 1e9 | 0;
   let t = 0, cur = null, base = null, from = 0, sub = null, subT = 0, lock = 0, turn = 0, talk = 0, talkN = 0, off = false, acting = 0, wait = 0;
@@ -41,12 +47,13 @@ export function makeGuide(X) {
   }
   /** 選択肢に答えた：時間が動きだす → その動きをする → 解説 */
   async function answer(A, m) {
-    G.ask = null; E.hold = false; G.done.set(A.id, m.id); G.moves = []; UI.ask?.(false); UI.guide?.({ goal: G.goal ?? '', moves: [] }); acting++; const pt = m.pt ?? A.pt, n = () => E.log.get(pt)?.state === 'miss' || E.log.get(pt)?.state === 'blind' ? E.log.get(pt).n ?? 1 : 0, was = n(); note('ask', A.id, m.id, m.ok ? 'ok' : 'ng');
+    G.ask = null; E.hold = false; G.done.set(A.id, m.id); G.moves = []; UI.ask?.(false); UI.guide?.({ goal: G.goal ?? '', moves: [] }); acting++; count(A.id); const pt = m.pt ?? A.pt, n = () => E.log.get(pt)?.state === 'miss' || E.log.get(pt)?.state === 'blind' ? E.log.get(pt).n ?? 1 : 0, was = n(); note('ask', A.id, m.id, m.ok ? 'ok' : 'ng');
     E.asked = pt ?? A.id; if (m.ex) (E.why ??= {})[pt] = m.ex;
     try {
-      let over = false; const go = (async () => { if (m.talk) await E.doTalk(m.talk); else await m.run?.(); })().catch(e => { if (e !== CANCEL) console.error(e); }).finally(() => { over = true; }); void go;
+      let over = false, res = null; const go = (async () => { if (m.talk) await E.doTalk(m.talk); else res = await m.run?.(); })().catch(e => { if (e !== CANCEL) console.error(e); }).finally(() => { over = true; }); void go;
       await E.until(() => over, m.max ?? 6); await E.until(() => !E.busy && !E.drag, 12); await E.wait(m.pause ?? 0.25);
-      if (m.ok) { if (pt && !m.later) E.good(pt); if (pt || m.title) E.tell(pt, 'ok', { text: m.ex, title: m.title, key: E.ch + A.id }); }
+      if (res?.fail) { await E.until(() => !E.saying, 6); if (res.fail === 'miss') await E.miss(res.pt ?? pt, { did: res.did }); else E.tell(res.pt ?? pt, 'soft', { did: res.did, text: res.ex, title: res.title, key: E.ch + A.id + 'x' }); if (m.ok && !m.later && !E.has(pt)) E.good(pt); }
+      else if (m.ok) { if (pt && !m.later) E.good(pt); if (pt || m.title) E.tell(pt, 'ok', { text: m.ex, title: m.title, key: E.ch + A.id }); }
       else if (m.soft) E.tell(pt, 'soft', { did: m.did, text: m.ex, title: m.title, key: E.ch + A.id });
       else if (!pt && m.did) E.tell(null, 'soft', { did: m.did, text: m.ex, title: m.title, key: E.ch + A.id });
       else if (n() === was && m.did) await E.miss(pt, { did: m.did }); if (pt && !m.ok && !m.soft && E.log.get(pt)?.state === 'ok' && n() === was && m.did) E.tell(pt, 'miss', { did: m.did, text: m.ex });
@@ -75,7 +82,7 @@ export function makeGuide(X) {
     const A = r.ask && !G.done.has(r.ask.id) ? r.ask : null;
     if (A) {
       wait += 0.2; if (acting || lock > 0.12 || talk > 0 || E.drag || (E.saying > 0 && !A.now && wait < 9) || wait < (A.now ? 0.3 : 0.6)) return show(r, []);
-      wait = 0; sub = null; G.ask = A; E.hold = true; note('question', A.id, A.q); if (A.look) { E.hold = false; E.bg(E.face(A.look, 0.3).finally(() => { if (G.ask === A) E.hold = true; })); } UI.ask?.(true); show({ goal: A.q, side: false }, order(A.moves, A.id), { ask: true }); return;
+      wait = 0; sub = null; G.ask = A; E.hold = true; note('question', A.id, A.q); if (A.look || A.show) { E.hold = false; E.bg(Promise.all([A.look && E.face(A.look, 0.3), A.show?.()]).finally(() => { if (G.ask === A) E.hold = true; })); } UI.ask?.(true); show({ goal: A.q, side: false }, order(A.moves, A.id), { ask: true }); return;
     } wait = 0; if (acting) return show(r, []);
     if (r.also) { M = [...(r.also.moves ?? []).filter(Boolean).map(m => ({ ...m, aux: true })), ...M]; if (r.also.id !== G.alsoId) note('also', r.also.id, r.also.goal); } G.alsoId = r.also?.id ?? null;
     if (sub) { subT += 0.2; if (subT > 9 || !M.some(m => m.id === sub.id)) sub = null; }

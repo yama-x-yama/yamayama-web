@@ -1,6 +1,8 @@
 // 本番モード：注文と乾杯。席についた所から、料理が来る直前まで（要所 s.napkin s.fold o.*）
 // 流れは run()。プレイヤーの動きは onTalk / onAct / さわる物 / dine.js の出来事が受けて、S に書く。run はそれを待つ。
 // 待っている間は life() が、店の小さな動きと、ひとことを出す（何も起きない時間は、長くて6秒）。
+import { fewest } from './guide.js';
+import { GAG, act as play1 } from './gags.js';
 import { group } from '../toon.js';
 import { shake, onFrame } from '../core.js';
 import { sign } from '../set-restaurant.js';
@@ -392,12 +394,13 @@ async function toastPart(X) {
   E.bg(up.then(() => call(g1, 'drink', 'champagne')).then(() => S.step === 'toast' || S.step === 'chat' ? react(X, g1, 'glad') : 0)); await E.until(() => S.drank, 5); await E.wait(0.3);
 }
 async function winePart(X) {
-  const { E, D, cast, mem } = X, s = cast?.somm; S.step = 'chat'; const na = mem.drink === 'na';
+  const { E, D, cast, mem } = X, s = cast?.somm; S.step = 'chat'; if (X.guide && mem.drink === 'water') mem.drink = 'na'; /* 乾杯がお水でも、料理には、お酒なしの白ぶどう。味見は、みんなに来る */ const na = mem.drink === 'na';
   // ミナトさんの昔話の間に、ソムリエが、びんを持って来て、話の終わりを待つ
   const talk = E.bg(tale(X)), here = E.bg((async () => { await S.bye; await E.wait(0.3); await E.until(() => !S.called && !S.staff && !S.moving, 20); call(s, 'takeBottle', null, 'white'); await come(X, 'somm', SOMM_TALK); })()); await talk; await here;
   if (S.called) { S.called = null; await sommSay(X, 'お呼びでしょうか。わたくしでも、うけたまわります'); const told = S.told; await E.until(() => S.told !== told, 5); await until(X, () => !E.talking); }
   if (mem.drink === 'water') { S.step = 'fill'; E.bg(sommSay(X, any(['お料理にも、お水をどうぞ。山の水でございます', 'お水のおかわりを。山は、まだ、ございます']))); await E.wait(1.2); await pour(X, 'water', { level: 0.6, color: 0xcfeaf5 }); if (!E.has('o.pour')) E.good('o.pour'); S.stop = false; E.bg(sommSay(X, 'ごゆっくり、おめしあがりください')); S.bye = E.bg(leave(X, 'somm', CELLAR).then(() => { call(s, 'dropBottle'); })); return; } S.sips = S.swirl = S.ok = S.gone = 0; S.speech = null;
-  await sommSay(X, na ? 'お料理には、お酒なしの白を。こちらも、ぶどうから、ていねいに作っております' : any(['はじめのお料理に合わせて、白をお持ちしました', 'はじめのお料理に、こちらの白を。ラベルは、読めなくても、おいしゅうございます'])); let color = na ? 0xf6eec4 : 0xf0d98a; for (const q of [D.glasses.wine, D.gglass.wine]) call(q, 'color', color); await pour(X, 'wine', { guest: false, level: 0.26, color }); E.arm('o.taste'); S.step = 'taste'; S.ok = 0; await sommSay(X, 'お確かめください'); faceMe(X, s);
+  const G = X.guide; if (S.wopt.has('wpick') && !na) { await sommSay(X, 'お料理に、ワインは、いかがいたしましょう。リストは、こちらでございます'); S.step = 'list'; await G.wait('wpick', 30); }
+  await sommSay(X, na ? 'お料理には、お酒なしの白を。こちらも、ぶどうから、ていねいに作っております' : any(['はじめのお料理に合わせて、白をお持ちしました', 'はじめのお料理に、こちらの白を。ラベルは、読めなくても、おいしゅうございます'])); let color = na ? 0xf6eec4 : 0xf0d98a; S.wcol = color; if (S.wopt.has('wlabel')) { S.step = 'label'; await G.wait('wlabel', 30); } S.corked = !na && Math.random() < 0.34; for (const q of [D.glasses.wine, D.gglass.wine]) call(q, 'color', color); await pour(X, 'wine', { guest: false, level: 0.26, color }); E.arm('o.taste'); S.step = 'taste'; S.ok = 0; await sommSay(X, 'お確かめください'); faceMe(X, s);
   const t0 = S.t; let n = 0, begged = false, again = false;
   await E.until(() => {
     if (S.speech || S.decline) return true; if (again) return false;
@@ -428,27 +431,55 @@ async function endPart(X) {
 /** お題と、その場のボタン（guide.js） */
 const TOUCH = { aperitif: /^(napkin|glass:champagne)$/, toast: /^(napkin|glass:champagne|guestglass)$/, taste: /^(napkin|glass:wine)$/, fill: /^(napkin|glass:.*)$/, chat: /^(napkin|glass:.*)$/ };
 function guide(X) { const g = task(X); if (g) { g.touch = /^(menu$|btl-)/; g.ask = asks(X); } return g; }
+/** いたんだワイン：ソムリエがたしかめて、新しいびんをあける */
+async function reopen(X) {
+  const { E, D, cast, snd } = X, s = cast?.somm; s?.set?.({ bow: 0.22 }); await sommSay(X, '……失礼いたします'); await E.wait(0.5); E.bg(s?.react?.('wince')); s?.set?.({ bow: 0 }); await sommSay(X, any(['……おっしゃるとおりです。よく、お気づきに。すぐ、新しいびんを', '……これは、いけません。すぐに、おとりかえいたします'])); X.UI?.pop?.('お見事！', 'nice'); react(X, cast?.guest, 'glad');
+  D.glasses.wine.lv = 0; D.glasses.wine.setLevel?.(0); snd?.play?.('cork'); await pour(X, 'wine', { guest: false, level: 0.26, color: S.wcol }); S.corked = false; S.sips = 0; faceMe(X, s); await sommSay(X, 'こちらは、わたくしも、たしかめました'); await E.inner('（……こんどは、花のにおいだ）', 1.2);
+}
 /** マナーの分かれ道（guide.js の ask） */
 function asks(X) {
   const { E, D, cast } = X, G = X.guide, A = id => G?.asked(id); if (!G || S.wait4 || S.boom || S.yell) return null; const w = S.staff === 'waiter', s = S.staff === 'somm';
   if (S.step === 'menu' && !A('call') && !S.called && S.whispered && (S.opened || S.t - S.menuAt > 14)) return { id: 'call', pt: 'o.call', look: cast.waiter?.root.visible ? cast.waiter : null, q: '料理が、決まった。店の人は、少しはなれた所。\nどうやって、呼ぶ？', moves: [
-    { id: 'hand', label: '目を合わせて、軽く手をあげる', ok: true, run: () => E.doAct('hand') }, { id: 'loud', label: '「すみませーん!!」', max: 14, run: () => { S.shouts = 2; S.shoutAt = S.t; S.second = -9; return E.doTalk('sumimasen'); }, did: '「すみませーん!!」と、店中にひびかせた' }, { id: 'snap', label: '指を、パチンと鳴らす', run: () => { X.snd?.play?.('glassClink', { volume: 0.4 }); }, did: '指をパチンと鳴らして、店の人を呼んだ', ex: 'えらそうに見えて、店の人にも、ミナトさんにも失礼。目を合わせて、軽く手をあげれば気づいてくれる。', fix: () => E.doAct('hand') }] };
+    { id: 'hand', label: '目を合わせて、軽く手をあげる', ok: true, run: () => E.doAct('hand') }, { id: 'loud', label: '「すみませーん!!」', max: 14, run: () => { S.shouts = 2; S.shoutAt = S.t; S.second = -9; return E.doTalk('sumimasen'); }, did: '「すみませーん!!」と、店中にひびかせた' }, { id: 'snap', label: '指を、パチンと鳴らす', max: 14, run: () => GAG.snap(X), did: '指をパチンと鳴らして、店の人を呼んだ', ex: 'えらそうに見えて、店の人にも、ミナトさんにも失礼。目を合わせて、軽く手をあげれば気づいてくれる。', fix: () => E.doAct('hand') }] };
   if (S.step === 'order' && w && !S.ordered) {
     if (!A('menu')) return { id: 'menu', pt: 'o.menu', q: '「ソース・ノワ」って、何だろう。\n読んでも、わからない。どうする？', moves: [
-      { id: 'ask', label: '「これは何ですか？」と聞く', ok: true, max: 14, talk: 'nani' }, { id: 'nod', label: 'わかった顔で、うなずく', run: () => E.bg(E.nod()), did: 'わからないのに、わかった顔でうなずいた' }, { id: 'phone', label: '机の下で、スマホで調べる', run: () => {}, did: '机の下で、スマホで料理を調べた', ex: '下を向いてスマホを見ていると、感じがわるい。聞けば、店の人はよろこんで教えてくれる。' }] };
+      { id: 'ask', label: '「これは何ですか？」と聞く', ok: true, max: 14, talk: 'nani' }, { id: 'nod', label: 'わかった顔で、うなずく', run: () => E.bg(E.nod()), did: 'わからないのに、わかった顔でうなずいた' }, { id: 'phone', label: '机の下で、スマホで調べる', max: 18, run: () => GAG.peekPhone(X), did: '机の下で、スマホで料理を調べた', ex: '下を向いてスマホを見ていると、感じがわるい。聞けば、店の人はよろこんで教えてくれる。' }] };
     if (!S.told && !S.pre && !A('allergy')) return { id: 'allergy', pt: 'o.allergy', q: 'ミナトさんは、くるみが苦手だ。\nいつ、店の人に伝える？', moves: [
-      { id: 'now', label: '今、注文する時に', ok: true, max: 16, talk: 'nigate' }, { id: 'later', label: '料理に入っていたら、その時に', run: () => {}, did: 'くるみのことを、料理が来るまで言わないつもりだった', fix: () => E.doTalk('nigate') }, { id: 'eat', label: '言わずに、がんばって食べてもらう', run: () => {}, did: 'ミナトさんに、がまんして食べてもらおうとした', ex: '体に合わない物は、命にかかわることもある。好ききらいと決めつけず、注文の時に必ず伝える。', fix: () => E.doTalk('nigate') }] };
+      { id: 'now', label: '今、注文する時に', ok: true, max: 16, talk: 'nigate' }, { id: 'later', label: '料理に入っていたら、その時に', max: 14, run: () => play1(X, ['g', '……（くるみの事、いつ言おう。……いつ……）'], { react: 'glance' }), did: 'くるみのことを、料理が来るまで言わないつもりだった', fix: () => E.doTalk('nigate') }, { id: 'eat', label: '言わずに、がんばって食べてもらう', max: 14, run: () => play1(X, { react: 'surprise', hush: 1.2 }, ['g', '……あの。がんばると、救急車が、来ます']), did: 'ミナトさんに、がまんして食べてもらおうとした', ex: '体に合わない物は、命にかかわることもある。好ききらいと決めつけず、注文の時に必ず伝える。', fix: () => E.doTalk('nigate') }] };
   }
   if (['between', 'bottle', 'chat', 'fill', 'last'].includes(S.step) && !S.pouring && !onLap(D.napkin.state) && !A('napkin')) return { id: 'napkin', pt: 's.napkin', look: [0, 0.76, -5.79], q: '注文が、すんだ。皿の上に、ナプキンが立っている。\nどうする？', moves: [
-    { id: 'lap', label: '今のうちに、ひざに広げる', ok: true, run: () => H.spread() }, { id: 'later', label: '料理が来てから、広げる', run: () => {}, did: 'ナプキンを、料理が来るまで、そのままにした', fix: () => H.spread() }, { id: 'neck', label: 'えりに、はさむ', run: () => D.wipe(), did: 'ナプキンを、えりにはさんだ', ex: '小さな子どもは、えりでよい。大人は、ひざの上。口や指をふく布で、前かけではない。', fix: () => H.spread() }] };
+    { id: 'lap', label: '今のうちに、ひざに広げる', ok: true, run: () => H.spread() }, { id: 'later', label: '料理が来てから、広げる', max: 14, run: () => play1(X, { sfx: 'plateSet', wait: 0.3 }, ['w', '……お皿を、置く所が、ございません。……お皿を持ったまま、待ちますね'], { hit: 'gag' }), did: 'ナプキンを、料理が来るまで、そのままにした', fix: () => H.spread() }, { id: 'neck', label: 'えりに、はさむ', max: 14, run: () => GAG.bib(X), did: 'ナプキンを、えりにはさんだ', ex: '小さな子どもは、えりでよい。大人は、ひざの上。口や指をふく布で、前かけではない。', fix: () => H.spread() }] };
   if (D.napkin.state === 'lapflat' && A('napkin') && !A('fold')) return { id: 'fold', pt: 's.fold', look: [0, 0.5, -5.45], q: 'ひざに、ナプキンを広げた。\n二つ折りの「折り目」は、どっち？', moves: [
-    { id: 'near', label: '折り目を、おなかの側に', ok: true, run: () => H.fold('near') }, { id: 'far', label: '折り目を、ひざの先に', run: () => H.fold('far'), did: '折り目を、ひざの先に向けた', fix: () => H.fold('near') }, { id: 'ball', label: 'まるめて、ひざに置く', run: () => {}, did: 'ナプキンを、まるめて置いた', fix: () => H.fold('near') }] };
+    { id: 'near', label: '折り目を、おなかの側に', ok: true, run: () => H.fold('near') }, { id: 'far', label: '折り目を、ひざの先に', run: () => H.fold('far'), did: '折り目を、ひざの先に向けた', fix: () => H.fold('near') }, { id: 'ball', label: 'まるめて、ひざに置く', max: 14, run: () => play1(X, { sfx: 'cloth' }, ['in', '（……ひざに、白い、おにぎりがある）']), did: 'ナプキンを、まるめて置いた', fix: () => H.fold('near') }] };
   if (S.pouring && !A('pour')) return { id: 'pour', pt: 'o.pour', now: true, look: [0.3, 0.86, -5.95], q: 'ソムリエが、ついでくれている。\nあなたのグラスは、どうする？', moves: [
-    { id: 'leave', label: '机に、置いたまま', ok: true, run: () => {} }, { id: 'hold', label: '持ち上げて、受ける', run: () => H.glass(S.pouring || 'champagne', 'hold'), did: 'ついでもらう時に、グラスを持ち上げた', ex: '持ち上げると、ねらいがずれて、こぼれやすい。お酒を受ける日本の作法とは、ちがう。' }, { id: 'both', label: '両手をそえて、おじぎする', run: () => E.bg(E.nod()), did: 'グラスに両手をそえて、深くおじぎした', ex: '日本のお酌では、ていねいな形。レストランでは、手をそえずに置いておくほうが、つぎやすい。' }] };
+    { id: 'leave', label: '机に、置いたまま', ok: true, run: () => {} }, { id: 'hold', label: '持ち上げて、受ける', run: () => H.glass(S.pouring || 'champagne', 'hold'), did: 'ついでもらう時に、グラスを持ち上げた', ex: '持ち上げると、ねらいがずれて、こぼれやすい。お酒を受ける日本の作法とは、ちがう。' }, { id: 'both', label: '両手をそえて、おじぎする', max: 14, run: () => GAG.headbutt(X), did: 'グラスに両手をそえて、深くおじぎした', ex: '日本のお酌では、ていねいな形。レストランでは、手をそえずに置いておくほうが、つぎやすい。' }] };
   if (S.step === 'toast' && S.poured && !S.toasted && !S.raised && !S.kanpai && !S.sipped && !A('toast')) return { id: 'toast', pt: 'o.toast', q: '乾杯は、招いたあなたから。\nグラスを、どうする？', moves: [
     { id: 'up', label: '目の高さに上げて、目を合わせる', ok: true, max: 95, run: async () => { await H.raiseSelf('champagne'); E.bg(E.face(cast.guest, 0.3)); } }, { id: 'clink', label: 'グラスを、カチーンと当てる', max: 12, run: () => { S.touch = 1; S.touchAt = S.t; return H.glass('champagne', 'clink'); }, did: 'グラスを、いきおいよく当てた' }, { id: 'sip', label: '待ちきれない。まず、ひと口', pt: 'o.first', max: 9, run: () => H.glass('champagne'), did: 'ミナトさんを待たずに、先に飲んだ' }] };
-  if (S.step === 'taste' && s && !S.pouring && !S.sips && !S.speech && !S.decline && !A('taste')) return { id: 'taste', pt: 'o.taste', q: 'グラスに、少しだけワイン。「お確かめください」。\n何を、確かめる？', moves: [
-    { id: 'ok', label: 'いたんでいないか。よければ、うなずく', ok: true, max: 14, run: async () => { await H.glass('wine'); await E.wait(0.4); await E.doTalk('onegai'); } }, { id: 'taste', label: '好みの味か。ちがえば、交換', max: 9, run: () => H.glass('wine'), did: '「好みとちがう」と、ワインを替えてもらおうとした', fix: () => E.doTalk('onegai') }, { id: 'gulp', label: 'ありがたく、ぐいっと飲みほす', max: 12, run: async () => { await H.glass('wine', 'gulp'); S.speech = '味見のワインを、いっきに飲みほした'; S.gulp = true; await E.wait(0.5); }, did: '味見のワインを、いっきに飲みほした' }] };
+  if (S.step === 'list' && s && !A('wpick')) return { id: 'wpick', pt: 'o.budget', q: 'ワインリスト。0が、いっぱいだ。ミナトさんには、\n値段を聞かれたくない。どう、たのむ？', moves: [
+    { id: 'point', label: '値段を指さして「このあたりで」', ok: true, max: 14, run: async () => { await H.point?.(); await sommSay(X, any(['……かしこまりました。ちょうど、よい物が、ございます', '……承知いたしました。その「あたり」で、とびきりを'])); } }, { id: 'cheap', label: '「いちばん安いの、ください！」', max: 18, run: () => GAG.cheap(X), did: '店じゅうに聞こえる声で、いちばん安いワインをたのんだ' },
+    { id: 'any', label: '「おまかせします」だけ言う', soft: true, max: 12, run: () => sommSay(X, '……おまかせ、で。……（いくらまで、だろう……）'), did: '予算を言わずに、「おまかせします」とだけ言った', ex: '高い物が来ても、文句は言えない。値段を1つ指さすだけで、ソムリエは、とても助かる。' }] };
+  if (S.step === 'label' && s && !A('wlabel')) return { id: 'wlabel', pt: 'o.label', q: 'ソムリエが、びんのラベルを見せて、待っている。\n何を、すればいい？', moves: [
+    { id: 'name', label: '名前と年が、合っているか見る', ok: true, max: 9, run: async () => { await E.inner('（名前は、同じ。年も、同じ。……読めないけど、形が同じ）', 1.4); E.bg(E.nod()); } }, { id: 'art', label: '「かわいい絵ですね」とほめる', soft: true, max: 12, run: () => sommSay(X, '……ありがとうございます。……絵では、なく、こちらの数字を'), did: 'ラベルの絵だけを、ほめた' }, { id: 'take', label: '受け取って、かかえる', soft: true, max: 14, run: async () => { await sommSay(X, '……あ、あの。まだ、わたくしの、仕事が'); await guestSay(X, '……赤ちゃん、みたいに、持ちますね'); }, did: 'びんを、受け取ってしまった', ex: '見せているだけ。あけるのも、つぐのも、ソムリエの仕事。' }] };
+  // 味見：何のためか → 持つ → 見る → かぐ → （においが変なら、言う）→ ふくむ → 返事
+  if (S.step === 'taste' && s && !S.pouring && !S.gone && !S.speech && !S.decline) {
+    const water = (id, label, o) => ({ id, label, max: 22, ...o });
+    if (!A('taste')) return { id: 'taste', pt: 'o.taste', look: [0.16, 0.86, -6], q: 'グラスに、少しだけワイン。「お確かめください」。\n何のための、味見？', moves: [
+      { id: 'ok', label: 'ワインが、いたんでいないか見る', ok: true, later: true, run: () => {} }, { id: 'like', label: '好みの味か、決める', max: 14, run: () => play1(X, ['me', 'もうちょっと、あまいのが……'], ['s', '……では、ぶどうジュースを、お持ちしましょうか']), did: '好みで、ワインを選びなおそうとした', ex: '好みとちがう、という理由では、ふつう替えてもらえない。いたんでいないかを、たしかめるだけ。' }, water('gulp', 'サービスのひと口。飲みほす', { run: async () => { await H.glass('wine', 'gulp'); S.speech = '味見のワインを、いっきに飲みほした'; S.gulp = true; await E.wait(0.5); }, did: '味見のワインを、いっきに飲みほした' })] };
+    if (S.wopt.has('whold') && !A('whold')) return { id: 'whold', pt: 'o.stem', look: [0.24, 0.84, -5.95], q: 'では、グラスを持とう。\nどこを、持つ？', moves: [
+      { id: 'stem', label: '細い、脚のところ', ok: true, max: 9, run: () => D.lift('wine', 0.5) }, water('bowl', '丸い所を、両手でつつむ', { soft: true, run: () => GAG.cuddle(X), did: 'グラスの丸い所を、両手であたためた' }), water('rim', 'ふちを、2本の指でつまむ', { soft: true, run: () => GAG.pinch(X), did: 'グラスのふちを、つまんで持った', ex: '口をつける所に、指のあとがつく。落としやすくて、ソムリエが、ひやひやする。' })] };
+    if (!A('wlook')) return { id: 'wlook', pt: 'o.look', look: [0.16, 0.86, -6], q: 'ワインを、たしかめる。\nまず、どうする？', moves: [
+      { id: 'cloth', label: 'かたむけて、白いクロスの上で色を見る', ok: true, max: 14, run: async () => { E.bg(E.turn(E.me.base, -0.42, 0.3)); await D.lift('wine', 1, { tilt: 0.75, y: -0.17 }); await E.inner(any(['（すきとおった、うすい金色。にごりは、ない）', '（向こうの、フォークまで見える。きれいだ）']), 1.4); } },
+      water('fire', 'ろうそくの火に、かざす', { run: () => GAG.candleLook(X), did: 'ワインを、ろうそくであたためた' }), { id: 'skip', label: '見なくていい。すぐ飲む', max: 6, run: () => play1(X, ['s', '……あ。……目が、おいてけぼりで、ございます']), did: '色を見ないで、飲もうとした' }] };
+    if (!A('wsmell')) return { id: 'wsmell', pt: 'o.smell', look: [0.16, 0.86, -6], q: '色は、だいじょうぶ。\nつぎは、香り。どうやって、かぐ？', moves: [
+      { id: 'swirl', label: '軽く回して、鼻を近づける', ok: true, max: 18, run: async () => { await H.glass('wine', 'swirl'); await D.lift('wine', 0.9, { y: -0.11, z: 0.32 }); await E.inner(S.corked ? '（……ん？ ぬれた段ボールの、においがする）' : any(['（ぶどうと、花のにおい。へんなにおいは、しない）', '（いいにおい。……カビっぽさは、ない）']), 1.8); } },
+      water('fan', '手で、ぱたぱたあおぐ', { run: () => GAG.fan(X), did: 'ワインを、手であおいでかいだ' }), water('nose', '鼻を、中まで入れて深呼吸', { run: () => GAG.noseIn(X), did: 'グラスに、鼻をつっこんだ' })] };
+    if (S.corked && !A('wbad')) return { id: 'wbad', pt: 'o.corked', q: 'ぬれた段ボールみたいな、においがする。\nソムリエに、何と言う？', moves: [
+      { id: 'ask', label: '「こういう香りの、ワインですか？」', ok: true, max: 40, run: async () => { await E.say(null, 'あなた', 'このワインは、もともと、こういう香りですか？'); await reopen(X); } }, water('bear', '言いにくい。だまって、飲む', { run: async () => { await H.glass('wine'); await E.inner('（……段ボールを、かんでいる味がする）', 1.4); }, did: 'いたんだワインを、だまってがまんした', fix: () => reopen(X) }), water('stink', '「くっさ!!」と、叫ぶ', { run: () => GAG.stink(X), did: '「くっさ!!」と、店じゅうに聞こえる声で言った', fix: () => reopen(X) })] };
+    if (!A('wsip')) return { id: 'wsip', pt: 'o.sip', q: '香りも、だいじょうぶ。\nさいごに、口へ。どう飲む？', moves: [
+      { id: 'sip', label: 'ほんのひと口、ふくんで飲む', ok: true, max: 12, run: () => H.glass('wine') }, water('gargle', '口の中で、ガラガラ、うがい', { run: async () => { await GAG.gargle(X); S.sips ||= 1; }, did: 'ワインで、うがいをした' }), water('all', 'ぐいっと、飲みほす', { run: async () => { await H.glass('wine', 'gulp'); S.speech = '味見のワインを、いっきに飲みほした'; S.gulp = true; await E.wait(0.5); }, pt: 'o.taste', did: '味見のワインを、いっきに飲みほした' })] };
+    if (!A('wsay')) return { id: 'wsay', pt: 'o.say', q: 'おかしな味は、しない。ソムリエが、返事を待っている。\n何と言う？', moves: [
+      { id: 'please', label: 'うなずいて「お願いします」', ok: true, max: 9, talk: 'onegai' }, water('score', '「80点ですね」', { run: () => GAG.score(X), did: 'ワインに、点数をつけた', fix: () => E.doTalk('onegai') }), water('poem', '香りの感想を、5分かたる', { run: () => GAG.speech(X), did: 'ワインの感想を、長々とかたった', fix: () => E.doTalk('onegai') })] };
+  }
   return null;
 }
 function task(X) {
@@ -462,7 +493,8 @@ function task(X) {
     case 'aperitif': case 'fill': { const k = S.pouring || (S.step === 'aperitif' ? 'champagne' : 'wine'); return { id: S.step, goal: 'グラスに、ついでもらえ！', moves: [S.pouring && A('pour') && w('arigato', '「ありがとうございます」')] }; }
     case 'toast': if (!S.poured) return null; return S.toasted ? { id: 'toast', goal: '乾杯しろ！', moves: S.drank || S.clinked ? [] : [{ id: 'sip', label: 'ひと口、飲む', run: () => H.glass('champagne') }] } : { id: 'toast', goal: '乾杯しろ！', sub: '始めるのは、招いたあなたから', moves: S.raised ? [{ id: 'look', label: 'ミナトさんの目を見る', run: () => E.face(cast.guest, 0.4) }, { id: 'look2', label: 'グラスを見つめる', run: () => {} }] : A('toast') ? [{ id: 'up', label: 'グラスを、目の高さに', run: () => H.glass('champagne', 'up') }, !S.kanpai && w('kanpai', '「乾杯」と言う')] : [] };
     case 'chat': return { id: 'wait2', goal: '席で、会話を楽しめ！', moves: nap };
-    case 'taste': return { id: 'taste', goal: 'ワインの味見に、こたえろ！', moves: S.pouring || S.staff !== 'somm' || !A('taste') || S.speech || S.ok >= 1 ? [] : [{ id: 'yes', label: 'うなずいて、「お願いします」', talk: 'onegai' }] };
+    case 'taste': return { id: 'taste', goal: 'ワインの味見に、こたえろ！', moves: S.pouring || S.staff !== 'somm' || !A('wsay') || S.speech || S.ok >= 1 ? [] : [{ id: 'yes', label: 'うなずいて、「お願いします」', talk: 'onegai' }] };
+    case 'list': return { id: 'list', goal: 'ワインを、たのめ！', moves: [] }; case 'label': return { id: 'list', goal: 'ワインを、たのめ！', moves: [] };
     case 'last': return { id: 'last', goal: '料理を、むかえる準備をしろ！', moves: nap };
   } return null;
 }
@@ -470,7 +502,7 @@ function task(X) {
 export default {
   guide, id: 'order', name: '注文と乾杯', clock: 19 * 60 + 8,
   async start(X) {
-    const { E, D, rest, cast, snd, mem } = X; S = fresh(); X.order = S;
+    const { E, D, rest, cast, snd, mem } = X; S = fresh(); X.order = S; S.wopt = new Set(fewest(['wpick', 'wlabel', 'whold'], 2));
     mem.silent ??= true; mem.allergyTold ??= false; S.told = S.pre = mem.allergyTold; mem.sawInfo ??= true;
     if (E.where !== 'rest' || E.me.z > 0 || E.me.mode !== 'sit') { E.place('rest', { p: [0, -5.27], yaw: 0, pitch: -0.3 }); E.me.h = 1.2; } E.rate = Math.max(E.rate, 0.04);
     for (const k of ['chairMe', 'chairGuest']) call(rest, 'set', k, 0); call(rest, 'set', 'curtain', 1); if (cast?.others && !cast.others.some(o => o.on)) call(cast, 'seatOthers', rest?.o?.seats ?? []);
@@ -478,7 +510,7 @@ export default {
     const g = cast?.guest; if (g) { if (!g.seated) call(g, 'sit', true); g.look = g.partner ?? null; Object.assign(g.things ??= {}, D.gglass); if (!g.lapped) { const n = S.gnap = T.napkin(); n.set?.('fan'); D.gs.add(n); n.position.set(0, 0.004, -6.2); n.rotation.y = Math.PI; g.things.napkin = n; } }
     for (const [d, x, z] of [[cast?.waiter, -3.6, -7], [cast?.somm, ...CELLAR]]) if (d && (!d.root.visible || d.root.position.z > 0 || d.root.position.x < -4.8)) call(d, 'put', x, z, d === cast.somm ? 0 : Math.PI / 2);
     snd?.ambience?.('hall'); snd?.piano?.(true); snd?.chatter?.(0.6);
-    S.dt = 0; { const me = S; S.off.push(onFrame(dt => { me.dt = E.busy || E.paused ? 0 : dt; me.t += me.dt; if (me === S && me.dt && me.live) { hushed(X, me.dt); watch(X); } })); }
+    S.dt = 0; { const me = S; S.off.push(onFrame(dt => { me.dt = E.busy || E.paused || E.hold ? 0 : dt; me.t += me.dt; if (me === S && me.dt && me.live) { hushed(X, me.dt); watch(X); } })); }
     S.off.push(E.every(5, async () => { const w = cast?.waiter; if (!w || S.staff || S.moving) return; w.look = null; w.set?.({ turn: any([-0.7, -0.3, 0.4]) }); await E.wait(2.2); w.set?.({ turn: 0 }); if (!S.staff && !S.moving) w.look = cast.guest?.head ?? null; })); // 給仕の人は、いつも席を見ている
     listenTable(X);
   },
