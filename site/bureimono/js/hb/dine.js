@@ -92,6 +92,8 @@ export const D = {
   },
   /** 立つ時：ひざのナプキンを手に持つ */
   standNapkin() { if (/^lap/.test(D.napkin.state)) return D.setNapkin('hand', 0.2); },
+  /** グラスを、顔の前へ持ち上げて、もどす（選択肢の動き。飲まない） */
+  async lift(kind = 'wine', sec = 0.8, o = {}) { const g = D.glasses[kind]; if (!g?.visible) return; const a = g.position.clone(), b = new V3(); sfx('glassSet', { volume: 0.4 }); const at = () => root.worldToLocal(b.set(o.x ?? 0.03, o.y ?? -0.16, -(o.z ?? 0.42)).applyMatrix4(cam.matrixWorld)); try { await E.tween(0.4, k => { g.position.lerpVectors(a, at(), k); g.rotation.z = (o.tilt ?? 0) * k; E.handAt('R', g.getWorldPosition(v2).clone(), { curl: 0.7 }); }); await E.tween(sec, k => { g.position.copy(at()); if (o.swirl) { g.position.x += Math.cos(k * 26) * 0.012; g.position.z += Math.sin(k * 26) * 0.012; } g.rotation.z = o.tilt ?? 0; E.handAt('R', g.getWorldPosition(v2).clone(), { curl: 0.7 }); }, k => k); await E.tween(0.32, k => { g.position.lerpVectors(at().clone(), a, k); g.rotation.z = (o.tilt ?? 0) * (1 - k); }); } finally { g.position.set(g.at[0], 0, g.at[1]); g.rotation.set(0, 0, 0); } },
   async wipe() { if (D.busyWipe) return; D.busyWipe = true; D.napkin.lapP = null; const g = D.napkin.g; const back = { lapflat: 'lap', lap: 'half', lapwrong: 'half' }[D.napkin.state]; try { E.wiping = 1; g.set?.('crumple', 0.12); sfx('cloth'); await E.wait(0.75); D.wiped = true; g.stain?.(1); D.emit('wipe'); } finally { E.wiping = 0; D.busyWipe = false; if (back && /^lap/.test(D.napkin.state)) g.set?.(back, 0.15); } },
 
   // ------------------------------------------------ ミナトさんの食べる速さ
@@ -218,9 +220,9 @@ function dishThing(c) {
         }
         m.wx = m.wx === undefined ? floorPoint().x : lerp(m.wx, (i.g ?? i.v).x, 0.05); const a = aimCut(v3.set(m.wx, 0, i.v.z)), y = TY + 0.045, x = a?.x ?? i.v.x, z = clamp(i.v.z, C[1] - 0.05, C[1] + 0.06); if (N) pose(N, v3.set(x + 0.004, y, z), { pitch: -0.5, yaw: 0.16 }); if (F) pose(F, v3.set(x - (N ? 0.026 : 0), y, C[1] + (N ? 0.004 : (z - C[1]) * 0.6)), { pitch: -0.75, roll: m.L === F ? PI : 0, yaw: -0.3 });
         // のこぎりのように行ったり来たり。ひと引きだけでは切れない
-        const s = Math.sign(i.my); if (s && s !== m.dir) { m.turn = (m.turn ?? 0) + Math.abs(i.my); if (m.turn > 6) { m.dir = s; m.turn = 0; m.stroke = 0; } } else m.turn = 0; const g = Math.min(Math.abs(i.my) + Math.abs(i.mx) * 0.3, Math.max(0, 40 - m.stroke)); m.stroke += g; m.saw += g * (N ? 1 : 0.8); c.sawn = m.saw / (c.o.soft ? 50 : 82);
+        const s = Math.sign(i.my); if (s && s !== m.dir) { m.turn = (m.turn ?? 0) + Math.abs(i.my); if (m.turn > 6) { m.dir = s; m.turn = 0; m.stroke = 0; } } else m.turn = 0; const g = Math.min(Math.abs(i.my) + Math.abs(i.mx) * 0.3, Math.max(0, 40 - m.stroke)); m.stroke += g; m.saw += g * (N ? 1 : 0.8); c.sawn = m.saw / ((c.o.soft ? 50 : 82) * (c.tough ?? 1));
         m.tick = (m.tick ?? 0) + Math.abs(i.my); if (m.tick > 55) { m.tick = 0; if (Math.abs(i.vy) > 38 && N) { sfx('plateScreech', { volume: 0.7 }); c.emit('screech'); } else sfx('knifeCut', { volume: 0.4 }); }
-        if (m.saw > (c.o.soft ? 50 : 82) && a?.u !== undefined) { m.mode = 'wait'; const n = d.pieces.length, p = d.cutAt?.(a.u); const nx = d.pieces[d.pieces.indexOf(p) + 1]; c.loose = p && d.pieces.length > n ? (p.frac > SMALL && nx?.frac < p.frac ? nx : p) : null; c.big = (c.loose?.frac ?? 0) > 0.36; c.cuts = (c.cuts ?? 0) + 1; c.emit('cut', a.u); D.emit('cut', a.u); [N, F].forEach(t => t?.g.dirty?.(true)); m.y0 = i.y; }
+        if (m.saw > (c.o.soft ? 50 : 82) * (c.tough ?? 1) && a?.u !== undefined) { m.mode = 'wait'; const n = d.pieces.length, p = d.cutAt?.(a.u); const nx = d.pieces[d.pieces.indexOf(p) + 1]; c.loose = p && d.pieces.length > n ? (p.frac > SMALL && nx?.frac < p.frac ? nx : p) : null; c.big = (c.loose?.frac ?? 0) > 0.36; c.cuts = (c.cuts ?? 0) + 1; c.emit('cut', a.u); D.emit('cut', a.u); [N, F].forEach(t => t?.g.dirty?.(true)); m.y0 = i.y; }
         return;
       }
       if (m.mode === 'wait') { // 切れたあと、指をはなさず、そのまま口へ持っていってもよい

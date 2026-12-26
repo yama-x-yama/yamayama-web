@@ -5,7 +5,8 @@ import { THREE } from '../toon.js';
 import * as T from './table.js';
 import { pickTalk, nextStory } from './talk.js';
 import { guide as troubleGuide } from './ch-trouble.js';
-import { quiz, OPTION } from './ask-meal.js';
+import { quiz, OPTION, EACH } from './ask-meal.js';
+import { fewest } from './guide.js';
 import { H, holding, touchEat, WAITING, napkinMoves, drinkMoves, breadMoves, restMoves } from './hands.js';
 
 const { CANCEL } = K, rnd = Math.random, pick = a => a[rnd() * a.length | 0];
@@ -130,7 +131,7 @@ export default {
     const { E, D, mem } = X, list = [...(mem.menu !== 'B' ? [SOUP, MEUNIER] : [SHRIMP, POELE]), pick([BEEF, DUCK])];
     // どちらの皿が先に来るか。自分のほうが先の回が、必ず1度はある
     const order = shuffle(['me', 'both', pick(['both', 'guest'])]); // 同時に出るほうが、早く進む
-    const st = R0 = { X, live: true, queue: Promise.resolve(), offs: [], tales: shuffle(TALES), used: book(mem), i: 0, sp: null, ate: 0, hold: 0, ask: null, answer: null, urge: rnd() < 0.65, said: {}, slips: {}, opt: new Set(shuffle(OPTION).slice(0, 4)), lifted: false, asked: false, mess: null, small: shuffle(SMALL), wait: shuffle(WAIT) };
+    const st = R0 = { X, live: true, queue: Promise.resolve(), offs: [], tales: shuffle(TALES), used: book(mem), i: 0, sp: null, ate: 0, hold: 0, ask: null, answer: null, urge: rnd() < 0.65, said: {}, slips: {}, opt: new Set(fewest(OPTION, EACH)), lifted: false, asked: false, mess: null, small: shuffle(SMALL), wait: shuffle(WAIT) };
     listen(st); hook(st); edge(st);
     for (const [i, sp] of list.entries()) { st.i = i; await course(st, sp, order[i]); }
     if (st.ateAny) { E.good('m.pace', null, { quiet: true }); if (!st.lifted) E.good('m.plate', null, { quiet: true }); }

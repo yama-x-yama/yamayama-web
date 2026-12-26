@@ -68,7 +68,7 @@ export const E = {
   /** o.quiet＝小さな知らせも出さない */
   good(id, did, o) { E.arm(id); if (E.log.has(id)) return; E.log.set(id, { id, state: 'ok', did, clock: E.clock, ch: E.ch }); note('good', id); const P = X.P?.[id]; if (P && !o?.quiet && !E.asked && !E.told.has(id)) X.UI?.slip?.({ good: P.title }); },
   /** 解説の札。時間を止めて、押したら進む。k＝'ok' | 'miss' | 'soft'。同じ要所の同じ札は、1回の遊びで1度だけ（返り値 false） */
-  tell(id, k, o = {}) { const P = X.P?.[id] ?? (o.title ? {} : null); if (!P || !X.UI?.explain) return false; const key = o.key ?? id + (k === 'ok' ? '+' : '-'); if (E.told.has(key)) return false; E.told.add(key); E.told.add(id); cards.push({ k, title: o.title ?? P.title, did: k === 'ok' ? null : o.did ?? P.did, text: o.text ?? P.why, id }); note('tell', id, k); showCards(); return true; },
+  tell(id, k, o = {}) { const P = X.P?.[id] ?? (o.title ? {} : null); if (!P || !X.UI?.explain) return false; const key = o.key ?? id + (k === 'ok' ? '+' : '-'); if (E.told.has(key)) return false; E.told.add(key); E.told.add(id); cards.push({ k, title: o.title ?? P.title, did: k === 'ok' ? null : o.did ?? P.did, text: o.text ?? P.why, how: k !== 'ok' && !o.title ? P.how : null, id }); note('tell', id, k); showCards(); return true; },
   /** 札が、全部読まれるまで */
   read: () => E.until(() => !cards.length && !showing),
   async miss(id, o = {}) {
