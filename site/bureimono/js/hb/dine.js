@@ -100,7 +100,7 @@ export const D = {
     /** ミナトさんの料理を出して、食べ始める。sec＝食べ終わるまで。kind＝'soup'|'fish'|'meat'|'shrimp'|'bread'… */
     async course(dish, o = {}) {
       const G = D.guest, g = X.cast?.guest; if (typeof dish === 'string') dish = make(dish); if (dish !== G.dish || !dish?.parent) G.serve(dish); const id = (G.id = (G.id ?? 0) + 1), K = dish?.scoop ? 'soup' : dish?.kind ?? 'beef'; o = { tools: K === 'soup' ? ['soupspoon'] : /fish|meunier/.test(K) ? ['fishfork', 'fishknife'] : K === 'shrimp' ? [] : /cake|sorbet/.test(K) ? ['dessertspoon'] : ['fork', 'knife'], kind: K === 'soup' ? 'soup' : /fish|meunier/.test(K) ? 'fish' : /shrimp|cake|sorbet/.test(K) ? K : 'meat', ...o }; G.progress = 0; G.on = o.auto !== false; const n = o.n ?? 9, sec = o.sec ?? 60; D.guestTake(o.tools ?? []); E.bg(g?.use?.(o.tools?.length > 1 ? o.tools : o.tools?.[0]));
-      for (let i = 0; i < n; i++) { await E.until(() => G.on || G.id !== id); if (G.id !== id) return; if (i % 4 === 3) { E.bg(g?.rest?.()); await E.wait(0.6); await (i % 8 === 3 && D.gglass.wine ? g?.drink?.('wine') : g?.nod?.(1)); E.bg(g?.use?.(o.tools?.length > 1 ? o.tools : o.tools?.[0])); } if (G.id !== id) return; await Promise.all([g?.eat?.(o.kind ?? 'meat', 2.6), E.wait(sec / n)]); if (G.id !== id) return; if (dish?.scoop) dish.setLevel(1 - (i + 1) / n, 0.3); else if (dish?.stage === 1) { const b = dish.take(); if (b) boneAside(dish, b); } else if (dish?.pieces?.length) { const u = K === 'shrimp' || i === n - 1 ? null : -1 + 2 * (dish.stage === undefined ? (i + 1) / n : ((i * 2.2) % n + 2) / n), q = u === null ? dish.pieces[0] : dish.cutAt(Math.min(0.96, u)); if (K !== 'shrimp' || i % 3 === 2) dish.take(q)?.removeFromParent(); } G.progress = (i + 1) / n; }
+      for (let i = 0; i < n; i++) { await E.until(() => G.on || G.id !== id); if (G.id !== id) return; if (i % 4 === 3 && !G.fast) { E.bg(g?.rest?.()); await E.wait(0.6); await (i % 8 === 3 && D.gglass.wine ? g?.drink?.('wine') : g?.nod?.(1)); E.bg(g?.use?.(o.tools?.length > 1 ? o.tools : o.tools?.[0])); } if (G.id !== id) return; await Promise.all([g?.eat?.(o.kind ?? 'meat', G.fast ? 1.1 : 2.6), G.fast ? E.wait(1) : E.until(() => G.fast, sec / n)]); if (G.id !== id) return; if (dish?.scoop) dish.setLevel(1 - (i + 1) / n, 0.3); else if (dish?.stage === 1) { const b = dish.take(); if (b) boneAside(dish, b); } else if (dish?.pieces?.length) { const u = K === 'shrimp' || i === n - 1 ? null : -1 + 2 * (dish.stage === undefined ? (i + 1) / n : ((i * 2.2) % n + 2) / n), q = u === null ? dish.pieces[0] : dish.cutAt(Math.min(0.96, u)); if (K !== 'shrimp' || i % 3 === 2) dish.take(q)?.removeFromParent(); } G.progress = (i + 1) / n; }
       dish?.mess?.(); await g?.finish?.();
     },
     /** 皿を置くだけ（まだ食べない） */
@@ -170,7 +170,7 @@ function pose(t, p, o = {}) { const yaw = E.me.yaw + (o.yaw ?? (t.side === 'L' ?
 // ================================================================ 皿の上：切る・刺す・すくう
 function dishThing(c) {
   const d = c.dish; let m = { mode: 'none' }; const heldKinds = () => [D.held.L, D.held.R].filter(Boolean), use = () => { for (const k of heldKinds()) if (!c.used.has(k)) { c.used.add(k); if (k !== 'butterknife') { D.emit('use', { kind: k }); c.emit('tool', k); if (c.o.tools && !c.o.tools.includes(k)) c.emit('wrongtool', k); } } };
-  const ate = big => { if (!c.first) { c.first = true; c.emit('first'); } c.emit('bite', big); D.eat(big ? 4 : 2.2); }, SMALL = 0.3;
+  const ate = big => { if (!c.first) { c.first = true; c.emit('first'); } c.emit('bite', big); D.eat(big ? 3 : 1.3); }, SMALL = 0.3;
   /** 切れたひと切れを、指の近くからさがす。大きなかたまりは、切るまで刺さらない */
   const nearPiece = p => { let b = null, mn = c.kind === 'shrimp' ? 0.09 : 0.045; for (const q of d.pieces ?? []) { if (c.kind !== 'shrimp' && ((q.frac ?? 1) > SMALL || d.stage === 1)) continue; q.getWorldPosition(v2); const e = Math.hypot(v2.x - p.x, (v2.z - p.z) * 0.5); if (e < mn) { mn = e; b = q; } } return b; };
   /** 指の x → どこを切るか。だいたい左（右）はしなら、ひと口の大きさへ寄せる。返り値 { q, u, x } か、もう小さければ { q } */
@@ -182,7 +182,7 @@ function dishThing(c) {
   };
   /** 甘いもの：左から、ひとさじ */
   const spoonful = () => { const ps = d.pieces; if (!ps?.length) return null; const a = ps[0].userData, f = a.frac ?? 1; if (c.kind === 'shrimp' || f <= SMALL) return d.take(ps[0]); const L = (a.x1 - a.x0) / f / 2; return d.take(d.cutAt(a.x0 / L + 2 * (f < 0.36 ? f / 2 : 0.19), 0) ?? ps[0]); };
-  let vm = 0; c.speed = i => { vm = i.sy > 1700 * innerHeight / 780 ? vm + i.dt : Math.max(0, vm - i.dt * 0.4); }; // 速かった時間
+  let vm = 0; c.speed = i => { vm = i.sy > (c.vmax ?? 1700) * innerHeight / 780 ? vm + i.dt : Math.max(0, vm - i.dt * 0.4); }; // 速かった時間
   /** 食器にのっている物を、口へ */
   c.eatLoad = t => { if (!t?.has) return; const spoon = /spoon/.test(t.kind), big = !spoon && c.big; unload(t); c.big = false; if (c.soup && spoon) { if (vm > 0.05 && c.zu) { sfx('slurp'); c.emit('slurp'); } else if (vm > 0.05) { c.zu = true; sfx('slurp', { volume: 0.22 }); X.cast?.guest?.react?.('glance'); c.emit('zu'); } else sfx('sipQuiet'); } vm = 0; ate(big); if (big) c.emit('bigbite'); done(c); };
   const fork = () => [m.L, m.R].find(t => t && /fork/.test(t.kind)), knife = () => m.R && /knife/.test(m.R.kind) ? m.R : m.L && /knife/.test(m.L.kind) ? m.L : null;
@@ -193,7 +193,7 @@ function dishThing(c) {
   E.thing('dish', d, {
     hit: r => r.intersectPlane(plane, P0) && Math.hypot(P0.x - C[0], P0.z - C[1]) < (d.r ?? 0.138) + 0.004, // 三角形が多いので、丸で見る
     reach: 1.6, drag: true, fixed: true, hand: false, pad: 0, gaze: -0.58, slop: false, flick: false, noself: () => !(m.full || m.mode === 'stab' || m.mode === 'hand' || m.mode === 'lift'),
-    tap() { if (!heldKinds().length && c.kind === 'shrimp') return handPiece(c, ate); c.emit('tap'); },
+    tap() { if (!heldKinds().some(k => k !== 'butterknife') && c.kind === 'shrimp') return handPiece(c, ate); c.emit('tap'); },
     start() {
       const h = heldKinds(), L = D.held.L, R = D.held.R, press = E.drag?.press; m = { mode: 'none', t: 0, saw: 0, stroke: 0, path: 0 }; vm = 0;
       if (h.some(k => /spoon/.test(k)) && (c.soup || /sorbet|cake|shrimp|soup/.test(c.kind))) m.mode = 'scoop'; else if (h.some(k => /fork|knife/.test(k) && k !== 'butterknife')) m.mode = c.soup ? 'odd' : 'cut'; else m.mode = h.some(k => k !== 'butterknife') ? 'odd' : c.kind === 'shrimp' ? 'hand' : 'lift';
@@ -207,7 +207,7 @@ function dishThing(c) {
       m.t += i.dt; const on = Math.hypot(i.v.x - C[0], i.v.z - C[1]) < 0.18, step = Math.hypot(i.mx, i.my); c.speed(i);
       if (m.mode === 'scoop') {
         if (on && !i.self && !m.full) { m.path += step; if (m.path > 16) { m.full = true; vm = 0; const p = c.soup ? d.scoop(clamp(i.v.x - C[0], -0.06, 0.06), clamp(i.v.z - C[1], -0.06, 0.06), c.amount ?? 0.1) : spoonful(); if (c.soup) sfx('soupScoop'); if (p || c.soup) load(m.S, p); else m.full = false; } }
-        if (!i.self) i.v.y = TY + (m.full ? 0.055 : 0.03); pose(m.S, i.v, { pitch: i.self > 0.3 ? 0.02 : m.full ? -0.12 : -0.4 }); const o = m.S === m.R ? m.L : m.R; if (o) hang(o); if (i.self > 0.72 && m.full) { m.full = false; m.path = -30; c.eatLoad(m.S); } return;
+        if (!i.self) i.v.y = TY + (m.full ? 0.055 : 0.03); pose(m.S, i.v, { pitch: i.self > 0.3 ? 0.02 : m.full ? -0.12 : -0.4 }); const o = m.S === m.R ? m.L : m.R; if (o) hang(o); if (i.self > 0.72 && m.full) { m.full = false; m.path = c.vmax ? -1e9 : -30; c.eatLoad(m.S); } return;
       }
       if (m.mode === 'cut') {
         const F = fork(), N = knife();
@@ -218,7 +218,7 @@ function dishThing(c) {
         }
         m.wx = m.wx === undefined ? floorPoint().x : lerp(m.wx, (i.g ?? i.v).x, 0.05); const a = aimCut(v3.set(m.wx, 0, i.v.z)), y = TY + 0.045, x = a?.x ?? i.v.x, z = clamp(i.v.z, C[1] - 0.05, C[1] + 0.06); if (N) pose(N, v3.set(x + 0.004, y, z), { pitch: -0.5, yaw: 0.16 }); if (F) pose(F, v3.set(x - (N ? 0.026 : 0), y, C[1] + (N ? 0.004 : (z - C[1]) * 0.6)), { pitch: -0.75, roll: m.L === F ? PI : 0, yaw: -0.3 });
         // のこぎりのように行ったり来たり。ひと引きだけでは切れない
-        const s = Math.sign(i.my); if (s && s !== m.dir) { m.turn = (m.turn ?? 0) + Math.abs(i.my); if (m.turn > 6) { m.dir = s; m.turn = 0; m.stroke = 0; } } else m.turn = 0; const g = Math.min(Math.abs(i.my) + Math.abs(i.mx) * 0.3, Math.max(0, 40 - m.stroke)); m.stroke += g; m.saw += g * (N ? 1 : 0.8);
+        const s = Math.sign(i.my); if (s && s !== m.dir) { m.turn = (m.turn ?? 0) + Math.abs(i.my); if (m.turn > 6) { m.dir = s; m.turn = 0; m.stroke = 0; } } else m.turn = 0; const g = Math.min(Math.abs(i.my) + Math.abs(i.mx) * 0.3, Math.max(0, 40 - m.stroke)); m.stroke += g; m.saw += g * (N ? 1 : 0.8); c.sawn = m.saw / (c.o.soft ? 50 : 82);
         m.tick = (m.tick ?? 0) + Math.abs(i.my); if (m.tick > 55) { m.tick = 0; if (Math.abs(i.vy) > 38 && N) { sfx('plateScreech', { volume: 0.7 }); c.emit('screech'); } else sfx('knifeCut', { volume: 0.4 }); }
         if (m.saw > (c.o.soft ? 50 : 82) && a?.u !== undefined) { m.mode = 'wait'; const n = d.pieces.length, p = d.cutAt?.(a.u); const nx = d.pieces[d.pieces.indexOf(p) + 1]; c.loose = p && d.pieces.length > n ? (p.frac > SMALL && nx?.frac < p.frac ? nx : p) : null; c.big = (c.loose?.frac ?? 0) > 0.36; c.cuts = (c.cuts ?? 0) + 1; c.emit('cut', a.u); D.emit('cut', a.u); [N, F].forEach(t => t?.g.dirty?.(true)); m.y0 = i.y; }
         return;
@@ -281,7 +281,7 @@ function breadThing() {
   E.thing('butter', D.butter, { reach: 1.7, tap() { const t = D.tool('butterknife'); if (t && !t.buttered) { t.buttered = true; D.butter.take?.(); sfx('butterSpread', { volume: 0.5 }); t.g.dirty?.(true, 0xffe07a); } } });
 }
 function pieceThing(p) {
-  const eat = () => { E.get('piece')?.remove(); p.removeFromParent(); D.piece = null; D.eat(1.8); D.emit('bread-eat', { butter: p.butter }); };
+  const eat = () => { E.get('piece')?.remove(); p.removeFromParent(); D.piece = null; D.eat(1.2); D.emit('bread-eat', { butter: p.butter }); };
   E.thing('piece', p, { reach: 1.7, drag: true, side: 'L', first: 26, pad: 0.012, gaze: -0.42, hand: { curl: 0.55, dy: -0.045, dz: 0.03 }, tap() { const t = D.tool('butterknife'); if (t?.buttered && !p.butter) { p.butter = true; t.buttered = false; D.bread?.butter?.(p); sfx('butterSpread'); D.emit('butter-piece'); } }, move(i) { if (D.butter && !p.butter && !i.self && Math.hypot(i.v.x - D.butter.getWorldPosition(v2).x, i.v.z - v2.z) < 0.05) { p.butter = true; D.butter.take?.(); D.bread?.butter?.(p); sfx('butterSpread'); D.emit('butter-piece'); } if (!i.self && course && Math.hypot(i.v.x - C[0], i.v.z - C[1]) < 0.1 && !p.dip) { p.dip = true; D.emit('dip', { soup: course.soup }); } }, drop(i) { if (i.self) { eat(); return true; } } });
 }
 
@@ -314,7 +314,7 @@ const hangP = { L: new V3(-0.105, -0.245, -0.4), R: new V3(0.105, -0.245, -0.4) 
 function hang(t) { v2.copy(hangP[t.side]).applyMatrix4(cam.matrixWorld); pose(t, v2, { pitch: -0.05 + E.me.pitch * 0.35, yaw: t.side === 'L' ? -0.5 : 0.5, len: 0 }); }
 const frame = E.guard(dt => each(dt));
 function each(dt) {
-  if (!root || E.busy) return; if (chew > 0) chew -= dt;
+  if (!root || E.busy) return; if (chew > 0 && !E.hold) chew -= dt;
   for (const t of tools) if (t.where === 'held' && !(t.free && E.drag)) { t.free = false; hang(t); }
   const n = D.napkin; if (n.g) { if (E.wiping) { v2.set(0.02, -0.23, -0.34).applyMatrix4(cam.matrixWorld); n.lapP ??= n.g.position.clone(); n.g.position.set(v2.x, v2.y - TY, v2.z); E.handAt('R', v2, { curl: 0.6 }); } else if (n.lapP) { n.g.position.copy(n.lapP); n.lapP = null; } if (n.state === 'hand' && E.drag?.t.id !== 'napkin') { v2.set(-0.16, -0.27, -0.42).applyMatrix4(cam.matrixWorld); n.g.position.set(v2.x, v2.y - TY, v2.z); E.handAt('L', v2, { curl: 0.7 }); } }
 }

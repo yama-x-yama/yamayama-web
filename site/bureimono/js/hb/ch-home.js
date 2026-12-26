@@ -257,7 +257,7 @@ async function press(spec) { if (!st.auto) return st.X.UI.phone(spec); await st.
 
 async function phone() {
   const { E, mem } = st.X; if (st.phone) return; const o = st.X.home.o.phone, first = !st.sawPhone; if (o && E.dist(at(o).x, at(o).z) > 1.75) { poke(at(o)); await E.inner(st.far = st.far ? 'のびても、とどかない。' : 'うーん。……ここからでは、手がとどかない。'); return; }
-  st.phone = true; st.sawPhone = true; let page = st.unread ? 'msg' : 'top'; if (o) { poke(at(o), { sec: 0.28 }); screen(true, st.unread ? 'ミナトさん' : ''); await E.wait(0.28); if (!st) return; gone(o, true); } sfx('tapUi');
+  st.phone = true; st.sawPhone = true; let page = st.page ?? (st.unread ? 'msg' : 'top'); st.page = null; if (o) { poke(at(o), { sec: 0.28 }); screen(true, st.unread ? 'ミナトさん' : ''); await E.wait(0.28); if (!st) return; gone(o, true); } sfx('tapUi');
   try {
     while (page && page !== 'close') {
       if (page === 'call') { await call(); break; }
@@ -372,16 +372,40 @@ const DREAM = [
 ];
 
 /** お題と、目の前の物のボタン（guide.js） */
-function guide(X) {
-  if (!st?.ready || st.leaving || st.out || st.phone) return null; const { E, home, mem } = X, w = mem.wear, o = home.o, has = id => st.has.has(id), on = (id, a, b) => () => w[SLOT[id]] === VAL(id) ? BASE[SLOT[id]] === VAL(id) ? null : b : a, take = (id, a) => () => has(id) ? `${a}を、もどす` : `${a}を、持つ`;
-  const rubs = async () => { for (const d of ['left', 'right']) { await rub(d); if (!st) return; } };
-  return { id: 'home', goal: '食事に行く、支度をしろ！', sub: 'フランス料理店に、ミナトさんを招いた夜。\nできたら、玄関のドアから出発', moves: front({
-    phone: () => E.dist(at(o.phone).x, at(o.phone).z) < 1.75 && 'スマホを見る', closet: () => st.sliding ? null : st.open ? 'クローゼットを閉める' : 'クローゼットを開ける',
-    jacket: on('jacket', 'ジャケットを着る', 'ジャケットをぬぐ'), tee: on('tee', 'Tシャツを着る'), slacks: on('slacks', '長ズボンをはく', '長ズボンをぬぐ'), jeans: on('jeans', '穴あきジーンズをはく', 'ジーンズをぬぐ'), shorts: on('shorts', '短パンをはく'),
-    mirror: '鏡を見る', perfume: '香水をつける', hanky: take('hanky', 'ハンカチ'), coat: () => has('coat') ? 'コートを、もどす' : 'コートを着る', bagSmall: take('bagSmall', '小さなかばん'), bagBig: take('bagBig', '大きなリュック'),
-    sneaker: on('sneaker', '運動ぐつをはく', '運動ぐつをぬぐ'), sandal: on('sandal', 'サンダルをはく', 'サンダルをぬぐ'), shoesLeather: () => st.brush ? [st.shine < 1 ? 'ごしごし、みがく' : 'ブラシをもどす', () => st.shine < 1 ? rubs() : brushTo(false)] : on('shoesLeather', '革ぐつをはく', '革ぐつをぬぐ')(), brush: () => st.brush ? null : ['ブラシを、革ぐつへ', () => brushTo(true)],
-    door: () => st.ajar ? 'これで、出発する' : 'ドアを開ける',
-  }, 4) };
+function guide(X) { const g = task(X); if (g) g.ask = asks(X); return g; }
+/** 物の前まで歩いて、そちらを向く */
+async function nav(id) {
+  const { E, home } = st.X, p = at(home.o[id]); let b = null, best = 1e9; for (let r = 0.6; r < 2; r += 0.2) for (let a = 0; a < 16; a++) { const x = p.x + Math.sin(a * 0.3927) * r, z = p.z + Math.cos(a * 0.3927) * r, s = Math.abs(r - 0.9) * 2 + Math.hypot(x, z); if (z < 2.9 && s < best && E.can(x, z)) { best = s; b = [x, z]; } }
+  const me = st; E.mode('still'); try { if (b) { E.bg(E.face([b[0], E.me.h - 0.2, b[1]], 0.25)); await E.goTo(b, Math.max(0.25, E.dist(...b) / 2.2)); } await E.face(home.o[id], 0.3); } finally { if (st === me && !st.leaving) E.mode('walk'); }
+}
+const smart = w => w.top === 'jacket' && w.bottom === 'slacks';
+/** マナーの分かれ道（guide.js の ask） */
+function asks(X) {
+  if (!st?.ready || st.leaving || st.out || st.phone) return null; const { E, mem, home } = X, G = X.guide, A = id => G?.asked(id), w = mem.wear, c = E.clock; if (!G) return null;
+  if (!A('start')) return { id: 'start', pt: 'h.phone', q: '今夜は、ミナトさんとの、はじめてのデート。\nまず、何をする？', moves: [
+    { id: 'book', label: '予約の内容を、見直す', ok: true, max: 90, run: async () => { await nav('phone'); st.page = 'book'; await phone(); } }, { id: 'sleep', label: 'あと5分だけ、寝る', max: 8, run: () => nap(), did: '予約の内容を見ないで、二度寝した' }, { id: 'pose', label: '鏡の前で、決め顔の練習', max: 8, run: async () => { await nav('mirror'); await mirror(); }, did: '予約の内容を見ないで、決め顔の練習をした' }] };
+  if (c >= LIMIT + CALL && !mem.calledLate && !A('late')) return { id: 'late', pt: 'h.late', q: `もう、${hhmm(c)}。予約は、19時。\n間に合わない。どうする？`, moves: [
+    { id: 'call', label: 'すぐ店に電話して、伝える', ok: true, max: 40, run: () => call() }, { id: 'run', label: '全力で走れば、ばれない', run: () => {}, did: 'おくれるのに、店へ連絡しないことにした' }, { id: 'lie', label: '着いてから「道が混んで」', run: () => {}, did: 'おくれるのに、言いわけだけを考えた' }] };
+  if (st.open && !st.sliding && !A('dress') && !smart(w)) return { id: 'dress', pt: 'h.dress', q: mem.sawInfo ? '予約には「えりのある服で」とあった。\nどれを着ていく？' : 'デートは、フランス料理の店。\nどれを着ていく？', moves: [
+    { id: 'suit', label: 'ジャケットと、長ズボン', ok: true, max: 9, later: true, run: async () => { await wear('jacket'); if (w.bottom !== 'slacks') await wear('slacks'); } }, { id: 'tee', label: '目玉やきのTシャツと、ジーンズ', max: 9, run: async () => { if (w.top !== 'tee') await wear('tee'); await wear('jeans'); }, did: 'Tシャツと穴あきジーンズで、店へ行こうとした' }, { id: 'half', label: '上はジャケット、下は短パン', max: 9, run: async () => { await wear('jacket'); if (w.bottom !== 'shorts') await wear('shorts'); }, did: '机で見えないからと、短パンで行こうとした', ex: '入口で、全身を見られる。くつろぎ着だと、入店をことわられることもある。' }] };
+  if (smart(w) && !A('perfume') && st.sprays < PRESS) return { id: 'perfume', pt: 'h.perfume', q: '着がえた。棚には、香水。\nどうする？', moves: [
+    { id: 'none', label: 'つけない。料理の香りが主役', ok: true, later: true, run: () => {} }, { id: 'lots', label: 'デートだから、たっぷり', max: 14, run: async () => { await nav('perfume'); for (let i = 0; i < 4 && st; i++) { E.bg(spray()); await E.wait(0.5); } }, did: '出かける前に、香水を何度もふきかけた' }, { id: 'pocket', label: 'びんを持っていき、店でつける', run: () => {}, did: '店の中で、香水をつけることにした', ex: '食事の席でつけると、まわりの料理まで、香水の味になる。つけるなら、家で、ほんの少しだけ。' }] };
+  if (smart(w) && A('perfume') && !w.shoes && !A('shoes') && E.dist(at(home.o.shoesLeather).x, at(home.o.shoesLeather).z) < 1.7) return { id: 'shoes', pt: 'h.shoes', q: '革ぐつに、泥がついている。\nどうする？', moves: [
+    { id: 'brush', label: 'ブラシで、さっとみがく', ok: true, max: 14, later: true, run: async () => { await brushTo(true); for (let i = 0; i < 6 && st; i++) await rub(i % 2 ? 'left' : 'right'); await brushTo(false); await wear('shoesLeather'); } }, { id: 'on', label: '足もとは、だれも見ない', max: 9, run: async () => { st.sawDirt = true; await wear('shoesLeather'); }, did: '汚れたくつのまま、はいた' }, { id: 'sandal', label: 'きれいなサンダルにする', max: 9, pt: 'h.dress', run: () => wear('sandal'), did: 'ジャケットに、サンダルをはいた', ex: '足の指が見えるくつは、ことわる店もある。革ぐつなら、安心。' }] };
+  if (smart(w) && w.shoes && A('shoes') && !A('bag')) return { id: 'bag', pt: 'h.hanky', q: '外は、寒そうだ。コートは着た。\nほかに、何を持っていく？', moves: [
+    { id: 'small', label: 'ハンカチと、小さなかばん', ok: true, later: true, run: async () => { take('coat', true); take('bagSmall', true); await take('hanky', true); } }, { id: 'big', label: '大きなリュックに、何でも', soft: true, run: async () => { take('coat', true); await take('bagBig', true); }, did: 'デートに、大きなリュックを背負っていく', ex: '大きな荷物は、店の入口で預けることになる。さいふとハンカチが入る、小さなかばんで足りる。' }, { id: 'none', label: '手ぶらで、身軽に', soft: true, run: async () => { take('coat', true); }, did: 'ハンカチも持たずに、手ぶらで出かける' }] };
+  return null;
+}
+function task(X) {
+  if (!st?.ready || st.leaving || st.out || st.phone) return null; const { E, home, mem } = X, w = mem.wear, o = home.o, A = id => X.guide?.asked(id), far = (id, m = 1.75) => E.dist(at(o[id]).x, at(o[id]).z) > m, off = (id, m) => far(id, m) || E.ahead(E.get(id) ?? {}) === null, go = (id, label) => ({ id: 'go.' + id, label, run: () => nav(id) }), on = (id, a, b) => () => w[SLOT[id]] === VAL(id) ? BASE[SLOT[id]] === VAL(id) ? null : b : a;
+  const rubs = async () => { for (const d of ['left', 'right', 'left', 'right', 'left', 'right']) { await rub(d); if (!st) return; } }, set = smart(w) && w.shoes && w.shoes !== 'sandal';
+  const sub = !mem.sawInfo ? { id: 'q.book', goal: '予約を、たしかめろ！', moves: [off('phone') && go('phone', 'スマホの所へ')] } : !smart(w) ? { id: 'q.dress', goal: '店に合う服に、着がえろ！', moves: [off('closet', 2) && go('closet', 'クローゼットの前へ')] } : !w.shoes || w.shoes === 'sandal' ? { id: 'q.shoes', goal: 'くつを、用意しろ！', moves: [off('shoesLeather', 1.6) && go('shoesLeather', '玄関へ')] } : null;
+  return { id: 'home', goal: '18時半までに、家を出ろ！', sub: 'フランス料理店を、19時に予約した。\n店までは、30分', also: sub, moves: [sub?.id === 'q.book' && !smart(w) && off('closet', 2) && go('closet', 'クローゼットの前へ'), set && off('door', 1.9) && go('door', 'ドアの前へ'), ...front({
+    phone: () => !far('phone') && ['スマホを見る', () => { if (!mem.sawInfo) st.page = 'book'; E.doTap('phone'); }], closet: () => st.sliding || st.open ? null : 'クローゼットを開ける',
+    ...(A('dress') && !smart(w) ? { jacket: on('jacket', 'ジャケットを着る'), slacks: on('slacks', '長ズボンをはく'), jeans: on('jeans', '穴あきジーンズをはく'), shorts: on('shorts', '短パンをはく') } : {}),
+    ...(A('shoes') && (!w.shoes || w.shoes === 'sandal' || st.brush) ? { sneaker: on('sneaker', '運動ぐつをはく'), sandal: on('sandal', 'サンダルをはく'), shoesLeather: () => st.brush ? [st.shine < 1 ? 'ごしごし、みがく' : 'ブラシをもどす', () => st.shine < 1 ? rubs() : brushTo(false)] : on('shoesLeather', '革ぐつをはく')(), brush: () => st.brush || st.shine >= 1 ? null : ['ブラシを、革ぐつへ', () => brushTo(true)] } : {}),
+    door: () => sub && sub.id !== 'q.book' ? null : st.ajar ? 'これで、出発する' : 'ドアを開ける',
+  }, 3)] };
 }
 
 export default {
@@ -427,7 +451,7 @@ export default {
     E.mode('walk'); E.idle = 0; st.ready = true;
     // 手に取るまで、ふるえるたびに、机の上を少しずつ歩いていく
     bgm((async () => { for (let n = 1; !st.sawPhone && !st.leaving; n++) { await E.until(() => st.sawPhone, n < 6 ? 2 : 8); if (st.sawPhone || st.leaving) break; await buzz('ミナトさん', n < 7 ? 0.02 : 0); if (st.sawPhone) break; if (n === 3) bgm(E.inner('スマホが、ふるえながら、机の上を歩いている。')); if (n === 7) bgm(E.inner('スマホが、机のはしで、ふみとどまっている。')); } })());
-    bgm((async () => { await E.wait(1.3); if (!st.phone) await E.inner('今夜は、お世話になっているミナトさんを、食事に招いた日だ。'); })());
+    bgm((async () => { await E.wait(1.3); if (!st.phone) await E.inner('今夜は……ミナトさんとの、はじめてのデートだ！'); })());
     bgm(E.until(() => st.sawPhone || st.ajar, 40).then(() => { if (!st.out) E.rate = RATE; }));
 
     // 鏡の前のおじぎ、だれもいない部屋でのひとりごと

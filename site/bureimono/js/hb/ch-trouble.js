@@ -2,6 +2,7 @@
 //  plan(mem)      … 1回の通しで起きる物を2〜3個えらび、mem.trouble(X, when) を作る（食事の担当が、各料理の途中で await する）
 //  export default … それだけを続けて練習する場面
 // どの出来事も、何もしなくても、まわりの人が自然に気づいて終わる。正解は言わない。
+import { route } from './cast.js';
 import { THREE, part, group, G, bake } from '../toon.js';
 import { onFrame, shake, cam, ease } from '../core.js';
 import { audio } from '../audio.js';
@@ -204,7 +205,7 @@ async function ring(X, H) {
       if (end || !H.live) return; if (id === 'deru') await answer(); else if (id === 'kiru' || id === 'oto') end = id;
     } finally { poke = null; busy = false; }
   };
-  H.thing('tr-phone', ph, { reach: 3, pad: 0.03, first: 60, tap: take, swipe: take });
+  H.cut = id => { end ??= id; }; H.answer = answer; H.thing('tr-phone', ph, { reach: 3, pad: 0.03, first: 60, tap: take, swipe: take });
   let said = false;
   const off = H.listen({
     act: id => { if (id === 'stand' && !talking) { end ??= 'out'; return true; } },
@@ -372,20 +373,39 @@ export async function tick(X, mode) {
 let R = null;
 /** お題と、その場のボタン（guide.js）。食事の途中（ch-meal）からも呼ばれる */
 export function guide(X) {
-  const n = now, { E, D } = X; if (!n?.live || !n.step) return null; const g = events(X, n); if (g) g.touch ??= { drop: /^floor:/, spill: /^(tr-stain|napkin)$/, ring: /^tr-phone$/, wrong: /^tr-dish$/, hat: /^tr-hat$/ }[n.kind] ?? (n.step === 1 ? touchEat(D.current?.kind) : null); return g;
+  const n = now, { E, D } = X; if (!n?.live || !n.step) return null; const g = events(X, n); if (g) g.ask = asks(X, n); if (g) g.touch ??= { drop: /^floor:/, spill: /^tr-stain$/, ring: /^tr-phone$/, wrong: /^tr-dish$/, hat: /^tr-hat$/ }[n.kind] ?? (n.step === 1 ? /^x\./ : null); return g;
 }
+/** マナーの分かれ道（guide.js の ask） */
+function asks(X, n) {
+  const { E, D } = X, hand = (label, o = {}) => ({ id: 'hand', label, ok: true, run: () => E.doAct('hand'), ...o }), tail = '-' + (n.no ??= ++askN);
+  if (n.step === 1) switch (n.kind) {
+    case 'drop': return { id: 'drop' + tail, pt: 't.drop', q: 'カラーン！ 落としてしまった。\n店じゅうが、こちらを見ている。どうする？', moves: [hand('店の人に、軽く手をあげる'), { id: 'pick', label: '机の下にもぐって、拾う', max: 5, run: async () => { for (const k of E.things.keys()) if (k.startsWith('floor:')) { E.doTap(k); break; } await E.wait(2.5); }, did: '落とした物を、自分で拾おうとした', fix: () => E.doAct('hand') }, { id: 'kick', label: 'そっと、足でかくす', run: () => {}, did: '落とした食器を、足で、いすの下にかくした', ex: 'だれかが、ふんでころぶ。はずかしくない。店の人に合図すれば、新しい物が来る。', fix: () => E.doAct('hand') }] };
+    case 'spill': return { id: 'spill' + tail, pt: 't.spill', q: 'ワインを、こぼした！\nしみが、広がっていく。どうする？', moves: [hand('店の人に合図して、まかせる'), { id: 'rub', label: 'ナプキンで、ごしごしふく', max: 9, run: async () => { E.doSwipe('tr-stain', 'left'); await E.wait(1.5); E.doSwipe('tr-stain', 'right'); await E.wait(1.6); }, did: '自分のナプキンで、机のしみをごしごしふき回った', fix: () => E.doAct('hand') }, { id: 'hide', label: '皿を動かして、しみをかくす', run: () => {}, did: '皿を動かして、しみをかくした', ex: 'あとで見つかると、もっと気まずい。すぐ合図すれば、店の人が、白い布をかけてくれる。', fix: () => E.doAct('hand') }] };
+    case 'ring': return { id: 'ring' + tail, pt: 't.ring', now: true, q: '静かな店に、着信音！\nあなたの、スマホだ。どうする？', moves: [{ id: 'oto', label: 'すぐに音を止めて、しまう', ok: true, run: () => n.cut?.('oto') }, { id: 'out', label: 'ひとこと言って、席の外で出る', ok: true, title: '急ぎの電話は、席の外で', ex: '仕事や家族の急ぎの電話なら、これでよい。「失礼します」と言って、席をはなれる。', run: async () => { await E.doTalk('sekihazusu'); n.cut?.('out'); } }, { id: 'deru', label: '出て「今、レストラン！」', max: 14, run: () => n.answer?.(), did: '鳴った電話に、席で出て、大きな声で話した', fix: () => n.cut?.('kiru') }] };
+    case 'wrong': return { id: 'wrong' + tail, pt: 't.signal', q: 'たのんでいない料理が、置かれた。\nとてもおいしそうだ。どうする？', moves: [hand('店の人を呼んで、たしかめる', { title: 'おかしいと思ったら、店の人に', ex: 'まちがいは、早く言うほど、みんながたすかる。せめる言い方は、しなくてよい。' }), { id: 'nani', label: 'ミナトさんに「たのみました？」', ok: true, talk: 'nani', title: 'おかしいと思ったら、たしかめる', ex: '相手がたのんだ物かもしれない。2人とも知らなければ、店の人を呼ぶ。' }, { id: 'eat', label: 'だまって、食べる', max: 12, run: async () => { E.doTap('tr-dish'); await E.wait(3); }, did: 'たのんでいない料理を、だまって食べた', title: 'おかしいと思ったら、店の人に', ex: 'ほかの席の人が、待っているかもしれない。食べる前に、店の人に聞く。' }] };
+    case 'hat': return { id: 'hat' + tail, pt: 't.signal', q: 'スープの中に、小さなぼうしが、うかんでいる。\nどうする？', moves: [hand('店の人に合図して、そっと見せる', { title: '変な物が入っていたら、しずかに店の人へ', ex: '大声で言わなくても、すぐに取りかえてくれる。まわりの席も、いやな気持ちにならない。' }), { id: 'show', label: '高くかかげて、みんなに見せる', max: 9, run: () => E.doDrag('tr-hat', { up: 1 }), did: 'スープのぼうしを、店じゅうに見せた', title: '変な物が入っていたら、しずかに店の人へ', ex: 'まわりの人の食事まで、台なしになる。店の人にだけ、そっと知らせる。', fix: () => E.doAct('hand') }, { id: 'eat', label: 'これも料理だ。食べてみる', max: 9, run: () => E.doDrag('tr-hat', { self: 1 }), did: 'スープのぼうしを、食べようとした', title: '変な物が入っていたら、しずかに店の人へ', ex: 'がまんして食べなくてよい。店の人に合図すれば、すぐに取りかえてくれる。', fix: () => E.doAct('hand') }] };
+    case 'away': { const c = D.current, busy = !n.gap && c && !c.fin && c.left > 0.06, go = said => async () => { if (said) { await E.doTalk('sekihazusu'); await E.wait(0.6); } E.doAct('stand'); await E.wait(1.2); }, say = { id: 'say', label: '「少し、席を外します」と言って立つ', ok: true, max: 9, run: go(true), later: true }, mute = { id: 'mute', label: 'だまって、すっと立つ', max: 9, run: go(false), did: 'なにも言わずに、席を立った' };
+      if (busy && !X.guide?.asked('away' + tail)) return { id: 'away' + tail, pt: 't.leave', q: 'お手洗いに、行きたい。\nでも、料理は、まだとちゅう。どうする？', moves: [{ id: 'wait', label: 'この料理が終わるまで、待つ', ok: true, run: () => {}, later: true }, { ...say, ex: 'なるべく料理の合間がよい。がまんできない時は、ひとこと言えば、とちゅうで立ってもよい。' }, mute] };
+      return !busy ? { id: 'awaygo' + tail, pt: 't.leave', q: '料理の合間だ。お手洗いに行くなら、今。\nどうする？', moves: [say, mute, { id: 'loud', label: '「トイレ！」と元気に言う', max: 9, run: go(true), did: '「トイレ！」と、元気に言って立った', ex: '食事の席では、行き先は言わなくてよい。「少し、席を外します」で、じゅうぶん伝わる。' }] } : null; }
+  }
+  if (n.kind === 'away' && n.step === 3 && D.napkin.state === 'hand' && E.dist(...OUT) < 1.5) return { id: 'seat' + tail, now: true, pt: 't.seat', q: '席を立った。手には、ナプキン。\nどこに置いて、行く？', moves: [{ id: 'seat', label: 'いすの上に置く', ok: true, run: () => E.doTap('chairMe') }, { id: 'table', label: '机の上に置く', soft: true, run: () => E.doTap('tr-table'), did: '出かける時に、ナプキンを机の上に置いた', ex: '机の上は「もう帰ります」の合図になることがある。もどってくる時は、いすの上。' }, { id: 'hold', label: 'にぎったまま、行く', run: () => {}, did: 'ナプキンを手に持ったまま、お手洗いへ行こうとした', fix: () => E.doTap('chairMe') }] };
+  return null;
+}
+let askN = 0;
+/** 机をよけて、そこまで歩く */
+async function stroll(X, to) { const { E } = X; E.mode('still'); for (const p of route([E.me.x, E.me.z], to)) { const d = E.dist(...p); if (d < 0.08) continue; E.bg(E.face([p[0], E.me.h - 0.15, p[1]], 0.3)); await E.goTo(p, d / 2.2); } E.mode('walk'); }
 function events(X, n) {
   const { E, D } = X; const w = (id, label) => ({ id: 'w.' + id, label, talk: id }), hand = { id: 'hand', label: 'だまって、手をあげる', run: () => { E.doAct('hand'); } }, act = (id, label) => ({ id: 'a.' + id, label, run: () => { E.doAct(id); } }), tap = (id, t, label) => ({ id, label, run: () => { E.doTap(t); } });
-  if (n.kind === 'drop' && n.step === 1) return { id: 'drop', goal: '落とした食器を、なんとかしろ！', moves: [{ id: 'pk', label: '自分で、拾う', run: () => { for (const k of E.things.keys()) if (k.startsWith('floor:')) { E.doTap(k); break; } } }, hand, w('sumimasen', 'ミナトさんに、あやまる')] };
-  if (n.kind === 'spill' && n.step === 1) return { id: 'spill', goal: 'こぼしたワインを、なんとかしろ！', moves: [{ id: 'rub', label: 'ナプキンで、ごしごしふく', run: () => E.doSwipe('tr-stain', 'left') }, tap('dab', 'tr-stain', 'ナプキンで、そっとおさえる'), hand, w('sumimasen', '「すみません」')] };
-  if (n.kind === 'ring' && n.step === 1) return { id: 'ring', goal: '鳴っている電話を、なんとかしろ！', moves: [tap('ph', 'tr-phone', 'スマホを、手に取る'), act('stand', '席の外へ、出る'), w('sumimasen', '「すみません」')] };
-  if (n.kind === 'wrong' && n.step === 1) return { id: 'wrong', goal: 'たのんでいない料理を、なんとかしろ！', moves: [tap('eatx', 'tr-dish', 'だまって、食べる'), hand, w('nani', '「これは何ですか？」')] };
-  if (n.kind === 'hat' && n.step === 1) return { id: 'hat', goal: 'スープのぼうしを、なんとかしろ！', moves: [{ id: 'show', label: 'かかげて、見せる', run: () => E.doDrag('tr-hat', { up: 1 }) }, { id: 'chew', label: '食べてみる', run: () => E.doDrag('tr-hat', { self: 1 }) }, hand, tap('see', 'tr-hat', 'つついてみる')] };
+  if (n.kind === 'drop' && n.step === 1) return { id: 'drop', goal: '落とした食器を、なんとかしろ！', moves: X.guide?.asked('drop-' + n.no) ? [hand] : [] };
+  if (n.kind === 'spill' && n.step === 1) return { id: 'spill', goal: 'こぼしたワインを、なんとかしろ！', moves: X.guide?.asked('spill-' + n.no) ? [hand] : [] };
+  if (n.kind === 'ring' && n.step === 1) return { id: 'ring', goal: '鳴っている電話を、なんとかしろ！', moves: X.guide?.asked('ring-' + n.no) ? [{ id: 'oto', label: '音を止める', run: () => n.cut?.('oto') }] : [] };
+  if (n.kind === 'wrong' && n.step === 1) return { id: 'wrong', goal: 'たのんでいない料理を、なんとかしろ！', moves: X.guide?.asked('wrong-' + n.no) ? [hand] : [] };
+  if (n.kind === 'hat' && n.step === 1) return { id: 'hat', goal: 'スープのぼうしを、なんとかしろ！', moves: X.guide?.asked('hat-' + n.no) ? [hand] : [] };
   if (n.kind === 'away') {
     if (n.step === 1) return { id: 'away', goal: 'お手洗いへ、行ってこい！', sub: 'いつ立つかは、自分で決める', moves: [act('stand', 'だまって、立つ'), w('sekihazusu', '「少し、席を外します」'), ...(D.current && !D.current.fin && D.current.left > 0.05 && holding().length ? [{ id: 'eat', label: D.chewing ? 'もぐもぐ……' : 'もう少し、食べる', off: D.chewing, run: () => D.current?.soup ? H.spoon() : H.bite() }] : []), ...restMoves(holding().length > 1)] };
     if (n.step === 2) return { id: 'away', goal: 'お手洗いへ、行ってこい！', moves: [w('sekihazusu', '「少し、席を外します」')] };
-    if (n.step === 3) { const h = D.napkin.state === 'hand' || /^lap/.test(D.napkin.state); return { id: 'away', goal: 'お手洗いへ、行ってこい！', moves: E.dist(...OUT) < 1.5 && h ? [tap('seat', 'chairMe', 'ナプキンを、いすの上に'), tap('tbl', 'tr-table', 'ナプキンを、机の上に')] : [E.dist(...WC) < 2.2 ? tap('wc', 'tr-wc', 'お手洗いに入る') : { id: 'go', label: 'お手洗いの方を見る', run: () => E.face([WC[0], 1.3, WC[1]], 0.5) }] }; }
-    if (n.step === 5) return { id: 'back', goal: '席へ、もどれ！', moves: E.dist(...OUT) < 1.7 ? [act('stand', 'すわる')] : [{ id: 'go', label: '席の方を見る', run: () => E.face([0, 1.1, -5.6], 0.5) }] };
+    if (n.step === 3) { const h = D.napkin.state === 'hand' || /^lap/.test(D.napkin.state); return { id: 'away', goal: 'お手洗いへ、行ってこい！', moves: E.dist(...OUT) < 1.5 && h ? [tap('seat', 'chairMe', 'ナプキンを、いすの上に'), tap('tbl', 'tr-table', 'ナプキンを、机の上に')] : [E.dist(...WC) < 2.2 ? tap('wc', 'tr-wc', 'お手洗いに入る') : { id: 'go', label: 'お手洗いへ、歩く', run: async () => { await stroll(X, [4.6, -9]); await E.face([WC[0], 1.3, WC[1]], 0.25); } }] }; }
+    if (n.step === 5) return { id: 'back', goal: '席へ、もどれ！', moves: E.dist(...OUT) < 1.7 ? [act('stand', 'すわる')] : [{ id: 'go', label: '席へ、歩く', run: async () => { await stroll(X, OUT); await E.face([0, 0.9, -5.4], 0.25); } }] };
   } return null;
 }
 const PSP = { soup: { dish: 'soup', tools: ['soupspoon'] }, fish: { dish: 'fish', tools: ['fishfork', 'fishknife'] }, beef: { dish: 'beef', tools: ['fork', 'knife'] } };

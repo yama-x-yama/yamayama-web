@@ -84,22 +84,57 @@ function makeSelf(parent) {
 let s = null; // 今回の遊びの状態（関数には S として渡す）
 
 /** お題と、その場のボタン（guide.js） */
-function guide(X) {
-  const S = s; if (!S || S.over || S.phoneOpen) return null; const { E, cast } = X, g = cast.guest, z = E.me.z, say = (id, w, label) => ({ id, label, talk: w }), near = (d, m) => d.root.visible && gap([E.me.x, z], xz(d)) < m, ph = { id: 'ph', label: 'スマホを見る', run: () => { usePhone(S); } };
+function guide(X) { const g = task(X); if (g && s && !s.over) { g.ask = asks(X); g.touch = /^(?!phone$|bag$|coat)/; } return g; }
+/** いすの、その側から すわる */
+const from = (S, side) => async () => { const { E } = S.X; E.mode('still'); const b = [side * 0.85, -4.25]; if (Math.sign(E.me.x || side) !== side && E.me.z < -4.2) await E.goTo([E.me.x < 0 ? -0.9 : 0.9, -3.95], 0.4); await E.goTo(b, Math.max(0.3, E.dist(...b) / 2)); await sit(S, side); };
+/** クロークへ行って、コートと大きな荷物を預ける */
+async function deposit(S) { const { E } = S.X; if (E.dist(...CLOAK) > 1.5) await led(S, [[1.15, 2.3]], 2); E.bg(E.face([CLOAK[0], 1.05, CLOAK[1]], 0.3)); if (S.coat === 'on') await coatOff(S); if (S.coat === 'hand') { await E.wait(0.2); await give(S, 'coat'); } if (S.bag === 'big' && S.bagAt === 'body') await give(S, 'bag'); }
+/** 案内の人のうしろを、ついて行く */
+async function follow(S) { const { E, cast } = S.X; if (S.follow) return; S.follow = true; if (E.me.z > 0.9) await led(S, [[0, 1.0]], 1.6); E.mode('still'); E.bg(E.turn(0, -0.02, 0.4)); while (!S.leadDone && !S.over) { await E.wait(0.08); const z = Math.max(-3.4, xz(cast.guest)[1] + 1.3); if (z < E.me.z - 0.04) await E.goTo([0, z], (E.me.z - z) / 1.7); } if (!S.over) { await E.goTo([-0.35, -3.5], 0.5); E.mode('walk'); E.bg(E.face([0, 1.0, -6], 0.4)); } }
+/** マナーの分かれ道（guide.js の ask） */
+function asks(X) {
+  const S = s, { E, cast, mem } = X, G = X.guide, A = id => G?.asked(id), z = E.me.z; if (!G || S.tres || S.giving) return null; const near = m => cast.guest.root.visible && gap([E.me.x, z], xz(cast.guest)) < m;
   if (S.seated) {
-    if (S.asking) return { id: 'keep', goal: '手荷物を、かたづけろ！', moves: [say('ask', 'onegai', 'お願いします')] };
-    const put = p => () => E.doDrag('bag', p), bag = S.bagObj && S.bagAt !== 'cloak' && E.get('bag')?.on ? [S.bagAt !== 'back' && { id: 'b1', label: 'バッグを、背中のうしろへ', run: put({ self: 1 }) }, S.bagAt !== 'table' && { id: 'b2', label: 'バッグを、机の上へ', run: put({ p: [-0.3, 0.745, -5.72] }) }, S.bagAt !== 'feet' && { id: 'b3', label: 'バッグを、足もとへ', run: put({ p: [-0.55, 0, -5.05] }) }] : [];
-    if (S.bag === 'big') bag.shift(); return { id: 'keep', goal: '手荷物を、かたづけろ！', moves: [...bag, S.phoneAt === 'table' ? { id: 'p2', label: 'スマホを、しまう', run: () => E.doDrag('phone', { self: 1 }) } : { id: 'p1', label: 'スマホを、机の上へ', run: () => E.doDrag('phone', { p: [0.3, 0.745, -5.75] }) }, ph] };
+    if (S.bagObj && S.bagAt === 'lap' && !A('bag')) return { id: 'bag', pt: 's.bag', q: '席についた。小さなバッグは、\nどこに置く？', moves: [
+      { id: 'back', label: '背中と、いすの間', ok: true, run: () => tuck(S) }, { id: 'table', label: '机の上', run: async () => { E.doDrag('bag', { p: [-0.3, 0.745, -5.72] }); await E.wait(0.7); S.touched++; }, did: 'バッグを、机の上に置いた', fix: () => tuck(S) },
+      { id: 'feet', label: '足もとの、通路がわ', soft: true, run: () => feet(S, [-0.62, 0, -5.0]), did: 'バッグを、通路がわの足もとに置いた', ex: '料理を運ぶ人が、つまずくことがある。床に置くなら、じゃまにならない右がわの、すぐ足もと。', fix: () => tuck(S) }] };
+    if (!A('phone') && (A('bag') || !S.bagObj)) return { id: 'phone', pt: 's.phone', q: 'ポケットのスマホ。\n食事の間、どうする？', moves: [
+      { id: 'in', label: 'ポケットに、しまったまま', ok: true, run: () => {} }, { id: 'table', label: '写真用に、机の上に出しておく', run: async () => { E.doDrag('phone', { p: [0.3, 0.745, -5.75] }); await E.wait(0.7); S.touched++; }, did: 'スマホを、机の上に出した', fix: () => { S.pocket(); play(S, 'cloth'); } },
+      { id: 'lap', label: 'ひざの上で、そっと見る', run: () => {}, did: '机の下で、スマホを見た', ex: 'かくしているつもりでも、顔が下を向くのでわかる。目の前の人より、スマホが大事に見えてしまう。' }] };
+    return null;
   }
-  if (z > 5 && !S.inside) return { id: 'street', goal: 'ミナトさんと、店に入れ！', sub: 'きょうの主催者は、あなた', moves: [...front({ door: () => !S.doorOpen && !S.doorBusy && 'ドアを開ける' }), near(g, 3) && say('dozo', 'dozo', 'お先にどうぞ'), S.doorOpen && { id: 'in', label: '先に入る', run: () => led(S, [[0, 6.2], [0, 3.4]], 1.5) }, S.coat === 'on' && { id: 'co', label: 'コートをぬぐ', run: () => coatOff(S) }, ph] };
+  if (z > 5 && !S.inside) {
+    if (!mem.silent && !A('silent') && near(3.4) && S.greet) return { id: 'silent', pt: 'd.silent', q: '店の前に着いた。スマホの着信音は「大」。\nどうする？', moves: [
+      { id: 'off', label: '今ここで、音を切る', ok: true, run: () => { mem.silent = true; play(S, 'phoneVibe', { volume: 0.5 }); } }, { id: 'later', label: '鳴ったら、その時に切る', run: () => {}, did: '音を切らずに、店へ入ることにした' }, { id: 'small', label: '音量を、半分にする', run: () => {}, did: 'スマホの音を、半分だけ小さくした', ex: '静かな店では、小さな音も、ひびく。食事の間は、音もふるえも切っておくと安心。' }] };
+    if (S.doorOpen && !S.invited && !S.guestIn && !A('first')) return { id: 'first', pt: 'd.guest', q: 'ドアが、開いた。\nミナトさんと、どう入る？', moves: [
+      { id: 'dozo', label: '「お先にどうぞ」と、ゆずる', ok: true, talk: 'dozo' }, { id: 'me', label: '先に、自分が入る', max: 7, run: () => led(S, [[0, 6.2], [0, 3.4]], 2), did: 'ミナトさんより先に、店へ入った' }, { id: 'both', label: '「せーの」で、いっしょに入る', soft: true, run: () => { S.invited = true; }, did: '2人ならんで、入ろうとした', ex: '入口で、ぶつかる。どちらかが、ゆずればよい。招いた日は、相手に先に入ってもらう。' }] };
+    return null;
+  }
   if (!S.led) {
-    const cl = E.dist(...CLOAK) < 1.9 && !S.giving, both = async () => { if (S.coat === 'on') await coatOff(S); if (S.coat === 'hand') { await E.wait(0.3); E.bg(give(S, 'coat')); } };
-    return { id: 'foyer', goal: '食堂の席へ、進め！', moves: [cl && /on|hand/.test(S.coat) && { id: 'co', label: 'コートを預ける', run: both }, cl && S.bag === 'big' && S.bagAt === 'body' && { id: 'bg', label: 'リュックを預ける', run: () => { give(S, 'bag'); } }, !cl && S.coat === 'on' && { id: 'co2', label: 'コートをぬぐ', run: () => coatOff(S) }, z > 0.2 && { id: 'go', label: '食堂へ入る', run: () => led(S, [[0, 1.3], [0, -0.7]], 1.5) }, !S.named && say('name', 'name', '予約した者です'), ph] };
+    if (!S.named && !A('name') && z < 4.2) return { id: 'name', pt: 'd.name', look: cast.maitre, q: '受付に、案内の人がいる。\nどうする？', moves: [
+      { id: 'name', label: '「予約した者です」と言って待つ', ok: true, talk: 'name' }, { id: 'go', label: 'あいている席を、さがしに行く', pt: 'd.wait', max: 20, run: async () => { await led(S, [[0, 1.3], [0, -0.7]], 2.4); await E.wait(0.6); }, did: '案内を待たずに、食堂へ入っていった', fix: () => E.doTalk('name') }, { id: 'mute', label: 'だまって、気づかれるのを待つ', run: () => {}, did: '受付で、だまって立っていた', fix: () => E.doTalk('name') }] };
+    if (S.named && S.guestReady && (S.coat === 'on' || S.coat === 'hand' || S.bag === 'big' && S.bagAt === 'body') && !A('coat')) return { id: 'coat', pt: 'd.coat', q: S.bag === 'big' ? 'コートに、大きなリュック。\nどうする？' : '着てきたコート。\nどうする？', moves: [
+      { id: 'give', label: '入口のクロークに、預ける', ok: true, max: 30, run: () => deposit(S) }, { id: 'wear', label: '着たまま、席へ行く', run: () => {}, did: 'コートを着たまま、席へ行こうとした', fix: () => deposit(S) }, { id: 'chair', label: '席まで持っていき、背もたれに', run: () => {}, did: 'コートを、席まで持っていこうとした', ex: 'いすの背にかけると、すそが床について、料理を運ぶ人のじゃまになる。入口で預ける。', fix: () => deposit(S) }] };
+    return null;
   }
-  if (!S.leadDone || E.dist(0, -5.4) > 2.6) return { id: 'lead', goal: '席まで、かっこよく歩け！', moves: [] };
-  if (S.sitting) return { id: 'sit', goal: '正しく、席につけ！', moves: [] };
-  const from = side => async () => { E.mode('still'); const b = [side * 0.85, -4.25]; if (Math.sign(E.me.x || side) !== side && z < -4.2) await E.goTo([E.me.x < 0 ? -0.9 : 0.9, -3.95], 0.5); await E.goTo(b, Math.max(0.3, E.dist(...b) / 1.8)); await sit(S, side); };
-  return { id: 'sit', goal: '正しく、席につけ！', moves: S.pulled > 0.5 && !S.pulling ? [{ id: 'l', label: 'いすの左から、すわる', run: from(-1) }, { id: 'r', label: 'いすの右から、すわる', run: from(1) }, !S.guestSitting && say('dozo', 'dozo', 'お先にどうぞ')] : [!S.pulling && !S.staffNear && { id: 'pull', label: '自分で、いすを引く', run: () => useChair(S) }, !S.guestSitting && say('dozo', 'dozo', 'お先にどうぞ')] };
+  if (!S.leadDone) return !A('follow') && z > 0 ? { id: 'follow', pt: 'd.follow', q: '「お席へ、ご案内いたします」。\nどの順で、歩く？', moves: [
+    { id: 'last', label: '案内の人、ミナトさん、自分', ok: true, later: true, run: () => {}, ex: '案内の人のすぐうしろを、ミナトさんに歩いてもらう。招いたあなたは、いちばんうしろ。' }, { id: 'top', label: '自分が、先頭', soft: true, run: () => {}, did: '案内の人より、前を歩こうとした', ex: 'どの席かを知っているのは、案内の人だけ。' }, { id: 'side', label: 'ミナトさんと、うでを組んで', soft: true, run: () => {}, did: 'せまい通路を、横にならんで歩こうとした', ex: '通路は、料理も通る。1列で歩けば、だれのじゃまにもならない。' }] } : null;
+  if (S.sitting || E.dist(0, -5.4) > 2.7) return null;
+  if (!S.guestSitting && !A('order')) return { id: 'order', pt: 's.first', q: '席に着いた。\nどちらが、先にすわる？', moves: [
+    { id: 'guest', label: '「どうぞ」と、奥の席をすすめる', ok: true, talk: 'dozo' }, { id: 'me', label: '招いたのだから、自分から', run: () => {}, did: '席をすすめずに、先にすわろうとした', fix: () => { S.offered = true; } }, { id: 'race', label: 'じゃんけんで、決める', run: () => {}, did: '高級レストランで、じゃんけんを始めた', fix: () => { S.offered = true; } }] };
+  if (S.guestSitting && S.pulled < 0.5 && !S.pulling && !A('pull')) return { id: 'pull', pt: 's.pull', q: '次は、あなたの番。\nいすは、だれが引く？', moves: [
+    { id: 'staff', label: '店の人が引くのを、待つ', ok: true, later: true, run: () => {} }, { id: 'me', label: '自分で、ガタンと引く', max: 5, run: () => useChair(S), did: '店の人を待たずに、自分でいすを引いた' }, { id: 'over', label: '背もたれを、またぐ', soft: true, run: () => {}, did: 'いすの背もたれを、またごうとした' }] };
+  if (S.pulled > 0.5 && !S.pulling && !A('side')) return { id: 'side', pt: 's.side', q: 'いすが、引かれている。\nどちらがわから、すわる？', moves: [
+    { id: 'left', label: 'いすの、左がわから', ok: true, max: 14, run: from(S, -1) }, { id: 'right', label: 'いすの、右がわから', max: 14, run: from(S, 1), did: 'いすの右側から入った' }, { id: 'jump', label: 'うしろから、とびのる', max: 14, soft: true, run: from(S, -1), did: 'うしろから、いすにとびのろうとした' }] };
+  return null;
+}
+function task(X) {
+  const S = s; if (!S || S.over || S.phoneOpen) return null; const { E, cast } = X, g = cast.guest, z = E.me.z, A = id => X.guide?.asked(id), near = (d, m) => d.root.visible && gap([E.me.x, z], xz(d)) < m, go = (label, path, sp = 2) => ({ id: 'go', label, run: () => led(S, path, sp) });
+  if (S.seated) return { id: 'keep', goal: '荷物を、かたづけろ！', moves: S.asking ? [{ id: 'ask', label: 'お願いします', talk: 'onegai' }] : [] };
+  if (z > 5 && !S.inside) return { id: 'street', goal: 'ミナトさんと、店に入れ！', sub: '今夜は、はじめてのデート', moves: [...front({ door: () => !S.doorOpen && !S.doorBusy && S.greet && 'ドアを開ける' }), S.guestHere && !S.greet && !near(g, 3) && go('ミナトさんの所へ', [[0.5, 8.7]]), S.greet && !S.doorOpen && E.dist(0, 6.4) > 0.9 && go('ドアの前へ', [[-0.5, 6.5]]), S.doorOpen && S.guestIn && go('店に入る', [[0, 6.2], [0, 3.6]])] };
+  if (!S.led) return { id: 'foyer', goal: '受付を、すませろ！', moves: [!S.named && A('name') && { id: 'name', label: '「予約した者です」', talk: 'name' }, S.coat !== 'gone' && S.coat !== 'none' && A('coat') && !S.giving && { id: 'co', label: 'コートを預ける', run: () => deposit(S) }] };
+  if (!S.leadDone || E.dist(0, -5.4) > 2.6) return { id: 'lead', goal: '席まで、かっこよく歩け！', moves: S.follow || !A('follow') ? [] : S.leadDone ? [go('席へ行く', [[-0.35, -3.5]])] : [{ id: 'fol', label: 'うしろを、ついて行く', lock: 0.5, run: () => { E.bg(follow(S)); } }] };
+  return { id: 'sit', goal: '正しく、席につけ！', moves: !S.sitting && S.pulled > 0.5 && !S.pulling && A('side') ? [{ id: 'l', label: 'いすの左から、すわる', run: from(S, -1) }] : [] };
 }
 
 export default {
@@ -299,7 +334,7 @@ async function give(S, what) {
     else { E.get('bag')?.remove(); rest.g.attach(S.bagObj); S.bagObj.position.set(CLOAK[0], 1.02, CLOAK[1] + 0.15); S.bagObj.rotation.set(0, -PI / 2, 0); S.bagAt = 'counter'; }
     E.bg(say(S, 'cloak', what === 'coat' ? 'お預かりいたします' : pick(['お預かりいたします。……ずっしり、と', 'お預かりいたします。……今夜は、お泊まりで？'])));
     await E.until(() => !S.clerk, 8); S.clerk = true; // 店の人の手は、ひとり分
-    if (what === 'coat') { const t = c.takeCoat(S.coatHung, slot); E.bg(t); await Promise.race([t, E.wait(6)]); hangCoat(S, slot); } else { doing(S, c, 'bow', 0.5); await E.wait(0.9); storeBag(S, slot); }
+    if (what === 'coat') { const t = c.takeCoat(S.coatHung, slot); E.bg(t); await Promise.race([t, E.wait(2.2)]); hangCoat(S, slot); } else { doing(S, c, 'bow', 0.5); await E.wait(0.9); storeBag(S, slot); }
     if (S.coat !== 'on' && S.coat !== 'hand' && !(S.bag === 'big' && S.bagAt !== 'cloak')) { if (!S.seated) E.good('d.coat'); await ticket(S); }
   } finally { S.giving = S.clerk = false; }
 }
@@ -391,7 +426,7 @@ async function street(S) {
   E.bg(guestEnters(S));
   if (!S.inside) {
     await faceMe(S, g); doing(S, g, 'bow', 0.3);
-    await say(S, 'guest', S.late ? (mem.calledLate ? 'こんばんは。お店の方から、聞きましたよ' : 'ああ、よかった。何かあったのかと……') : pick(['こんばんは。今夜は、おまねきありがとうございます', 'こんばんは。きのうから、おなかをすかせています', 'こんばんは。……くつ下を、3回はきかえました']));
+    await say(S, 'guest', S.late ? (mem.calledLate ? 'こんばんは。お店の方から、聞きましたよ' : 'ああ、よかった。何かあったのかと……') : pick(['こんばんは。今夜は、おまねきありがとうございます', 'こんばんは。きのうから、おなかをすかせています', 'こんばんは。……くつ下を、3回はきかえました'])); S.greet = true;
     if (mem.sprays >= 3) { await E.wait(0.4); doing(S, g, 'react', 'sniff'); await E.wait(1.4); }
     E.bg(async () => { // ミナトさんは、自分のスマホの音を切って、しまう。だまって
       await E.wait(1.2); if (S.inside || S.guestIn) return; const p = makePhone(null); S.props.push(p); p.position.set(-0.2, 0.8, 0.2); g.root.add(p); doing(S, g, 'carry', p, 'right', { sec: 0.4 }); g.look = p;
@@ -427,7 +462,7 @@ async function guestEnters(S) {
     }
     break;
   }
-  S.guestIn = true; if (!S.inside) S.yielded = false; await walk(S, g, [[0.45, 6.2], [0.08, 5.3], [0.15, 4.2], [0.85, 3.3]], 1.15); S.guestInside = true;
+  S.guestIn = true; if (!S.inside) S.yielded = false; await walk(S, g, [[0.45, 6.2], [0.08, 5.3], [0.15, 4.2], [0.85, 3.3]], 1.6); S.guestInside = true;
 }
 
 // ================================================================ 2. 受付
@@ -435,7 +470,7 @@ async function foyer(S) {
   const { E, cast, mem } = S.X, m = cast.maitre; E.rate = 0.03;
   // 案内の人は、帳面を見ている。すぐには来ない
   m.look = new THREE.Vector3(-1.7, 1.0, 2.0); m.set({ bow: 0.1 }); E.bg(async () => { for (let i = 0; i < 4 && !S.noticed; i++) { play(S, i % 2 ? 'pen' : 'pageTurn', { volume: 0.5 }); await E.wait(2.4); } }); E.bg(guestCoat(S));
-  await E.until(() => S.called || S.named, 7 + Math.random() * 4); await E.wait(0.7);
+  await E.until(() => S.called || S.named, S.X.guide ? 14 : 7 + Math.random() * 4); await E.wait(0.3);
   S.noticed = true; m.set({ bow: 0 }); m.look = null; await faceMe(S, m); doing(S, m, 'bow', 0.35);
   if (!S.named) {
     await say(S, 'maitre', 'いらっしゃいませ'); const ask = ['……ご予約で、いらっしゃいますか', '……お名前を、うかがえますでしょうか'];
@@ -451,17 +486,17 @@ async function foyer(S) {
 }
 /** ミナトさんは、入ってすぐコートを脱ぎ、カウンターに預ける */
 async function guestCoat(S) {
-  const { E, cast, rest } = S.X, g = cast.guest, c = cast.cloak, slot = rest.o?.cloak?.slot; await E.until(() => S.guestInside, 30); await E.wait(0.8);
+  const { E, cast, rest } = S.X, g = cast.guest, c = cast.cloak, slot = rest.o?.cloak?.slot; await E.until(() => S.guestInside, 30); await E.wait(0.2);
   const f = makeCoatFold(null, 0x4d6b8a, 0x35506b), h = makeCoatHung(0x4d6b8a, 0x35506b); S.props.push(f); f.position.set(0, 0.95, 0.3); g.root.add(f); play(S, 'cloth', { volume: 0.5 }); doing(S, g, 'carry', f, 'both', { r: 0.15 }); await E.wait(0.6);
-  await walk(S, g, [[1.62, 2.75]], 1.0); await g.face(...CLERK); await E.until(() => !S.clerk, 10); S.clerk = true; E.bg(say(S, 'guest', 'お願いします', { look: false })); await E.wait(0.5); g.drop?.(f); f.removeFromParent();
-  const t = c.takeCoat(h, slot); E.bg(t); await Promise.race([t, E.wait(6)]); if (slot) { slot.add(h); h.position.set(0, 0, 0.2); h.rotation.set(0, 0, 0); if (rest.o) rest.o.guestCoat = h; } S.clerk = false;
-  await walk(S, g, [[0.95, 1.65]], 1.0); await faceMe(S, g); S.guestReady = true;
+  await walk(S, g, [[1.62, 2.75]], 1.5); await g.face(...CLERK); await E.until(() => !S.clerk, 10); S.clerk = true; E.bg(say(S, 'guest', 'お願いします', { look: false })); await E.wait(0.5); g.drop?.(f); f.removeFromParent();
+  const t = c.takeCoat(h, slot); E.bg(t); await Promise.race([t, E.wait(2.2)]); if (slot) { slot.add(h); h.position.set(0, 0, 0.2); h.rotation.set(0, 0, 0); if (rest.o) rest.o.guestCoat = h; } S.clerk = false;
+  await walk(S, g, [[0.95, 1.65]], 1.5); await faceMe(S, g); S.guestReady = true;
 }
 
 // ================================================================ 3. 食堂を歩く
 async function lead(S) {
   const { E, cast } = S.X, m = cast.maitre, g = cast.guest; E.arm('d.follow');
-  await faceMe(S, m); S.led = true; E.good('d.wait'); E.bg(say(S, 'maitre', pick(['お席へ、ご案内いたします', 'どうぞ、こちらへ']))); doing(S, m, 'gesture', 'please', [0, 1, -1]); await E.wait(1.1); play(S, 'curtain'); E.bg(slide(S, 'curtain', 0.55, 1, 0.9)); await E.wait(0.5);
+  await faceMe(S, m); S.led = true; E.good('d.wait'); E.bg(say(S, 'maitre', pick(['お席へ、ご案内いたします', 'どうぞ、こちらへ']))); doing(S, m, 'gesture', 'please', [0, 1, -1]); await E.wait(0.4); play(S, 'curtain'); E.bg(slide(S, 'curtain', 0.55, 1, 0.9)); await E.wait(0.5);
   // ついて来ない時は、ふり返って待つ
   const lost = (d, far) => { const z = xz(d)[1]; return z > -3.7 ? E.me.z > z + far : E.dist(0, -5.4) > 4; }, holdM = () => lost(m, 3.5), holdG = () => lost(g, 3.2); let w = 0;
   S.offs.push(E.every(0.5, async () => {
@@ -469,10 +504,10 @@ async function lead(S) {
     if (w === 12) await say(S, 'maitre', 'こちらでございます'); if (w === 24) await say(S, 'guest', 'あっち、みたいですよ');
     if (w >= 36) { if (E.me.z > 0.9) await led(S, [[0, 1.0]]); E.mode('still'); while (!S.leadDone) { await E.wait(0.1); const z = Math.max(-3.4, xz(g)[1] + 1.5); if (z < E.me.z - 0.05) await E.goTo([0, z], (E.me.z - z) / 1.1); } E.mode('walk'); }
   }));
-  const A = walk(S, m, [[-1.0, 1.05], [-0.1, 0.55], [0, -1.0], [0.1, -3.4], [1.2, -4.35], [1.3, -5.6], [1.25, -7.4], [0.5, -7.95]], 1.0, holdM);
+  const A = walk(S, m, [[-1.0, 1.05], [-0.1, 0.55], [0, -1.0], [0.1, -3.4], [1.2, -4.35], [1.3, -5.6], [1.25, -7.4], [0.5, -7.95]], 1.45, holdM);
   const B = (async () => {
     await E.wait(1.6); E.bg(async () => { await E.wait(3.5); if (Math.random() < 0.75) await say(S, 'guest', pick(['（小声）……じゅうたんが、ふかふかです', '（小声）……天井が、遠いですね', '（小声）……おなかが鳴ったら、せきでごまかします', '（小声）……肖像画と、目が合いました']), { look: false }); });
-    await walk(S, g, [[0.15, 0.55], [0, -1.0], [0.1, -3.2], [1.0, -4.4], [1.15, -5.8], [0.92, -6.7]], 1.0, holdG);
+    await walk(S, g, [[0.15, 0.55], [0, -1.0], [0.1, -3.2], [1.0, -4.4], [1.15, -5.8], [0.92, -6.7]], 1.45, holdG);
   })(); E.bg(A); E.bg(B); await Promise.all([A, B]); S.leadDone = true;
   E.good('d.guest'); if (!S.passed) E.good('d.follow'); // 追いこした時は、何も言わない（加点だけの要所）
 }
@@ -487,7 +522,7 @@ async function seat(S) {
   await m.pullChair('guest', guestChair); await E.until(() => !E.busy, 30); S.guestSitting = true; const down = g.sit(); E.bg(down); E.bg(async () => { await E.wait(1.0); await m.pushChair('guest', guestChair); }); await down; guestChair(0); E.bg(guestBag(S));
   await E.wait(0.4);
   if (!S.sitting) { // 次は、自分のいす
-    await E.wait(0.6); const q = E.me.x < 0 || E.me.z > -3.9 ? 1 : -1; await walk(S, m, [[0.7 * q, -7.9], [1.3 * q, -7.2], [1.32 * q, -4.9], [0.7 * q, -4.1], [0.05, -4.05]], 1.25); S.staffNear = true; // こちらのいない側から回る
+    await E.wait(0.6); const q = E.me.x < 0 || E.me.z > -3.9 ? 1 : -1; await walk(S, m, [[0.7 * q, -7.9], [1.3 * q, -7.2], [1.32 * q, -4.9], [0.7 * q, -4.1], [0.05, -4.05]], 1.9); S.staffNear = true; // こちらのいない側から回る
     if (!S.sitting && S.pulled < 0.5 && !S.pulling) {
       S.pulling = true; if (E.dist(0, -4.1) < 0.6) E.bg(E.goTo([E.me.x < 0 ? -0.85 : 0.85, -4.2], 0.8)); await m.pullChair('me', k => { rest.set?.('chairMe', k); S.pulled = k; }); S.pulled = 1; S.pulling = false; E.good('s.pull');
     }
@@ -535,7 +570,7 @@ async function settle(S) {
   if (S.coat === 'on' || S.coat === 'hand' || S.bag === 'big' && S.bagAt !== 'cloak') await takeAtTable(S);
   doing(S, m, 'bow', 0.3); await say(S, 'maitre', 'どうぞ、ごゆっくり'); S.staffNear = false; E.bg(async () => { await m.go(0.1, -3.2, 1.1); await walk(S, m, [[0, -0.9], [-0.15, 0.7], [-1.0, 1.05], DESK], 1.1); });
   // 自由な時間。かばんもスマホも、好きな所へ
-  for (let t = 0; t < 45; t += 0.5) { await E.wait(0.5); if (held()) continue; if (S.bagAt === 'lap' ? t > 20 && E.idle > 6 : t > 12 && E.idle > 3.5) break; }
+  for (let t = 0; t < 45; t += 0.5) { await E.wait(0.5); if (held()) continue; if (S.X.guide?.asked('phone') && S.X.guide.idle() || (S.bagAt === 'lap' ? t > 20 && E.idle > 6 : t > 12 && E.idle > 3.5)) break; }
   await E.until(() => !held(), 30);
   if (S.bagAt === 'lap') { // ひざの上のまま。店の人が、さりげなく
     await waiterCome(S); S.asking = 'ask'; await say(S, 'waiter', 'お荷物、おそばに置きましょうか'); await E.until(() => S.asking === 'yes' || S.bagAt !== 'lap', 7); await E.until(() => !held(), 15); if (S.bagAt === 'lap') feet(S, [-0.5, 0, -5.05]); S.asking = null;
@@ -546,7 +581,7 @@ async function settle(S) {
     if (S.bagAt === 'table') feet(S, [-0.5, 0, -5.05]); if (S.phoneAt === 'table') { S.pocket(); play(S, 'cloth'); }
   }
   if (mem.silent) E.good('d.silent', S.quietIn ? undefined : '席につくまでに、スマホの音を切った'); // いつ切るかは、人でちがう。鳴る前なら、よし
-  if (E.armed.has('s.bag')) E.good('s.bag'); E.good('s.phone'); mem.bagAt = S.bagObj ? S.bagAt : null; mem.phoneAt = S.phoneAt; mem.seated = true;
+  if (E.armed.has('s.bag')) E.good('s.bag'); E.good('s.phone', null, { quiet: true }); mem.bagAt = S.bagObj ? S.bagAt : null; mem.phoneAt = S.phoneAt; mem.seated = true;
   if (S.waiterIn) E.bg(waiterGo(S)); await say(S, 'guest', pick(['……いいお店ですね。いすが、わたしより上品です', 'ここ、お店の中が、よく見えます。……みんな、おいしそうです', 'フォークが、いっぱい。……2人で、がんばりましょう']));
   await E.until(() => !S.waiterIn, 8); await E.wait(0.5);
 }
