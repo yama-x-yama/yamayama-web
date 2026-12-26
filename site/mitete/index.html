@@ -98,7 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:46px;touch-action:ma
 </style>
 <section id="me" hidden><header><button id="bb" hidden>‹ 一覧</button><b id="ap"></b><span id="ck"></span></header><div id="ls"></div><button class="go" id="mc">映像に戻る</button><button class="sub" id="m2" hidden></button></section>
 <button id="ban" hidden><b></b><span></span></button>
-<style>#dr{position:absolute;inset:0;z-index:9;background:#000;overflow:hidden}#dr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:calc(100vh*.62);margin:auto;filter:contrast(1.15)}#dr .bu{position:absolute;left:0;right:0;top:46%;margin:auto;font-size:20px}</style>
+<style>#dr{position:absolute;inset:0;z-index:9;background:#000;overflow:hidden}#dr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:calc(100vh*.62);margin:auto;filter:contrast(1.15)}#dr canvas{transform-origin:46% 40%}#dr canvas,#dr .mir{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:calc(100vh*.62);margin:auto}#dr .mir{background:radial-gradient(60% 26% at 70% 4%,#23282b,#0c0e0f 60%,#070808);overflow:hidden}#dr .mir .f{position:absolute;left:47%;top:19%;width:58%;height:auto;aspect-ratio:3/4;mix-blend-mode:lighten}#dr .mir .f img{position:static;width:100%;height:100%;max-width:none;filter:blur(.7px) contrast(1.05)}#dr .mir .m{position:absolute;inset:0;background:center/cover no-repeat}#dr .bu{position:absolute;left:0;right:0;top:46%;margin:auto;font-size:20px}</style>
 <div id="dr" hidden></div>
 <section id="en" class="full" style="z-index:10;background:#000" hidden><div id="ex"></div></section>
 <script>{
@@ -139,7 +139,8 @@ const today=()=>{const d=new Date(Date.now()-5*36e5);return d.getFullYear()+'-'+
 let S={n:load().n||0,task:load().task||0},run=0,ac,g,bg,lastT=0,hidAt=0,ph='p',awayT;
 const pre=()=>{for(let i=0;i<LAST;i++)for(const k of['p','w','g'])new Image().src=`img/${k}${i}.jpg`;['bed',...PH.map(p=>'ph_'+p[0])].forEach(n=>new Image().src=`img/${n}.jpg`)};
 const FR={},fr=n=>FR[n]||(FR[n]=Object.assign(new Image(),{src:`img/${n}.jpg`,alt:''})),two2=i=>String(i).padStart(2,'0');
-const pre2=()=>{for(const [k,n] of[['a',14],['k',18],['e',14],['x',3]])for(let i=0;i<n;i++)fr(k+two2(i))};
+const mir=new Image();
+const pre2=()=>{for(const [k,n] of[['a',14],['k',18],['e',14],['s',26]])for(let i=0;i<n;i++)fr(k+two2(i));['c0','c1','c2','c3','g0','mf0','mf1','mf2'].forEach(fr);mir.src='img/me.webp'};
 const nz=$('nz').getContext('2d'),nd=nz.createImageData(180,320),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function frame(t){requestAnimationFrame(frame);if(t-lastT<90)return;lastT=t;const a=nd.data;for(let i=0;i<a.length;i+=4){const v=Math.random()*255;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}nz.putImageData(nd,0,0);if(!still)$('im').style.transform=`translate(${Math.sin(t/1900)*1.6}px,${Math.sin(t/1300)*2.2}px)`}
 // 音
@@ -225,33 +226,50 @@ async function hold(id){let t=0,e=0,q=0;S.quiet=1;const wake=()=>{e=0};$('ca').a
 
 // 録音ずみの音。声の一部は HTS Voice "Mei"（(c) 名古屋工業大学 MMDAgent、CC BY 3.0）を加工
 const SN={};let fails=0;
-const loadSnd=()=>['kuru','iru','doko','mata'].forEach(n=>SN[n]||fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,x=>SN[n]=x,()=>{})).catch(()=>{}));
+const loadSnd=()=>['kuru','iru','doko','mata','kage','roka'].forEach(n=>SN[n]||fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,x=>SN[n]=x,()=>{})).catch(()=>{}));
 const play=n=>{try{ac.resume();const s=ac.createBufferSource();s.buffer=SN[n];s.connect(ac.destination);s.start();return s}catch(e){}};
 const buzz=v=>{try{navigator.vibrate?.(v)}catch(e){}};
 // 音の頭を0秒として、決めた秒に決めたことをする
 const seq=(L,id)=>new Promise(ok=>{const t0=performance.now();let i=0;const k=setInterval(()=>{if(id!=run)return clearInterval(k);const t=(performance.now()-t0)/1000;let j=i;while(j<L.length&&t>=L[j][0])j++;if(j>i){for(let q=i;q<j;q++)if(q==j-1||typeof L[q][1]!='string')typeof L[q][1]=='string'?$('dr').replaceChildren(...(L[q][1]?[fr(L[q][1])]:[])):L[q][1]();i=j}if(i>=L.length){clearInterval(k);ok()}},16)});
 const RUN=[[.5,'a00'],...[.62,.72,.8,.88,.96,1.03,1.1,1.16,1.22,1.28,1.33,1.43,1.52].map((t,i)=>[t,'a'+two2(i+1)])];
-// 間に合わなかったとき。二回目からは、のぞき込む前に来る
-async function caught(){S.end='bad';const id=++run,sl=S.slept,app=!$('me').hidden,again=fails++>0;clearInterval(awayT);cut();$('ch').replaceChildren();$('kp').hidden=$('dk').hidden=true;$('ca').classList.remove('k');lids(0);
+// 間に合わなかったとき。一回目は長い版、そのあとは廊下から来る版と、止まらずに来る版をくり返す
+const GO=()=>[['p','三年前と同じ、午前二時十四分。'],['p','めいから、リンクが届いている。']];
+async function caught(){S.end='bad';const id=++run,sl=S.slept,app=!$('me').hidden,kind=fails++?(fails%2?2:1):0;clearInterval(awayT);cut();$('ch').replaceChildren();$('kp').hidden=$('dk').hidden=true;$('ca').classList.remove('k');lids(0);
  const dr=$('dr');if(app){$('ban').hidden=true;await pause(250,id);banner('めい','もう、いい',2600);await pause(1250,id)}
- $('ban').hidden=true;$('me').hidden=true;$('lo').replaceChildren();dr.replaceChildren();dr.hidden=false;
- const a=play('kuru');buzz([0,620,40,140,50,110,60,80,70,60,80,50,90]);
- if(again)await seq([...RUN,[1.62,'']],id);
- else await seq([...RUN,
-  // 真上で止まる。めいが、おそるおそる上を向く
-  [2.35,'k00'],[3.02,'k01'],[3.36,'k02'],[3.62,'k03'],[3.95,'k04'],[4.18,'k05'],[4.42,'k06'],[4.6,'k07'],[4.74,'k08'],
-  ...[9,10,11,12,13,14,15,16].map((n,i)=>[4.93+i*.055,'k'+two2(n)]),[5.72,'k17'],
-  // 瞳に、のぞき込むものが映っている
-  ...[0,1,2,3,4,5,6].map(n=>[5.95+n*.075,'e0'+n]),[6.7,'e07'],[6.95,'e08'],[7.3,'e09'],[7.5,'e10'],[7.68,'e11'],[7.84,'e12'],[7.98,'e13'],[8.14,'']],id);
- try{a.stop()}catch(e){}
- const word=async()=>{play(sl?'mata':'doko');await pause(440,id);dr.replaceChildren(el('p','bu',sl?'また、寝てた？':'どこ、見てたの'));await pause(again?2300:1750,id)};
- if(!again){await pause(1000,id);await word()}
- await lunge(id);dr.replaceChildren();await pause(1500,id);if(again)await word();
- card([['p','三年前と同じ、午前二時十四分。'],['p','めいから、リンクが届いている。']],[['リンクを開く','go',()=>{audio();story()}]]);dr.hidden=true}
+ $('ban').hidden=true;$('me').hidden=true;$('lo').replaceChildren();dr.replaceChildren();dr.hidden=false;for(let i=0;i<26;i++)fr('s'+two2(i)).decode?.().catch(()=>{});
+ const word=async t=>{play(sl?'mata':'doko');await pause(440,id);dr.replaceChildren(el('p','bu',sl?'また、寝てた？':'どこ、見てたの'));await pause(t,id)};
+ if(kind==1){
+  // だれもいない廊下。明かりが切れるたびに、近い
+  await pause(700,id);play('roka');buzz([0,30,1120,40,760,50,500,60,300,80]);
+  await seq([[0,'g0'],[1.1,''],[1.17,'c0'],[1.9,''],[1.97,'c1'],[2.45,''],[2.52,'c2'],[2.8,''],[2.87,'c3'],[3.16,'']],id)}
+ else{
+  const a=play('kuru');buzz([0,620,40,140,50,110,60,80,70,60,80,50,90]);
+  if(kind==2)await seq([...RUN,[1.62,'']],id);
+  else await seq([...RUN,
+   // 真上で止まる。めいが、おそるおそる上を向く
+   [2.35,'k00'],[3.02,'k01'],[3.36,'k02'],[3.62,'k03'],[3.95,'k04'],[4.18,'k05'],[4.42,'k06'],[4.6,'k07'],[4.74,'k08'],
+   ...[9,10,11,12,13,14,15,16].map((n,i)=>[4.93+i*.055,'k'+two2(n)]),[5.72,'k17'],
+   // 瞳に、のぞき込むものが映っている
+   ...[0,1,2,3,4,5,6].map(n=>[5.95+n*.075,'e0'+n]),[6.7,'e07'],[6.95,'e08'],[7.3,'e09'],[7.5,'e10'],[7.68,'e11'],[7.84,'e12'],[7.98,'e13'],[8.14,'']],id);
+  try{a.stop()}catch(e){}}
+ if(!kind){
+  // 終わったふり。押しても、押さなくても、次が来る
+  await pause(900,id);await word(1500);dr.replaceChildren();await pause(500,id);
+  await new Promise(ok=>{const T=setTimeout(ok,3400);card(GO(),[['リンクを開く','go',()=>{clearTimeout(T);audio();ok()}]])});if(id!=run)return;
+  $('en').hidden=true;await mirror(id)}
+ await lunge(id);dr.replaceChildren();await pause(1500,id);if(kind)await word(2100);
+ card(GO(),[['リンクを開く','go',()=>{audio();story()}]]);dr.hidden=true}
+// 真っ暗な画面に、自分の影が映る。その肩ごしに、だれかが顔を出す
+function mirror(id){return new Promise(ok=>{const dr=$('dr'),w=el('div','mir'),f=el('div'),me=el('div');f.className='f';me.className='m';me.style.backgroundImage=`url(${mir.src})`;w.append(f,me);dr.replaceChildren(w);const t0=performance.now();play('kage');let now='';
+ (function k(){if(id!=run)return;const t=(performance.now()-t0)/1000;if(t>=5.35){dr.replaceChildren();return ok()}
+  if(t>=4.95){w.style.visibility='hidden';return requestAnimationFrame(k)}
+  const u=Math.min(1,Math.max(0,(t-1)/2.6)),e=u*u*(3-2*u),n=t<3.35?'mf0':t<4.15?'mf1':'mf2';if(n!=now){f.replaceChildren(fr(n));now=n}
+  w.style.opacity=Math.min(1,t/.9);f.style.opacity=.06+.42*e+(t>4.15?.22:0);f.style.transform=`translate(${-7+(1-e)*-14}%,${17+(1-e)*30}%) scale(${.92+.10*e+(t>4.15?.05:0)})`;requestAnimationFrame(k)})()})}
 // それが、口をあけて飛びかかってくる。画面が口の中で埋まって終わる
-function lunge(id){return new Promise(ok=>{const dr=$('dr'),t0=performance.now();play('iru')||hiss(.8,1500,.5,.6);buzz(880);let now='';(function f(){if(id!=run)return;const t=(performance.now()-t0)/1000;if(t>=.88){for(const n of['x01','x02'])fr(n).style.cssText='';return ok()}
- const n=t<.07?'x01':'x02',m=fr(n),u=Math.max(0,(t-.3)/.58),z=1.12+t*.5+u**2.6*7,q=still?0:9+t*10;if(n!=now){dr.replaceChildren(m);now=n}
- m.style.cssText=`transform-origin:24% 65%;filter:contrast(1.28) brightness(1.1);transform:translate(${12+18*u+(Math.random()-.5)*q/4}%,${(Math.random()-.5)*q/6}%) scale(${z})`;requestAnimationFrame(f)})()})}
+function lunge(id){return new Promise(ok=>{const dr=$('dr'),c=el('canvas');c.width=540;c.height=960;const x=c.getContext('2d'),t0=performance.now();play('iru')||hiss(.8,1500,.5,.6);buzz([90,30,960]);let now=-1;dr.replaceChildren(c);
+ (function f(){if(id!=run)return;const t=(performance.now()-t0)/1000,n=Math.floor(t*24);if(n>=26)return ok();
+ if(n!=now){now=n;const m=fr('s'+two2(n));if(m.naturalWidth)x.drawImage(m,0,0,540,960)}
+ const q=still?0:4+t*9;c.style.transform=`translate(${(Math.random()-.5)*q/3}%,${(Math.random()-.5)*q/5}%) scale(${still?1.1:1.05+.5*Math.max(0,1-t/.42)**1.5})`;requestAnimationFrame(f)})()})}
 // 「見てて」を人に送る
 async function pass(b){try{if(navigator.share)await navigator.share({text:'見てて',url:URL0});else{await navigator.clipboard.writeText('見てて\n'+URL0);const t=b.textContent;b.textContent='コピーしました';setTimeout(()=>b.textContent=t,2200)}return 1}catch(e){return 0}}
 const tweet=()=>open('https://x.com/intent/post?text='+encodeURIComponent('三年前に消えた妹から、「見てて」とリンクが届いた。\n\n#見てて')+'&url='+encodeURIComponent(URL0),'_blank','noopener');
