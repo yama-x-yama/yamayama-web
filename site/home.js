@@ -39,6 +39,7 @@
       stage.remove();
       skip.remove();
       try { sessionStorage.setItem('yxy-intro', '1'); } catch {}
+      tick();
     };
     // どこを押しても、スクロールしても、キーを押しても飛ばせる。
     for (const type of ['pointerdown', 'wheel', 'touchmove', 'keydown']) {
@@ -162,9 +163,10 @@
   function prepare({ slides }) {
     slides[(slides.findIndex(slide => slide.classList.contains('is-on')) + 1) % slides.length].classList.add('is-next');
   }
+  // 導入の間は数えない。終わってから3秒で、最初の1枚が替わる。
   function tick() {
     clearInterval(ticking);
-    if (playing && onScreen && !document.hidden) ticking = setInterval(() => {
+    if (playing && onScreen && !document.hidden && !root.classList.contains('intro')) ticking = setInterval(() => {
       // 選んでいる間、開いている間は替えない。
       if (!root.classList.contains('intro') && !doors.matches('.is-open') && !$('.door:hover,.door:focus-visible', doors)) change();
     }, 3000);
