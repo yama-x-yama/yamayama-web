@@ -242,7 +242,13 @@ const V={
  end(){const e=ENDS[S.end];if(S.end==='next'&&!S.mir)return `<div class="hd"><span class="av"></span><div><b>あなた</b><small>現在地から 12m</small></div></div><div class="log"><p class="m sys">0:12　この方とはマッチしていません。</p><p class="m">ひさしぶり</p><p class="m">心配かけてごめんね</p></div><div class="cmp"><button class="btn" data-a="mir">……</button></div>`;
   return `<div class="endv">${img(e.im)}<div><p>結末 ${DB.ends.length} / 5</p><h1>${e.n}</h1>${e.p.map(x=>`<p>${x}</p>`).join('')}${S.end==='go'?'<p style="border-top:1px solid #ffffff33;padding-top:12px">利用者の記録<br>該当するデータはありません。</p>':''}<button class="btn" data-v="arch">章と結末を見る</button><button class="btn d" data-a="share">シェア</button><p id="shs" role="status" style="font-size:14px"></p><button class="btn d" data-v="title">タイトルへ</button></div></div>`},
  photo:()=>`<div class="full" style="padding:0">${img(S.ph).replace('style','x').replace('<img','<img class="sc"')}<div style="padding:20px"><button class="btn" data-a="phx">閉じる</button></div></div>`};
-function cardEl(id,b){return `<article class="card ${b?'back':''}" ${b?'aria-hidden="true"':'id="top"'}>${img(id)}<div class="bars"><i></i><i></i><i></i></div><span class="st y">いいね</span><span class="st n">ちがう</span><div class="info"><h2>${P[id].n} ${P[id].a} ${id==='takumi'?'':OKM}</h2><p class="d"><i class="${id==='takumi'?'off':''}"></i>${id==='takumi'?'3時間前':'オンライン'}　現在地から ${S.ch>1?'非表示':dist(id)}</p><p class="tg">${tags(id).map(x=>`<span>${x}</span>`).join('')}</p><p>${bio(id)}</p></div></article>`}
+/* カードの写真。左右を押すと切りかわる（1〜3枚目） */
+let pf={id:0,n:1};
+const pn=id=>pf.id===id?pf.n:1;
+function flip(x){const id=S.deck[0],c=$('#top');if(!c||fly)return;const o=pn(id),n=Math.max(1,Math.min(3,o+x));pf={id,n};
+ if(n===o){c.animate?.([{transform:'none'},{transform:`rotate(${x}deg) translateX(${x*5}px)`},{transform:'none'}],160);return}
+ c.querySelectorAll('.p').forEach((e,i)=>e.classList.toggle('on',i===n-1));c.querySelectorAll('.bars i').forEach((e,i)=>e.classList.toggle('on',i===n-1))}
+function cardEl(id,b){return `<article class="card ${b?'back':''}" ${b?'aria-hidden="true"':'id="top"'}>${b?img(id):[1,2,3].map(n=>img(id).replace('.webp',(n>1?n:'')+'.webp').replace('<img',`<img class="p${n===pn(id)?' on':''}"`)).join('')}<div class="bars">${[1,2,3].map(n=>`<i class="${n===(b?1:pn(id))?'on':''}"></i>`).join('')}</div>${b?'':`<button class="pv" data-pv="-1" aria-label="前の写真"></button><button class="pv r" data-pv="1" aria-label="次の写真"></button>`}<span class="st y">いいね</span><span class="st n">ちがう</span><div class="info"><h2>${P[id].n} ${P[id].a} ${id==='takumi'?'':OKM}</h2><p class="d"><i class="${id==='takumi'?'off':''}"></i>${id==='takumi'?'3時間前':'オンライン'}　現在地から ${S.ch>1?'非表示':dist(id)}</p><p class="tg">${tags(id).map(x=>`<span>${x}</span>`).join('')}</p><p>${bio(id)}</p></div></article>`}
 const DARK=['card','home','set','tel','nocall','ring','call','rep','bed','walk','door','end','photo'];
 let lastKey='';
 function draw(){const s=view==='game'?S.scr:view;if(s==='deck'&&drag)return;if(s==='bed'&&$('.bedv'))return;
@@ -260,9 +266,11 @@ function bind(){const c=$('#top');if(!c)return;
  const mv=x=>{c.style.transform=`translateX(${x}px) rotate(${x/18}deg)`;c.querySelector('.y').style.opacity=Math.max(0,Math.min(1,x/80));c.querySelector('.n').style.opacity=Math.max(0,Math.min(1,-x/80))};
  c.onpointerdown=e=>{if(fly)return;drag={x:e.clientX,dx:0};c.setPointerCapture(e.pointerId);c.style.transition='none'};
  c.onpointermove=e=>{if(drag){drag.dx=e.clientX-drag.x;mv(drag.dx)}};
- c.onpointerup=c.onpointercancel=e=>{if(!drag)return;const d=drag.dx;drag=null;if(e.type==='pointerup'&&Math.abs(d)>80)swipe(d>0);else{c.style.transition='transform .2s';mv(0)}}}
+ c.onpointerup=c.onpointercancel=e=>{if(!drag)return;const d=drag.dx;drag=null;if(e.type==='pointerup'&&Math.abs(d)>80)swipe(d>0);else{c.style.transition='transform .2s';mv(0);if(e.type==='pointerup'&&Math.abs(d)<8){const r=c.getBoundingClientRect();flip(e.clientX<r.left+r.width/2?-1:1)}}};
+ /* 指とマウスは上で扱う。ここはキーボードと読み上げ用 */
+ c.querySelectorAll('.pv').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!e.detail)flip(+b.dataset.pv)})}
 function swipe(yes){const c=$('#top');if(!c||fly||S.mt)return;fly=1;dwell();const id=S.deck[0],g=gen;c.style.transition='transform .28s ease-in';c.style.transform=`translateX(${yes?130:-130}%) rotate(${yes?22:-22}deg)`;c.querySelector(yes?'.y':'.n').style.opacity=1;
- snd('swipe');setTimeout(()=>{fly=0;if(g!==gen)return;S.deck.shift();
+ snd('swipe');setTimeout(()=>{fly=0;if(g!==gen)return;S.deck.shift();pf={id:0,n:1};
   if(S.ch===3){if(yes){S.hit.push('ren');S.goal='exp';S.mt='ren';later(()=>{start('ren3','ren',[[2,'10月23日']]);draw()},wait(1500))}else{S.deck=['ren'];toast('メモ','レンとつながらないと、居場所がわからない')}}
   else if(!yes)S.no.push(id);
   else if(ALL.includes(id)){S.hit.push(id);S.mt=id;snd('note');later(()=>{start(id,id);draw()},wait(1800))}
@@ -306,4 +314,4 @@ app.addEventListener('submit',e=>{e.preventDefault();sendFree($('#fr').value)});
 app.addEventListener('input',e=>{if(e.target.id==='fr')freeVal=e.target.value});
 addEventListener('keydown',e=>{if(view==='game'&&S.scr==='deck'){if(e.key==='ArrowLeft')swipe(false);if(e.key==='ArrowRight')swipe(true)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){ac?.suspend();if(view==='game'){DB.t=Date.now();store()}}else{ac?.resume();if(DB.t)back(Date.now()-DB.t)}});
-pre(['cover']);draw();setTimeout(()=>pre(['wall',...DECK,'misaki','dark','beach','miura','door','empty','mold','jelly','moon','choco','queue','nabe2']),800);
+pre(['cover']);draw();setTimeout(()=>pre(['wall',...DECK,'misaki','dark','beach','miura','door','empty','mold','jelly','moon','choco','queue','nabe2',...DECK.flatMap(k=>[k+2,k+3])]),800);
