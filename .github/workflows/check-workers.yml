@@ -11,7 +11,7 @@ on:
         description: Site to check
         type: choice
         options: [workers, production]
-        default: workers
+        default: production
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check published pages, assets and redirects
         env:
-          TARGET: ${{ inputs.target || 'workers' }}
+          TARGET: ${{ inputs.target || 'production' }}
         run: |
           python3 - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
