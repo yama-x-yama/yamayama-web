@@ -7,5 +7,12 @@
     "directory": "./site",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "yamaxyama.com",
+      "custom_domain": true,
+      "zone_name": "yamaxyama.com"
+    }
+  ]
 }
