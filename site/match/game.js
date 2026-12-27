@@ -78,7 +78,7 @@ function sendFree(x){const id=cur('m'),t=th(id);x=x.trim();if(!x)return;freeVal=
 /* 会話が終わったあと。hd は「処理済み」。途中で閉じても、開いたときにやり直す */
 const DONE={
  old:[2200,()=>card('gap')],
- misaki:[9000,()=>{S.sc=1;S.goal='c1b';start('fin',S.hit.includes('ren')?'ren':'miura',[[2,'0:31']])},()=>AU.quiet()],
+ misaki:[9000,()=>{S.sc=1;S.goal='c1b';lateMsgs();start('fin',S.hit.includes('ren')?'ren':'miura',[[2,'0:31']])},()=>AU.quiet()],
  fin:[4200,()=>{AU.quiet();go('rep')},()=>snd('steps',7,.1,420,.8)],
  mom:[900,()=>{S.goal='login';if(S.hit.includes('ren'))start('ren2','ren',[[2,'10月22日']])}],
  ren2:[2600,()=>{if(th('ren2').n===3)ending('next')}],
@@ -93,6 +93,10 @@ for(const k of KEY.concat('dog','riku'))DONE[k]=[0,()=>checkNight()];
 function finish(id){const d=DONE[id];if(!d||S.hd[id])return;d[2]?.();later(()=>{if(S.hd[id])return;S.hd[id]=1;d[1]();save()},wait(d[0])||1)}
 
 /* ---------- 第1章の夜 ---------- */
+/* 事件のあとに連絡してくるのは、一人だけではない */
+function lateMsgs(){let f;for(const[k,h,...L]of[['haruto','0:27','さっきはごめん。言い方きつかったかも','寝てたら返事いいから'],['takumi','0:28','返事、してないだろうな。'],['riku','0:29','遅くにすみません。さっきの子、髪はショートでした。思い出したので'],['dog','0:30','散歩から帰りました！ むぎ、もう寝てます']])
+ if(S.hit.includes(k)&&!S.gone.includes(k)&&th(k).done){th(k).log.push([2,h],...L.map(x=>[0,x]));S.un[k]=(S.un[k]||0)+L.length;f??=[k,L[0]]}
+ if(f)toast(P[f[0]].n,f[1],()=>open(f[0]))}
 function checkNight(){if(S.ch!==1||S.night)return;if(KEY.every(k=>S.hit.includes(k))&&!S.deck.length&&S.hit.every(k=>S.gone.includes(k)||th(k).done)){S.night=1;later(startNight,wait(3500))}}
 function startNight(){if(S.night===2)return;if(!S.nr){S.nr=1;toast('チカコイ','あなたに「いいね」した人が、近くにいます');later(startNight,wait(5000));return}S.night=2;S.goal='c1b';snd('hum');start('misaki','misaki',[[4,''],[2,'0:12　この方とはマッチしていません。あなたの表示対象にも含まれていません。']]);toast('美咲','メッセージが届いています',()=>open('misaki'));draw()}
 
@@ -112,7 +116,7 @@ function card(c){S.card=c;go('card')}
 function ending(id){if(!DB.ends.includes(id))DB.ends.push(id);S.end=id;AU.quiet();go('end')}
 function load(o){Object.values(timers).forEach(x=>x&&clearTimeout(x.h));timers={};gen++;AU.quiet();S=Object.assign(init(),copy(o));view='game';t0=Date.now();
  if(S.scr==='bed')S.scr='card',S.card='bed';if(S.scr==='walk'||S.scr==='door'){S.scr='walk';later(walk,600)};if(S.gl===1)S.gl=2;
- for(const id of Object.keys(S.w)){const t=th(id);if(t.done){finish(id)}else pump(id)}
+ for(const id of Object.keys(S.w)){const t=th(id);if(!T[id][t.n])t.done=1;if(t.done){finish(id)}else pump(id)}
  if(S.night===1)later(startNight,1500);
  if(S.ch===1)for(const k of S.hit)start(k,k);if(S.goal==='exp'&&!S.w.ren3)start('ren3','ren',S.w.w1==='ren'?null:[[2,'10月23日']]);if(S.goal==='m5'&&!S.w.m5)start('m5','m',[[2,'11月2日']]);
  if(S.scr==='home'){const f={c2:!S.w.mom,c4:!S.did?.c4,c5:!S.w.tk5,m3:!S.w.tk6}[S.card];if(f)FLOW[S.card]()}
@@ -135,7 +139,7 @@ const wbar=s=>{const w=S.wt;return w&&view==='game'&&['acc','ml','near','draft',
 
 /* ---------- 画面を閉じて、戻ってきたとき ---------- */
 function back(ms){DB.t=0;if(view!=='game'||ms<10000)return;S.aw=(S.aw||0)+1;const id=cur('ren'),m=Math.floor(ms/60000);
- if(S.ch!==1||S.bk||!id||!th(id).log.length)return;S.bk=1;
+ if(![2,3].includes(S.ch)||S.bk||!id||!th(id).log.length)return;S.bk=1;
  later(()=>{const L=th(id).log;L.push([0,'おかえりなさい']);if(m)L.push([0,m<180?`${m}分ぶりですね`:'ずいぶん、ひさしぶりですね']);if(viewing('ren'))snd('note');else{S.un.ren=(S.un.ren||0)+1;toast('レン','おかえりなさい',()=>open('ren'))}draw()},wait(2500))}
 
 /* ---------- 電話 ---------- */
@@ -176,7 +180,7 @@ function go(s){if(s==='deck'&&S.q<Q.length+1)s='quiz';if(s==='home'&&S.reg)first
 function dwell(){if(S.mt)return;if(t0&&S.scr==='deck'&&S.deck[0]&&S.ch===1){const k=S.deck[0];S.dw[k]=(S.dw[k]||0)+Math.min(Date.now()-t0,60000)}t0=Date.now()}
 const topLike=()=>{const e=Object.entries(S.dw).filter(([k])=>P[k].like).sort((a,b)=>b[1]-a[1])[0];return e?P[e[0]].like:'犬'};
 const bio=id=>id!=='ren'?P[id].bio:`線路沿いのアパート暮らし。電車の音にも慣れました。休みの日は、${HOB[topLike()]}終わります。`;
-const dist=k=>k==='misaki'?S.d:k==='ren'?(S.ch>1?(S.show?'3.1km':'非表示'):S.w.fin==='ren'?'非表示':S.d):S.ch===1&&S.night>1&&{haruto:'1.1km',takumi:'900m'}[k]||P[k]?.d||'';
+const dist=k=>k==='misaki'?S.d:k==='riku'&&(S.ch>1||S.night>1)?'非表示':k==='ren'?(S.ch>1?(S.show?'3.1km':'非表示'):S.w.fin==='ren'?'非表示':S.d):S.ch===1&&S.night>1&&{haruto:'1.1km',takumi:'900m',dog:'1.7km'}[k]||P[k]?.d||'';
 const clock=()=>view!=='game'?'':S.ch===1?(!S.reg?'23:46':S.night>1?(S.w.fin?'0:31':'0:12'):'21:12'):S.scr==='bed'?'':{2:'19:58',3:S.show?'8:10':'18:32',4:'21:34',5:S.card==='m3'?'15:20':'12:05'}[S.ch];
 const tabs=o=>`<nav class="tab">${[['deck','さがす','<rect x="7" y="4" width="13" height="16" rx="3"/><path d="M4 7v10"/>'],['list','トーク','<path d="M4 5h16v11H10l-5 4v-4H4z"/>'],['me','マイページ','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>']].map((x,i)=>`<button data-go="${x[0]}" class="${o===i?'on':''}"><span>${svgI(x[2])}${i===1?bdg(unr(CHI)):''}</span>${x[1]}</button>`).join('')}</nav>`;
 const head=(t,b,x='')=>`<div class="hd">${b?`<button data-go="${b}">戻る</button>`:''}<div><b>${t}</b></div>${x}</div>`;
@@ -195,7 +199,7 @@ const V={
   return `<div class="hd" style="border:0;padding-bottom:0"><div>${LOGO}</div>${S.ch===1?`<button class="mmo" data-a="memo" aria-expanded="${!S.mo}">メモ</button>`:'<span class="nr">近い順</span>'}</div>${S.ch===1?S.mo?'':`<button class="memo pop" data-a="memo">美咲がマッチしていた3人<br>「写真がうまい人と、なんか怖い人と、あと普通にいい人」<small>閉じる</small></button>`:S.deck.length?'<p class="memo">あなたに「いいね」しています</p>':''}
   ${S.deck.length?`<div id="deck">${S.deck[1]?cardEl(S.deck[1],1):''}${cardEl(S.deck[0])}</div><div class="sw"><button class="rb n" data-a="no"><i>${svgI('<path d="M6 6l12 12M18 6L6 18"/>')}</i>ちがう</button><button class="rb y" data-a="yes"><i>${svgI('<path d="M12 20.500C6.500 15.500 3.500 12.500 3.500 8.800a4.600 4.600 0 0 1 8.500-2.500 4.600 4.600 0 0 1 8.500 2.500c0 3.700-3 6.700-8.500 11.700z" fill="currentColor"/>')}</i>この人かも</button></div>`:`<div style="flex:1;display:grid;place-content:center;padding:30px;gap:12px"><p style="text-align:center">今日のおすすめは、以上です。</p>${S.ch===1&&!S.night&&S.no.length?'<button class="btn g" data-a="redo">左にした人をもう一度見る</button>':''}<button class="btn ${S.ch===1&&!S.night?'g':''}" data-go="list">トークを見る</button>${S.ch===1&&!S.night?'<button class="btn" data-a="sleep">今日はもう寝る</button>':''}</div>`}${tabs(0)}${S.mt?`<div class="mt" role="dialog" aria-label="マッチしました"><p>おめでとうございます</p><h2>マッチしました！</h2><div class="mp"><span class="av">${svgI('<circle cx="12" cy="9" r="4"/><path d="M4 22c1-6 4-8 8-8s7 2 8 8"/>')}</span><span class="av">${img(S.mt,1)}</span></div><p>${P[S.mt].n}さんも、あなたに「いいね」しています</p><button class="btn w" data-a="mtgo">メッセージを見る</button><button class="btn d" data-a="mtx">さがすを続ける</button></div>`:''}`},
  me:()=>`<div class="hd"><div><b style="font-size:22px">マイページ</b></div></div><div class="list"><div style="text-align:center;padding:22px"><span class="av" style="display:inline-block;width:92px;height:92px;color:var(--sub)">${svgI('<circle cx="12" cy="9" r="4"/><path d="M4 22c1-6 4-8 8-8s7 2 8 8"/>')}</span><br><b style="font-size:20px">あなた ${OKM}</b><p style="font-size:14px;color:var(--sub)">距離をゆっくり縮めるタイプ</p></div>${[['もらった「いいね」',S.ch>1?'14':'3'],['マッチ',S.hit.length],['距離の表示','オン（変更できません）'],['チカコイキーボード',S.nokb?'削除済み':'オン'],['安心サポート','24時間、人の目で見守り中']].map(x=>`<div class="mi"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>${tabs(2)}`,
- list(){const ids=['misaki','ren','haruto','riku','takumi','dog','miura'].filter(k=>S.seg[k]||(S.hit.includes(k)));
+ list(){const ids=['misaki','haruto','riku','ren','takumi','dog','miura'].filter(k=>S.seg[k]||(S.hit.includes(k)));
   return `<div class="hd"><div><b style="font-size:22px">トーク</b></div></div><div class="list">${ids.map(k=>{const g=S.gone.includes(k)||(k==='misaki'&&S.ch>1),l=logOf(k).at(-1);return `<button class="row" data-o="${k}"><span class="av">${g?'':img(k,1)}</span><span><b>${g?'退会したユーザー':P[k].n}</b><em>${g?'メッセージは表示できません':esc(l?l[1]:'マッチしました')}</em></span><span class="d">${g?'':dist(k)}${g?'':bdg(S.un[k])}</span></button>`}).join('')}${S.ch>1&&S.ch<5?`<button class="lk" data-a="acc"><span>${S.acc?'美咲のアカウントを開く':'アカウントを切り替える'}</span>${S.goal==='har'&&!S.rd.har?'<u style="width:10px;height:10px;border-radius:50%;background:var(--k)"></u>':''}</button>`:''}</div>${S.deck.length||S.night||S.ch>1?'':'<div style="padding:12px 16px"><button class="btn" data-a="sleep">今日はもう寝る</button></div>'}${tabs(1)}`},
  hito:()=>`<div class="hd"><div><b style="font-size:20px">ひとこと</b></div></div><div class="list">${['tk','mom','m'].filter(p=>S.seg[p]).map(p=>{const l=logOf(p).at(-1);return `<button class="row" data-o="${p}"><span class="av">${img(p,1)}</span><span><b>${P[p].n}</b><em>${esc(l[1])}</em></span>${S.un[p]?`<span class="d">${bdg(S.un[p])}</span>`:''}</button>`}).join('')}</div>`,
  chat(){const p=S.p,id=cur(p),t=id&&th(id),h=HITO.includes(p),g=S.gone.includes(p)||(p==='misaki'&&S.ch>1);let c='';
