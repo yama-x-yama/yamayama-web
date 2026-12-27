@@ -4,15 +4,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>yama × yama. — Indie App Studio</title>
-<meta name="description" content="yama × yama. is an indie app studio. We take the small things we wish existed and turn them into apps and browser games.">
+<title>yama × yama. | Indie Apps & Free Browser Games</title>
+<meta name="description" content="Discover apps and free browser games by yama × yama. Save places with OurPins, track books with Honmemo, or play a story game solo and a party game with friends.">
 <link rel="canonical" href="https://yamaxyama.com/en/">
 <link rel="alternate" hreflang="ja" href="https://yamaxyama.com/">
 <link rel="alternate" hreflang="en" href="https://yamaxyama.com/en/">
 <link rel="alternate" hreflang="x-default" href="https://yamaxyama.com/en/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="yama × yama. — Indie App Studio">
-<meta property="og:description" content="Small ideas. Better everyday.">
+<meta property="og:site_name" content="yama × yama.">
+<meta property="og:image" content="https://yamaxyama.com/favicon.png">
+<meta property="og:image:alt" content="yama × yama.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://yamaxyama.com/#studio",
+      "name": "yama × yama.",
+      "alternateName": ["yamayama", "yamaxyama", "yama yama"],
+      "url": "https://yamaxyama.com/",
+      "logo": "https://yamaxyama.com/favicon.png",
+      "sameAs": ["https://www.instagram.com/yamaxyama.studio/"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://yamaxyama.com/#website",
+      "name": "yama × yama.",
+      "alternateName": ["yamayama", "yamaxyama.com"],
+      "url": "https://yamaxyama.com/",
+      "inLanguage": ["ja", "en"],
+      "publisher": {"@id": "https://yamaxyama.com/#studio"}
+    }
+  ]
+}
+</script>
+<meta property="og:title" content="yama × yama. | Indie Apps & Free Browser Games">
+<meta property="og:description" content="Explore our mobile apps and play free browser games with friends or on your own. No sign-up needed.">
 <meta property="og:url" content="https://yamaxyama.com/en/">
 <meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#0a0a0a">
@@ -21,7 +50,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/home.css?v=7">
+<link rel="stylesheet" href="/home.css?v=8">
 <link rel="stylesheet" href="/notify.css?v=2">
 <script src="/main.js?v=2" defer></script>
 <script src="/home.js?v=3" defer></script>
@@ -222,7 +251,7 @@
         <div class="boards" id="boards">
           <div class="boards-side">
             <h4>Tactics boards for 10 sports</h4>
-            <p class="yx-jp">Record how the players and the ball move, play it back, and share it with your team. One app for each sport.</p>
+            <p class="yx-jp">Record a play and share the video with your team. We’re developing dedicated apps for lacrosse and rugby, and <a class="yx-site-link" href="/tactics-board/en/">Tactics Board</a> for the other eight sports.</p>
             <nav class="sports" aria-label="Choose a sport">
               <a href="#lacrosseboard" aria-current="true">Lacrosse</a>
               <a href="#rugbyboard">Rugby</a>
@@ -841,7 +870,7 @@
             <div class="app-copy">
               <h4>Day Maxer</h4>
               <p class="yx-jp">Say your plans aloud and voice AI adds them. See the whole day on a round timeline, set the clock ahead with Early Clock so you leave on time, and look back at how the day really went.</p>
-              <div class="app-links"><a class="yx-cta" data-notify="Day Maxer" href="mailto:support@ourpins.app?subject=Day%20Maxer%20release%20notice&amp;body=Please%20email%20me%20when%20Day%20Maxer%20is%20out.">Email me when it’s out</a></div>
+              <div class="app-links"><a class="yx-cta" data-notify="Day Maxer" href="mailto:support@ourpins.app?subject=Day%20Maxer%20release%20notice&amp;body=Please%20email%20me%20when%20Day%20Maxer%20is%20out.">Email me when it’s out</a><a class="yx-site-link" href="/day-maxer/support/" hreflang="en">Support</a></div>
             </div>
           </article>
           <article class="app app-wide" id="medziq">
@@ -863,7 +892,7 @@
     <div class="yx-wrap">
       <div class="h-head">
         <h2 id="games-title" class="yx-h2">Our Games<sup>(11)</sup></h2>
-        <p class="yx-jp">No sign-up. Open one in your browser and play, alone or with friends. Most of them are in Japanese.</p>
+        <p class="yx-jp">Play a mystery on your own or challenge friends to a party game. Free in your browser, with no sign-up. Most games are in Japanese.</p>
       </div>
       <div class="g-grid">
         <article class="g-lead" id="match">
@@ -871,20 +900,20 @@
           <div class="g-copy">
             <h3>It’s a Match&ensp;<small lang="ja">マッチしました</small></h3>
             <p class="yx-jp">Your best friend has vanished. Join the dating app she used and find whoever saw her last. A story told entirely on a phone screen. In Japanese.</p>
-            <div class="app-links"><a class="yx-cta is-solid" href="/match/">Play now</a><a class="yx-site-link" href="/games/#match">About the game</a></div>
+            <div class="app-links"><a class="yx-cta is-solid" href="/match/">Play now</a><a class="yx-site-link" href="/games/match/">About the game</a></div>
           </div>
         </article>
         <ul class="g-shelf" role="list">
-          <li id="bureimono"><a href="/games/#bureimono"><img src="/games/bureimono.webp" alt="A restaurant table. A manners teacher in red glasses bursts out of a pop-up book, mouth wide open, while the other diner freezes" width="1500" height="900" loading="lazy"><b>Japan Manners</b><span>Action</span> <span lang="ja">無礼者！マナーサバイバル</span></a></li>
-          <li id="akibin"><a href="/games/#akibin"><img src="/games/akibin.webp" alt="A town road at dawn. White milk bottles under a canvas sheet in the crate of a bicycle" width="1500" height="900" loading="lazy"><b>The Empty Bottle</b><span>Mystery</span> <span lang="ja">十五年目の空き瓶</span></a></li>
-          <li id="mitete"><a href="/games/#mitete"><img src="/games/mitete.webp" alt="Black-and-white footage of a dark hallway. In the room beyond, someone sits under a blanket, facing away" width="1500" height="900" loading="lazy"><b>Keep Watching</b><span>Horror</span> <span lang="ja">見てて</span></a></li>
-          <li id="ojamashimasu"><a href="/games/#ojamashimasu"><img src="/games/ojamashimasu.webp" alt="A living room in the evening. Seen from a corner behind her, a mother watches TV at the kotatsu" width="1500" height="900" loading="lazy"><b>Pardon the Intrusion</b><span>Action</span> <span lang="ja">おじゃまします</span></a></li>
-          <li id="fathers-navi"><a href="/games/#fathers-navi"><img src="/games/fathers-navi.webp" alt="A road through rice fields in the hills. The old GPS on the dashboard says home is 186 km away" width="1500" height="900" loading="lazy"><b>Dad’s GPS</b><span>Story</span> <span lang="ja">父のカーナビ</span></a></li>
-          <li id="division4"><a href="/games/#division4"><img src="/games/division4.webp" alt="A player in red and white kicks up red dirt while dodging a sliding tackle" width="1672" height="941" loading="lazy"><b>DIVISIÓN 4</b><span>Sports</span></a></li>
-          <li id="bazure"><a href="/games/#bazure"><img src="/games/bazure.webp" alt="A Shiba Inu in a suit at an emergency press conference, under the game’s logo" width="1200" height="940" loading="lazy"><b>Go Viral!</b><span>Comedy</span> <span lang="ja">バズれ！</span></a></li>
-          <li id="makura"><a href="/games/#makura"><img src="/games/makura.webp" alt="Students in tracksuits throwing white pillows in a moonlit tatami room" width="1200" height="940" loading="lazy"><b>Pillow Fight Online</b><span>Action</span> <span lang="ja">枕投げ Online</span></a></li>
-          <li id="utsure"><a href="/games/#utsure"><img src="/games/utsure.jpg" alt="A group photo on red stairs: ministers bow while one of them flies through the air upside down" width="1920" height="1080" loading="lazy"><b>Get in the Shot!</b><span>Party</span> <span lang="ja">写れ！</span></a></li>
-          <li id="samurai"><a href="/games/#samurai"><img src="/games/samurai.webp" alt="A samurai in a blue kimono pointing at someone in a cherry-blossom dojo, beside a girl in a kimono and a kappa" width="1200" height="940" loading="lazy"><b>Chinchin Samurai Online</b><span>Party</span> <span lang="ja">ちんちん侍 Online</span></a></li>
+          <li id="bureimono"><a href="/games/bureimono/"><img src="/games/bureimono.webp" alt="A restaurant table. A manners teacher in red glasses bursts out of a pop-up book, mouth wide open, while the other diner freezes" width="1500" height="900" loading="lazy"><b>Japan Manners</b><span>Action</span> <span lang="ja">無礼者！マナーサバイバル</span></a></li>
+          <li id="akibin"><a href="/games/akibin/"><img src="/games/akibin.webp" alt="A town road at dawn. White milk bottles under a canvas sheet in the crate of a bicycle" width="1500" height="900" loading="lazy"><b>The Empty Bottle</b><span>Mystery</span> <span lang="ja">十五年目の空き瓶</span></a></li>
+          <li id="mitete"><a href="/games/mitete/"><img src="/games/mitete.webp" alt="Black-and-white footage of a dark hallway. In the room beyond, someone sits under a blanket, facing away" width="1500" height="900" loading="lazy"><b>Keep Watching</b><span>Horror</span> <span lang="ja">見てて</span></a></li>
+          <li id="ojamashimasu"><a href="/games/ojamashimasu/"><img src="/games/ojamashimasu.webp" alt="A living room in the evening. Seen from a corner behind her, a mother watches TV at the kotatsu" width="1500" height="900" loading="lazy"><b>Pardon the Intrusion</b><span>Action</span> <span lang="ja">おじゃまします</span></a></li>
+          <li id="fathers-navi"><a href="/games/fathers-navi/"><img src="/games/fathers-navi.webp" alt="A road through rice fields in the hills. The old GPS on the dashboard says home is 186 km away" width="1500" height="900" loading="lazy"><b>Dad’s GPS</b><span>Story</span> <span lang="ja">父のカーナビ</span></a></li>
+          <li id="division4"><a href="/games/division4/"><img src="/games/division4.webp" alt="A player in red and white kicks up red dirt while dodging a sliding tackle" width="1672" height="941" loading="lazy"><b>DIVISIÓN 4</b><span>Sports</span></a></li>
+          <li id="bazure"><a href="/games/bazure/"><img src="/games/bazure.webp" alt="A Shiba Inu in a suit at an emergency press conference, under the game’s logo" width="1200" height="940" loading="lazy"><b>Go Viral!</b><span>Comedy</span> <span lang="ja">バズれ！</span></a></li>
+          <li id="makura"><a href="/games/makura/"><img src="/games/makura.webp" alt="Students in tracksuits throwing white pillows in a moonlit tatami room" width="1200" height="940" loading="lazy"><b>Pillow Fight Online</b><span>Action</span> <span lang="ja">枕投げ Online</span></a></li>
+          <li id="utsure"><a href="/games/utsure/"><img src="/games/utsure.jpg" alt="A group photo on red stairs: ministers bow while one of them flies through the air upside down" width="1920" height="1080" loading="lazy"><b>Get in the Shot!</b><span>Party</span> <span lang="ja">写れ！</span></a></li>
+          <li id="samurai"><a href="/games/samurai/"><img src="/games/samurai.webp" alt="A samurai in a blue kimono pointing at someone in a cherry-blossom dojo, beside a girl in a kimono and a kappa" width="1200" height="940" loading="lazy"><b>Chinchin Samurai Online</b><span>Party</span> <span lang="ja">ちんちん侍 Online</span></a></li>
         </ul>
         <a class="g-map" href="/games/">
           <img src="/games/map-night.webp" alt="" width="2172" height="724" loading="lazy">
@@ -949,7 +978,7 @@
       <div class="yx-cols">
         <p class="yx-lead yx-jp yx-rv">It starts with<br>“I wish this existed.”</p>
         <div class="yx-rv" style="display: flex; flex-direction: column; gap: 22px; max-width: 40em">
-          <p class="yx-jp" style="margin: 0; font-size: 17px; line-height: 2.05; color: #2a2a2a">yama × yama is an indie app studio. We plan and build apps that make daily life a little easier and a little more fun.</p>
+          <p class="yx-jp" style="margin: 0; font-size: 17px; line-height: 2.05; color: #2a2a2a">yama × yama. is an indie studio making apps for everyday life and games you can play right in your browser.</p>
           <p class="yx-jp" style="margin: 0; font-size: 17px; line-height: 2.05; color: #2a2a2a">Friends, small discoveries, memories, learning. We take the things we wish existed in everyday life, make them real, and bring them to people around the world. We don’t keep to one genre.</p>
         </div>
       </div>
@@ -1019,21 +1048,22 @@
           <a class="yx-flink" href="#boards">Boards for 10 sports</a>
           <a class="yx-flink" href="#daymaxer">Day Maxer</a>
           <a class="yx-flink" href="#medziq">Medziq.</a>
+          <a class="yx-flink" href="/medziq/#experience" hreflang="ja">Medziq. study demo (Japanese)</a>
         </nav>
         <nav class="yx-fcol yx-rv" aria-label="Games">
           <span class="yx-label">Games</span>
           <a class="yx-flink" href="/games/">All games</a>
-          <a class="yx-flink" href="/games/#match">It’s a Match</a>
-          <a class="yx-flink" href="/games/#bureimono">Japan Manners</a>
-          <a class="yx-flink" href="/games/#akibin">The Empty Bottle</a>
-          <a class="yx-flink" href="/games/#mitete">Keep Watching</a>
-          <a class="yx-flink" href="/games/#ojamashimasu">Pardon the Intrusion</a>
-          <a class="yx-flink" href="/games/#fathers-navi">Dad’s GPS</a>
-          <a class="yx-flink" href="/games/#division4">DIVISIÓN 4</a>
-          <a class="yx-flink" href="/games/#bazure">Go Viral!</a>
-          <a class="yx-flink" href="/games/#makura">Pillow Fight Online</a>
-          <a class="yx-flink" href="/games/#utsure">Get in the Shot!</a>
-          <a class="yx-flink" href="/games/#samurai">Chinchin Samurai Online</a>
+          <a class="yx-flink" href="/games/match/">It’s a Match</a>
+          <a class="yx-flink" href="/games/bureimono/">Japan Manners</a>
+          <a class="yx-flink" href="/games/akibin/">The Empty Bottle</a>
+          <a class="yx-flink" href="/games/mitete/">Keep Watching</a>
+          <a class="yx-flink" href="/games/ojamashimasu/">Pardon the Intrusion</a>
+          <a class="yx-flink" href="/games/fathers-navi/">Dad’s GPS</a>
+          <a class="yx-flink" href="/games/division4/">DIVISIÓN 4</a>
+          <a class="yx-flink" href="/games/bazure/">Go Viral!</a>
+          <a class="yx-flink" href="/games/makura/">Pillow Fight Online</a>
+          <a class="yx-flink" href="/games/utsure/">Get in the Shot!</a>
+          <a class="yx-flink" href="/games/samurai/">Chinchin Samurai Online</a>
         </nav>
         <nav class="yx-fcol yx-rv" aria-label="Studio">
           <span class="yx-label">Studio</span>

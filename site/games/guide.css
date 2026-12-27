@@ -1,0 +1,101 @@
+/* Shared with the Games catalog: black canvas, warm accents and Outfit. */
+html { color-scheme:dark }
+.guide-page { --line:#383838; --gold:#ffd98a; --space:clamp(42px,6vw,94px); padding-inline:clamp(18px,4vw,56px); -webkit-tap-highlight-color:transparent }
+.guide-page ::selection { color:#0a0a0a; background:var(--gold) }
+.guide-page > :is(.yx-nav,main,.game-foot) { max-width:1440px; margin-inline:auto; padding-inline:0 }
+.guide-page .yx-nav { padding-block:clamp(14px,1.7vw,28px) }
+.guide-page .yx-mark { gap:.48em; font-size:clamp(19px,1.9vw,30px); font-weight:600; letter-spacing:-.048em; white-space:nowrap }
+.guide-page .yx-mark svg { width:1.82em; height:auto }
+.guide-page .yx-link { font-size:clamp(14px,1.1vw,18px); letter-spacing:0 }
+.guide-page [aria-current]::after { transform:none }
+.guide-page .yx-skiplink { color:#0a0a0a }
+.guide-page :is(h1,h2,p,figure) { margin:0 }
+.guide-page :is(h1,h2,.summary) { text-wrap:balance; line-break:strict; word-break:auto-phrase }
+.guide-page img { display:block; width:100%; height:auto }
+.trail { display:flex; gap:0 12px; align-items:baseline; flex-wrap:wrap; font-size:14px; border-top:1px solid var(--line); padding-block:18px; line-height:1.8 }
+.trail > a:not(.yx-cta) { color:#aaa }
+.trail a::after { content:'/'; display:inline-block; margin-left:12px; color:#646464 }
+.spread { display:grid; grid-template-columns:minmax(0, .87fr) minmax(0, 1.13fr); gap:4.5vw; align-items:center; margin:clamp(18px,2.8vw,44px) auto var(--space) }
+.cover { grid-area:1 / 2; overflow:hidden; border-radius:clamp(16px,2vw,32px); background:#191919 }
+.intro { grid-area:1 / 1 }
+.category { display:flex; align-items:center; gap:.7em; color:var(--gold); font-size:clamp(13px,1.05vw,16px); font-weight:600; letter-spacing:.04em }
+.category::before { content:''; background:currentColor; display:inline-block; width:7px; height:7px; transform:rotate(45deg) }
+.intro h1 { margin-block:.3em .4em; line-height:1.26; font-size:clamp(38px,4.25vw,72px); letter-spacing:-.052em }
+.intro h1 small { display:block; font-size:.48em; letter-spacing:-.02em; margin-top:.3em }
+.summary, .tip p, .prose { font-size:clamp(16px,1.18vw,19px); line-height:1.95; color:#d3d3d3; line-break:strict }
+.guide-page .yx-chips { display:flex; flex-wrap:wrap; padding:0; list-style:none; gap:.55em; margin:20px 0 0 }
+.guide-page .yx-chips li { border:1px solid #484848; border-radius:99px; color:#ddd; font-size:13px; font-weight:500; padding:.4em .86em; line-height:1.5 }
+.start, .again { display:flex; align-items:center; flex-wrap:wrap; gap:8px clamp(18px,2vw,36px); margin-top:clamp(24px,2.5vw,44px) }
+.guide-page a.play-now, .read { display:inline-flex; align-items:center; justify-content:center; gap:.55em; font-weight:700; min-height:48px; touch-action:manipulation }
+.guide-page a.play-now { background:white; color:#0a0a0a; border-radius:99px; min-height:56px; padding:12px clamp(24px,2.5vw,42px); font-size:17px; transition:background .2s, transform .2s }
+.read { font-size:15px }
+.read span { font-size:1.25em }
+#how { scroll-margin-block-start:16px; padding-block:var(--space); border-block:1px solid var(--line) }
+.tip, .instructions, .again { max-width:1080px; margin-inline:auto }
+.guide-page h2 { font-size:clamp(24px,2.35vw,38px); line-height:1.45; letter-spacing:-.035em }
+.tip { display:grid; grid-template-columns:1fr 2fr; gap:24px 5vw; padding-bottom:clamp(32px,4.5vw,70px); border-bottom:1px solid var(--line) }
+.tip h2 { color:var(--gold); font-size:clamp(20px,1.9vw,30px) }
+.instructions { margin-top:clamp(32px,4.5vw,70px) }
+.prose { margin:auto; max-width:42em }
+.prose :is(h2,strong) { color:white }
+.prose p, .prose figure { margin-top:1.45em }
+.prose > a { display:inline-block; margin-top:1em; text-decoration:underline; text-underline-offset:.3em }
+.instructions img { border-radius:18px }
+.instructions figcaption { display:grid; grid-template-columns:repeat(4,1fr); text-align:center; font-size:clamp(11px,1.2vw,14px); margin-top:.6em }
+.with-screen { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:5vw; align-items:start }
+.with-screen .prose { margin:0 }
+.with-screen figure { max-width:284px; margin-inline:auto }
+.again { justify-content:center; margin-top:48px }
+.related { display:grid; grid-template-columns:.85fr 1fr 1fr; gap:3vw; margin-block:var(--space) }
+.related > a { display:block }
+.related img { aspect-ratio:1.65; object-fit:cover; border-radius:16px; margin-bottom:16px; transition:opacity .2s }
+.related > a span { color:#bbb; font-size:14px }
+.related strong { display:block; margin-top:6px; font-size:clamp(18px,1.65vw,28px); letter-spacing:-.03em; line-height:1.45 }
+@media(hover:hover) {
+  .guide-page a.play-now:hover { transform:translateY(-2px); background:var(--gold) }
+  .guide-page :is(.trail a,.read,.prose a):hover { color:var(--gold) }
+  .related a:hover img { opacity:.77 }
+}
+.guide-page .play-now:active { transform:scale(.97) }
+@media(max-width:1000px) {
+  .spread { grid-template-columns:1fr 1fr; gap:28px }
+  .start { gap:14px }
+  .guide-page a.play-now { font-size:16px; min-height:50px; padding-inline:22px }
+  .related { grid-template-columns:1fr 1fr }
+  .related > div { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+}
+@media(max-width:780px) {
+  .spread,.tip,.with-screen { display:flex; flex-direction:column; align-items:stretch; gap:20px }
+  .spread { margin-top:0 }
+  .cover img { max-height:52vh; max-height:52svh; object-fit:cover }
+  .intro h1 { font-size:clamp(32px,7.9vw,52px); margin-block:.24em .34em }
+  .intro .summary { text-wrap:pretty }
+  .guide-page .yx-chips { gap:6px; margin-top:15px }
+  .guide-page .yx-chips li { font-size:12px; padding:.35em .7em }
+  .guide-page .yx-mark { font-size:clamp(17px,4.7vw,24px); gap:.38em }
+  .guide-page .yx-nav { gap:10px; padding-block:10px }
+  .guide-page .yx-links { gap:clamp(12px,3.2vw,24px) }
+  .guide-page .yx-link { font-size:clamp(12px,3.3vw,15px) }
+  .trail { gap:0 8px; font-size:12px; padding:12px 0 16px }
+  .trail a::after { margin-left:8px }
+  .start, .again { gap:6px 5vw }
+  .read { font-size:14px }
+  .with-screen figure { max-width:min(76%,252px); margin-top:.6em }
+  .related { gap:16px }
+  .related > a span { font-size:12px }
+  .related img { border-radius:12px; margin-bottom:10px }
+  .tip { gap:12px }
+}
+@media(max-width:455px) {
+  .guide-page .yx-link[href="/#about"] { display:none }
+  .related h2 { font-size:21px }
+  .related .read { font-size:13px }
+}
+@media(max-width:360px) {
+  .guide-page .yx-link[href="/#contact"] { display:none }
+  .guide-page a.play-now { font-size:15px; padding-inline:16px }
+  .start,.again { gap:6px 12px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .guide-page a.play-now,.related img { transition:none; transform:none }
+}

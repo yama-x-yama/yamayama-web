@@ -24,8 +24,9 @@ const genres = { 'アクション': 'Action', 'ストーリー': 'Story', 'ス�
 // 日本語 → 英語。タグごと書いてよい。長いものから順に置き換える。
 const words = {
   // 検索と共有
-  '小さなアイデアから、毎日をもっと面白く。yama × yama. は、身近な「あったらいいな」をアプリにするインディーアプリスタジオです。': 'yama × yama. is an indie app studio. We take the small things we wish existed and turn them into apps and browser games.',
-  'content="小さなアイデアから、毎日をもっと面白く。"': 'content="Small ideas. Better everyday."',
+  'yama × yama.｜スマホアプリと無料ブラウザゲーム': 'yama × yama. | Indie Apps & Free Browser Games',
+  'yama × yama.（yamayama）の公式サイト。お出かけマップのOurPins、読書記録のほんのメモ、友達の名言を残す語録部などのスマホアプリと、ひとりでも友達とも遊べる無料ブラウザゲームを紹介します。': 'Discover apps and free browser games by yama × yama. Save places with OurPins, track books with Honmemo, or play a story game solo and a party game with friends.',
+  'content="OurPins、ほんのメモ、語録部などのスマホアプリと、登録なしで遊べるブラウザゲームを作っています。"': 'content="Explore our mobile apps and play free browser games with friends or on your own. No sign-up needed."',
 
   // 開始画面
   '本文へスキップ': 'Skip to content',
@@ -73,7 +74,7 @@ const words = {
   '>開発中<': '>In development<',
   '<h4>10競技の作戦ボード</h4>': '<h4>Tactics boards for 10 sports</h4>',
   '>10競技の作戦ボード<': '>Boards for 10 sports<',
-  '選手とボールの動きを記録・再生して、戦術をチームに共有。競技ごとに1本ずつ作っています。': 'Record how the players and the ball move, play it back, and share it with your team. One app for each sport.',
+  '選手とボールを動かして、戦術を動画でチームに共有。ラクロスとラグビーはそれぞれ専用のアプリで、ほかの8競技は<a class="yx-site-link" href="/tactics-board/">Tactics Board</a>で開発中です。': 'Record a play and share the video with your team. We’re developing dedicated apps for lacrosse and rugby, and <a class="yx-site-link" href="/tactics-board/">Tactics Board</a> for the other eight sports.',
   'aria-label="競技を選ぶ"': 'aria-label="Choose a sport"',
   '配信開始のお知らせを受け取る': 'Email me when it’s out',
   '6 on 6 ・ フレーム 3 / 8': '6 on 6, frame 3 / 8',
@@ -117,8 +118,10 @@ const words = {
   '新サイトの試作': 'New site preview',
   '次の「あったらいいな」を、いま準備しています。': 'We’re already working on it.',
 
+  '>Medziq. 学習デモ<': '>Medziq. study demo (Japanese)<',
+  '>サポート（英語）<': '>Support<',
   // Our Games
-  '登録なし、ブラウザですぐ遊べます。ひとりでも、友達とでも。': 'No sign-up. Open one in your browser and play, alone or with friends. Most of them are in Japanese.',
+  'ひとりで謎を解く物語から、友達と対戦できるパーティーゲームまで。登録なしで遊べる無料ブラウザゲームです。': 'Play a mystery on your own or challenge friends to a party game. Free in your browser, with no sign-up. Most games are in Japanese.',
   '>新作<': '>New<',
   '>今すぐ遊ぶ<': '>Play now<',
   '>ゲームの紹介<': '>About the game<',
@@ -160,7 +163,7 @@ const words = {
 
   // About
   '小さなアイデアから、<br>毎日をもっと面白く。': 'It starts with<br>“I wish this existed.”',
-  'yama × yama は、日常を少し便利に、少し楽しくするアプリを企画・開発するインディーアプリスタジオです。': 'yama × yama is an indie app studio. We plan and build apps that make daily life a little easier and a little more fun.',
+  'yama × yama.（yamayama）は、毎日使いたくなるスマホアプリと、ブラウザですぐに遊べるゲームを作るインディースタジオです。': 'yama × yama. is an indie studio making apps for everyday life and games you can play right in your browser.',
   '人と人とのつながり、日々の発見、思い出、学び。身近な生活の中にある「あったらいいな」を形にし、世界中のユーザーに届けていきます。特定のジャンルに限定せず、さまざまなアイデアをアプリとして実現していきます。': 'Friends, small discoveries, memories, learning. We take the things we wish existed in everyday life, make them real, and bring them to people around the world. We don’t keep to one genre.',
   '<strong>シンプルに。</strong>迷わず使える、必要十分なかたちに。': 'Just enough, so you never get lost.',
   '<strong>美しく。</strong>細部まで整えた、気持ちのいい見た目に。': 'Finished down to the details, and good to look at.',

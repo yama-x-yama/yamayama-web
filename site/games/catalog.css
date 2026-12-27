@@ -157,7 +157,7 @@ html:has(> .catalog) { color-scheme:dark; scrollbar-color:#5a5a5a #0a0a0a }
 .tile-link { display:block; border-radius:16px }
 .art { position:relative; overflow:hidden; border-radius:clamp(12px,1.25vw,22px); background:#202020; aspect-ratio:1.6 }
 .art img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 40%; transition:transform .65s var(--ease) }
-.tile-link[href="#bazure"] img { object-position:50% 50% }
+.tile-link[data-game="bazure"] img { object-position:50% 50% }
 .badge { position:absolute; left:10px; top:10px; padding:.34em .8em; border-radius:99px; background:#fff; color:#0a0a0a; font-size:12px; font-weight:700; line-height:1.3 }
 .play-mark { display:grid; place-items:center; position:absolute; right:10px; bottom:10px; width:34px; height:34px; border-radius:50%; color:white; background:#0a0a0acc; border:1px solid #ffffff9c; transition:color .25s,background .25s }
 .play-mark svg { width:16px; height:16px }
@@ -383,4 +383,21 @@ dialog #toast { flex:none; padding:6px var(--pad); border-top:1px solid var(--li
 }
 @media (max-width:339px) {
   .catalog .dialog-actions :is(.launch, .like) { padding-inline:.4em; gap:.4em }
+}
+
+.catalog .entry a.game-guide { display:flex; align-items:center; gap:.6em; min-height:46px; margin-bottom:8px; color:var(--light); font-weight:600; width:fit-content }
+.game-guide span { font:1.15em Outfit,sans-serif }
+.by-party { display:grid; grid-template-columns:1fr 2fr; gap:24px; margin-block:clamp(56px,7vw,112px); padding-top:32px; border-top:1px solid var(--line) }
+.by-party h2 { font-size:clamp(24px,2.5vw,42px); margin:0; line-height:1.3; letter-spacing:-.04em }
+.by-party dl, .by-party dd { margin:0 }
+.by-party dl > div { display:grid; grid-template-columns:7em 1fr; gap:12px; line-height:1.95 }
+.by-party dl > div + div { margin-top:22px; border-top:1px solid var(--line); padding-top:22px }
+.by-party dt { font-weight:700 }
+.by-party dd { color:#bbb; max-width:42em }
+.by-party a { text-decoration:underline; text-underline-offset:4px; text-decoration-color:#777 }
+.catalog .by-party a:hover { color:var(--light) }
+@media (max-width:900px) { .by-party { grid-template-columns:auto } }
+@media (max-width:560px) {
+  .by-party dl > div { grid-template-columns:auto; gap:4px; font-size:15px }
+  .world-title p { font-size:clamp(11px,3.15cqw,17px) }
 }

@@ -44,7 +44,9 @@ function main() {
     }
     const tile = $('#tile').content.firstElementChild.cloneNode(true);
     const link = tile.querySelector('.tile-link');
-    link.href = '#' + id;
+    // A normal click opens the dialog. Opening the link in a tab loads the full guide.
+    link.href = entry.querySelector('.game-guide')?.href || '#' + id;
+    link.dataset.game = id;
     link.setAttribute('aria-label', title + 'の詳細');
     const image = entry.querySelector('img').cloneNode();
     image.alt = '';
@@ -82,7 +84,7 @@ function main() {
     catch { /* Playing also works with storage disabled. */ }
   }
   dialog.addEventListener('click', event => {
-    if (active && event.target.closest('a[href]')) markOpened(active);
+    if (active && event.target.closest('.launch, details a[href]')) markOpened(active);
   });
 
   // Likes. Every heart for the same game shows the same state.
@@ -443,7 +445,8 @@ function main() {
     }
     active = route.game;
     active.entry.querySelector('.entry-news')?.remove();
-    active.entry.querySelector('.yx-chips').after(...gameNews(active));
+    const guideLink = active.entry.querySelector('.game-guide');
+    (guideLink || active.entry.querySelector('.yx-chips')).after(...gameNews(active));
     active.entry.querySelectorAll('details').forEach(guide => guide.open = guide === route.guide);
     $('.detail-head').replaceChildren(active.tile.querySelector('.tile-meta').cloneNode(true), active.heading);
     scrollArea.replaceChildren(active.entry);
@@ -477,15 +480,15 @@ function main() {
     }
   }
   $('main').addEventListener('click', event => {
-    const link = event.target.closest('a[href^="#"]');
-    const game = link && games.find(game => link.hash === '#' + game.id);
+    const link = event.target.closest('a.tile-link, a[href^="#"]');
+    const game = link && routes.get(link.dataset.game || link.hash.slice(1))?.game;
     if (!game || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     openGame(game.id);
   });
   shuffle.addEventListener('click', () => {
     const links = results.querySelectorAll('.tile-link');
-    if (links.length) openGame(links[Math.floor(Math.random() * links.length)].hash.slice(1));
+    if (links.length) openGame(links[Math.floor(Math.random() * links.length)].dataset.game);
   });
   window.addEventListener('hashchange', syncDialog);
   $('#close').addEventListener('click', closeDialog);
@@ -503,7 +506,7 @@ function main() {
 
   $('#share').addEventListener('click', async () => {
     const game = active;
-    const url = $('link[rel="canonical"]').href + '#' + game.id;
+    const url = game.tile.querySelector('.tile-link').href;
     if (navigator.share) {
       try {
         await navigator.share({ title: game.title + ' | yama × yama.', url });
