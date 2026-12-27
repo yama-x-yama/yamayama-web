@@ -206,7 +206,7 @@ function main() {
         link.append(...text.childNodes);
         text.append(link);
       } else {
-        thumb.append($('.yx-mark svg').cloneNode(true));
+        thumb.append($('.bar-mark svg').cloneNode(true));
       }
       item.prepend(thumb);
       if (i < news.length - seen) {
@@ -446,7 +446,7 @@ function main() {
     active = route.game;
     active.entry.querySelector('.entry-news')?.remove();
     const guideLink = active.entry.querySelector('.game-guide');
-    (guideLink || active.entry.querySelector('.yx-chips')).after(...gameNews(active));
+    (guideLink || active.entry.querySelector('.chips')).after(...gameNews(active));
     active.entry.querySelectorAll('details').forEach(guide => guide.open = guide === route.guide);
     $('.detail-head').replaceChildren(active.tile.querySelector('.tile-meta').cloneNode(true), active.heading);
     scrollArea.replaceChildren(active.entry);

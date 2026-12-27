@@ -12,34 +12,79 @@
 <meta property="og:url" content="https://yamaxyama.com/commerce/">
 <meta property="og:image" content="https://yamaxyama.com/games/samurai.webp">
 <link rel="icon" href="/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/games/games.css?v=6">
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<!-- 文字は site/fonts/ の書体で出す。そこにない文字だけを、あとから Google Fonts で補う。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/shell.css?v=1">
+<script src="/shell.js?v=1" defer></script>
+<meta name="theme-color" content="#000000">
+<style>
+.note{--pad:calc(var(--frame) + 14px)}
+.note :is(h1,h2,p){margin:0}
+.note-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px clamp(32px,5vw,100px);align-items:end;padding:clamp(28px,3.4vw,64px) var(--pad) clamp(20px,2vw,40px)}
+.note h1{font-size:clamp(36px,5.6vw,124px);font-weight:800;letter-spacing:-.07em;line-height:1.14;text-wrap:balance}
+.note p{max-width:40em;font-size:clamp(15px,1.12vw,19px);line-height:2;text-wrap:pretty}
+.note p a{font-weight:700;text-decoration:underline;text-underline-offset:.3em}
+.note-body{padding:calc(5vw + clamp(30px,3.4vw,64px)) var(--pad) calc(5vw + clamp(40px,4vw,80px));background:#fff;color:#000;clip-path:polygon(0 5vw,100% 0,100% calc(100% - 5vw),0 100%)}
+.note-body ::selection{background:#000;color:#fff}
+.note section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px clamp(32px,5vw,100px);align-items:start}
+.note section+section{margin-top:clamp(48px,5vw,100px)}
+.note h2{font-size:clamp(24px,2.6vw,54px);font-weight:800;letter-spacing:-.06em;line-height:1.3;text-wrap:balance}
+.note p+p{margin-top:1.1em}
+.note section .btn{margin-top:22px}
+.note .more{margin-top:14px}
+.note-foot{padding:clamp(28px,3vw,56px) var(--pad) clamp(40px,4vw,80px)}
+@media (max-width:820px){.note-head,.note section{grid-template-columns:minmax(0,1fr)}.note p{word-break:normal;text-wrap:wrap}}
+</style>
 </head>
-<body class="yx game-page trade">
-  <header class="yx-nav">
-    <a class="yx-mark" href="/" aria-label="yama × yama. ホーム"><svg viewBox="0 0 590 228" width="46" height="18" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"></path><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"></path><path fill="#C8C8C8" d="M295 126L335 174L295 222L255 174Z"></path></svg></a>
-    <nav class="yx-links" aria-label="メイン"><a class="yx-link" href="/#apps">Apps</a><a class="yx-link" href="/games/">Games</a><a class="yx-link" href="/#contact">Contact</a></nav>
-  </header>
-  <main class="legal">
-    <p class="yx-label"><a href="/games/">Games</a>　/　Support</p>
-    <h1>ゲームの料金と応援について</h1>
-    <p class="lead"><a href="/games/">ゲーム一覧</a>に掲載しているブラウザゲームは無料で遊べます。気に入ったゲームがあれば、OFUSEで開発を応援できます。</p>
-    <h2>ちんちん侍 Online の着替え</h2>
-    <p>スキンの販売は行っていません。飲み会大学生、終電部長、歩く寿司、宇宙人を含む12着は、最初から自由に装備できます。</p>
-    <p>残りの4着は、ひとり稽古と対戦の通算3・10・25・50戦で順に解放されます。勝利や支援は必要ありません。</p>
-    <h2>OFUSEで開発を応援する</h2>
-    <p>支援は任意です。金額によって衣装や対戦結果が変わることはありません。支援先は5作品共通の <a href="https://ofuse.me/yamaxyama" target="_blank" rel="noopener noreferrer">yama × yama.</a> です。金額とメッセージの公開範囲は、送信前にOFUSEでご確認ください。</p>
-    <a class="letter-cta" href="https://ofuse.me/yamaxyama/letter" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21C9 18 2 13 2 7.8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2C22 13 15 18 12 21Z" fill="currentColor"/></svg>OFUSEで応援する <span aria-hidden="true">↗</span></a>
-    <h2>開発者をフォローする</h2>
-    <p>Buy Me a Coffeeの「yama × yama.」を開き、ページ内の「Follow」からフォローできます。</p>
-    <a class="letter-cta follow-cta" href="https://buymeacoffee.com/yamaxyama" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-2v2m4-2v2"/></svg>Buy Me a Coffeeでフォロー <span aria-hidden="true">↗</span></a>
-    <h2>お問い合わせ</h2>
-    <p>ゲームの不具合やご質問は、作品名を添えて <a href="mailto:kajiyama@yamaxyama.com">kajiyama@yamaxyama.com</a> へ。パスワードや決済情報は送らないでください。</p>
-    <a class="back" href="/games/">← ゲーム一覧に戻る</a>
-  </main>
-  <footer class="game-foot"><a href="/">yama × yama.</a><nav aria-label="関連ページ"><a href="/games/">ゲーム一覧</a><a href="/commerce/">ゲームの料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></footer>
+<body>
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="bar">
+  <a class="bar-mark" href="/" aria-label="yama × yama. トップへ"><svg viewBox="0 0 590 228" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"/><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"/><path fill="#8f8f8f" d="M295 126L335 174L295 222L255 174Z"/></svg></a>
+  <button class="bar-menu" type="button" popovertarget="nav">Menu</button>
+  <nav class="bar-nav" id="nav" popover aria-label="メイン">
+    <button class="bar-close" type="button" popovertarget="nav" popovertargetaction="hide" aria-label="メニューを閉じる"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 3L23 23M23 3L3 23"/></svg></button>
+    <a href="/#apps">Apps</a>
+    <a href="/games/" aria-current="location">Games</a>
+    <a href="/inbound/">お店の方へ</a>
+    <a href="/#about">About</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+</header>
+<main class="note" id="main">
+  <div class="note-head">
+    <h1>ゲームの料金と<wbr>応援について</h1>
+    <p><a href="/games/">ゲーム一覧</a>に掲載しているブラウザゲームは無料で遊べます。気に入ったゲームがあれば、OFUSEで開発を応援できます。</p>
+  </div>
+  <div class="note-body on-w">
+    <section>
+      <h2>ちんちん侍 Online の着替え</h2>
+      <div>
+        <p>スキンの販売は行っていません。飲み会大学生、終電部長、歩く寿司、宇宙人を含む12着は、最初から自由に装備できます。</p>
+        <p>残りの4着は、ひとり稽古と対戦の通算3・10・25・50戦で順に解放されます。勝利や支援は必要ありません。</p>
+      </div>
+    </section>
+    <section>
+      <h2>OFUSEで開発を応援する</h2>
+      <div>
+        <p>支援は任意です。金額によって衣装や対戦結果が変わることはありません。支援先はどのゲームも共通で、<a href="https://ofuse.me/yamaxyama" target="_blank" rel="noopener noreferrer">yama × yama.</a> です。金額とメッセージの公開範囲は、送信前にOFUSEでご確認ください。</p>
+        <a class="btn btn-k" href="https://ofuse.me/yamaxyama/letter" target="_blank" rel="noopener noreferrer">OFUSEで応援する</a>
+      </div>
+    </section>
+    <section>
+      <h2>開発者をフォローする</h2>
+      <div>
+        <p>Buy Me a Coffeeの「yama × yama.」を開き、ページ内の「Follow」からフォローできます。</p>
+        <a class="btn btn-k" href="https://buymeacoffee.com/yamaxyama" target="_blank" rel="noopener noreferrer">Buy Me a Coffeeでフォロー</a>
+      </div>
+    </section>
+    <section>
+      <h2>お問い合わせ</h2>
+      <p>ゲームの不具合やご質問は、作品名を添えて <a href="mailto:kajiyama@yamaxyama.com">kajiyama@yamaxyama.com</a> へ。パスワードや決済情報は送らないでください。</p>
+    </section>
+  </div>
+  <div class="note-foot"><a class="btn" href="/games/">ゲーム一覧に戻る</a></div>
+</main>
+<footer class="foot foot-s"><div class="foot-end"><a href="/">© 2026 yama × yama.</a><nav aria-label="関連ページ"><a href="/games/">ゲーム一覧</a><a href="/commerce/" aria-current="page">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></div></footer>
 </body>
 </html>

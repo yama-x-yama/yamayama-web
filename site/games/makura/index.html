@@ -16,14 +16,13 @@
 <meta property="og:image" content="https://yamaxyama.com/games/makura.webp">
 <meta property="og:image:alt" content="月明かりの差し込む旅館の和室で、白い枕を投げ合うジャージ姿の生徒たち">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/games/games.css?v=8">
-<link rel="stylesheet" href="/games/guide.css?v=1">
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<!-- 文字は site/fonts/ の書体で出す。そこにない文字だけを、あとから Google Fonts で補う。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/shell.css?v=1">
+<link rel="stylesheet" href="/games/guide.css?v=2">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -78,30 +77,30 @@
 }
 </script>
 </head>
-<body class="yx game-page games-dark guide-page">
-  <a class="yx-skiplink" href="#main">本文へスキップ</a>
-  <header class="yx-nav">
-    <a class="yx-mark" href="/" aria-label="yama × yama. ホーム">
-      <svg viewBox="0 0 590 228" width="46" height="18" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"></path><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"></path><path fill="#C8C8C8" d="M295 126L335 174L295 222L255 174Z"></path></svg>
-      yama × yama.
-    </a>
-    <nav class="yx-links" aria-label="メイン">
-      <a class="yx-link" href="/#apps">Apps</a>
-      <a class="yx-link" href="/games/" aria-current="location">Games</a>
-      <a class="yx-link" href="/#about">About</a>
-      <a class="yx-link" href="/#contact">Contact</a>
+<body class="guide-page">
+  <a class="skip" href="#main">本文へスキップ</a>
+  <header class="bar">
+    <a class="bar-mark" href="/" aria-label="yama × yama. トップへ"><svg viewBox="0 0 590 228" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"/><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"/><path fill="#8f8f8f" d="M295 126L335 174L295 222L255 174Z"/></svg></a>
+    <button class="bar-menu" type="button" popovertarget="nav">Menu</button>
+    <nav class="bar-nav" id="nav" popover aria-label="メイン">
+      <button class="bar-close" type="button" popovertarget="nav" popovertargetaction="hide" aria-label="メニューを閉じる"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 3L23 23M23 3L3 23"/></svg></button>
+      <a href="/#apps">Apps</a>
+      <a href="/games/" aria-current="location">Games</a>
+      <a href="/inbound/">お店の方へ</a>
+      <a href="/#about">About</a>
+      <a href="/#contact">Contact</a>
     </nav>
   </header>
   <main id="main">
-    <nav class="trail" aria-label="パンくず"><a href="/">yama × yama.</a><a href="/games/">ゲーム一覧</a><span aria-current="page">枕投げ Online</span></nav>
     <div class="spread">
       <div class="cover"><img src="/games/makura.webp" alt="月明かりの差し込む旅館の和室で、白い枕を投げ合うジャージ姿の生徒たち" width="1200" height="940" fetchpriority="high"></div>
       <div class="intro">
-        <p class="category">オンライン枕投げ対戦</p>
+        <nav class="trail" aria-label="パンくず"><a href="/">yama × yama.</a><a href="/games/">ゲーム一覧</a><span aria-current="page">枕投げ Online</span></nav>
         <h1>枕投げ Online</h1>
+        <p class="mix"><b>修学旅行</b> <i>×</i> <b>対戦</b></p>
         <p class="summary">修学旅行の夜、消灯後の旅館で枕投げ。思いきり投げた枕が当たると、友達も座卓も吹っ飛びます。<br>騒ぐほど先生が近づいてきます。足音がしたら、空いた布団へダイブ！</p>
-        <ul class="yx-chips"><li>スマホ横向き・PC</li><li>個人戦 2〜4人</li><li>チーム戦 最大8人</li><li>ひとりでも</li><li>1試合2分</li></ul>
-        <div class="start"><a class="play-now" data-launch="makura" href="https://makura-online.bottled-cosmos.workers.dev/"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 1 17 9 3 17Z"/></svg>今すぐ遊ぶ</a><a class="read" href="#how">遊び方を見る <span aria-hidden="true">↓</span></a></div>
+        <ul class="chips"><li>オンライン枕投げ対戦</li><li>スマホ横向き・PC</li><li>個人戦 2〜4人</li><li>チーム戦 最大8人</li><li>ひとりでも</li><li>1試合2分</li></ul>
+        <div class="start"><a class="btn" data-launch="makura" href="https://makura-online.bottled-cosmos.workers.dev/">今すぐ遊ぶ</a><a class="more" href="#how">遊び方を見る</a></div>
       </div>
     </div>
     <article id="how" aria-label="枕投げ Onlineの遊び方">
@@ -120,23 +119,24 @@
           <p><strong>残り30秒は「大枕合戦」！</strong> 手に持った枕も、畳に転がった枕も一斉に巨大化。ここからはひと振りでも、遠投でも、命中すれば2点。「そこまで！」の合図で得点が確定。チーム戦は合計点で競います。</p>
       </div>
     </section>
-      <div class="again"><a class="play-now" data-launch="makura" href="https://makura-online.bottled-cosmos.workers.dev/"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 1 17 9 3 17Z"/></svg>今すぐ遊ぶ</a><a class="read" href="/games/#makura">一覧で見る <span aria-hidden="true">↗</span></a></div>
+      <div class="again"><a class="btn" data-launch="makura" href="https://makura-online.bottled-cosmos.workers.dev/">今すぐ遊ぶ</a><a class="more" href="/games/#makura">一覧で見る</a></div>
     </article>
     <section class="related" aria-label="関連ゲーム">
-      <div><h2>次に遊ぶなら</h2><a class="read" href="/games/">すべてのゲーム <span aria-hidden="true">→</span></a></div>
+      <div><h2>次に遊ぶなら</h2><a class="more" href="/games/">すべてのゲーム</a></div>
       <a href="/games/utsure/">
-        <img src="/games/utsure.jpg" alt="" width="1920" height="1080" loading="lazy">
-        <span>集合写真パーティーゲーム　/　1〜8人</span>
+        <span class="shot"><img src="/games/utsure.jpg" srcset="/games/utsure.webp" alt="" width="1920" height="1080" loading="lazy"></span>
         <strong>写れ！</strong>
+        <span class="related-mix">集合写真 × 背負い投げ（1〜8人）</span>
       </a>
       <a href="/games/division4/">
-        <img src="/games/division4.webp" alt="" width="1672" height="941" loading="lazy">
-        <span>オンライン対戦サッカー　/　1〜2人</span>
+        <span class="shot"><img src="/games/division4.webp" alt="" width="1672" height="941" loading="lazy"></span>
         <strong>DIVISIÓN 4 パラグアイ4部リーグ 2027</strong>
+        <span class="related-mix">サッカー × 逃走（1〜2人）</span>
       </a>
     </section>
   </main>
-  <footer class="game-foot"><a href="/">yama × yama.</a><nav aria-label="関連ページ"><a href="/games/#library">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></footer>
+  <footer class="foot foot-s"><div class="foot-end"><a href="/">© 2026 yama × yama.</a><nav aria-label="関連ページ"><a href="/games/#library">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></div></footer>
+  <script src="/shell.js?v=1" defer></script>
   <script src="/games/guide.js?v=1" defer></script>
 </body>
 </html>

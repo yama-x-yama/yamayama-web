@@ -1,0 +1,147 @@
+/* yama × yama. のスタジオのページで共通の土台。トップ（日英）、Games、お店の方へ、利用案内、404 で使う。
+   アプリごとのページ（*-board、medziq、day-maxer など）は、それぞれのデザインのまま使わない。
+   色は黒と白だけ。ほかの色は、作品（アプリ、ゲーム、お店の写真）が持ってくる。 */
+
+/* 書体は Outfit（英数字）と LINE Seed JP（日本語）。使う文字だけにした自分のファイルを先に使い、
+   ないものは、ページが後から読む Google Fonts の LINE Seed JP が補う。 */
+@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(/fonts/outfit.woff2) format("woff2")}
+/* fonts:start（tools/fonts.py が書く。手で直さない）*/
+@font-face{font-family:"yama Seed";font-weight:400;font-display:swap;src:url(/fonts/seed-400-top.bc9fb15c.woff2) format("woff2")}
+@font-face{font-family:"yama Seed";font-weight:400;font-display:swap;src:url(/fonts/seed-400-more.692a443a.woff2) format("woff2");unicode-range:U+4E03,U+4E07-4E08,U+4E0D,U+4E21,U+4E38,U+4E3B,U+4E57,U+4E5F,U+4E71,U+4EA4,U+4ED8,U+4EFB,U+4F11,U+4F1D,U+4F38,U+4F4F,U+4F59,U+4F9B,U+4FA1,U+4FB5,U+4FC2,U+4FDD,U+500B,U+5012,U+5019,U+5024,U+505C,U+5074,U+5099,U+50AC,U+50BE,U+50CF,U+5149,U+514D,U+5168,U+516B,U+516D,U+5177,U+51B7,U+51E6,U+5217,U+5224-5225,U+5230,U+5237-5238,U+523A,U+524A,U+5263,U+5265,U+5272,U+529F,U+52A9,U+52B9,U+52E4,U+5316,U+533A,U+534A,U+5352-5353,U+5370,U+5373-5375,U+53C2,U+53E3-53E5,U+53F0,U+53F3,U+53F7-53F8,U+5426,U+542B,U+5439,U+5442,U+544A,U+547D,U+54B2,U+54E1,U+55B6,U+5668,U+56DB,U+56F2-56F3,U+56FD,U+5712,U+571F,U+5728,U+578B,U+5831,U+5840,U+5897,U+58F2,U+5915-5916,U+5929-592B,U+592E,U+5965,U+596A,U+597D,U+59FF,U+5A5A,U+5B58,U+5B87,U+5B89,U+5B8C,U+5B97-5B99,U+5BA4,U+5BB4,U+5BC4,U+5BDF,U+5BEE,U+5BF8,U+5BFF,U+5C0E,U+5DE5-5DE6,U+5DE8,U+5E0C,U+5E2F,U+5E33,U+5E61,U+5E83,U+5E8F,U+5EAB,U+5EAD,U+5F15,U+5F27,U+5F35,U+5F37,U+5F53,U+5F70-5F71,U+5F79,U+5F85,U+5F97,U+5FF5,U+6012,U+6016,U+6025,U+6027,U+606F,U+60C5,U+60F3,U+614B,U+6210,U+621A,U+6238,U+6253,U+6271,U+627F,U+629C,U+62BC,U+62DB,U+62E1,U+62FE,U+6311,U+63A5,U+63B2,U+63B4,U+63D0,U+643A,U+6483,U+64AE,U+64CD,U+653E,U+6551,U+6559,U+6563,U+6570,U+6577,U+6589,U+659C,U+65AD,U+6614,U+6620,U+663C,U+666E,U+66DC,U+66F2,U+66F4,U+670D,U+671B,U+671F,U+672A-672B,U+672D,U+6750,U+6761,U+6765,U+677E-677F,U+679A,U+679C,U+67A0,U+6821,U+6841,U+6848,U+685C,U+68D2,U+68DA,U+6905,U+691C,U+69CB,U+69D8,U+6A2A,U+6B04,U+6B63,U+6B69,U+6B7B,U+6B8B,U+6BB5,U+6BD4,U+6C11,U+6C7A,U+6CBF,U+6CC1,U+6CCA,U+6CE2,U+6CE5,U+6CE8,U+6D41,U+6D74,U+6DF1,U+6DF7,U+6DFB,U+6E08,U+6E1B,U+6E56,U+6E6F,U+6E80,U+6E90,U+6F14,U+6FC3,U+7070,U+708E,U+70BA,U+7119,U+714E,U+7248,U+7267,U+72AF,U+72B6,U+72D9,U+732B,U+7518,U+7523,U+7531,U+7533,U+753A,U+7559,U+756A,U+7573,U+76CA,U+76D7,U+76E3-76E4,U+76FE,U+770B,U+773A,U+7763,U+77AC,U+77E2,U+77ED,U+7814,U+793A,U+793E,U+7968,U+7981,U+79D2,U+79F0,U+79FB,U+7A0B,U+7A0E,U+7A2E,U+7A3D,U+7A3F,U+7A83,U+7ACB,U+7AE0,U+7AEF,U+7AF9,U+7B97,U+7BB1,U+7BC4,U+7CFB,U+7D04-7D05,U+7D19,U+7D20,U+7D22,U+7D42,U+7D50,U+7D61,U+7D71,U+7D99-7D9A,U+7DAD,U+7DD1-7DD2,U+7DDA,U+7DF4,U+7E01,U+7E26,U+7E2E,U+7E3E,U+7E70,U+7F6A,U+7F6E,U+7F8A,U+7FB9,U+7FCC,U+7FFB,U+8003,U+8033,U+805E,U+8074,U+8089,U+80A2,U+80A9,U+80F8,U+8217,U+821E,U+8272,U+82B1,U+82B8,U+82E6,U+8305,U+8336,U+8377,U+843D,U+8535,U+8863,U+8868,U+888B,U+88C5,U+88DC,U+8956,U+8996,U+899A,U+89B3,U+89D2,U+89E6,U+8A08,U+8A33,U+8A3C,U+8A63,U+8A71,U+8A73,U+8A98,U+8B66,U+8C37,U+8C46,U+8C5A,U+8C61,U+8CA9,U+8CAF,U+8CB7-8CB8,U+8CBC,U+8D64,U+8D77,U+8DEF,U+8DF3,U+8E74,U+8ECA,U+8EE2,U+8F09,U+8F2A,U+8FB2,U+8FCE,U+9006,U+9020,U+9023,U+904B,U+9055,U+9060,U+907F,U+90A3,U+91C7,U+91CE-91CF,U+91DD,U+92FC,U+9375,U+9577,U+95A2-95A3,U+95D8,U+964D,U+9664,U+9676,U+967D,U+96A0,U+96E3,U+96E8,U+96EA-96EB,U+96F0,U+96FB,U+9727,U+9752,U+9759,U+975E,U+9774,U+97D3,U+9805-9806,U+9808,U+983C,U+9858,U+985E,U+98A8,U+98DB,U+99AC,U+99C5,U+9AA8,U+9AD8,U+9AEA,U+9CF4,U+9D8F,U+9EA6,U+9EBA,U+9ED9,U+9F62}
+@font-face{font-family:"yama Seed";font-weight:700;font-display:swap;src:url(/fonts/seed-700-top.9e64447b.woff2) format("woff2")}
+@font-face{font-family:"yama Seed";font-weight:700;font-display:swap;src:url(/fonts/seed-700-more.5fae8194.woff2) format("woff2");unicode-range:U+2460-2462,U+4E03,U+4E07-4E08,U+4E26,U+4E57,U+4E88,U+4E8B-4E8C,U+4ED5,U+4ED8,U+4EFB,U+4F38,U+4F59,U+4F9B,U+4FA1,U+500B,U+5012,U+5019,U+5024,U+50BE,U+50CF,U+5149,U+514D,U+5168,U+516B,U+516D,U+5177,U+5186,U+51B7,U+51E6,U+5217,U+5224-5225,U+5230,U+5238,U+523A,U+5272,U+52A9,U+534A,U+5358,U+5370,U+5373-5375,U+53E3-53E4,U+53F0,U+53F3,U+53F7-53F8,U+5411,U+5426,U+542B,U+5442,U+54C1,U+54E1,U+554F,U+55B6,U+5668,U+56DB,U+56F2-56F3,U+5712,U+571F,U+5840,U+5897,U+58F0,U+58F2,U+5915,U+5929-592B,U+592E,U+5B87,U+5B89,U+5B8C,U+5B97,U+5B99,U+5BA4,U+5BB4,U+5BBF,U+5BC4,U+5BE9,U+5BEE,U+5BF8,U+5BFF,U+5C11,U+5DE5-5DE6,U+5E2F,U+5E33,U+5E61,U+5E83,U+5EAD,U+5F53,U+5F71,U+5F85,U+610F,U+6253,U+627F,U+62BC,U+6311,U+63D0,U+64AE,U+64CD,U+6559,U+6563,U+6570,U+659C,U+65BD,U+65E9,U+663C,U+66DC,U+66F4,U+6709,U+670D,U+671F,U+672A-672B,U+672D,U+6750,U+6761,U+6765,U+677E,U+679A,U+67B6,U+6821,U+6848,U+685C,U+68D2,U+68DA,U+691C,U+69CB,U+6A2A,U+6B04,U+6B21,U+6B63,U+6B69,U+6B8B,U+6BB5,U+6BD4,U+6C11,U+6CCA,U+6CE2,U+6CE8,U+6D41,U+6D74,U+6DF1,U+6DF7,U+6DFB,U+6E56,U+6E6F,U+6E90,U+6FC3,U+706B,U+7070,U+70AD,U+7119,U+714E,U+7248,U+7267,U+732B,U+7406,U+7518,U+7523,U+753A,U+7559,U+756A,U+767B,U+76CA,U+76E3,U+7763,U+7814,U+793A,U+793E,U+79D2,U+79FB,U+7A0B,U+7A0E,U+7A3D,U+7ACB,U+7AE0,U+7AF9,U+7BC4,U+7D04-7D05,U+7D19,U+7D22,U+7D42,U+7D50,U+7D61,U+7D9A,U+7DAD,U+7DD1-7DD2,U+7DDA,U+7DF4,U+7E26,U+7F6E,U+7F8A,U+7FB9,U+7FCC,U+7FFB,U+805E,U+8089,U+80A9,U+80F8,U+8217,U+821E,U+8272,U+82B1,U+82B8,U+8305,U+8336,U+843D,U+8449,U+8535,U+8863,U+8868,U+88C5,U+88DC,U+89B3,U+89D2,U+8A08,U+8A2D,U+8A33,U+8A71,U+8A73,U+8ABF,U+8C37,U+8C46,U+8C5A,U+8CB7-8CB8,U+8CBC,U+8CEA,U+8E74,U+8EAB,U+8ECA,U+8EE2,U+8F09,U+8F2A,U+8FB2,U+8FCE,U+8FD4,U+9020,U+9023,U+9045,U+904B,U+904E,U+9055,U+90A3,U+91CE-91CF,U+91DD,U+92FC,U+9577,U+9650,U+9676,U+967D,U+96E3,U+96E8,U+96EA-96EB,U+96FB,U+9727,U+9752,U+9759,U+975E,U+9806,U+9808,U+983C,U+984C,U+98A8,U+98DB,U+98DF,U+98F2,U+99AC,U+99C5,U+9AA8,U+9AEA,U+9D8F,U+9EA6,U+9EBA,U+9F62}
+@font-face{font-family:"yama Seed";font-weight:800;font-display:swap;src:url(/fonts/seed-800-top.b36f22b9.woff2) format("woff2")}
+@font-face{font-family:"yama Seed";font-weight:800;font-display:swap;src:url(/fonts/seed-800-more.88f76a48.woff2) format("woff2");unicode-range:U+2460-2462,U+300C-300D,U+301C,U+3042,U+3044,U+3048,U+304C,U+304E,U+3050-3051,U+3053-3054,U+305A-305D,U+3063,U+3065,U+3068,U+306A,U+306D,U+3070,U+3072-3073,U+3075-3076,U+3079,U+307F-3082,U+3084,U+308D,U+30A2,U+30A7,U+30A9,U+30AD-30B0,U+30B3,U+30B9,U+30BF,U+30C8,U+30CD,U+30D1,U+30D5,U+30DB,U+30E3,U+30EA,U+30EC-30ED,U+30FB,U+4E01,U+4E07,U+4E73,U+4E86,U+4EBA,U+4ECA,U+4EF6,U+4F1A,U+4F9B,U+4FEE,U+5019,U+5024,U+50CF,U+5100,U+5148,U+5165,U+5168,U+516B-516C,U+5177,U+5185-5186,U+51E6,U+5206-5207,U+5224-5225,U+5229,U+524D,U+52A0,U+52A9,U+52DD,U+5305,U+5373,U+53CD,U+53E3,U+53F0,U+53F3,U+5408,U+540C,U+5411,U+54C1,U+554F,U+559C,U+55B6,U+5668,U+56DE,U+5712,U+571F,U+5834,U+5927,U+5931,U+59B9,U+5B50,U+5B57,U+5B66,U+5B88,U+5B97,U+5B9F,U+5BB6,U+5BC4,U+5BE9,U+5BEE,U+5BFE,U+5C04,U+5C11,U+5C45,U+5C4A-5C4B,U+5DE6,U+5E61,U+5F71,U+5F8C,U+5FCD,U+5FDC,U+6240,U+624B,U+6253,U+6255,U+6301,U+6307,U+63A2,U+63D0,U+63F4,U+64AE,U+652F,U+6559,U+6570,U+6587,U+65C5,U+65E5,U+65E9,U+660E,U+66FF,U+6708,U+672B,U+6761,U+6765,U+677E,U+679A,U+67B6,U+6848,U+6B21,U+6B63,U+6B69,U+6B8B,U+6BB5,U+6CD5,U+6CE2,U+6CE8,U+6D88,U+6E56,U+6E6F,U+706B,U+706F-7070,U+70AD,U+70B9,U+7119,U+714E,U+725B,U+7267,U+7269,U+751F,U+7528,U+753A,U+756A,U+767B,U+76CA,U+76F8,U+771F,U+7740,U+78BA,U+795E,U+79D2,U+7A4D,U+7AF6,U+7AF9,U+7D42,U+7D4C,U+7D50,U+7D61,U+7D9A,U+7FCC,U+805E,U+8089,U+80CC,U+8217,U+8305,U+8336,U+83D3,U+884C,U+88DC,U+89A7,U+89AA,U+89D2,U+89E3,U+8A66,U+8A71,U+8A8D,U+8ABF,U+8B0E,U+8CA0,U+8CBB-8CBC,U+8D70,U+8DB3,U+8E2A,U+8ED2,U+8EE2,U+8FBC,U+8FD1,U+8FD4,U+8FF7,U+8FFD,U+9003,U+9014,U+901A,U+9020,U+9023,U+9031,U+9045,U+904A-904B,U+904E,U+9053,U+9055,U+9078,U+90A3,U+9152,U+91CE,U+91D1,U+92FC,U+9650,U+96C6,U+96E3,U+96EB,U+9727,U+9752,U+9762,U+9808,U+983C,U+984C-984D,U+98DF,U+9928,U+9A12,U+9BA8}
+/* fonts:end */
+
+:root{
+  --k:#000;--w:#fff;
+  --dim:#9a9a9a;      /* 黒の上の補足 */
+  --dim-w:#5a5a5a;    /* 白の上の補足 */
+  --bar:64px;         /* 上の帯の高さ */
+  --frame:14px;       /* 画面のふち */
+  --edge:clamp(18px,2vw,32px);
+  --font:Outfit,"yama Seed","LINE Seed JP",system-ui,sans-serif;
+  --out:cubic-bezier(.16,1,.3,1);
+  --io:cubic-bezier(.75,0,.2,1);
+  --spring:cubic-bezier(.3,1.45,.5,1);
+}
+@supports (transition-timing-function:linear(0,1)){
+  :root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+}
+@media (max-width:767px){:root{--bar:56px;--frame:10px}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--k);color:var(--w);font-family:var(--font);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:var(--bar)}
+body{margin:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+:lang(ja){word-break:auto-phrase;line-break:strict}
+.nb{white-space:nowrap}
+/* 中国語と韓国語は、日本語の字形が混ざらないように、その言語の標準の書体で出す。 */
+:lang(zh),:lang(ko){--font:Outfit,system-ui,sans-serif;font-family:var(--font)}
+
+.skip{position:fixed;top:8px;left:8px;z-index:60;padding:12px 20px;background:var(--w);color:var(--k);font-weight:700;transform:translateY(-200%)}
+.skip:focus{transform:none}
+
+/* ───── 上の帯 ───── */
+.bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;height:var(--bar);padding:0 calc(var(--frame) + 14px);background:var(--k);color:var(--w)}
+.bar-mark{display:flex;align-items:center;min-height:44px}
+.bar-mark svg{width:auto;height:21px}
+.bar-mark svg path{transition:transform .7s var(--spring)}
+@media (hover:hover){
+  .bar-mark:hover path:nth-child(1){transform:translateX(26px)}
+  .bar-mark:hover path:nth-child(2){transform:translateX(-26px)}
+}
+.bar-nav{display:flex;align-items:center;gap:clamp(20px,2.5vw,38px);position:static;width:auto;height:auto;margin:0;padding:0;border:0;overflow:visible;background:none;color:inherit;font-size:16px;font-weight:500}
+.bar-nav a{position:relative;display:flex;align-items:center;min-height:44px}
+/* 下線は、斜めに切った帯で入る */
+.bar-nav a::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:3px;background:currentColor;clip-path:polygon(0 0,0 0,0 100%,0 100%);transition:clip-path .4s var(--out)}
+.bar-nav a:is(:hover,[aria-current])::after{clip-path:polygon(0 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+.bar-menu,.bar-close{display:none;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+
+@media (max-width:767px){
+  .bar-menu{display:flex;align-items:center;min-height:44px;font-size:17px;font-weight:600}
+  .bar-nav:not(:popover-open){display:none}
+  .bar-nav:popover-open{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;width:100%;height:100dvh;max-width:none;max-height:none;padding:var(--bar) 24px calc(28px + env(safe-area-inset-bottom));background:var(--w);color:var(--k);font-size:clamp(38px,min(13vw,8.6vh),64px);font-weight:700;letter-spacing:-.045em;line-height:1.32}
+  .bar-nav:popover-open a{min-height:0}
+  .bar-nav:popover-open a::after{content:none}
+  .bar-nav:popover-open [aria-current]{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.14em}
+  .bar-nav:popover-open :lang(ja){letter-spacing:-.06em}
+  .bar-nav:popover-open .bar-lang{margin-top:14px;font-size:20px;letter-spacing:0;min-height:44px}
+  .bar-nav:popover-open .bar-close{display:grid;place-items:center;position:absolute;top:4px;right:12px;width:48px;height:48px}
+  .bar-close svg{width:26px;height:26px;stroke:currentColor;stroke-width:3.4;fill:none}
+}
+/* 開いた画面に出す仕組み（popover）がない古いブラウザでは、折り返して全部見せる */
+@supports not selector(:popover-open){
+  @media (max-width:767px){
+    .bar{height:auto;min-height:var(--bar);flex-wrap:wrap}
+    .bar-menu,.bar-close{display:none!important}
+    .bar-nav,.bar-nav:not(:popover-open){display:flex;flex-wrap:wrap;gap:0 16px;font-size:15px}
+  }
+}
+
+/* ───── ボタンとリンク ───── */
+.btn{--fg:var(--k);--bg:var(--w);--hi:var(--k);--hi-fg:var(--w);position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:54px;margin:0;padding:.5em 1.7em;border:0;background:var(--bg);color:var(--fg);font:700 16px/1.4 var(--font);text-align:center;cursor:pointer;transition:color .3s;touch-action:manipulation}
+.btn::before{content:"";position:absolute;z-index:-1;inset:0 -22%;background:var(--hi);transform:translateX(-102%) skewX(-24deg);transition:transform .5s var(--out)}
+.btn-k{--fg:var(--w);--bg:var(--k);--hi:var(--w);--hi-fg:var(--k)}
+.on-w .btn-k{box-shadow:inset 0 0 0 2px var(--k)}
+@media (hover:hover){
+  .btn:hover{color:var(--hi-fg)}
+  .btn:hover::before{transform:skewX(-24deg)}
+}
+.btn:active{scale:.98}
+.more{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.36em;transition:text-underline-offset .3s var(--out)}
+@media (hover:hover){.more:hover{text-underline-offset:.18em}}
+
+/* ───── 下の帯 ───── */
+.foot{padding:clamp(48px,6vw,96px) calc(var(--frame) + 14px) 28px;background:var(--k);color:var(--w);font-size:15px;line-height:1.7}
+.foot a{transition:opacity .2s}
+.foot-mail{display:block;width:max-content;max-width:100%;font-size:min(calc((100vw - 2*var(--frame) - 28px)/11.75),200px);font-weight:700;letter-spacing:-.055em;line-height:1.12;overflow-wrap:anywhere}
+.foot-lead{margin:.8em 0 0;color:#c9c9c9}
+.foot-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px clamp(20px,3vw,48px);margin-top:clamp(44px,5.4vw,84px)}
+.foot-map .is-wide{grid-column:span 2}
+.foot-map h2{margin:0 0 10px;font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.4}
+.foot-map ul{margin:0;padding:0;list-style:none}
+.foot-map li a{display:inline-flex;align-items:center;min-height:34px;color:#c9c9c9}
+.foot-map ul.is-two{columns:2;column-gap:20px}
+.foot-map ul.is-two li{break-inside:avoid}
+.foot-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px;margin:clamp(40px,5vw,72px) 0 0;color:var(--dim);font-size:14px}
+.foot-end nav{display:flex;flex-wrap:wrap;gap:0 24px}
+.foot-end a,.foot-end button{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+.foot-end button{margin:0;padding:0;border:0;background:none;font:inherit;cursor:pointer}
+@media (hover:hover){.foot-map li a:hover,.foot-end a:hover,.foot-end button:hover{color:var(--w)}}
+@media (max-width:1023px){
+  .foot-map{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .foot-map .is-wide{grid-column:1/-1;order:1}
+}
+@media (max-width:767px){.foot-map{gap:34px 20px}}
+@media (max-width:767px),(pointer:coarse){
+  .foot-map li a{min-height:44px}
+  .foot-mail{display:flex;align-items:center;min-height:44px}
+}
+/* 下層ページの短いフッター */
+.foot-s{padding-top:28px;border-top:1px solid #2b2b2b}
+.foot-s .foot-end{margin:0}
+
+/* ───── ×で開く ─────
+   細い × が太くなって画面を埋める。メニュー、ステージの切り替え、ページの移動で使う。 */
+@keyframes x-open{
+  from{clip-path:polygon(0% 0%,0% 0%,0% 0%,50% 50%,100% 0%,100% 0%,100% 0%,50% 50%,100% 100%,100% 100%,100% 100%,50% 50%,0% 100%,0% 100%,0% 100%,50% 50%)}
+  to{clip-path:polygon(0% 50%,0% 0%,50% 0%,50% 0%,50% 0%,100% 0%,100% 50%,100% 50%,100% 50%,100% 100%,50% 100%,50% 100%,50% 100%,0% 100%,0% 50%,0% 50%)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .is-smooth{scroll-behavior:smooth}
+  @view-transition{navigation:auto}
+  .bar{view-transition-name:bar}
+  ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.62s;animation-timing-function:var(--io,cubic-bezier(.75,0,.2,1))}
+  ::view-transition-image-pair(root){isolation:auto}
+  ::view-transition-old(root){animation-name:none;mix-blend-mode:normal}
+  ::view-transition-new(root){animation-name:x-open;mix-blend-mode:normal}
+  .bar-nav:popover-open{animation:x-open .5s var(--io)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+}
