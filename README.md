@@ -68,7 +68,7 @@ node tools/home-en.mjs --check  # 最新かどうかだけを見る
 
 ## いいね
 
-- 数を数えるのは `likes/` のCloudflare Worker（`yamaxyama-games`）です。GitHub Pagesでは公開されないので、直したら別に公開します。保存するのは、ゲームのID、ブラウザごとの無作為な番号、日時だけです。
+- 数を数えるのは `likes/` のCloudflare Worker（`yamaxyama-games`）です。サイト本体の公開対象は `site/` だけなので、いいね機能を直したら別に公開します。保存するのは、ゲームのID、ブラウザごとの無作為な番号、日時だけです。
 - 作品を足してもWorkerは直しません。はじめて「いいね」された作品は、公開中のGamesページに `class="entry" id="作品のid"` があるかを見て数え始めます。
 - Workerにつながらないときも押せます。記録はブラウザに残り、次に開いたときに送ります。
 - 画面側は `site/games/likes.js`、マップの星は `site/games/sky.js` です。マップの絵を差し替えたら、`sky.js` の空の形（`SKYLINES`）と文字の場所（`WORDS`）も合わせます。
@@ -88,48 +88,23 @@ npx wrangler dev --port 8787 --var ALLOWED_ORIGIN:http://localhost:8123 --var GA
 node test.mjs
 ```
 
-## 初回のGitHub Pages設定
+## Cloudflare Workersでの公開
 
-1. GitHubで公開用の **Public** リポジトリ `yamayama-web` を作成します。Organizationを新しく作る場合はFreeプランで構いません。
-2. このフォルダーをリポジトリのルートとして、`site/` と `.github/` を含むコードを `main` ブランチにpushします。親の `yamayama/` をルートにしないでください。
-3. リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** にします。
-4. **Actions → Deploy landing page to GitHub Pages → Run workflow** から初回公開を実行します。以後 `main` 上の `site/` を更新すると自動公開されます。
-5. **Settings → Pages → Custom domain** に `yamaxyama.com` を入力して保存します。Actions公開では `site/CNAME` だけで独自ドメインは設定されません。
-6. 下記のCloudflare DNSを設定し、GitHubのDNS確認と証明書発行が完了したら **Enforce HTTPS** を有効にします。
+[本番サイト](https://yamaxyama.com/) は `yamaxyama-web`（Workers Static Assets）から配信します。[yama-x-yama/yamayama-web](https://github.com/yama-x-yama/yamayama-web) の `main` にpushすると、CloudflareのWorkers Buildsがリポジトリ直下の `wrangler.jsonc` を読み、`site/` を自動公開します。ビルド工程はありません。ゲームの「いいね」用Workerとはアカウントが異なるため、サイトの公開にはGit連携を使います。
 
-FreeプランでGitHub Pagesを使う場合はPublicリポジトリが必要です。公開ファイルのみを置き、秘密情報を追加しないでください。
+- GitHubのコミットに付く **Workers Builds: yamaxyama-web** で公開結果を確認します。
+- 公開後に [Check Workers site](https://github.com/yama-x-yama/yamayama-web/actions/workflows/check-workers.yml) を実行すると、サイトマップの全ページと主要ファイル、転送、404を照合できます。対象は通常 `production` です。`workers` を選ぶと検索対象外にした `workers.dev` 側を確認できます。
+- 本番のHTMLを照合する際は、Cloudflare Web Analyticsが末尾に追加する計測タグだけを除きます。
 
-## Cloudflare DNS
+### ドメインと転送
 
-GitHub側に独自ドメインを登録してから、Cloudflareで `yamaxyama.com` の **DNS → Records** を開きます。
+- Cloudflare DNSのルートドメインはプロキシを有効にし、`yamaxyama.com/*` のWorkerルートで配信します。A・AAAAの値には切り戻し用にGitHub Pagesのアドレスを残しています。
+- `www` は `yamaxyama.com` を参照するプロキシ有効のCNAMEです。Cloudflareの「yamaxyama.com - HTTPS and canonical host」ルールで、www付きとHTTPのリクエストをパス・クエリごと `https://yamaxyama.com` へ301転送します。
+- 旧ゲームURLの転送は `site/_redirects`、検証用ホストの `noindex` は `site/_headers`、見つからないページは `site/404.html` で管理します。`site/.assetsignore` でGitHub Pages用の `CNAME` と `.nojekyll` をWorkersの公開対象から外しています。
 
-| Type | Name | Content | Proxy status |
-| --- | --- | --- | --- |
-| A | @ | 185.199.108.153 | DNS only |
-| A | @ | 185.199.109.153 | DNS only |
-| A | @ | 185.199.110.153 | DNS only |
-| A | @ | 185.199.111.153 | DNS only |
-| AAAA | @ | 2606:50c0:8000::153 | DNS only |
-| AAAA | @ | 2606:50c0:8001::153 | DNS only |
-| AAAA | @ | 2606:50c0:8002::153 | DNS only |
-| AAAA | @ | 2606:50c0:8003::153 | DNS only |
-| CNAME | www | yama-x-yama.github.io | DNS only |
+### 切り戻し
 
-公開先は [yama-x-yama/yamayama-web](https://github.com/yama-x-yama/yamayama-web) です。`www` の接続先は `yama-x-yama.github.io` です。リポジトリ名や `https://` は付けません。
-
-既存の同じホスト名のA/AAAA/CNAMEがある場合は、用途を確認してから置き換えます。メール用のMX/TXTは変更しません。DNSの反映には最大24時間かかることがあります。
-
-必要に応じてGitHubのアカウントまたはOrganizationの **Settings → Pages** でドメイン所有権を確認し、指定のTXTレコードをCloudflareに追加します。
-
-## 公開するファイル
-
-GitHub Actionsは `site/` のみを公開します。faviconは提供された `site/favicon.png` を使用します。公開先の設定とCloudflareのDNS設定は、上記の手順に従って行います。
-
-## 公式ドキュメント
-
-- [GitHub Pagesの公開元設定](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-- [独自ドメインの接続](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
-
+通常はCloudflareで直前の正常なデプロイに戻します。GitHub Pagesへ戻す場合は、[手動公開ワークフロー](https://github.com/yama-x-yama/yamayama-web/actions/workflows/deploy-pages.yml) を実行し、Pages側の独自ドメインとHTTPS証明書を確認します。ルートドメインのA・AAAAをすべてDNS onlyにし、`www` を `yama-x-yama.github.io` 宛てのDNS onlyに戻してから、両方のURLを確認します。旧設定の `yamaxyama.com.zone` は一括インポートせず、メールのMX・TXTは維持します。
 
 ## Day Maxer public pages
 

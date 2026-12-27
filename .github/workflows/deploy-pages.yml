@@ -1,11 +1,6 @@
-name: Deploy landing page to GitHub Pages
+name: Deploy to GitHub Pages (manual fallback)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'site/**'
-      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:

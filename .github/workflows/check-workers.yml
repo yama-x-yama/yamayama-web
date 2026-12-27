@@ -30,6 +30,7 @@ jobs:
           from concurrent.futures import ThreadPoolExecutor
           from pathlib import Path
           import os
+          import re
           from urllib.parse import urlsplit, urljoin
           from urllib.request import build_opener, HTTPRedirectHandler, Request
           from urllib.error import HTTPError
@@ -53,13 +54,22 @@ jobs:
               except HTTPError as error:
                   return error
 
+          # Allow only Cloudflare's optional Web Analytics tag at the end of the HTML.
+          beacon = re.compile(
+              rb'<script type="module" src="https://static\.cloudflareinsights\.com/beacon\.min\.js(?:/[\w.-]+)?"'
+              rb' [^<>]*data-cf-beacon=[^<>]*></script>\n(?=</body>)'
+          )
+
           def check(path):
               file = site / (path.lstrip('/') + ('index.html' if path.endswith('/') else ''))
               with request(host+path) as res:
                   assert res.status == 200, (path, res.status)
                   assert 'cloudflare' in res.headers.get('Server','').lower(), path
                   assert ('noindex' in res.headers.get('X-Robots-Tag','').lower()) != production, path
-                  assert res.read() == file.read_bytes(), f'Content mismatch on {path}'
+                  content = res.read()
+                  if production and file.suffix == '.html':
+                      content = beacon.sub(b'', content, count=1)
+                  assert content == file.read_bytes(), f'Content mismatch on {path}'
 
           with ThreadPoolExecutor(4) as pool:
               list(pool.map(check, paths))
