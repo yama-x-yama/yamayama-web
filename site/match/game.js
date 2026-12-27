@@ -62,7 +62,7 @@ function deliver(id,m){const t=th(id),p=S.w[id];
 function pump(id){
  if(timers[id]||S.gone.includes(S.w[id]))return;const t=th(id);if(t.done)return;const N=T[id][t.n];
  if(!t.cur){t.cur=typeof N.in==='function'?N.in():N.in;t.i=0;if(N.d)S.d=N.d}
- if(t.i>=t.cur.length){if(!N.free&&!chs(id)){t.done=1;finish(id)}return}
+ if(t.i>=t.cur.length){if(!N.free&&!chs(id)){t.done=1;finish(id)}else nag(id);return}
  const m=t.cur[t.i],w=wait(m.ty||(t.log.length?700+Math.min(m.length*38||600,1300):500));t.ty=1;
  const f=()=>{timers[id]=0;t.i++;t.ty=0;
   if(m.ty){draw();timers[id]={h:setTimeout(()=>{timers[id]=0;pump(id);draw()},wait(800))};return}
@@ -80,7 +80,7 @@ const DONE={
  old:[2200,()=>card('gap')],
  misaki:[9000,()=>{S.sc=1;S.goal='c1b';lateMsgs();start('fin',S.hit.includes('ren')?'ren':'miura',[[2,'0:31']])},()=>AU.quiet()],
  fin:[4200,()=>{AU.quiet();go('rep')},()=>snd('steps',7,.1,420,.8)],
- mom:[900,()=>{S.goal='login';if(S.hit.includes('ren'))start('ren2','ren',[[2,'10月22日']])}],
+ mom:[900,()=>{S.goal='login';for(const k of ['riku','dog','haruto'])if(S.hit.includes(k)&&!S.gone.includes(k))start(k+'2',k,[[2,'10月22日']]);if(S.hit.includes('ren'))start('ren2','ren',[[2,'10月22日']])}],
  ren2:[2600,()=>{if(th('ren2').n===3)ending('next')}],
  ren3:[2600,()=>{S.show=1;card('morn')}],
  ren3b:[600,()=>{S.goal='map'}],
@@ -94,9 +94,10 @@ function finish(id){const d=DONE[id];if(!d||S.hd[id])return;d[2]?.();later(()=>{
 
 /* ---------- 第1章の夜 ---------- */
 /* 事件のあとに連絡してくるのは、一人だけではない */
-function lateMsgs(){let f;for(const[k,h,...L]of[['haruto','0:27','さっきはごめん。言い方きつかったかも','寝てたら返事いいから'],['takumi','0:28','返事、してないだろうな。'],['riku','0:29','遅くにすみません。さっきの子、髪はショートでした。思い出したので'],['dog','0:30','散歩から帰りました！ むぎ、もう寝てます']])
- if(S.hit.includes(k)&&!S.gone.includes(k)&&th(k).done){th(k).log.push([2,h],...L.map(x=>[0,x]));S.un[k]=(S.un[k]||0)+L.length;f??=[k,L[0]]}
+function lateMsgs(){let f;for(const[k,h,A,B]of LATE)if(S.hit.includes(k)&&!S.gone.includes(k)&&S.w[k]&&th(k).log.length){const L=th(k).done?A:B;th(k).log.push([2,h],...L.map(x=>[0,x]));S.un[k]=(S.un[k]||0)+L.length;f??=[k,L[0]]}
  if(f)toast(P[f[0]].n,f[1],()=>open(f[0]))}
+/* 昼に返事を待たせたとき */
+function nag(id){if(S.ch!==1||S.night||!NAG[id]||S.ng?.[id])return;later(()=>{if(S.ch!==1||S.night||S.ng?.[id]||!ready(id)||viewing(id)||!canLeave()||S.mt)return;(S.ng??={})[id]=1;th(id).log.push([0,NAG[id]]);S.un[id]=(S.un[id]||0)+1;toast(P[id].n,NAG[id],()=>open(id));draw()},wait(38000))}
 function checkNight(){if(S.ch!==1||S.night)return;if(KEY.every(k=>S.hit.includes(k))&&!S.deck.length&&S.hit.every(k=>S.gone.includes(k)||th(k).done)){S.night=1;later(startNight,wait(3500))}}
 function startNight(){if(S.night===2)return;if(!S.nr){S.nr=1;toast('チカコイ','あなたに「いいね」した人が、近くにいます');later(startNight,wait(5000));return}S.night=2;S.goal='c1b';snd('hum');start('misaki','misaki',[[4,''],[2,'0:12　この方とはマッチしていません。あなたの表示対象にも含まれていません。']]);toast('美咲','メッセージが届いています',()=>open('misaki'));draw()}
 
