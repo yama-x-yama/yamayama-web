@@ -10,8 +10,7 @@
   },
   "routes": [
     {
-      "pattern": "yamaxyama.com",
-      "custom_domain": true,
+      "pattern": "yamaxyama.com/*",
       "zone_name": "yamaxyama.com"
     }
   ]
