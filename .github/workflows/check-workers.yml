@@ -1,0 +1,78 @@
+name: Check Workers site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-workers.yml'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Site to check
+        type: choice
+        options: [workers, production]
+        default: workers
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check published pages, assets and redirects
+        env:
+          TARGET: ${{ inputs.target || 'workers' }}
+        run: |
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          import os
+          from urllib.parse import urlsplit, urljoin
+          from urllib.request import build_opener, HTTPRedirectHandler, Request
+          from urllib.error import HTTPError
+          from xml.etree import ElementTree
+
+          production = os.environ['TARGET'] == 'production'
+          host = 'https://yamaxyama.com' if production else 'https://yamaxyama-web.taiki2525s.workers.dev'
+          site = Path('site')
+          paths = [urlsplit(x.text).path for x in ElementTree.parse(site/'sitemap.xml').findall('.//{*}loc')]
+          paths += ['/app-ads.txt', '/robots.txt', '/sitemap.xml', '/favicon.png', '/games/catalog.js',
+                    '/games/map-night.webp', '/match/game.js', '/bureimono/vendor/three.module.min.js',
+                    '/medziq-prototype/assets/medziq/heart-atlas.mjs']
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          def request(url):
+              try:
+                  return build_opener(NoRedirect).open(Request(url, headers={'User-Agent':'yamaxyama-site-check/1.0'}), timeout=20)
+              except HTTPError as error:
+                  return error
+
+          def check(path):
+              file = site / (path.lstrip('/') + ('index.html' if path.endswith('/') else ''))
+              with request(host+path) as res:
+                  assert res.status == 200, (path, res.status)
+                  assert 'cloudflare' in res.headers.get('Server','').lower(), path
+                  assert ('noindex' in res.headers.get('X-Robots-Tag','').lower()) != production, path
+                  assert res.read() == file.read_bytes(), f'Content mismatch on {path}'
+
+          with ThreadPoolExecutor(4) as pool:
+              list(pool.map(check, paths))
+          print(host, len(paths), 'pages and assets match this commit')
+          for path in ['/kyori12m/', '/matakondone/']:
+              with request(host+path) as res:
+                  assert res.status == 301 and urljoin(host, res.headers['Location']) == host+'/match/', path
+          with request(host+'/missing-site-check/') as res:
+              assert res.status == 404
+          if production:
+              for prefix in ['http://yamaxyama.com', 'http://www.yamaxyama.com', 'https://www.yamaxyama.com']:
+                  path = '/games/?via=check'
+                  with request(prefix+path) as res:
+                      assert res.status in (301, 308) and res.headers['Location'] == host+path, prefix
+          print('Redirects and 404 OK')
+          PY
