@@ -58,7 +58,7 @@
 .door-about{--fs:min(calc(var(--cy)*.29cqh),8.9cqw)}
 .word{position:absolute;left:calc(50% + (var(--cx) - 50)*.4%);top:calc(var(--cy)*.13%);translate:-50% 0;margin:0;white-space:nowrap;font-weight:700;letter-spacing:-.045em;line-height:1;font-size:9vw;font-size:var(--fs)}
 .word span{display:inline-block}
-.tag{position:absolute;left:calc(50% + (var(--cx) - 50)*.62%);top:calc(var(--cy)*.13% + var(--fs)*1.36);translate:-50% 0;margin:0;white-space:nowrap;text-align:center;font-weight:700;font-size:clamp(13px,1.5cqw,24px);line-height:1.6}
+.tag{position:absolute;left:calc(50% + (var(--cx) - 50)*.62%);top:calc(var(--cy)*.13% + var(--fs)*1.36);translate:-50% 0;margin:0;text-align:center;font-weight:700;font-size:clamp(13px,1.5cqw,24px);line-height:1.6}
 .label{position:absolute;z-index:3;display:grid;gap:.12em;font-weight:600;letter-spacing:-.045em;line-height:1;font-size:8vw;font-size:clamp(40px,min(8.4cqw,15cqh),168px);transition:scale .7s var(--spring),color .35s .2s}
 .label small{font-size:clamp(12px,1.24cqw,21px);font-weight:700;letter-spacing:0;line-height:1.5}
 .door-apps .label{left:25.5%;top:calc(var(--cy)*1%);translate:0 -50%;transform-origin:0 50%;color:var(--ink,#fff)}
@@ -173,7 +173,8 @@
 @media (hover:hover){.tabs a:hover{color:var(--w)}}
 .reel{display:grid;gap:56px}
 .app{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;background:var(--k)}
-.stage{position:relative;height:clamp(380px,62svh,820px);overflow:hidden;container-type:size;background:var(--c);color:var(--ink)}
+/* clip なら、中のリンクへ移っても枠の中身がスクロールしてずれない */
+.stage{position:relative;height:clamp(380px,62svh,820px);overflow:hidden;overflow:clip;container-type:size;background:var(--c);color:var(--ink)}
 .cross{position:absolute;left:50%;top:50%;width:120cqh;height:120cqh;translate:-50% -50%;fill:none;stroke:var(--x);stroke-width:12}
 .mix{margin:0;font-weight:800;line-height:1;white-space:nowrap}
 .mix-a,.mix-b{position:absolute;letter-spacing:-.06em;top:50%;translate:0 -50%;font-size:min(calc((50cqw - 29cqh)/var(--n)*.97),66cqh)}
@@ -280,14 +281,15 @@
 
 /* ═════════ Games ═════════ */
 .games{padding:clamp(56px,6vw,120px) 0 0;background:var(--k)}
-/* 近づくまで描かず、絵も読まない。--tall は、そのあいだの高さの見積もり（実際の高さに合わせてある）。 */
+/* 近づくまで描かず、絵も読まない。--tall は、そのあいだの高さの見積もり（実際の高さに合わせてある）。
+   タブレットとスマホの「10」は、先頭を除いた帯の本数。帯を足したら、ここも増やす。 */
 .games{--tall:calc(clamp(520px,72svh,860px) + min(7vw,138px));content-visibility:auto;contain-intrinsic-height:auto var(--tall)}
 .games-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px clamp(28px,4vw,76px);align-items:end;padding:0 calc(var(--frame) + 14px) clamp(20px,2vw,36px)}
 .games-head h2{margin-bottom:-.06em}
 .games-head p{max-width:38em;margin:0;color:#d8d8d8;font-size:clamp(15px,1.12vw,19px);line-height:1.85;text-wrap:pretty}
 .games-head .btn{--fg:var(--k);--bg:var(--w)}
 .strips{--H:clamp(520px,72svh,860px);--s:calc(var(--H)*.135);--t:clamp(48px,4.4vw,88px);display:flex;height:var(--H);margin:0 var(--frame);padding:0;list-style:none}
-.strip{position:relative;flex:0 0 calc(var(--s) + var(--t));display:flex;flex-direction:column;justify-content:flex-end;min-width:0;margin-left:calc(10px - var(--s));overflow:hidden;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);background:#1c1c1c;transition:flex-grow .8s var(--out)}
+.strip{position:relative;flex:0 0 calc(var(--s) + var(--t));display:flex;flex-direction:column;justify-content:flex-end;min-width:0;margin-left:calc(10px - var(--s));overflow:hidden;overflow:clip;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);background:#1c1c1c;transition:flex-grow .8s var(--out)}
 .strip:first-child{margin-left:0;clip-path:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
 .strip:last-child{clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
 .strip.is-on{flex-grow:1}
@@ -334,11 +336,11 @@
 }
 /* タブレットでは、11作が長く続きすぎないように、帯を低くする。 */
 @media (min-width:768px) and (max-width:1099px){
-  .games{--tall:calc(818px + 190vw)}
+  .games{--tall:calc(178px + max(500px,76vw) + 10*clamp(150px,18vw,190px))}
   .strip{height:calc(clamp(150px,18vw,190px) + var(--v))}
 }
 @media (max-width:767px){
-  .games{--tall:max(2001px,calc(894px + 283vw))}
+  .games{--tall:calc(310px + max(500px,76vw) + 10*clamp(118px,30vw,230px))}
   .games-head{grid-template-columns:minmax(0,1fr);padding:0 calc(var(--frame) + 8px) 22px}
   .games-head .btn{justify-self:start;order:3}
 }

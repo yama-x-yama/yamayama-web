@@ -9,7 +9,7 @@ const site = 'https://yamaxyama.com';
 const local = path => new URL('../site' + path, import.meta.url);
 const read = path => readFileSync(local(path), 'utf8').replace(/\r\n/g, '\n');
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const text = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().replaceAll('&amp;', '&');
+const text = html => html.replaceAll('<wbr>', '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().replaceAll('&amp;', '&');
 const schema = data => `<script type="application/ld+json">
 ${JSON.stringify({'@context': 'https://schema.org', ...data}, null, 2).replaceAll('<', '\\u003c')}
 </script>`;
@@ -135,7 +135,7 @@ ${data}
       <div class="cover">${g.image.replace('loading="lazy"', 'fetchpriority="high"')}</div>
       <div class="intro">
         <nav class="trail" aria-label="パンくず"><a href="/">yama × yama.</a><a href="/games/">ゲーム一覧</a><span aria-current="page">${escape(g.name)}</span></nav>
-        <h1>${g.heading.replace('無礼者！マナーサバイバル', '無礼者！<wbr>マナーサバイバル')}</h1>
+        <h1>${g.heading}</h1>
         <p class="mix"><b>${escape(g.mix[0])}</b> <i>×</i> <b>${escape(g.mix[1])}</b></p>
         <p class="summary">${g.lead}</p>
         ${chips}
@@ -144,7 +144,7 @@ ${data}
     </div>
     <article id="how" aria-label="${escape(g.name)}の遊び方">
       <header class="tip">
-        <h2>${escape(g.question)}</h2>
+        <h2>${escape(g.question).replaceAll('|', '<wbr>')}</h2>
         <p>${escape(g.tip)}</p>
       </header>
       ${how}

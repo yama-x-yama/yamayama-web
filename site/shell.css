@@ -40,6 +40,9 @@ img,svg{display:block}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 :lang(ja){word-break:auto-phrase;line-break:strict}
 .nb{white-space:nowrap}
+/* Chrome は日本語を文節で折り返すが、Safari と Firefox は言葉の途中でも切る。
+   <wbr> を入れた見出しや文は、どのブラウザでも、そこと空白でだけ折り返す。 */
+:lang(ja):has(>wbr){word-break:keep-all;overflow-wrap:anywhere}
 /* 中国語と韓国語は、日本語の字形が混ざらないように、その言語の標準の書体で出す。 */
 :lang(zh),:lang(ko){--font:Outfit,system-ui,sans-serif;font-family:var(--font)}
 
@@ -105,7 +108,7 @@ img,svg{display:block}
 .foot-map .is-wide{grid-column:span 2}
 .foot-map h2{margin:0 0 10px;font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.4}
 .foot-map ul{margin:0;padding:0;list-style:none}
-.foot-map li a{display:inline-flex;align-items:center;min-height:34px;color:#c9c9c9}
+.foot-map li a{display:inline-flex;align-items:center;min-height:34px;color:#c9c9c9;text-wrap:balance}
 .foot-map ul.is-two{columns:2;column-gap:20px}
 .foot-map ul.is-two li{break-inside:avoid}
 .foot-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px;margin:clamp(40px,5vw,72px) 0 0;color:var(--dim);font-size:14px}

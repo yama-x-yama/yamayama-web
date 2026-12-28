@@ -10,7 +10,7 @@ html:has(>.catalog){color-scheme:dark;scrollbar-color:#666 #000}
 .sprites{position:absolute;width:0;height:0;overflow:hidden}
 
 /* ───── マップ。ピンの位置は、画面ではなく絵に対する割合。 ───── */
-.world{position:relative;isolation:isolate;margin:0 var(--frame);overflow:hidden;background:#0b0f15;container-type:inline-size;clip-path:polygon(0 0,100% 0,100% calc(100% - 4vw),0 100%)}
+.world{position:relative;isolation:isolate;margin:0 var(--frame);overflow:hidden;overflow:clip;background:#0b0f15;container-type:inline-size;clip-path:polygon(0 0,100% 0,100% calc(100% - 4vw),0 100%)}
 .world img{width:100%;height:auto;aspect-ratio:3}
 .world-title{position:absolute;top:9%;left:4.3%}
 .world-title h1{margin:0;font-size:10.4cqw;font-weight:700;letter-spacing:-.055em;line-height:.94}
@@ -150,6 +150,7 @@ html:has(>.catalog){color-scheme:dark;scrollbar-color:#666 #000}
 html:has(#game-dialog[open]){overflow:hidden}
 #game-dialog{--pad-d:clamp(18px,4vw,34px);--light:#8a5a00;--line:#ccc;position:fixed;width:min(620px,calc(100% - 24px));max-width:none;max-height:92vh;max-height:92dvh;margin:auto;padding:0;overflow:hidden;border:0;background:#fff;color:#000;color-scheme:light}
 #game-dialog[open]{display:flex;flex-direction:column}
+#game-dialog:focus-visible{outline:none}
 #game-dialog::backdrop{background:#000c}
 #game-dialog ::selection{background:#000;color:#fff}
 .catalog #close{position:absolute;z-index:1;right:8px;top:8px;width:52px;height:52px}

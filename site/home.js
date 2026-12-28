@@ -66,13 +66,9 @@
     const wy = rects[0].width / size, high = rects[0].height / size;
     a.style.fontSize = b.style.fontSize = x.style.fontSize = '100px';
     const wk = kaji.offsetWidth / 100, ws = saki.offsetWidth / 100;
-    // × の見た目の中心と大きさ（行の箱の中心とはずれている）
-    const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = '700 100px Outfit,sans-serif';
-    const ink = ctx.measureText('×'), up = ink.fontBoundingBoxAscent ?? 100, down = ink.fontBoundingBoxDescent ?? 26;
-    const kx = (high * 100 / 2 + (up - down) / 2 - (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2) / 100;
-    const glyph = (ink.actualBoundingBoxRight + ink.actualBoundingBoxLeft) / 100;
-    const mid = (ink.actualBoundingBoxRight - ink.actualBoundingBoxLeft) / 200;
+    // × の見た目の中心（mid, kx）と幅。行の箱の中心とはずれている。Outfit の太さ700の字形から読んだ値を使う。
+    // canvas の measureText は使わない。Safari は余白を0に切り詰めるので、回したときに × がずれる。
+    const mid = .282, kx = high / 2 + (1 - .26) / 2 - .335, glyph = .469;
     const near = (rects[1].left - rects[0].right) / size + mid, far = (rects[2].left - rects[1].left) / size - mid;
 
     const cx = box.left + box.width / 2, cy = box.top + box.height / 2, tall = W < H * .8;

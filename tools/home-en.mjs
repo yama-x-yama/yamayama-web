@@ -56,7 +56,7 @@ const words = {
   'yama × yama. トップへ': 'yama × yama. Back to top',
   'aria-label="メイン"': 'aria-label="Main"',
   'メニューを閉じる': 'Close menu',
-  '<p class="tag">小さなアイデアから、<wbr>毎日をもっと面白く。</p>': '<p class="tag">Apps and browser games<wbr> from an indie studio.</p>',
+  '<p class="tag">小さなアイデアから、毎日をもっと面白く。</p>': '<p class="tag"><span class="nb">Apps and browser games</span> <span class="nb">from an indie studio.</span></p>',
   '3つ配信中、5つ開発中': '3 out now, 5 coming',
   '11の無料ブラウザゲーム': '11 free browser games',
   'お店の方へ<small>多言語ページ制作</small>': 'For shops<small>Pages in five languages</small>',
@@ -172,7 +172,7 @@ const words = {
 
   // お店の方へ
   '外国のお客さまに<br>伝わるページを、<br>お作りします。': 'We make pages<br>visitors to Japan<br>can read.',
-  '飲食店、宿、体験施設、お店の方へ。お品書き、<span class="nb">食べられないもの</span>、お支払いの方法、行き方を、スマホで開く1ページのサイトに5言語でまとめます。': 'For restaurants, inns, tours and shops in Japan. The menu, dietary needs, how to pay and how to get there, on one page made for the phone, in five languages.',
+  '飲食店、宿、体験施設、お店の方へ。お品書き、食べられないもの、お支払いの方法、行き方を、スマホで開く1ページのサイトに5言語でまとめます。': 'For restaurants, inns, tours and shops in Japan. The menu, dietary needs, how to pay and how to get there, on one page made for the phone, in five languages.',
   'お見積りは無料': 'Free quotes',
   '月額なし': 'No monthly fee',
   'お支払いは公開を確認してから': 'Pay after you’ve seen it live',
@@ -221,7 +221,7 @@ const words = {
 
 const japanese = /[぀-ヿ㐀-鿿々〆！-～]/;
 const source = readFileSync(at('index.html'), 'utf8').replace(/\r\n/g, '\n');
-let page = source.replace(/<!--[\s\S]*?-->/g, '');
+let page = source.replace(/<!--[\s\S]*?-->/g, '').replaceAll('<wbr>', ''); // <wbr> は、日本語の折り返しの目印
 const problems = [], kept = [];
 // 日本語のまま残す文字。訳の表に当たらないよう、最後まで番号にしておく。
 const keep = text => `§${kept.push(text) - 1}§`;
