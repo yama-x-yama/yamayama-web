@@ -29,7 +29,7 @@ const L = {
   },
 };
 const D = {
-  sub: '楽しくマナーを勉強', hint: '屋台を選んでね', hb: '本番モード', hbNote: 'レストランを、ひとりで完走', zukan: '図鑑', who: '講師', how: '遊び方', jpSign: '日本の作法', jpTop: '上級者むけ', jpNote: '日本人も意外と知らない', noren: '日本作法', enSign: 'JAPAN MANNERS', enTop: 'For Travelers', enNoren: 'WELCOME', nobori: ['射的', '礼儀'],
+  sub: '楽しくマナーを勉強', hint: '屋台を選んでね', hb: 'レストラン', hbNote: '食事のマナー、27問', zukan: '図鑑', who: '講師', how: '遊び方', jpSign: '日本の作法', jpTop: '上級者むけ', jpNote: '日本人も意外と知らない', noren: '日本作法', enSign: 'JAPAN MANNERS', enTop: 'For Travelers', enNoren: 'WELCOME', nobori: ['射的', '礼儀'],
   street: ['姿勢！', 'くつ、そろえた？', '見てますよ。', 'おじぎ、浅い！'],
   who1: 'きびしい先生', sel: '選択中', others: ['紳士', '着物の師範', '侍', '体育教師', '忍者', '雷さま', '元CA風', 'さわやか講師'], whoH: '講師を選ぶ',
   howT: ['屋台で、行きたい場所を撃つ。', 'マナーの問題に、時間内に答える。', 'まちがえると、講師がとんでもない所から来る。'],
@@ -257,7 +257,7 @@ function stallFront(par, en) {
   };
 }
 
-/** 本番モードの入口：夜の道に一軒だけ、場ちがいな高級店のドア。赤いじゅうたんの階段の上に建つ */
+/** レストランのステージへの近道：夜の道に一軒だけ、場ちがいな高級店のドア。赤いじゅうたんの階段の上に建つ */
 function grandDoor(par, glow) {
   const g = group(par), st = group(g), F = 3.1, N = 8, IV = 0xf6ead0, GO = 0xf2c230, WI = 0x8a1836, RED = 0xd0142e, RX = [Math.PI / 2, 0, 0]; // F：階段の上の高さ
   part(st, G.box(3.5, F, 1.1), 0xcdbb9c, { p: [0, F / 2, -0.45] });
@@ -281,7 +281,7 @@ function grandDoor(par, glow) {
     c.fillStyle = '#fff'; for (const x of [0.24, 0.36, 0.5, 0.64, 0.76]) { c.beginPath(); c.arc(w * x, 54, 9, 0, 7); c.fill(); }
     for (const x of [0.2, 0.8]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(w * x, h * 0.64, 34, 9, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(w * x - 32, h * 0.64); c.lineTo(w * x + 32, h * 0.64); c.lineTo(w * x + 26, h * 0.8); c.lineTo(w * x - 26, h * 0.8); c.fill(); c.fillStyle = '#c8102e'; c.beginPath(); c.arc(w * x, h * 0.6, 7, 0, 7); c.fill(); }
   }), [0, F + 1.25, -0.22]);
-  plane(g, 2.14, 0.62, sign(552, 160, (c, w, h) => { c.fillStyle = '#4a0f24'; c.fillRect(0, 0, w, h); c.lineWidth = 6; c.strokeStyle = '#f2c230'; c.strokeRect(12, 12, w - 24, h - 24); txt(c, D.hb.slice(0, 2), w / 2, h / 2 + 4, 122, w - 60, '#ffd97a'); }), [0, F + 3.05, -0.2]);
+  plane(g, 2.14, 0.62, sign(552, 160, (c, w, h) => { c.fillStyle = '#4a0f24'; c.fillRect(0, 0, w, h); c.lineWidth = 6; c.strokeStyle = '#f2c230'; c.strokeRect(12, 12, w - 24, h - 24); txt(c, 'フレンチ', w / 2, h / 2 + 4, 122, w - 60, '#ffd97a'); }), [0, F + 3.05, -0.2]);
   const leaf = [-1, 1].map(s => {
     const n = group(g, [s * 0.76, F, -0.17]), m = -s * 0.38; part(n, G.box(0.75, 2.48, 0.06), WI, { p: [m, 1.25, 0], line: 0.8 });
     for (const [y, h] of [[1.72, 1.1], [0.62, 0.78]]) part(n, G.box(0.52, h, 0.07), GO, { p: [m, y, 0], line: 0.4 }); part(n, G.box(0.42, 1.0, 0.08), 0xffdf8c, { p: [m, 1.72, 0], flat: true, line: 0.4 }); part(n, G.box(0.44, 0.7, 0.08), WI, { p: [m, 0.62, 0], line: 0.4 });
@@ -322,7 +322,7 @@ function buildStreet(z) {
   for (const s of [-1, 1]) rope(V3(s * 2.1, 5.3, 2.4), V3(s * 1.9, 5.2, -14), 13, 0.5);
   rope(V3(-3.2, 5.5, -0.6), V3(3.2, 5.5, -0.6), 9, 0.6); rope(V3(-3.8, 8.2, -5), V3(3.8, 8.2, -5), 10, 0.9); // 本番のドアの前をあける
   pack(ropes);
-  // 本番モードのドアと、そこへ続く赤いじゅうたん
+  // 高級店のドアと、そこへ続く赤いじゅうたん
   w.door = grandDoor(g, glow); w.rug = plane(g, 1, 1, sign(128, 16, (c, W, H2) => { c.fillStyle = '#b8122a'; c.fillRect(0, 0, W, H2); c.fillStyle = '#f2c230'; c.fillRect(7, 0, 7, H2); c.fillRect(W - 14, 0, 7, H2); }), [0, 0.006, 0], [-Math.PI / 2, 0, 0]);
   // 屋台とのぼり
   w.jp = stallFront(g, false); w.en = stallFront(g, true);
@@ -601,7 +601,7 @@ export async function title(o = {}) {
     if (fly) { await intro(w, el); bg(wait(0.35).then(() => { el.querySelectorAll('.fly').forEach(q => { q.classList.remove('fly'); q.removeAttribute('style'); }); })); }
     const tok = ++z.tok; bg(antics(z, w, tok)); z.gal.sheet(JP[0]); z.quiet = false;
     if (from) { await walk(w.home.p, w.home.l, 0.7); w.away = false; }
-    let q; do q = await next(); while (q.k !== 'stall' && q.k !== 'honban'); if (q.k === 'honban') { await enter(); return 'hb'; }
+    let q; do q = await next(); while (q.k !== 'stall' && q.k !== 'honban'); if (q.k === 'honban') { await enter(); return 'door'; }
     const s = q.v === 'en' ? w.en : w.jp; z.tok++; hush(); w.away = true; audio.play('tap'); el.classList.add('gone');
     await walk(spot(s, 0, 1.95, 2.15), spot(s, 0, 2.05, 0), 1.0);
     // のれんを両手で分ける
@@ -610,7 +610,7 @@ export async function title(o = {}) {
     flash('#ffd37a', 1); return q.v;
   };
 
-  // ---------------- 本番モードの店へ：じゅうたんを歩き、階段を上がると、ドアがひらく
+  // ---------------- 高級店のドアへ：じゅうたんを歩き、階段を上がると、ドアがひらく
   const enter = async () => {
     const d = w.door, g = d.g.position, s = d.s, e = w.sen, r = e.root, y = g.y + (d.F + 1.45) * s, at = zz => V3(g.x, y, g.z + zz * s), k0 = d.k;
     z.tok++; hush(); w.away = true; audio.play('tap'); audio.play('twinkle', { volume: 0.7 }); el.classList.add('gone'); d.go = w.aside = true;
@@ -653,7 +653,7 @@ export async function title(o = {}) {
     addEventListener('pointerdown', pd); addEventListener('pointerup', pu); addEventListener('keydown', kd); el.addEventListener('click', click); el.hidden = false;
     let k = o.start, from = null;
     for (;;) {
-      if (!k) k = await street(from); if (k === 'hb') return { stage: 'hb' };
+      if (!k) k = await street(from); if (k === 'door') return { stall: 'jp', stage: 'restaurant' }; // 高級店のドア＝レストランのステージへの近道
       const r = await range(k); if (r) { flash('#fff', 1); return r; }
       unseat(); from = k; k = null;
     }
