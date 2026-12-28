@@ -90,7 +90,7 @@ export async function scold(o) {
   d.mood = 'angry'; d.point?.(true); d.set({ lx: -1.5 - (d.pose.bow ?? 0) }); audio.play('shout', { volume: 0.75 }); shake(1.1); flash('#ff2a3a', 0.55);
   const at = d.head.getWorldPosition(new THREE.Vector3()), low = at.y > view.look.y + 0.05; at.y += (low ? -0.62 : -0.6) * d.root.scale.y; shout(o.word ?? WORDS[lang()].rude, at);
   await wait(0.5); if (o.photo) o.shot = faceAt((o.snap ?? snapshot)(), toScreen(d.head.getWorldPosition(new THREE.Vector3())).y, view.W, view.H); 
-  caption(o.teach, o.note || WORDS[lang()].tap); await tapOr(o.hold ?? 3.2);
+  caption(o.teach, o.note || WORDS[lang()].tap, { tap: WORDS[lang()].tap, other: !!o.target }); await tapOr(cur.calm ? Infinity : o.hold ?? 3.2); // calm：読み終わるまで待つ。勝手に進めない
   if (o.last) { await boil(d); s.stop?.(); d.root.visible = false; cur.afterLast?.(); return; }
   show('#shout', false); caption(null); d.point?.(false); await s.out(); d.root.visible = false; d.root.rotation.set(0, 0, 0); d.look = view.pos;
 }

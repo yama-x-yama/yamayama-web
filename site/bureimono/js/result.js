@@ -60,7 +60,7 @@ export async function result(data) {
   let file = null;
   const ready = new Promise(r => cv.toBlob(b => { if (b) file = new File([b], 'bureimono.png', { type: 'image/png' }); r(); }, 'image/png'));
 
-  box.dataset.type = d.type; box.lang = l === 'en' ? 'en' : 'ja'; last = d.stage;
+  box.dataset.type = d.type; box.classList.toggle('calm', !!d.calm); box.lang = l === 'en' ? 'en' : 'ja'; last = d.stage;
   box.innerHTML = `<div class="in">
     <img class="shot" width="1080" height="1350" alt="${esc(alt)}" src="${cv.toDataURL('image/jpeg', 0.93)}">
     <div class="body">

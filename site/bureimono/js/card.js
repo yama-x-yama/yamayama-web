@@ -141,7 +141,17 @@ function standIn(c, L, type) {
 }
 
 // ---------------------------------------------------------------- 画像
+/** 見やすい版（stage の calm: true）：上に写真をそのまま大きく、下は白い紙に黒い字。色は、見出しの朱（生還は緑）だけ */
+function calmCard(d) {
+  en = d.lang === 'en'; const L = lookOf(d), cv = document.createElement('canvas'), c = cv.getContext('2d'), P = 812, X = 70, ink = '#20242c', sub = '#59606d', key = d.type === 'clear' ? '#26734a' : '#bf352b'; cv.width = W; cv.height = H;
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.rect(0, 0, W, P); c.clip(); if (d.shot) { const s = d.shot, k = Math.max(W / s.width, P / s.height), h = s.height * k; c.drawImage(s, (W - s.width * k) / 2, Math.min(0, Math.max(P - h, P * 0.46 - h * (s.faceY ?? 0.5))), s.width * k, h); } else standIn(c, L, d.type); c.restore();
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.font = zen(36); const at = d.stage, w = c.measureText(at).width + 56; c.fillStyle = '#20242ccc'; c.beginPath(); c.roundRect(34, 34, w, 66, 33); c.fill(); c.fillStyle = '#fff'; c.fillText(at, 62, 80);
+  c.fillStyle = key; c.font = zen(38); c.fillText(L.label, X, P + 74); const f = fit(c, causeOf(d), W - X * 2, 172, 78, zen, 2), lh = f.size * 1.3; c.font = zen(f.size); c.fillStyle = ink; f.lines.forEach((s, i) => c.fillText(s, X, P + 86 + lh * (i + 0.85)));
+  const y = P + 300; c.fillStyle = '#cfd4dc'; c.fillRect(X, y, W - X * 2, 3); c.fillStyle = sub; c.font = zen(34); c.fillText(en ? 'I am' : '呼び名', X, y + 62); const n = fit(c, d.name, W - X * 2, 110, 104, dela, 1); c.font = dela(n.size); c.fillStyle = ink; c.fillText(d.name, X - 4, y + 72 + n.size * 0.95);
+  c.font = zen(28); c.fillStyle = sub; c.fillText(lived(d), X, H - 30); c.textAlign = 'right'; c.fillText(en ? 'RUDE!! JAPAN MANNERS' : '無礼者！マナーサバイバル', W - X, H - 30); return cv;
+}
 export function card(data) {
+  if (data.calm) return calmCard(data);
   en = data.lang === 'en'; const L = lookOf(data), cv = document.createElement('canvas'), c = cv.getContext('2d');
   cv.width = W; cv.height = H;
   c.fillStyle = INK; c.fillRect(0, 0, W, H);

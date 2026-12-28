@@ -18,7 +18,7 @@ import { makeGuide } from './guide.js';
 const qs = new URLSearchParams(location.search);
 // 店（コース）ごとの場面、要所、部品。イタリアンは、選んだ時に読む
 const COURSE = {
-  french: { key: 'bureimono.hb', name: 'フランス料理のコース', full: ['home', 'door', 'order', 'meal', 'exit'], list: [['home', '家を出る前'], ['door', '入口から席まで'], ['order', '注文と乾杯'], ['meal', '食事'], ['trouble', 'こまった時'], ['exit', '会計と見送り']], parts: { home: ['home'], door: ['door', 'seat'], order: ['seat', 'order'], meal: ['meal', 'trouble'], trouble: ['trouble'], exit: ['exit'] }, points: POINTS, ch: CH },
+  french: { key: 'bureimono.hb', name: 'フランス料理のコース', full: ['home', 'door', 'order', 'meal', 'exit'], list: [['home', '家を出る前'], ['door', '入口から席まで'], ['order', '注文と乾杯'], ['meal', '食事'], ['trouble', 'こまった時'], ['exit', '会計と見送り']], parts: { home: ['home'], door: ['door', 'seat'], order: ['seat', 'order'], meal: ['meal', 'trouble'], trouble: ['trouble'], exit: ['exit'], rhythm: [] }, points: POINTS, ch: CH },
   italian: { key: 'bureimono.hb.it', name: 'イタリアン', full: ['it-door', 'it-order', 'it-meal', 'it-exit'], list: [['it-door', '待ち合わせと入口'], ['it-order', '注文を組み立てる'], ['it-meal', '取り分けとパスタ'], ['it-exit', '食後と会計']], parts: { 'it-door': ['it-door'], 'it-order': ['it-order'], 'it-meal': ['it-meal'], 'it-exit': ['it-exit'] } },
 };
 // 部品を自分で持つコース：load() が { key, name, full, list, parts, points, ch, build(S), words?, light?, on?(X), off?(X), names?(end, t) } を返す（docs/hb-brief/course.md）
@@ -67,7 +67,7 @@ async function play(ids, from = null, full = ids.length > 1) {
   fresh(x); let quit = false, stopped = null, was = false;
   const bail = new Promise((_, rej) => { stopped = rej; }); bail.catch(() => {}); E.onDead = () => stopped('dead');
   const gd = x.guide = makeGuide(x); let now1 = null; /* 席では、お題とボタンのぶん、景色を少し上へ（view.shift） */ await UI.initUI({ onMove: id => gd.press(id), onQuit: () => { quit = true; stopped('quit'); }, onPause: on => { E.paused = on; } });
-  E.start(); UI.body(UI.ACTIONS, id => E.bg(E.act(id))); UI.bodyShow(false); UI.fade(true, 0); await UI.help();
+  E.start(); UI.body(UI.ACTIONS, id => E.bg(E.act(id))); UI.bodyShow(false); UI.fade(true, 0); if (ids[0] !== 'rhythm') await UI.help();
   const off = onFrame((E.guard ?? (f => f))(dt => {
     x.home?.g.visible && x.home.update?.(dt); if (x.rest.g.visible) { x.rest.update?.(dt); x.cast.update?.(dt); const din = x.rest.o.areas?.dining?.visible !== false; if (din !== off.din) { off.din = din; for (const d of x.cast.others ?? []) if (d.on !== undefined ? d.on || d.hid : true) { d.hid = !din; d.root.visible = din; } } }
     if (E.me.mode !== 'still' || E.busy) gd.tick(dt, now1); else gd.still?.();
@@ -130,8 +130,8 @@ export async function honban(o = {}) {
   try {
     for (;;) {
       if (!next && READY.length > 1 && UI.courses && !o.course && !qs.get('course') && !honban.at) { await UI.initUI({}); UI.toolsShow?.(false); const id = await UI.courses(READY.map(id => ({ id, name: COURSE[id].name }))); UI.destroyUI(); if (!id) return; honban.at = id; if (COURSE[id] !== K) { K.off?.(X); if (X.home) X.home.g.visible = false; X.rest.g.visible = false; await pick(id); await build(); K.on?.(X); } }
-      if (!next) { await UI.initUI({}); UI.toolsShow?.(false); const s = load(); light('home'); next = await UI.chapters(LIST, { full: s.full, resume: s.save?.ch, best: s.best, ch: s.ch ?? {}, name: K.name, lead: K.lead, me: K === COURSE.french ? ME : null }); UI.destroyUI(); if (!next) { if (READY.length > 1 && honban.at) { honban.at = null; continue; } return; } }
-      const s = load(), c = next; next = null; const r = await play(c.only ? [c.ch] : c.resume && s.save ? FULL.slice(FULL.indexOf(s.save.ch)) : FULL, c.resume ? s.save : null, !c.only); if (!r) { UI.destroyUI(); continue; }
+      if (!next) { await UI.initUI({}); UI.toolsShow?.(false); const s = load(); light('home'); next = await UI.chapters(LIST, { full: s.full, resume: s.save?.ch, best: s.best, ch: s.ch ?? {}, name: K.name, lead: K.lead, rhythm: K === COURSE.french, me: K === COURSE.french ? ME : null }); UI.destroyUI(); if (!next) { if (READY.length > 1 && honban.at) { honban.at = null; continue; } return; } }
+      const s = load(), c = next; next = null; const r = await play(c.only ? [c.ch] : c.resume && s.save ? FULL.slice(FULL.indexOf(s.save.ch)) : FULL, c.resume ? s.save : null, !c.only); if (!r || c.ch === 'rhythm') { UI.destroyUI(); audio.bgm(null); continue; } // リズムは、結果も自分の中で出す
       UI.fade(false, 0); UI.toolsShow?.(false); audio.play('result'); const a = await UI.review(r); audio.bgm(null); UI.destroyUI();
       if (a.act === 'again') next = { ch: null }; else if (a.act === 'chapter') next = { ch: Object.keys(PARTS).find(k => PARTS[k][0] === a.ch) ?? { seat: 'door' }[a.ch] ?? a.ch, only: true };
     }

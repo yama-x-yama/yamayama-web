@@ -53,19 +53,20 @@ const addRage = v => { rage = Math.max(0, Math.min(100, rage + v)); U.setGauge(r
 
 async function play(sg, from = 0) {
   const Q = sg.scenes, w = WORD[sg.lang], clock = m => { const t = sg.at + m; return `${(t / 60 | 0) % 24}:${String(t % 60).padStart(2, '0')}`; };
-  U.setLang(sg.lang); ST.use(sg); rage = shown = 0; U.setGauge(0); U.show('#hud'); if (qs.has('rage')) addRage(+qs.get('rage')); let oks = 0; const misses = [];
-  const end = (type, e, q) => ({ type, stage: sg.name, lang: sg.lang, quiet: sg.quiet, span: sg.span, where: sg.where, minutes: Math.max(1, q.min + (Math.random() * 5 | 0)), cause: e.cause, name: e.name, shot: e.shot ?? null, misses, oks, total: Q.length });
+  U.setLang(sg.lang); U.setCalm(sg.calm); ST.use(sg); rage = shown = 0; U.setGauge(0); U.show('#hud'); if (qs.has('rage')) addRage(+qs.get('rage')); let oks = 0; const misses = [];
+  const end = (type, e, q) => ({ type, calm: !!sg.calm, stage: sg.name, lang: sg.lang, quiet: sg.quiet, span: sg.span, where: sg.where, minutes: Math.max(1, q.min + (Math.random() * 5 | 0)), cause: e.cause, name: e.name, shot: e.shot ?? null, misses, oks, total: Q.length });
   for (let i = from; i < Q.length; i++) {
     const q = Q[i]; window.G.sceneIndex = i; U.setPlace(sg.name, q.time ?? clock(q.min)); ST.lights(q.light ?? sg.light ?? 'day'); music(q); await ST.go(q.place); ST.relax(); await q.setup?.();
     let o, label;
     if (q.kind === 'mini') { o = await q.play(); label = q.h; }
     else {
-      const spot = q.kind === 'spot', list = spot ? deal(q.spots) : shuffle(deal(q.opts)), time = Math.max(4.4, 7.6 - i * 0.2) + (list.length > 3 ? 0.8 : 0) + (sg.slack ?? 0) + (q.slack ?? 0);
+      const spot = q.kind === 'spot', list = spot ? deal(q.spots) : shuffle(deal(q.opts)), time = Math.max(4.4, 7.6 - i * 0.2) + (list.length > 3 ? 0.8 : 0) + (sg.slack ?? 0) + (q.slack ?? 0) + (sg.calm ? 5 + (q.q + list.map(x => x.t).join('')).length * 0.1 : 0); // calm：読む時間を、字の数だけ足す
       const n = await (spot ? U.chooseSpot(q.q, list, time) : U.choose(q.q, list.map(x => x.t), time)); o = n < 0 ? { ng: q.late, late: 1 } : list[n]; label = n < 0 ? w.late : list[n].t;
     }
     U.hush(); W.shot = null; await o.act?.(); U.hush();
     if (o.gag) { const shot = W.shot ?? photo(); U.flash('#fff', 1); U.show('#hud', false); await U.stamp(w.gag, 1.1); return end('gag', { ...o.gag, shot }, q); }
-    const good = async v => { oks++; st.glad = 1; audio.play('correct'); await U.stamp(w.ok[i % 4], 0.62); addRage(v); await dropHands(); };
+    const good = async v => { oks++; st.glad = 1; audio.play('correct'); await U.stamp(w.ok[i % 4], 0.62); addRage(v); await dropHands(); if (sg.calm && !q.twist) await why(q); };
+    const why = async q => { const l = (q.opts ?? q.spots ?? []).map(x => x.ng?.teach).filter(Boolean), t = q.teach ?? l.sort((a, b) => l.filter(x => x === b).length - l.filter(x => x === a).length)[0]; if (!t) return; U.caption(t, q.note ?? (q.opts ?? q.spots).find(x => x.ng?.teach === t && x.ng.note)?.ng.note, { ok: 1 }); await U.tapOr(Infinity); U.caption(null); }; // 正解の時も、わけを見せて、押すまで待つ
     // どう答えても正解の場面：まず「正解」を見せてから、いちゃもんを付けた人が怒られる。時間切れの時は、正解の表示なし
     if (q.twist) { if (o.late) { await dropHands(); oks++; addRage(-12); } else { await good(-12); await wait(0.25); } await q.after(); }
     else if (o.ok) await good(-5);
