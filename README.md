@@ -163,6 +163,7 @@ node test.mjs
 - Cloudflare DNSのルートドメインはプロキシを有効にし、`yamaxyama.com/*` のWorkerルートで配信します。A・AAAAの値には切り戻し用にGitHub Pagesのアドレスを残しています。
 - `www` は `yamaxyama.com` を参照するプロキシ有効のCNAMEです。Cloudflareの「yamaxyama.com - HTTPS and canonical host」ルールで、www付きとHTTPのリクエストをパス・クエリごと `https://yamaxyama.com` へ301転送します。
 - 旧ゲームURLの転送は `site/_redirects`、検証用ホストの `noindex` と書体のキャッシュは `site/_headers`、見つからないページは `site/404.html` で管理します。`site/.assetsignore` でGitHub Pages用の `CNAME` と `.nojekyll` をWorkersの公開対象から外しています。
+- 書体のキャッシュは10分です。長くしないでください。公開してから行き渡るまでの1分ほどは、新しい書体が404になることがあり、ブラウザはその404も同じ期間だけ覚えます。手元で試すと、1年の設定ではその間に開いたChromeで、再読み込みしても書体が戻りませんでした。
 
 ### 切り戻し
 
