@@ -9,13 +9,14 @@ const site = 'https://yamaxyama.com';
 const local = path => new URL('../site' + path, import.meta.url);
 const read = path => readFileSync(local(path), 'utf8').replace(/\r\n/g, '\n');
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const text = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().replaceAll('&amp;', '&');
+const text = html => html.replaceAll('<wbr>', '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().replaceAll('&amp;', '&');
 const schema = data => `<script type="application/ld+json">
 ${JSON.stringify({'@context': 'https://schema.org', ...data}, null, 2).replaceAll('<', '\\u003c')}
 </script>`;
 const catalog = read('/games/index.html');
-const header = catalog.match(/<header class="yx-nav">[\s\S]*?<\/header>/)[0].replace('aria-current="page"', 'aria-current="location"');
-const footer = catalog.match(/<footer class="game-foot">.*?<\/footer>/)[0].replace('#library', '/games/#library');
+const header = catalog.match(/<header class="bar">[\s\S]*?<\/header>/)[0].replace('aria-current="page"', 'aria-current="location"');
+const footer = catalog.match(/<footer class="foot foot-s">.*?<\/footer>/)[0].replace('#library', '/games/#library');
+const home = read('/index.html');
 const byId = new Map();
 
 // This is the limited, known markup in games/index.html. Fail on incomplete entries
@@ -32,15 +33,19 @@ for (const [article, id, players] of catalog.matchAll(/<article class="entry" id
   assert(article.includes('class="game-guide" href="' + path + '"'), path + ' へのリンクが必要です。');
   const heading = get(article, /<h2>(.*?)<\/h2>/, id);
   const name = text(heading);
-  const launch = get(article, /<a class="launch" href="([^"]+)"/, name);
+  const launch = get(article, /<a class="btn launch" href="([^"]+)"/, name);
   assert(launch.startsWith('/') || launch.startsWith('https://'), launch);
   const image = get(article, /(<img [^>]+>)/, name);
   const src = get(image, /src="([^"]+)"/, name);
   const alt = get(image, /alt="([^"]+)"/, name);
   const lead = get(article, /<p>(.*?)<\/p>/, name);
-  const attributes = get(article, /(<ul class="yx-chips">.*?<\/ul>)/, name);
+  const attributes = get(article, /(<ul class="chips">.*?<\/ul>)/, name);
   const instructions = [...article.matchAll(/<details[^>]*>\s*<summary[^>]*>(.*?)<\/summary>([\s\S]*?)<\/details>/g)];
   assert(instructions.length > 0 && instructions[0][1] === '遊び方', name);
+  assert(copy.mix?.length === 2, name + ' の mix（掛け算の2語）が必要です。');
+  // トップページでも紹介している作品は、掛け算の言葉をそろえる。
+  const strip = home.match(new RegExp('<li class="strip[^>]* id="' + id + '"[\\s\\S]*?<p class="strip-mix">(.*?)</p>'))?.[1];
+  if (strip) assert.equal(strip.replace(/<b.*?<\/b>/, ''), copy.mix.join(' × '), name + ' の掛け算がトップページと違います。');
   for (const [, asset] of article.matchAll(/<img src="([^"?]+)/g)) assert(existsSync(local(asset)), asset);
   byId.set(id, { ...copy, id, path, name, heading, players, launch, image, src, alt, lead, attributes, instructions });
 }
@@ -52,9 +57,9 @@ function recommendation(id) {
   const game = byId.get(id);
   assert(game, '関連作品のIDを確認してください　' + id);
   return `<a href="${game.path}">
-        ${game.image.replace(/alt="[^"]+"/, 'alt=""')}
-        <span>${escape(game.genre)}　/　${game.players}</span>
+        <span class="shot">${game.image.replace(/alt="[^"]+"/, 'alt=""')}</span>
         <strong>${escape(game.name)}</strong>
+        <span class="related-mix">${escape(game.mix.join(' × '))}（${game.players}）</span>
       </a>`;
 }
 
@@ -63,7 +68,10 @@ function guide(g) {
   const imageURL = site + g.src;
   const title = escape(g.name + '｜' + g.title + ' | yama × yama.');
   const intro = escape(g.description);
-  const play = `<a class="play-now" data-launch="${g.id}" href="${g.launch}"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 1 17 9 3 17Z"/></svg>今すぐ遊ぶ</a>`;
+  const play = `<a class="btn" data-launch="${g.id}" href="${g.launch}">今すぐ遊ぶ</a>`;
+  // 先頭にジャンルを足す。「ホラー」のように、ジャンルに含まれる語は重ねない。
+  const chips = g.attributes.replace(/<li>(.*?)<\/li>/g, (li, word) => g.genre.includes(word) ? '' : li)
+    .replace('<ul class="chips">', '<ul class="chips"><li>' + escape(g.genre) + '</li>');
   const breadcrumbs = {
     '@type': 'BreadcrumbList',
     itemListElement: ['yama × yama.', 'ゲーム一覧', g.name].map((name, i) => ({
@@ -110,45 +118,45 @@ function guide(g) {
 <meta property="og:image" content="${imageURL}">
 <meta property="og:image:alt" content="${g.alt}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/games/games.css?v=8">
-<link rel="stylesheet" href="/games/guide.css?v=1">
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<!-- 文字は site/fonts/ の書体で出す。そこにない文字だけを、あとから Google Fonts で補う。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/shell.css?v=1">
+<link rel="stylesheet" href="/games/guide.css?v=2">
 ${data}
 </head>
-<body class="yx game-page games-dark guide-page">
-  <a class="yx-skiplink" href="#main">本文へスキップ</a>
+<body class="guide-page">
+  <a class="skip" href="#main">本文へスキップ</a>
   ${header}
   <main id="main">
-    <nav class="trail" aria-label="パンくず"><a href="/">yama × yama.</a><a href="/games/">ゲーム一覧</a><span aria-current="page">${escape(g.name)}</span></nav>
     <div class="spread">
       <div class="cover">${g.image.replace('loading="lazy"', 'fetchpriority="high"')}</div>
       <div class="intro">
-        <p class="category">${escape(g.genre)}</p>
-        <h1>${g.heading.replace('無礼者！マナーサバイバル', '無礼者！<wbr>マナーサバイバル')}</h1>
+        <nav class="trail" aria-label="パンくず"><a href="/">yama × yama.</a><a href="/games/">ゲーム一覧</a><span aria-current="page">${escape(g.name)}</span></nav>
+        <h1>${g.heading}</h1>
+        <p class="mix"><b>${escape(g.mix[0])}</b> <i>×</i> <b>${escape(g.mix[1])}</b></p>
         <p class="summary">${g.lead}</p>
-        ${g.attributes}
-        <div class="start">${play}<a class="read" href="#how">遊び方を見る <span aria-hidden="true">↓</span></a></div>
+        ${chips}
+        <div class="start">${play}<a class="more" href="#how">遊び方を見る</a></div>
       </div>
     </div>
     <article id="how" aria-label="${escape(g.name)}の遊び方">
       <header class="tip">
-        <h2>${escape(g.question)}</h2>
+        <h2>${escape(g.question).replaceAll('|', '<wbr>')}</h2>
         <p>${escape(g.tip)}</p>
       </header>
       ${how}
-      <div class="again">${play}<a class="read" href="/games/#${g.id}">一覧で見る <span aria-hidden="true">↗</span></a></div>
+      <div class="again">${play}<a class="more" href="/games/#${g.id}">一覧で見る</a></div>
     </article>
     <section class="related" aria-label="関連ゲーム">
-      <div><h2>次に遊ぶなら</h2><a class="read" href="/games/">すべてのゲーム <span aria-hidden="true">→</span></a></div>
+      <div><h2>次に遊ぶなら</h2><a class="more" href="/games/">すべてのゲーム</a></div>
       ${g.related.map(recommendation).join('\n      ')}
     </section>
   </main>
   ${footer}
+  <script src="/shell.js?v=1" defer></script>
   <script src="/games/guide.js?v=1" defer></script>
 </body>
 </html>

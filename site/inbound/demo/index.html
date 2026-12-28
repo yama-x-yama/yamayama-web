@@ -11,48 +11,49 @@
 <meta property="og:description" content="外国のお客さま向け多言語ページの見本一覧。架空のお店・施設で作っています。">
 <meta property="og:url" content="https://yamaxyama.com/inbound/demo/">
 <meta property="og:locale" content="ja_JP">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap">
-<link rel="stylesheet" href="../style.css?v=20261215e">
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<!-- 文字は site/fonts/ の書体で出す。そこにない文字だけを、あとから Google Fonts で補う。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/shell.css?v=1">
+<link rel="stylesheet" href="../style.css?v=20261227">
+<script src="/shell.js?v=1" defer></script>
 </head>
 <body>
-<a class="skiplink" href="#main">本文へスキップ</a>
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="bar">
+  <a class="bar-mark" href="/" aria-label="yama × yama. トップへ"><svg viewBox="0 0 590 228" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"/><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"/><path fill="#8f8f8f" d="M295 126L335 174L295 222L255 174Z"/></svg></a>
+  <button class="bar-menu" type="button" popovertarget="nav">Menu</button>
+  <nav class="bar-nav" id="nav" popover aria-label="メイン">
+    <button class="bar-close" type="button" popovertarget="nav" popovertargetaction="hide" aria-label="メニューを閉じる"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 3L23 23M23 3L3 23"/></svg></button>
+    <a href="/#apps">Apps</a>
+    <a href="/games/">Games</a>
+    <a href="/inbound/" aria-current="location">お店の方へ</a>
+    <a href="/#about">About</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+</header>
 
-<div class="ib">
+<main class="ib" id="main">
 
-  <header class="nav">
-    <a class="mark" href="/" aria-label="yama × yama. トップへ">
-      <svg viewBox="0 0 590 228" width="42" height="17" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"></path><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"></path><path fill="#8A8A8A" d="M295 126L335 174L295 222L255 174Z"></path></svg>
-      <span>yama × yama.</span>
-    </a>
-    <nav class="nav-links" aria-label="このページの目次">
-      <a href="../">ご案内</a>
-      <a href="../#price">料金</a>
-      <a href="../#contact">お問い合わせ</a>
-    </nav>
-  </header>
+  <div class="lead-in">
+    <h1>お店ごとに、<br>別のページを<br>作ります。</h1>
+    <div>
+      <p>どれも架空のお店・施設で作った見本です。業種が違えば、載せる情報も見た目も変わります。同じ型に流し込んだものではありません。スマホでご覧ください。</p>
+      <p>どの見本も、スクロールに合わせて写真や文字が動く「動きあり」と、同じ内容を動かさずに見せる「動きなし」の両方で見られます。開いたあとは、画面左下のボタンで切り替えられます。</p>
+    </div>
+  </div>
 
-  <main id="main">
+  <nav class="local" aria-label="お店の方への案内">
+    <a href="../">ご案内</a>
+    <a href="../#price">料金</a>
+    <a href="../#flow">進め方</a>
+    <a href="#contact">お問い合わせ</a>
+  </nav>
 
-    <section class="hero hero-demo">
-      <div class="wrap">
-        <p class="hero-kicker label">見本</p>
-        <h1 class="jp">お店ごとに、<br>別のページを作ります。</h1>
-        <p class="hero-lead jp">どれも架空のお店・施設で作った見本です。業種が違えば、載せる情報も見た目も変わります。同じ型に流し込んだものではありません。スマホでご覧ください。</p>
-        <ul class="how jp">
-          <li><b class="on">動きあり</b><span>スクロールに合わせて写真や文字が動くページ</span></li>
-          <li><b class="off">動きなし</b><span>同じ内容を、動かさずに見せるページ</span></li>
-        </ul>
-        <p class="how-note jp">どの見本も両方で見られます。開いたあとは、画面左下のボタンで切り替えられます。</p>
-      </div>
-    </section>
-
-    <section class="sec sec-gal" id="demo">
-      <div class="wrap">
-        <div class="chips" role="group" aria-label="業種で選ぶ">
+  <section class="sec is-list" id="demo" aria-label="見本">
+    <div class="chips" role="group" aria-label="業種で選ぶ">
 <!-- chips:start（build.py が作る） -->
           <button class="chip" type="button" data-g="all" aria-pressed="true">すべて<span>23</span></button>
           <button class="chip" type="button" id="eat" data-g="eat" aria-pressed="false">食べる・飲む<span>9</span></button>
@@ -60,8 +61,8 @@
           <button class="chip" type="button" id="do" data-g="do" aria-pressed="false">体験・サービス<span>7</span></button>
           <button class="chip" type="button" id="shop" data-g="shop" aria-pressed="false">買う<span>3</span></button>
 <!-- chips:end -->
-        </div>
-        <ul class="pcs pcs-wide">
+    </div>
+    <ul class="pcs pcs-wide">
 <!-- cards:start（build.py が作る） -->
           <li class="pc" data-g="eat">
             <a class="pc-shot" href="./sushi-shiranami/?motion=on" aria-label="鮨 しらなみを動きありで見る"><span class="pc-scr"><img src="./prev/sushi-shiranami.webp" alt="" width="520" height="2667" loading="lazy" decoding="async"></span></a>
@@ -271,27 +272,23 @@
             </div>
           </li>
 <!-- cards:end -->
-        </ul>
-        <p class="gal-more jp">お探しの業種がまだない場合は、<span class="nw"><a href="../#contact">ご連絡</a>ください。</span>先にその業種でお作りします。飲食店以外も承っています。</p>
-      </div>
-    </section>
-
-  </main>
-
-  <section class="contact" id="contact">
-    <div class="wrap">
-      <span class="label">お問い合わせ</span>
-      <h2 class="jp"><span class="nw">メールで</span><span class="nw">ご連絡ください。</span></h2>
-      <a class="mail" href="mailto:yamasaki@yamaxyama.com?subject=%E5%A4%9A%E8%A8%80%E8%AA%9E%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%AE%E3%81%94%E7%9B%B8%E8%AB%87">yamasaki@yamaxyama.com</a>
-      <p class="contact-note jp">「どんなものか聞きたい」というだけのご連絡でも構いません。売り込みのために重ねてご連絡することはありません。</p>
-    </div>
+    </ul>
+    <p class="gal-more">お探しの業種がまだない場合は、<span class="nw"><a href="#contact">ご連絡</a>ください。</span>先にその業種でお作りします。飲食店以外も承っています。</p>
   </section>
 
-  <footer class="foot">
-    <div class="wrap">
-      <div class="foot-grid">
-        <nav class="fcol" aria-label="見本">
-          <span class="label">見本</span>
+  <section class="sec contact" id="contact">
+    <h2><span class="nw">メールで</span><span class="nw">ご連絡ください。</span></h2>
+    <p class="contact-note">「どんなものか聞きたい」というだけのご連絡でも構いません。売り込みのために重ねてご連絡することはありません。</p>
+    <a class="mail" href="mailto:yamasaki@yamaxyama.com?subject=%E5%A4%9A%E8%A8%80%E8%AA%9E%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%AE%E3%81%94%E7%9B%B8%E8%AB%87">yamasaki@yamaxyama.com</a>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-map">
+    <nav class="is-wide foot-shops" aria-label="見本">
+      <h2>見本</h2>
+      <div class="shops-list">
 <!-- foot:start（build.py が作る） -->
           <a href="./sushi-shiranami/">鮨 しらなみ</a>
           <a href="./ramen-sano/">青竹 とみや</a>
@@ -317,27 +314,24 @@
           <a href="./mashiko-utsuwa/">器 土と灰</a>
           <a href="./wagashi-tsukishiro/">菓子舗 つきしろ</a>
 <!-- foot:end -->
-        </nav>
-        <nav class="fcol" aria-label="ご案内">
-          <span class="label">ご案内</span>
-          <a href="../">多言語ページ制作</a>
-          <a href="../#price">料金</a>
-          <a href="../#flow">進め方</a>
-        </nav>
-        <div class="fcol">
-          <span class="label">提供者</span>
-          <span class="note jp">yama × yama.（ヤマヤマ）<br>山﨑 文也<br>yamasaki@yamaxyama.com</span>
-          <span class="note jp">見本はすべて架空のお店・施設です。実在の店舗とは関係ありません。</span>
-        </div>
       </div>
-      <div class="foot-base">
-        <span>© 2026 yama × yama.</span>
-        <span>Small ideas. Better everyday.</span>
-      </div>
+    </nav>
+    <nav aria-label="ご案内">
+      <h2>ご案内</h2>
+      <ul>
+        <li><a href="../">多言語ページ制作</a></li>
+        <li><a href="../#price">料金</a></li>
+        <li><a href="../#flow">進め方</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>提供者</h2>
+      <span class="note">yama × yama.（ヤマヤマ）<br>山﨑 文也<br>yamasaki@yamaxyama.com</span>
+      <span class="note">見本はすべて架空のお店・施設です。実在の店舗とは関係ありません。</span>
     </div>
-  </footer>
-
-</div>
+  </div>
+  <div class="foot-end"><span>© 2026 yama × yama.</span></div>
+</footer>
 
 <!-- gal-js:start（build.py が作る） -->
 <script>

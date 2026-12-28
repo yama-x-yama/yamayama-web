@@ -101,19 +101,19 @@
 </script>
 <!-- /games:structured -->
 <link rel="icon" href="/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/games/games.css?v=8">
-<link rel="stylesheet" href="/games/catalog.css?v=6">
-<meta name="theme-color" content="#0a0a0a">
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<!-- 文字は site/fonts/ の書体で出す。そこにない文字だけを、あとから Google Fonts で補う。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/shell.css?v=1">
+<link rel="stylesheet" href="/games/catalog.css?v=7">
+<meta name="theme-color" content="#000000">
 <link rel="modulepreload" href="/games/likes.js?v=1">
 <link rel="modulepreload" href="/games/sky.js?v=1">
-<script src="/games/catalog.js?v=6" type="module"></script>
+<script src="/shell.js?v=1" defer></script>
+<script src="/games/catalog.js?v=7" type="module"></script>
 </head>
-<body class="yx game-page games-dark catalog">
-  <a class="yx-skiplink" href="#library">ゲーム一覧へ</a>
+<body class="catalog">
+  <a class="skip" href="#library">ゲーム一覧へ</a>
   <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="party" viewBox="0 0 16 16">
       <path fill="#ffbd15" d="M7 0h2v2h1v3h5v3h-1v1h-1v1h-1v3h1v2h-3v-1H9v-1H7v1H6v1H3v-3h1v-2H3V9H2V8H1V5h5V2h1Z"/>
@@ -169,26 +169,26 @@
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z" fill="currentColor"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></symbol>
   </svg>
-  <header class="yx-nav">
-    <a class="yx-mark" href="/" aria-label="yama × yama. ホーム">
-      <svg viewBox="0 0 590 228" width="46" height="18" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"></path><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"></path><path fill="#C8C8C8" d="M295 126L335 174L295 222L255 174Z"></path></svg>
-      yama × yama.
-    </a>
-    <nav class="yx-links" aria-label="メイン">
-      <a class="yx-link" href="/#apps">Apps</a>
-      <a class="yx-link" href="/games/" aria-current="page">Games</a>
-      <a class="yx-link" href="/#about">About</a>
-      <a class="yx-link" href="/#contact">Contact</a>
+  <header class="bar">
+    <a class="bar-mark" href="/" aria-label="yama × yama. トップへ"><svg viewBox="0 0 590 228" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"/><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"/><path fill="#8f8f8f" d="M295 126L335 174L295 222L255 174Z"/></svg></a>
+    <button class="bar-menu" type="button" popovertarget="nav">Menu</button>
+    <nav class="bar-nav" id="nav" popover aria-label="メイン">
+      <button class="bar-close" type="button" popovertarget="nav" popovertargetaction="hide" aria-label="メニューを閉じる"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 3L23 23M23 3L3 23"/></svg></button>
+      <a href="/#apps">Apps</a>
+      <a href="/games/" aria-current="page">Games</a>
+      <a href="/inbound/">お店の方へ</a>
+      <a href="/#about">About</a>
+      <a href="/#contact">Contact</a>
     </nav>
   </header>
-  <main class="yx-wrap">
+  <main>
     <section class="world" aria-labelledby="games-title">
       <picture>
         <source media="(max-width: 720px)" srcset="/games/map-night-mobile.webp" width="1254" height="1254">
         <img src="/games/map-night.webp" width="2172" height="724" alt="月明かりの下、二つの雪山のふもとに塔、遊園地、旅館、サッカー場が並ぶゲームマップ" fetchpriority="high">
       </picture>
       <div class="world-title">
-        <h1 id="games-title">Games.</h1>
+        <h1 id="games-title">Games</h1>
         <p id="map-hint">マップから無料ゲームを選ぼう。</p>
       </div>
       <nav class="map-pins" aria-label="ジャンルで絞り込む" hidden>
@@ -297,7 +297,7 @@
       <template id="tile">
         <article class="tile">
           <a class="tile-link" aria-haspopup="dialog">
-            <div class="art"><span class="badge" hidden>NEW</span><span class="play-mark"><svg aria-hidden="true"><use href="#play"/></svg></span></div>
+            <div class="art"><span class="badge" hidden>NEW</span></div>
             <div class="tile-meta"><span class="genre"></span></div>
             <h3></h3>
             <p class="tile-lead"></p>
@@ -308,7 +308,7 @@
       <template id="like">
         <button type="button" class="like" aria-pressed="false"><svg aria-hidden="true"><use href="#heart"/></svg><span></span></button>
       </template>
-      <dialog id="game-dialog" aria-labelledby="detail-title">
+      <dialog id="game-dialog" aria-labelledby="detail-title" autofocus>
         <button type="button" id="close" autofocus aria-label="閉じる"><svg aria-hidden="true"><use href="#cross"/></svg></button>
         <header class="detail-head"></header>
         <div class="detail-scroll"></div>
@@ -329,9 +329,9 @@
         <h2>マッチしました</h2>
         <img src="/games/match.webp?v=4" alt="左は「マッチしました！」と祝うアプリの画面。右は深夜0時12分、「この方とはマッチしていません」と表示された相手から届いたメッセージ" width="1500" height="900" loading="lazy">
         <p>親友が消えた。最後に会っていた誰かを、同じマッチングアプリで探す。<br>スマホの画面だけで進む物語です。</p>
-        <ul class="yx-chips"><li>1人</li><li>全5章</li><li>スマホ縦画面</li><li>ホラー</li><li>無料</li></ul>
-        <a class="launch" href="/match/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/match/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>1人</li><li>全5章</li><li>スマホ縦画面</li><li>ホラー</li><li>無料</li></ul>
+        <a class="btn launch" href="/match/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/match/">作品紹介と遊び方</a>
         <details>
           <summary id="match-how">遊び方</summary>
           <p><strong>右か、左か。</strong> 美咲がマッチしていた3人を、カードの中から探します。気になる人は右へ、ちがう人は左へ。だれを選んでも、話は進みます。</p>
@@ -343,12 +343,12 @@
       </article>
       <article class="entry" id="bureimono" data-players="1人" data-genre="action" data-reading="ぶれいもの まなーさばいばる" data-keywords="マナー 礼儀 作法 レストラン テーブルマナー フランス料理 結婚式 面接 就活 敬語 バカゲー クイズ 勉強 教養 英語 English Japan manners 3D ひとり 1人 縦画面 スマホ PC">
         <time datetime="2026-12-25">2026.12.25</time>
-        <h2>無礼者！マナーサバイバル</h2>
+        <h2>無礼者！<wbr>マナーサバイバル</h2>
         <img src="/games/bureimono.webp" alt="レストランの席。飛び出す絵本から、赤いメガネのマナー講師が大きな口をあけて現れ、向かいの人がかたまっている" width="1500" height="900" loading="lazy">
         <p>まちがえると、マナー講師がとんでもない所から出てくる3Dマナーゲーム。<br>笑っているうちに、ちょっとだけ作法が身につきます。</p>
-        <ul class="yx-chips"><li>1人</li><li>スマホ・PC</li><li>English stages</li><li>無料</li></ul>
-        <a class="launch" href="/bureimono/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/bureimono/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>1人</li><li>スマホ・PC</li><li>English stages</li><li>無料</li></ul>
+        <a class="btn launch" href="/bureimono/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/bureimono/">作品紹介と遊び方</a>
         <details>
           <summary id="bureimono-how">遊び方</summary>
           <p><strong>屋台で選ぶ。</strong> 縁日の射的で、行きたい場所を撃ちます。初詣、すし屋、面接、結婚式など45ステージ。時間内に答えて、まちがえると講師に怒られます。怒りゲージが満タンになると、空へ飛ばされます。</p>
@@ -364,9 +364,9 @@
         <h2>十五年目の空き瓶</h2>
         <img src="/games/akibin.webp" alt="夜明けの町の道。自転車の荷台に、帆布をかけた白い牛乳瓶が並んでいる" width="1500" height="900" loading="lazy">
         <p>十五年間、手つかずで戻ってきた牛乳瓶が、今朝、空になっていた。<br>代わりの配達人になって、夜明け前の町を回るミステリー。</p>
-        <ul class="yx-chips"><li>1人</li><li>約30分</li><li>スマホ縦画面</li><li>ミステリー</li><li>無料</li></ul>
-        <a class="launch" href="https://akibin.pages.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/akibin/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>1人</li><li>約30分</li><li>スマホ縦画面</li><li>ミステリー</li><li>無料</li></ul>
+        <a class="btn launch" href="https://akibin.pages.dev/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/akibin/">作品紹介と遊び方</a>
         <details>
           <summary id="akibin-how">遊び方</summary>
           <p><strong>牛乳を配る。</strong> 画面を押しているあいだ、自転車が進みます。家に着いたら、箱のふたを開けて、空き瓶を下げ、新しい一本を置きます。</p>
@@ -381,9 +381,9 @@
         <h2>見てて</h2>
         <img src="/games/mitete.webp" alt="暗い廊下の白黒の映像。奥の居間で、毛布をかぶった人が背を向けて座っている" width="1500" height="900" loading="lazy">
         <p>三年前に消えた妹から、「見てて」とリンクが届いた。<br>だれかが見ている間は、動かない。目を離すと、近づく。</p>
-        <ul class="yx-chips"><li>1人</li><li>約10分</li><li>スマホ縦画面</li><li>ホラー</li><li>無料</li></ul>
-        <a class="launch" href="/mitete/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/mitete/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>1人</li><li>約10分</li><li>スマホ縦画面</li><li>ホラー</li><li>無料</li></ul>
+        <a class="btn launch" href="/mitete/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/mitete/">作品紹介と遊び方</a>
         <details>
           <summary id="mitete-how">遊び方</summary>
           <p><strong>妹のめいを、見ていてください。</strong> めいのうしろには、なにかがいます。だれかが見ている間は動きません。ほかのアプリを開いたり、画面が消えたりすると、その間に近づきます。</p>
@@ -398,9 +398,9 @@
         <h2>おじゃまします</h2>
         <img src="/games/ojamashimasu.webp" alt="夕方のリビング。こたつに入ってテレビを見ているお母さんを、うしろの部屋の隅から見ている" width="1500" height="900" loading="lazy">
         <p>ふつうの一軒家に忍び込んで、見つからずに帰ってくるゲーム。<br>足音に耳をすませて、何円分持ち帰れるか。家は毎回変わります。</p>
-        <ul class="yx-chips"><li>1人</li><li>スマホ・PC</li><li>今日の家は全員同じ</li><li>無料</li></ul>
-        <a class="launch" href="/ojamashimasu/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/ojamashimasu/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>1人</li><li>スマホ・PC</li><li>今日の家は全員同じ</li><li>無料</li></ul>
+        <a class="btn launch" href="/ojamashimasu/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/ojamashimasu/">作品紹介と遊び方</a>
         <details>
           <summary id="ojamashimasu-how">遊び方</summary>
           <p><strong>入れる場所を探す。</strong> 開いている戸を探して、長押しでそっと開けます。閉まっていたら別の入口へ。合鍵がどこかに隠してあるかもしれません。金目の物を風呂敷に包んで、道路まで戻れば成功です。荷物が重いほど足は遅く、足音は大きくなります。</p>
@@ -420,9 +420,9 @@
         <h2>父のカーナビ</h2>
         <img src="/games/fathers-navi.webp" alt="山あいの田んぼの道。ダッシュボードの古いカーナビに「自宅まで 186km」と出ている" width="1500" height="900" loading="lazy">
         <p>父が死んだ。父の車を、もらった。<br>先月まで12キロ先だった「自宅」が、186キロ先になっていた。</p>
-        <ul class="yx-chips"><li>1人</li><li>約40分</li><li>スマホ縦画面</li><li>無料</li></ul>
-        <a class="launch" href="https://fathers-navi.pages.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/fathers-navi/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>1人</li><li>約40分</li><li>スマホ縦画面</li><li>無料</li></ul>
+        <a class="btn launch" href="https://fathers-navi.pages.dev/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/fathers-navi/">作品紹介と遊び方</a>
         <details>
           <summary id="fathers-navi-how">遊び方</summary>
           <p><strong>親指一本で走る。</strong> 画面に触れて、上へなぞると進み、下で止まり、左右で曲がります。指を離しても、車は道なりに走ります。PCは矢印キーで運転できます。</p>
@@ -437,12 +437,12 @@
         <h2>DIVISIÓN 4<small>パラグアイ4部リーグ 2027</small></h2>
         <img src="/games/division4.webp" alt="赤土を蹴り上げ、相手のスライディングをかわす赤白のユニフォームの選手" width="1672" height="941" loading="lazy">
         <p>赤土のピッチで、11対11の真剣勝負。<br>1点差を守り切った！ と思ったら、今度はチームバスまで逃げろ。</p>
-        <ul class="yx-chips"><li>スマホ横向き・PC</li><li>1〜2人</li><li>オンライン対戦</li><li>監督モード</li></ul>
-        <a class="launch" href="https://division4-2027.pages.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/division4/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>スマホ横向き・PC</li><li>1〜2人</li><li>オンライン対戦</li><li>監督モード</li></ul>
+        <a class="btn launch" href="https://division4-2027.pages.dev/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/division4/">作品紹介と遊び方</a>
         <details>
           <summary id="division4-how">遊び方</summary>
-          <a href="https://division4-2027.pages.dev/#lastminute">後半87分30秒から遊ぶ <span aria-hidden="true">↗</span></a>
+          <a href="https://division4-2027.pages.dev/#lastminute">後半87分30秒から遊ぶ</a>
           <p><strong>アウェーで1点リード。残りわずか。</strong> ボールをキープして時間を使う？ それとも、もう1点を狙う？ ここから始めると、戦績を気にせず試合の終盤とその後を体験できます。</p>
           <figure><img src="/games/division4-play.webp" alt="後半88分、1点をリードする青いチームが中盤でボールをキープするスマホの操作画面" width="1240" height="660" loading="lazy"></figure>
           <p><strong>まずはパスをつなごう。</strong> スマホは横向きで、左のパッドで移動、右のボタンでパスやシュート。PCはWASDか矢印キーで移動、Jでパス、Kでシュート。長く押すほど強いシュートになります。</p>
@@ -458,12 +458,12 @@
         <h2>バズれ！</h2>
         <img src="/games/bazure.webp" alt="「バズれ！」のロゴと、スーツを着て緊急記者会見に臨む柴犬" width="1200" height="940" loading="lazy">
         <p>記者会見に現れた柴犬。この動画に、どんなタイトルをつける？<br>投稿から1週間が、たったの9秒。めざせ100万再生！</p>
-        <ul class="yx-chips"><li>スマホ・PC</li><li>タイトル大喜利</li><li>お題650枚</li><li>全国ランキング</li></ul>
-        <a class="launch" href="https://bazure-game.bottled-cosmos.workers.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/bazure/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>スマホ・PC</li><li>タイトル大喜利</li><li>お題650枚</li><li>全国ランキング</li></ul>
+        <a class="btn launch" href="https://bazure-game.bottled-cosmos.workers.dev/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/bazure/">作品紹介と遊び方</a>
         <details>
           <summary id="bazure-how">遊び方</summary>
-          <a href="https://bazure-game.bottled-cosmos.workers.dev/?guide=1">猫のお寿司屋さんで遊び方を試す <span aria-hidden="true">↗</span></a>
+          <a href="https://bazure-game.bottled-cosmos.workers.dev/?guide=1">猫のお寿司屋さんで遊び方を試す</a>
           <p><strong>① サムネを見る。</strong> 自分ならどんな動画を想像する？ まずは練習で2つのタイトルを比べてみよう。</p>
           <figure><img src="/games/bazure-play.webp" alt="お題のサムネと動画タイトルの入力欄が並ぶフリープレイ画面" width="1366" height="857" loading="lazy"></figure>
           <p><strong>② タイトルをつける。</strong> 本番では80文字以内で自由に書いて「動画を投稿する」をタップ。</p>
@@ -480,9 +480,9 @@
         <h2>枕投げ Online</h2>
         <img src="/games/makura.webp" alt="月明かりの差し込む旅館の和室で、白い枕を投げ合うジャージ姿の生徒たち" width="1200" height="940" loading="lazy">
         <p>修学旅行の夜、消灯後の旅館で枕投げ。思いきり投げた枕が当たると、友達も座卓も吹っ飛びます。<br>騒ぐほど先生が近づいてきます。足音がしたら、空いた布団へダイブ！</p>
-        <ul class="yx-chips"><li>スマホ横向き・PC</li><li>個人戦 2〜4人</li><li>チーム戦 最大8人</li><li>ひとりでも</li><li>1試合2分</li></ul>
-        <a class="launch" href="https://makura-online.bottled-cosmos.workers.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/makura/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>スマホ横向き・PC</li><li>個人戦 2〜4人</li><li>チーム戦 最大8人</li><li>ひとりでも</li><li>1試合2分</li></ul>
+        <a class="btn launch" href="https://makura-online.bottled-cosmos.workers.dev/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/makura/">作品紹介と遊び方</a>
         <details id="makura-play">
           <summary id="makura-how">遊び方</summary>
           <p>スマホは横向きで、PCはキーボードとマウスで遊びます。「友達と遊ぶ」で部屋を作り、部屋のコードを伝えましょう。個人戦は2〜4人。二部屋のチーム戦は2対2、3対3、4対4から選べます。2人集まれば開始でき、チーム戦の空き枠にはCPUが入ります。「ひとりで遊ぶ」でも全形式を選べます。</p>
@@ -497,11 +497,11 @@
       <article class="entry" id="utsure" data-players="1〜8人" data-genre="party" data-reading="うつれ" data-keywords="集合写真 カメラ さつえい 1人 ひとり 2人 3人 4人 5人 6人 7人 8人">
         <time datetime="2026-12-19">2026.12.19</time>
         <h2>写れ！</h2>
-        <img src="/games/utsure.jpg" alt="赤い階段でお辞儀する閣僚たちの横で、ひとりが逆さまに宙を舞う集合写真" width="1920" height="1080" loading="lazy">
+        <img src="/games/utsure.jpg" srcset="/games/utsure.webp" alt="赤い階段でお辞儀する閣僚たちの横で、ひとりが逆さまに宙を舞う集合写真" width="1920" height="1080" loading="lazy">
         <p>シャッター直前、笑顔でピースを決めたら、まさかの背負い投げ。<br>卒業式から新内閣の記念撮影まで、5つの会場で集合写真の主役を奪い合おう。</p>
-        <ul class="yx-chips"><li>1〜8人</li><li>オンライン対戦</li><li>無料</li></ul>
-        <a class="launch" href="https://utsure-photo.pages.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/utsure/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>1〜8人</li><li>オンライン対戦</li><li>無料</li></ul>
+        <a class="btn launch" href="https://utsure-photo.pages.dev/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/utsure/">作品紹介と遊び方</a>
         <details>
           <summary id="utsure-how">遊び方</summary>
           <p>初めての人は、校庭で移動やジャンプ、相手の押し方を練習して記念の一枚を撮ろう。タイトルの「操作練習」から何度でも試せます。</p>
@@ -518,9 +518,9 @@
         <h2>ちんちん侍 Online</h2>
         <img src="/games/samurai.webp" alt="桜の道場で指名する青い着物の侍と、桜小町、かっぱ" width="1200" height="940" loading="lazy">
         <p>「侍！」で刀を振るのは、指をさされた人だけ。「ちんちん侍！」なら、全員でシャキーン！<br>つられて動いたらライフをひとつ失います。最後まで立っていられるのは誰？</p>
-        <ul class="yx-chips"><li>3〜6人対戦</li><li>ひとり稽古</li><li>全衣装無料</li></ul>
-        <a class="launch" href="https://chinchin-samurai-online.pages.dev/"><svg aria-hidden="true"><use href="#play"/></svg>今すぐ遊ぶ</a>
-        <a class="game-guide" href="/games/samurai/">作品紹介と遊び方<span aria-hidden="true">↗</span></a>
+        <ul class="chips"><li>3〜6人対戦</li><li>ひとり稽古</li><li>全衣装無料</li></ul>
+        <a class="btn launch" href="https://chinchin-samurai-online.pages.dev/">今すぐ遊ぶ</a>
+        <a class="game-guide" href="/games/samurai/">作品紹介と遊び方</a>
         <details>
           <summary id="how">遊び方</summary>
           <p>友達と遊ぶなら「友達と対戦」から部屋をつくり、招待リンクか6桁の部屋番号を送ります。空いた席にはCPUが入ります。</p>
@@ -556,15 +556,15 @@
       </dl>
     </section>
 
-      <section id="support" class="creator-band" aria-labelledby="creator-title">
+      <section id="support" class="thanks on-w" aria-labelledby="creator-title">
         <div>
-          <h2 id="creator-title">遊んでくれて、ありがとう。</h2>
-          <p>誰のどんな一言で笑ったか、どの瞬間に勝ちを逃したか。<br>遊んだゲームの名前と一緒に、OFUSEで教えてください。</p>
+          <h2 id="creator-title">遊んでくれて、<wbr>ありがとう。</h2>
+          <p>誰のどんな一言で笑ったか、どの瞬間に勝ちを逃したか。遊んだゲームの名前と一緒に、OFUSEで教えてください。</p>
         </div>
-        <div class="creator-action">
-          <a class="letter-cta" href="https://ofuse.me/yamaxyama/letter" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21C9 18 2 13 2 7.8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2C22 13 15 18 12 21Z" fill="currentColor"/></svg>OFUSEで応援する <span aria-hidden="true">↗</span></a>
-          <a class="letter-cta follow-cta" href="https://buymeacoffee.com/yamaxyama" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-2v2m4-2v2"/></svg>Buy Me a Coffeeでフォロー <span aria-hidden="true">↗</span></a>
-          <small>応援・フォローは任意です。<br>それぞれ外部サイトが開きます。</small>
+        <div class="thanks-acts">
+          <a class="btn btn-k" href="https://ofuse.me/yamaxyama/letter" target="_blank" rel="noopener noreferrer">OFUSEで応援する</a>
+          <a class="more" href="https://buymeacoffee.com/yamaxyama" target="_blank" rel="noopener noreferrer">Buy Me a Coffeeでフォロー</a>
+          <small>応援・フォローは任意です。それぞれ外部サイトが開きます。</small>
         </div>
       </section>
       <details class="storage">
@@ -576,9 +576,9 @@
           <p>「ちんちん侍 Online」の戦績と設定はこのブラウザに保存します。引き継ぎを設定すると、戦績や装備のバックアップをサーバーに保存します。対戦時は名前・衣装・操作を同じ部屋のプレイヤーと共有します。公開する対戦統計は個人名を含まない集計値です。</p>
           <p>戦績カードの画像は端末で作成します。カードへの名前の掲載と、SNSへの共有は自分で選べます。</p>
           <p>開発の応援はOFUSE、フォローはBuy Me a Coffeeで受け付けています。リンクを開いてもゲームの戦績や招待コードは送られません。</p>
-          <a href="mailto:kajiyama@yamaxyama.com">ゲームについて問い合わせる ↗</a>
+          <a href="mailto:kajiyama@yamaxyama.com">ゲームについて問い合わせる</a>
       </details>
   </main>
-  <footer class="game-foot"><a href="/">yama × yama.</a><nav aria-label="関連ページ"><a href="#library">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></footer>
+  <footer class="foot foot-s"><div class="foot-end"><a href="/">© 2026 yama × yama.</a><nav aria-label="関連ページ"><a href="#library">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></div></footer>
 </body>
 </html>

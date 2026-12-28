@@ -16,14 +16,13 @@
 <meta property="og:image" content="https://yamaxyama.com/games/division4.webp">
 <meta property="og:image:alt" content="赤土を蹴り上げ、相手のスライディングをかわす赤白のユニフォームの選手">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/games/games.css?v=8">
-<link rel="stylesheet" href="/games/guide.css?v=1">
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<!-- 文字は site/fonts/ の書体で出す。そこにない文字だけを、あとから Google Fonts で補う。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/shell.css?v=1">
+<link rel="stylesheet" href="/games/guide.css?v=2">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -78,41 +77,41 @@
 }
 </script>
 </head>
-<body class="yx game-page games-dark guide-page">
-  <a class="yx-skiplink" href="#main">本文へスキップ</a>
-  <header class="yx-nav">
-    <a class="yx-mark" href="/" aria-label="yama × yama. ホーム">
-      <svg viewBox="0 0 590 228" width="46" height="18" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"></path><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"></path><path fill="#C8C8C8" d="M295 126L335 174L295 222L255 174Z"></path></svg>
-      yama × yama.
-    </a>
-    <nav class="yx-links" aria-label="メイン">
-      <a class="yx-link" href="/#apps">Apps</a>
-      <a class="yx-link" href="/games/" aria-current="location">Games</a>
-      <a class="yx-link" href="/#about">About</a>
-      <a class="yx-link" href="/#contact">Contact</a>
+<body class="guide-page">
+  <a class="skip" href="#main">本文へスキップ</a>
+  <header class="bar">
+    <a class="bar-mark" href="/" aria-label="yama × yama. トップへ"><svg viewBox="0 0 590 228" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"/><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"/><path fill="#8f8f8f" d="M295 126L335 174L295 222L255 174Z"/></svg></a>
+    <button class="bar-menu" type="button" popovertarget="nav">Menu</button>
+    <nav class="bar-nav" id="nav" popover aria-label="メイン">
+      <button class="bar-close" type="button" popovertarget="nav" popovertargetaction="hide" aria-label="メニューを閉じる"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 3L23 23M23 3L3 23"/></svg></button>
+      <a href="/#apps">Apps</a>
+      <a href="/games/" aria-current="location">Games</a>
+      <a href="/inbound/">お店の方へ</a>
+      <a href="/#about">About</a>
+      <a href="/#contact">Contact</a>
     </nav>
   </header>
   <main id="main">
-    <nav class="trail" aria-label="パンくず"><a href="/">yama × yama.</a><a href="/games/">ゲーム一覧</a><span aria-current="page">DIVISIÓN 4 パラグアイ4部リーグ 2027</span></nav>
     <div class="spread">
       <div class="cover"><img src="/games/division4.webp" alt="赤土を蹴り上げ、相手のスライディングをかわす赤白のユニフォームの選手" width="1672" height="941" fetchpriority="high"></div>
       <div class="intro">
-        <p class="category">オンライン対戦サッカー</p>
+        <nav class="trail" aria-label="パンくず"><a href="/">yama × yama.</a><a href="/games/">ゲーム一覧</a><span aria-current="page">DIVISIÓN 4 パラグアイ4部リーグ 2027</span></nav>
         <h1>DIVISIÓN 4<small>パラグアイ4部リーグ 2027</small></h1>
+        <p class="mix"><b>サッカー</b> <i>×</i> <b>逃走</b></p>
         <p class="summary">赤土のピッチで、11対11の真剣勝負。<br>1点差を守り切った！ と思ったら、今度はチームバスまで逃げろ。</p>
-        <ul class="yx-chips"><li>スマホ横向き・PC</li><li>1〜2人</li><li>オンライン対戦</li><li>監督モード</li></ul>
-        <div class="start"><a class="play-now" data-launch="division4" href="https://division4-2027.pages.dev/"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 1 17 9 3 17Z"/></svg>今すぐ遊ぶ</a><a class="read" href="#how">遊び方を見る <span aria-hidden="true">↓</span></a></div>
+        <ul class="chips"><li>オンライン対戦サッカー</li><li>スマホ横向き・PC</li><li>1〜2人</li><li>監督モード</li></ul>
+        <div class="start"><a class="btn" data-launch="division4" href="https://division4-2027.pages.dev/">今すぐ遊ぶ</a><a class="more" href="#how">遊び方を見る</a></div>
       </div>
     </div>
     <article id="how" aria-label="DIVISIÓN 4 パラグアイ4部リーグ 2027の遊び方">
       <header class="tip">
-        <h2>ひとりと2人、それぞれどう始める？</h2>
+        <h2>ひとりと2人、<wbr>それぞれ<wbr>どう始める？</h2>
         <p>友達と対戦するなら「オンライン対戦」で6文字のルームコードを共有します。ひとりで采配を振るいたいときは「監督モード」へ。まず雰囲気を知るなら、下のリンクから残りわずかの試合に飛び込んでみてください。</p>
       </header>
       <section class="instructions">
       <div class="prose">
         <h2>遊び方</h2>
-        <a href="https://division4-2027.pages.dev/#lastminute">後半87分30秒から遊ぶ <span aria-hidden="true">↗</span></a>
+        <a href="https://division4-2027.pages.dev/#lastminute">後半87分30秒から遊ぶ</a>
           <p><strong>アウェーで1点リード。残りわずか。</strong> ボールをキープして時間を使う？ それとも、もう1点を狙う？ ここから始めると、戦績を気にせず試合の終盤とその後を体験できます。</p>
           <figure><img src="/games/division4-play.webp" alt="後半88分、1点をリードする青いチームが中盤でボールをキープするスマホの操作画面" width="1240" height="660" loading="lazy"></figure>
           <p><strong>まずはパスをつなごう。</strong> スマホは横向きで、左のパッドで移動、右のボタンでパスやシュート。PCはWASDか矢印キーで移動、Jでパス、Kでシュート。長く押すほど強いシュートになります。</p>
@@ -122,23 +121,24 @@
           <p>最初から遊ぶなら「クイックマッチ」。友達とは「オンライン対戦」で6文字のルームコードを共有して対戦できます。「監督モード」では戦術と選手交代を指示して、架空のパラグアイ4部リーグで優勝を目指します。</p>
       </div>
     </section>
-      <div class="again"><a class="play-now" data-launch="division4" href="https://division4-2027.pages.dev/"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 1 17 9 3 17Z"/></svg>今すぐ遊ぶ</a><a class="read" href="/games/#division4">一覧で見る <span aria-hidden="true">↗</span></a></div>
+      <div class="again"><a class="btn" data-launch="division4" href="https://division4-2027.pages.dev/">今すぐ遊ぶ</a><a class="more" href="/games/#division4">一覧で見る</a></div>
     </article>
     <section class="related" aria-label="関連ゲーム">
-      <div><h2>次に遊ぶなら</h2><a class="read" href="/games/">すべてのゲーム <span aria-hidden="true">→</span></a></div>
+      <div><h2>次に遊ぶなら</h2><a class="more" href="/games/">すべてのゲーム</a></div>
       <a href="/games/makura/">
-        <img src="/games/makura.webp" alt="" width="1200" height="940" loading="lazy">
-        <span>オンライン枕投げ対戦　/　1〜8人</span>
+        <span class="shot"><img src="/games/makura.webp" alt="" width="1200" height="940" loading="lazy"></span>
         <strong>枕投げ Online</strong>
+        <span class="related-mix">修学旅行 × 対戦（1〜8人）</span>
       </a>
       <a href="/games/utsure/">
-        <img src="/games/utsure.jpg" alt="" width="1920" height="1080" loading="lazy">
-        <span>集合写真パーティーゲーム　/　1〜8人</span>
+        <span class="shot"><img src="/games/utsure.jpg" srcset="/games/utsure.webp" alt="" width="1920" height="1080" loading="lazy"></span>
         <strong>写れ！</strong>
+        <span class="related-mix">集合写真 × 背負い投げ（1〜8人）</span>
       </a>
     </section>
   </main>
-  <footer class="game-foot"><a href="/">yama × yama.</a><nav aria-label="関連ページ"><a href="/games/#library">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></footer>
+  <footer class="foot foot-s"><div class="foot-end"><a href="/">© 2026 yama × yama.</a><nav aria-label="関連ページ"><a href="/games/#library">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></div></footer>
+  <script src="/shell.js?v=1" defer></script>
   <script src="/games/guide.js?v=1" defer></script>
 </body>
 </html>

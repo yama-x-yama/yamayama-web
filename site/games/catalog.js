@@ -36,7 +36,8 @@ function main() {
     const pin = pins.find(button => button.dataset.genre === genre);
     const time = entry.querySelector('time');
     const heading = entry.querySelector('h2');
-    const title = heading.firstChild.textContent.trim();
+    const words = [...heading.childNodes].filter(node => node.nodeName !== 'SMALL');
+    const title = words.map(node => node.textContent).join('').trim();
     const launch = entry.querySelector('.launch');
     if (!pin || !launch) {
       console.warn('ゲームのジャンルとリンクを確認してください', id);
@@ -51,7 +52,7 @@ function main() {
     const image = entry.querySelector('img').cloneNode();
     image.alt = '';
     tile.querySelector('.art').prepend(image);
-    tile.querySelector('h3').textContent = title;
+    tile.querySelector('h3').append(...words.map(node => node.cloneNode()));
     tile.querySelector('.genre').append(pin.querySelector('svg').cloneNode(true), pin.textContent);
     tile.querySelector('.tile-meta').append(time.cloneNode(true));
     const lead = entry.querySelector(':scope > p').firstChild.textContent;
@@ -206,7 +207,7 @@ function main() {
         link.append(...text.childNodes);
         text.append(link);
       } else {
-        thumb.append($('.yx-mark svg').cloneNode(true));
+        thumb.append($('.bar-mark svg').cloneNode(true));
       }
       item.prepend(thumb);
       if (i < news.length - seen) {
@@ -446,7 +447,7 @@ function main() {
     active = route.game;
     active.entry.querySelector('.entry-news')?.remove();
     const guideLink = active.entry.querySelector('.game-guide');
-    (guideLink || active.entry.querySelector('.yx-chips')).after(...gameNews(active));
+    (guideLink || active.entry.querySelector('.chips')).after(...gameNews(active));
     active.entry.querySelectorAll('details').forEach(guide => guide.open = guide === route.guide);
     $('.detail-head').replaceChildren(active.tile.querySelector('.tile-meta').cloneNode(true), active.heading);
     scrollArea.replaceChildren(active.entry);

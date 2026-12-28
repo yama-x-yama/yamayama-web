@@ -16,14 +16,13 @@
 <meta property="og:image" content="https://yamaxyama.com/games/match.webp?v=4">
 <meta property="og:image:alt" content="左は「マッチしました！」と祝うアプリの画面。右は深夜0時12分、「この方とはマッチしていません」と表示された相手から届いたメッセージ">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css?v=20261216">
-<link rel="stylesheet" href="/games/games.css?v=8">
-<link rel="stylesheet" href="/games/guide.css?v=1">
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<!-- 文字は site/fonts/ の書体で出す。そこにない文字だけを、あとから Google Fonts で補う。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/shell.css?v=1">
+<link rel="stylesheet" href="/games/guide.css?v=2">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -78,35 +77,35 @@
 }
 </script>
 </head>
-<body class="yx game-page games-dark guide-page">
-  <a class="yx-skiplink" href="#main">本文へスキップ</a>
-  <header class="yx-nav">
-    <a class="yx-mark" href="/" aria-label="yama × yama. ホーム">
-      <svg viewBox="0 0 590 228" width="46" height="18" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"></path><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"></path><path fill="#C8C8C8" d="M295 126L335 174L295 222L255 174Z"></path></svg>
-      yama × yama.
-    </a>
-    <nav class="yx-links" aria-label="メイン">
-      <a class="yx-link" href="/#apps">Apps</a>
-      <a class="yx-link" href="/games/" aria-current="location">Games</a>
-      <a class="yx-link" href="/#about">About</a>
-      <a class="yx-link" href="/#contact">Contact</a>
+<body class="guide-page">
+  <a class="skip" href="#main">本文へスキップ</a>
+  <header class="bar">
+    <a class="bar-mark" href="/" aria-label="yama × yama. トップへ"><svg viewBox="0 0 590 228" aria-hidden="true"><path fill="currentColor" d="M0 228L190 0L380 228H300L190 96L80 228Z"/><path fill="currentColor" d="M210 228L400 0L590 228H510L400 96L290 228Z"/><path fill="#8f8f8f" d="M295 126L335 174L295 222L255 174Z"/></svg></a>
+    <button class="bar-menu" type="button" popovertarget="nav">Menu</button>
+    <nav class="bar-nav" id="nav" popover aria-label="メイン">
+      <button class="bar-close" type="button" popovertarget="nav" popovertargetaction="hide" aria-label="メニューを閉じる"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 3L23 23M23 3L3 23"/></svg></button>
+      <a href="/#apps">Apps</a>
+      <a href="/games/" aria-current="location">Games</a>
+      <a href="/inbound/">お店の方へ</a>
+      <a href="/#about">About</a>
+      <a href="/#contact">Contact</a>
     </nav>
   </header>
   <main id="main">
-    <nav class="trail" aria-label="パンくず"><a href="/">yama × yama.</a><a href="/games/">ゲーム一覧</a><span aria-current="page">マッチしました</span></nav>
     <div class="spread">
       <div class="cover"><img src="/games/match.webp?v=4" alt="左は「マッチしました！」と祝うアプリの画面。右は深夜0時12分、「この方とはマッチしていません」と表示された相手から届いたメッセージ" width="1500" height="900" fetchpriority="high"></div>
       <div class="intro">
-        <p class="category">マッチングアプリ風ホラー</p>
+        <nav class="trail" aria-label="パンくず"><a href="/">yama × yama.</a><a href="/games/">ゲーム一覧</a><span aria-current="page">マッチしました</span></nav>
         <h1>マッチしました</h1>
+        <p class="mix"><b>失踪</b> <i>×</i> <b>マッチングアプリ</b></p>
         <p class="summary">親友が消えた。最後に会っていた誰かを、同じマッチングアプリで探す。<br>スマホの画面だけで進む物語です。</p>
-        <ul class="yx-chips"><li>1人</li><li>全5章</li><li>スマホ縦画面</li><li>ホラー</li><li>無料</li></ul>
-        <div class="start"><a class="play-now" data-launch="match" href="/match/"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 1 17 9 3 17Z"/></svg>今すぐ遊ぶ</a><a class="read" href="#how">遊び方を見る <span aria-hidden="true">↓</span></a></div>
+        <ul class="chips"><li>マッチングアプリ風ホラー</li><li>1人</li><li>全5章</li><li>スマホ縦画面</li><li>無料</li></ul>
+        <div class="start"><a class="btn" data-launch="match" href="/match/">今すぐ遊ぶ</a><a class="more" href="#how">遊び方を見る</a></div>
       </div>
     </div>
     <article id="how" aria-label="マッチしましたの遊び方">
       <header class="tip">
-        <h2>返信に迷ったら？</h2>
+        <h2>返信に<wbr>迷ったら？</h2>
         <p>相手がどんな人かを覚えるときは、美咲のことを誰がどう話していたかに注目してみてください。返事を送る前なら、候補を選び直せます。ひとつの結末を見た後は、気になったやりとりの章から、別の言葉を返してみましょう。</p>
       </header>
       <section class="instructions with-screen">
@@ -118,23 +117,24 @@
           <p>つきまとい、監視、監禁を扱います。登場する人物とアプリはすべてフィクションです。</p>
       </div>
     <figure><img src="/games/match-play.webp?v=2" alt="スマホの縦画面。マッチングアプリに、海辺でカメラを下げた男性のカードが出ている" width="780" height="1688" loading="lazy"></figure></section>
-      <div class="again"><a class="play-now" data-launch="match" href="/match/"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 1 17 9 3 17Z"/></svg>今すぐ遊ぶ</a><a class="read" href="/games/#match">一覧で見る <span aria-hidden="true">↗</span></a></div>
+      <div class="again"><a class="btn" data-launch="match" href="/match/">今すぐ遊ぶ</a><a class="more" href="/games/#match">一覧で見る</a></div>
     </article>
     <section class="related" aria-label="関連ゲーム">
-      <div><h2>次に遊ぶなら</h2><a class="read" href="/games/">すべてのゲーム <span aria-hidden="true">→</span></a></div>
+      <div><h2>次に遊ぶなら</h2><a class="more" href="/games/">すべてのゲーム</a></div>
       <a href="/games/mitete/">
-        <img src="/games/mitete.webp" alt="" width="1500" height="900" loading="lazy">
-        <span>モキュメンタリーホラー　/　1人</span>
+        <span class="shot"><img src="/games/mitete.webp" alt="" width="1500" height="900" loading="lazy"></span>
         <strong>見てて</strong>
+        <span class="related-mix">見守り × ホラー（1人）</span>
       </a>
       <a href="/games/akibin/">
-        <img src="/games/akibin.webp" alt="" width="1500" height="900" loading="lazy">
-        <span>牛乳配達ミステリー　/　1人</span>
+        <span class="shot"><img src="/games/akibin.webp" alt="" width="1500" height="900" loading="lazy"></span>
         <strong>十五年目の空き瓶</strong>
+        <span class="related-mix">牛乳配達 × 謎解き（1人）</span>
       </a>
     </section>
   </main>
-  <footer class="game-foot"><a href="/">yama × yama.</a><nav aria-label="関連ページ"><a href="/games/#library">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></footer>
+  <footer class="foot foot-s"><div class="foot-end"><a href="/">© 2026 yama × yama.</a><nav aria-label="関連ページ"><a href="/games/#library">ゲーム一覧</a><a href="/commerce/">料金と応援について</a><a href="mailto:kajiyama@yamaxyama.com">お問い合わせ</a></nav></div></footer>
+  <script src="/shell.js?v=1" defer></script>
   <script src="/games/guide.js?v=1" defer></script>
 </body>
 </html>
