@@ -65,15 +65,16 @@ async function play(sg, from = 0) {
     }
     U.hush(); W.shot = null; await o.act?.(); U.hush();
     if (o.gag) { const shot = W.shot ?? photo(); U.flash('#fff', 1); U.show('#hud', false); await U.stamp(w.gag, 1.1); return end('gag', { ...o.gag, shot }, q); }
-    const good = async v => { oks++; st.glad = 1; audio.play('correct'); await U.stamp(w.ok[i % 4], 0.62); addRage(v); await dropHands(); if (sg.calm && !q.twist) await why(q); };
-    const why = async q => { const l = (q.opts ?? q.spots ?? []).map(x => x.ng?.teach).filter(Boolean), t = q.teach ?? l.sort((a, b) => l.filter(x => x === b).length - l.filter(x => x === a).length)[0]; if (!t) return; U.caption(t, q.note ?? (q.opts ?? q.spots).find(x => x.ng?.teach === t && x.ng.note)?.ng.note, { ok: 1 }); await U.tapOr(Infinity); U.caption(null); }; // 正解の時も、わけを見せて、押すまで待つ
+    const good = async v => { oks++; st.glad = 1; audio.play('correct'); addRage(v); if (sg.calm && !q.twist && tip(q)) { dropHands().catch(() => {}); await why(q, w.ok[i % 4]); return; } await U.stamp(w.ok[i % 4], 0.62); await dropHands(); };
+    const tip = q => { const l = (q.opts ?? q.spots ?? []).map(x => x.ng?.teach).filter(Boolean); return q.teach ?? l.sort((a, b) => l.filter(x => x === b).length - l.filter(x => x === a).length)[0]; };
+    const why = async (q, head) => { const t = tip(q); U.caption(t, q.note ?? (q.opts ?? q.spots ?? []).find(x => x.ng?.teach === t && x.ng.note)?.ng.note, { ok: 1, head }); await U.tapOr(Infinity); U.caption(null); }; // 正解の時も、わけを見せて、押すまで待つ
     // どう答えても正解の場面：まず「正解」を見せてから、いちゃもんを付けた人が怒られる。時間切れの時は、正解の表示なし
     if (q.twist) { if (o.late) { await dropHands(); oks++; addRage(-12); } else { await good(-12); await wait(0.25); } await q.after(); }
     else if (o.ok) await good(-5);
     else {
-      const g = o.ng, last = rage + g.pt >= 100, s = { teach: g.teach, note: g.note, spot: g.spot, photo: 1, snap: photo, last };
+      const g = o.ng, pt = g.pt * (sg.mild ?? 1), last = rage + pt >= 100, s = { teach: g.teach, note: g.note, spot: g.spot, photo: 1, snap: photo, last };
       misses.push({ q: q.h, did: label, teach: g.teach.replace(/\n/g, sg.lang === 'en' ? ' ' : ''), note: g.note ?? '' });
-      wait(1.1).then(() => addRage(g.pt), () => {}); await ST.scold(s); const shot = W.shot ?? s.shot;
+      wait(1.1).then(() => addRage(pt), () => {}); await ST.scold(s); const shot = W.shot ?? s.shot;
       if (last) { ST.forget(); U.show('#hud', false); await ST.blast(qs.get('blast')); return end('dead', { ...g, shot }, q); }
       music(q);
     }
@@ -103,7 +104,7 @@ async function run() {
   let id = only ?? 'giri'; if (qs.has('sheet')) ST.use(await load(id)); begun(); if (qs.has('spots')) return; let skip = qs.has('q'), from = +qs.get('q') || 0, first = true;
   for (;;) {
     try {
-      if (!skip) { ST.off(); const t = qs.has('hb') && first ? { stage: 'hb' } : await title({ skipIntro: !first, motion: true, ready: STAGES, progress: progress() }); if (t?.stage === 'hb') { first = false; veil(1); const { honban } = await import('./hb/main.js'); await honban({ ready: () => veil(0) }); continue; } id = STAGES.includes(t?.stage) ? t.stage : 'giri'; first = false; }
+      if (!skip) { ST.off(); const t = qs.has('hb') && first ? { stage: 'restaurant' } /* 前の「本番モード」のリンク */ : await title({ skipIntro: !first, motion: true, ready: STAGES, progress: progress() }); id = STAGES.includes(t?.stage) ? t.stage : 'giri'; first = false; }
       const r = await play(await fetched(id), from); from = 0; U.show('#hud', false); skip = await result(r) === 'again';
     } catch (e) { if (e !== CANCEL) { console.error(e); throw e; } }
     cancelAll(); U.abortAsk();

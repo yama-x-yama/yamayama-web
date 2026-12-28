@@ -1,5 +1,5 @@
 // リズムの拍と曲（自作。すべて合成）。時計は performance.now。音は、少し先まで AudioContext に予約する
-import { audio } from '../audio.js';
+import { audio } from './audio.js';
 
 const hz = n => 440 * 2 ** ((n - 69) / 12);
 /** ならす道具。t は AudioContext の時刻 */
