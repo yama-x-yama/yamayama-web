@@ -37,7 +37,7 @@ async function press(n = 1) {
   const b = W.ext.button.position, t = n > 1 ? 0.035 : 0.12;
   for (let i = 0; i < n; i++) { await pose(R, { p: [0.12, -0.12, -0.92] }, t); b.z = 0.022; await pose(R, { p: [0.13, -0.16, -0.74] }, t); b.z = 0.035; }
 }
-async function opendoor(d = 0.35, w = 1.42) { audio.play('doorSlide'); await Promise.all([move(W.ext.doors[0], { p: [-w, 1.08, 2.62] }, d), move(W.ext.doors[1], { p: [w, 1.08, 2.5] }, d)]); }
+async function opendoor(d = 0.35, w = 1.42) { audio.play('doorSlide'); await Promise.all([move(W.ext.doors[0], { p: [-w, 1.08, 2.62] }, d), move(W.ext.doors[1], { p: [w, 1.08, 2.44] }, d)]); }
 const shut = () => { W.stand.forEach(d => { d.root.visible = false; }); W.ext.doors[0].position.set(-0.5, 1.08, 2.62); W.ext.doors[1].position.set(0.5, 1.08, 2.57); };
 const atDoor = (list, m) => list.forEach(([d, x]) => { d.root.visible = true; d.root.position.set(x, 0, 2.82); d.root.rotation.set(0, 0, 0); d.look = view.pos; d.mood = m; d.rest(); });
 // 雲が流れて、時間がたつ
@@ -316,7 +316,7 @@ const GIRI = [
 
 /** ステージの形は docs/stage-guide.md */
 export default {
-  id: 'giri', name: '義実家', lang: 'jp', at: 660, scenes: GIRI, spots: SPOTS, blasts: BLAST, reset,
+  id: 'giri', name: '義実家', lang: 'jp', calm: true, at: 660, scenes: GIRI, spots: SPOTS, blasts: BLAST, reset,
   build(root) { build(root); props(); },
   places: {
     liv: { get g() { return W.liv.g; }, home: HOME.liv }, ext: { get g() { return W.ext.g; }, home: HOME.ext, amb: 'outside' },

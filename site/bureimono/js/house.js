@@ -89,18 +89,18 @@ export function living() {
   for (const a of [-0.35, 0, 0.35]) { part(st, G.cap(0.01, 0.4, 6), 0x4b7a3a, { p: [-3.05 + a * 0.35, 0.72, back - 0.35], r: [0, 0, -a], line: 0.5 }); part(st, G.sphere(0.055, 10), 0xe8453c, { p: [-3.05 + a * 0.72, 0.95 - Math.abs(a) * 0.15, back - 0.35] }); }
   // ふすま（中央・2枚。開けると奥の部屋）
   part(st, G.box(1.9, 2.1, 0.06), 0x2b2320, { p: [-0.33, 1.05, back - 1.5] });
-  part(st, G.box(2.2, 0.04, 1.5), 0x8a9a58, { p: [-0.33, -0.02, back - 0.8] });
-  for (const x of [-1.3, 0.66]) part(st, G.box(0.06, 2.3, 1.6), 0x3a2c26, { p: [x, 1.1, back - 0.86] }); part(st, G.box(2.1, 0.06, 1.6), 0x2b2320, { p: [-0.33, 2.2, back - 0.86] });
+  part(st, G.box(2.2, 0.04, 1.5), 0x8a9a58, { p: [-0.33, -0.03, back - 0.8] });
+  for (const x of [-1.29, 0.66]) part(st, G.box(0.06, 2.3, 1.6), 0x3a2c26, { p: [x, 1.1, back - 0.86] }); part(st, G.box(2.1, 0.06, 1.6), 0x2b2320, { p: [-0.33, 2.2, back - 0.86] });
   r.fusuma = [-0.8, 0.14].map((x, i) => {
     const f = group(g, [x, 1.04, back - 0.02 - i * 0.05]);
     part(f, G.box(0.94, 2.04, 0.045), 0xf3ead2); part(f, G.cyl(0.055, 0.055, 0.02, 16), 0x2a2422, { p: [i ? -0.34 : 0.34, 0, 0.03], r: [Math.PI / 2, 0, 0], line: 0.6 });
-    for (const y of [-1, 1]) part(f, G.box(0.94, 0.05, 0.055), 0x2a2422, { p: [0, y * 1.0, 0], line: 0.4 });
+    for (const y of [-1, 1]) part(f, G.box(0.95, 0.05, 0.055), 0x2a2422, { p: [0, y * 1.0, 0], line: 0.4 });
     // 松の絵
     for (let k = 0; k < 3; k++) part(f, G.sphere(0.13, 12), 0x7fa06a, { p: [(i ? -1 : 1) * (0.08 + k * 0.12), -0.42 + k * 0.17, 0.024], s: [1.5, 0.62, 0.08], line: 0.6 });
     return f;
   });
   // 仏壇（右）
-  part(st, G.box(1.44, 2.2, 0.06), 0xb9a877, { p: [1.33, 1.05, back - 0.2] });
+  part(st, G.box(1.42, 2.2, 0.06), 0xb9a877, { p: [1.33, 1.05, back - 0.2] });
   const alt = r.altar = group(g, [1.35, 0, back + 0.12]);
   part(alt, G.box(0.86, 0.6, 0.46), 0x3a2018, { p: [0, 0.3, 0] }); part(alt, G.box(0.86, 0.95, 0.4), 0x3a2018, { p: [0, 1.08, -0.03] });
   part(alt, G.box(0.68, 0.76, 0.02), 0xe0aa35, { p: [0, 1.08, 0.18], line: 0.6 });
@@ -180,7 +180,7 @@ export function entrance() {
   part(g, new THREE.PlaneGeometry(4, 3), toon(0x9b9a92), { p: [0, 0, 1.5], r: [-Math.PI / 2, 0, 0], line: 0 });
   for (let i = -3; i <= 3; i++) part(st, G.box(0.012, 0.004, 3), 0x5d5c57, { p: [i * 0.5, 0.003, 1.5], line: 0 });
   for (let i = 0; i < 6; i++) part(st, G.box(4, 0.004, 0.012), 0x5d5c57, { p: [0, 0.003, i * 0.5], line: 0 });
-  part(st, G.box(4, 0.24, 0.12), DARK, { p: [0, 0.12, 0] });
+  part(st, G.box(4, 0.25, 0.12), DARK, { p: [0, 0.125, 0] }); /* 床の板（高さ0.24）と同じ高さにしない（チラつく） */
   part(g, new THREE.PlaneGeometry(4, 4), toon(0xffffff, { map: woodTex('#c98a52', '#8a5530', 6) }), { p: [0, 0.24, -2], r: [-Math.PI / 2, 0, 0], line: 0 });
   part(st, G.box(4, 3.2, 0.1), WALL, { p: [0, 1.6, -3.4] });
   part(st, G.box(0.1, 3.2, 7), WALL, { p: [1.95, 1.6, 0] });

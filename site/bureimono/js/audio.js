@@ -778,6 +778,8 @@ export const audio = {
   },
 
   get muted() { return muted; },
+  /** リズムの場面（js/hb/beat.js）が、時刻を決めて鳴らすため */
+  get ctx() { return ctx; }, get bus() { return sfxBus; },
 
   play(name, opts) {
     const make = Object.hasOwn(SFX, name) ? SFX[name] : null;
