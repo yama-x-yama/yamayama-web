@@ -163,7 +163,7 @@ function washing() {
   const g = group(null), r = { g }, st = group(g), B = -3.0;
   part(g, new THREE.PlaneGeometry(6.4, 7), toon(0xffffff, { map: tile(3, 3.2, '#8fb7bf', '#5f8790') }), { p: [0, 0, 0.4], r: [-PI / 2, 0, 0], line: 0 });
   // うしろの壁：左にサウナの戸、まん中が露天風呂への出口
-  for (const [w, h, x, y] of [[0.95, 3.5, -2.62, 1.75], [0.6, 3.5, -0.99, 1.75], [1.9, 3.5, 2.2, 1.75], [2.8, 1.3, 0.1, 2.85], [0.9, 1.35, -1.72, 2.8]]) part(g, G.box(w, h, 0.1), toon(0xffffff, { map: tile(w / 1.3, h / 1.3, '#e9f7f7', '#a9ced2', 6) }), { p: [x, y, B], line: 0.6 });
+  for (const [w, h, x, y] of [[0.95, 3.5, -2.62, 1.75], [0.6, 2.2, -0.99, 1.1], [1.9, 3.5, 2.2, 1.75], [2.52, 1.3, -0.01, 2.85], [0.875, 1.35, -1.7075, 2.8]]) part(g, G.box(w, h, 0.1), toon(0xffffff, { map: tile(w / 1.3, h / 1.3, '#e9f7f7', '#a9ced2', 6) }), { p: [x, y, B], line: 0.6 });
   for (const s of [-1, 1]) part(st, G.box(0.1, 3.5, 7), 0xbfe3e6, { p: [s * 3.05, 1.75, 0.2] }); part(st, G.box(6.6, 0.1, 7), 0xcfeaea, { p: [0, 3.5, 0.2], line: 0 });
   for (const x of [-0.7, 1.26]) part(st, G.box(0.1, 2.25, 0.16), DARK, { p: [x, 1.12, B] }); part(st, G.box(2.05, 0.1, 0.16), DARK, { p: [0.28, 2.22, B] }); label(g, 'TO THE BATH', 1.2, 0.26, { p: [0.28, 2.46, B + 0.07], bg: '#1d4f8f', fg: '#fff' });
   // 外のけしき

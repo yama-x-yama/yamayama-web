@@ -36,7 +36,7 @@ const makeSei = () => { const d = P.doll({ top: 0x5f9e3a, bottom: 0x5f9e3a, skin
 function foamPit() {
   const g = group(null), h = g.hole = group(g); part(h, G.cyl(0.52, 0.52, 0.012, 30), flat(0x1d1512), { p: [0, 0.004, 0], line: 0 }); part(h, G.torus(0.52, 0.02, 6.3, 30), DARK, { p: [0, 0.012, 0], r: [PI / 2, 0, 0], line: 0.5 });
   const f = g.foam = group(g); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = i < 10 ? 0.42 : 0.2; part(f, G.sphere(0.17 + (i % 3) * 0.035, 12), i % 3 ? FOAM : 0xe0f2a8, { p: [Math.sin(a) * r, i < 10 ? 0.02 : 0.12, Math.cos(a) * r], line: 0.7 }); } bake(f);
-  const m = g.mat = group(g, [0, 0, -0.55]); part(m, G.box(1.08, 0.05, 1.1), MAT, { p: [0, 0.03, 0.55] }); for (const s of [0, 1]) part(m, G.box(1.09, 0.054, 0.09), NAVY, { p: [0, 0.03, 0.045 + s * 1.01], line: 0 }); bake(m); g.visible = false; return g;
+  const m = g.mat = group(g, [0, 0, -0.55]); part(m, G.box(1.08, 0.05, 1.1), MAT, { p: [0, 0.03, 0.55] }); for (const s of [0, 1]) part(m, G.box(1.09, 0.06, 0.09), NAVY, { p: [0, 0.03, 0.041 + s * 1.018], line: 0 }); bake(m); g.visible = false; return g;
 }
 /** 頭とあごにつく泡 */
 const foamHat = () => { const g = group(null); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i < 6 ? 0.2 : 0.08; part(g, G.sphere(0.11 + (i % 3) * 0.025, 10), i % 2 ? FOAM : 0xe6f6b8, { p: [Math.sin(a) * r, i < 6 ? 0.26 : 0.38, Math.cos(a) * r - 0.04], line: 0.7 }); } for (let i = 0; i < 5; i++) part(g, G.sphere(0.07, 10), i % 2 ? FOAM : 0xe6f6b8, { p: [(i - 2) * 0.075, -0.24 - (2 - Math.abs(i - 2)) * 0.03, 0.17], line: 0.6 }); return bake(g); };
