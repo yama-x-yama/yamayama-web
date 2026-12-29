@@ -169,7 +169,7 @@ body.calm, #result.calm { --c1: #2b62c9; --c2: #d23a3f; --c3: #17794a; --c4: #ff
 @keyframes btn { from { transform: translateY(70px) scale(.7) rotate(-5deg); opacity: 0; } }
 .calm .opts button:nth-child(1) { --cc: var(--c1); } .calm .opts button:nth-child(2) { --cc: var(--c2); } .calm .opts button:nth-child(3) { --cc: var(--c3); } .calm .opts button:nth-child(4) { --cc: var(--c4); --ck: var(--ink); }
 .calm .opts button:nth-child(3):last-child:not(.big) { grid-column: 1 / -1; min-height: 52px; }
-.calm .opts button > b { display: none; } .calm .opts button > span { padding: 6px 8px; }
+.calm .opts button > b { display: none; } .calm .opts button > span { padding: 6px 5px; letter-spacing: -.03em; } .calm .opts button > span > i { font-style: normal; margin-right: -.7em; letter-spacing: 0; } .calm .opts button > span > i::after { content: ' '; font-size: .8em; } /* 「、」が行の頭に来ないように */
 .calm .opts button:not(.big):active { transform: translateY(5px); box-shadow: 0 0 0 var(--ink); }
 .calm .opts.done button { opacity: .3; animation: none; } .calm .opts.done button.sel { opacity: 1; background: var(--cc); outline: 4px solid #fff; animation: pick .3s; }
 .calm .opts > .big, .calm .opts > .pair, .calm .opts > p, .calm .opts > div { grid-column: 1 / -1; } .calm .opts .big { background: var(--c2); min-height: 80px; } .calm .pair .big + .big { background: var(--c1); }
@@ -188,6 +188,8 @@ body.calm, #result.calm { --c1: #2b62c9; --c2: #d23a3f; --c3: #17794a; --c4: #ff
 .calm#result .btns > * { border-radius: 12px; } .calm#result .btns .again { background: var(--c4); box-shadow: 0 5px 0 var(--ink); }
 .calm#result h3 { border-left: 10px solid var(--c2); padding-left: 10px; } .calm#result .score { border-radius: 12px; color: #fff; } .calm#result .news { position: static; margin-top: -2px; } .calm#result .btns .x { color: #fff; } .calm#result .links a { border-radius: 12px; background: var(--c1); } .calm#result .links small { color: #fff; }
 .calm#result .fix li, .calm#result .praise { border-width: 3px; border-radius: 14px; overflow: hidden; font: 700 17px/1.5 var(--cread); } .calm#result .fix h4 { font: 900 15.5px/1.4 "Zen", sans-serif; background: #2f3a5c; padding: 6px 12px; } .calm#result .fix small { font: 500 14px/1.6 var(--cread); border-top-width: 2px; } .calm#result .fix p b { border-radius: 6px; font-family: "Zen", sans-serif; font-weight: 900; background: var(--cng); } .calm#result .fix .ok b { background: var(--cok); } .calm#result .fix .ng span { text-decoration-color: var(--cng); }
+/* 英語：低い画面でも、下の3分の1までに */
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .calm #ask:lang(en) h2 { font-size: 16.5px; line-height: 1.25; padding: 6px 10px 5px; } .calm #ask:lang(en) .timer { height: 13px; margin-bottom: 7px; } .calm #ask:lang(en) .opts { gap: 8px 7px; } .calm #ask:lang(en) .opts button:not(.big) { min-height: 48px; font-size: 14.5px; line-height: 1.2; } .calm #ask:lang(en) .opts button > span { padding: 3px 5px; } }
 @media (prefers-reduced-motion: reduce) { .calm #ask h2, .calm #cap .read, .calm .opts button:not(.big) { animation: none; } }
 
 /* 早送りの掛け声（シャシャシャ） */

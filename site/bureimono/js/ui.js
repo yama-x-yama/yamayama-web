@@ -33,7 +33,9 @@ export function hush() { bub.hidden = true; bAt = null; }
 const ask$ = $('#ask'), q$ = $('#ask h2'), tm = $('.timer'), op = $('.opts');
 const KEYS = [['青', 'var(--blue)'], ['赤', 'var(--red)'], ['緑', 'var(--green)'], ['黄', 'var(--yel)', 'var(--ink)']];
 /** ステージのことば（jp か en） */
-export function setLang(l) { const en = l === 'en'; ['青', '赤', '緑', '黄'].forEach((k, i) => { KEYS[i][0] = en ? 'ABCD'[i] : k; }); $('.gauge b').textContent = en ? 'RAGE' : '怒りゲージ'; for (const q of ['#hud', '#ask', '#cap', '#bubble', '#stamp', '#shout']) $(q).lang = en ? 'en' : 'ja'; }
+let EN = false;
+export const isEn = () => EN;
+export function setLang(l) { const en = EN = l === 'en'; ['青', '赤', '緑', '黄'].forEach((k, i) => { KEYS[i][0] = en ? 'ABCD'[i] : k; }); $('.gauge b').textContent = en ? 'RAGE' : '怒りゲージ'; for (const q of ['#hud', '#ask', '#cap', '#bubble', '#stamp', '#shout']) $(q).lang = en ? 'en' : 'ja'; }
 /** 読みやすくて、にぎやかな画面（stage の calm: true）。見た目は style.css の body.calm */
 let calm = false;
 export function setCalm(on) { calm = !!on; document.body.classList.toggle('calm', calm); }
@@ -47,8 +49,10 @@ export function closeAsk() { ask$.hidden = true; clock = null; view.shift = 0; }
 let bail = null;
 export function abortAsk() { bail?.(CANCEL); bail = null; closeAsk(); $('#spots').innerHTML = ''; hush(); show('#shout', false); show('#cap', false); show('#stamp', false); }
 /** 3〜4択。返り値は選んだ番号。時間切れは -1 */
+/** 切れ目のない所が長い選択肢は、字を少し小さくして、半端な所で折れないようにする（calm の日本語だけ） */
+const fit = t => { if (!calm || isEn()) return ''; const n = Math.max(...t.split(/[、。 　]/).map(x => [...x].length)); return n > 9 ? ` style="font-size:${Math.max(0.78, 9.2 / n).toFixed(2)}em"` : ''; };
 export async function choose(q, opts, time) {
-  open(q, opts.map((t, i) => `<button data-i="${i}" style="--i:${i};--c:${KEYS[i][1]};--k:${KEYS[i][2] || '#fff'}"><b>${KEYS[i][0]}</b><span>${esc(t)}</span></button>`).join(''), time);
+  open(q, opts.map((t, i) => `<button data-i="${i}" style="--i:${i};--c:${KEYS[i][1]};--k:${KEYS[i][2] || '#fff'}"><b>${KEYS[i][0]}</b><span${fit(t)}>${calm ? esc(t).replace(/([、。])/g, '<i>$1</i>') : esc(t)}</span></button>`).join(''), time);
   const r = await new Promise((res, rej) => { bail = rej; clock = { t: time, max: time, end: res }; op.onclick = e => { const b = e.target.closest('button'); if (!b || op.classList.contains('done')) return; op.classList.add('done'); b.classList.add('sel'); audio.play('tap'); clock = null; res(+b.dataset.i); }; });
   bail = null; op.onclick = null; if (r < 0) op.classList.add('done');
   await wait(r < 0 ? 0.1 : 0.26); closeAsk(); return r;
@@ -72,7 +76,7 @@ export const setQ = q => { q$.textContent = q; q$.dataset.t = q; again(q$); };
 export function shout(text = '無礼者!!', at) { const e = $('#shout'), t = $('.t', e); t.textContent = t.dataset.t = text; e.hidden = false; const p = at ? toScreen(at) : { x: view.W / 2, y: view.H * 0.4 }; e.style.left = '50%'; e.style.top = Math.max(view.H * 0.27, Math.min(view.H * 0.66, p.y)) + 'px'; again(t); }
 export function caption(lines, note, o = {}) {
   const c = $('#cap'); if (!lines) { c.hidden = true; return; }
-  if (calm) { const s = [].concat(lines).join('').replace(/\n/g, ''); c.innerHTML = `<div class="read ${o.ok ? 'ok' : ''}"><b>${o.ok ? o.head ?? '正解！' : o.other ? '講師のひとこと' : '正しくは'}</b><p>${esc(s)}</p>${note && note !== o.tap ? `<small>${esc(note)}</small>` : ''}<i>つぎへ</i></div>`; c.hidden = false; return; }
+  if (calm) { const s = [].concat(lines).join(EN ? '\n' : '').replace(/\n/g, EN ? ' ' : ''), w = EN ? ['CORRECT!', 'A word from the teacher', 'The right way', 'NEXT'] : ['正解！', '講師のひとこと', '正しくは', 'つぎへ']; c.innerHTML = `<div class="read ${o.ok ? 'ok' : ''}"><b>${o.ok ? o.head ?? w[0] : o.other ? w[1] : w[2]}</b><p>${esc(s)}</p>${note && note !== o.tap ? `<small>${esc(note)}</small>` : ''}<i>${w[3]}</i></div>`; c.hidden = false; return; }
   c.innerHTML = [].concat(lines).map(l => T(l)).join('<br>') + (note ? `<small><span>${esc(note)}</span></small>` : ''); c.hidden = false; }
 export async function stamp(text, sec = 0.7) { const e = $('#stamp'); e.innerHTML = T(text); e.hidden = false; await wait(sec); e.hidden = true; }
 /** 早送りなどの掛け声。sec 秒で消える（待たない） */

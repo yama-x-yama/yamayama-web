@@ -115,7 +115,7 @@ let last = '義実家'; // さっき遊んだステージを開いておく
 /** all = [{ name, cause, type, stage, lang }]。まだ出ていないものは「？？？」 */
 export function zukan(all) {
   const { names } = load(), has = z => Object.hasOwn(names, keyOf(z.stage, z.name)), got = all.filter(has).length, groups = [...new Set(all.map(z => z.stage))], en = all.find(z => z.stage === last)?.lang === 'en';
-  const li = z => has(z) ? `<li data-type="${esc(z.type)}"><b>${esc(z.name)}</b><small>${kind(z)}：${esc(z.cause || '')}</small></li>` : '<li class="no"><b>？？？</b></li>';
+  const li = z => has(z) ? `<li data-type="${esc(z.type)}"><b>${esc(z.name)}</b><small>${kind(z)}${z.lang === 'en' ? ': ' : '：'}${esc(z.cause || '')}</small></li>` : `<li class="no"><b>${z.lang === 'en' ? '???' : '？？？'}</b></li>`;
   const p = panel(`<div class="zk"><h2>${icon('book')}${TX[en ? 'en' : 'jp'].zukan}</h2><p class="count"><b>${got}</b>／${all.length}</p>
     ${groups.map(g => { const l = all.filter(z => z.stage === g); return `<details ${g === last ? 'open' : ''}><summary>${esc(g)}<span>${l.filter(has).length}／${l.length}</span></summary><ul>${l.map(li).join('')}</ul></details>`; }).join('')}
     <p class="mini">${en ? 'Every mistake earns a title.' : got === all.length ? '全部集まりました。もう、どこへも呼ばれません。' : got ? 'まちがえるほど、集まります。' : 'まずは1回、やらかしてみよう。'}</p></div>`);
