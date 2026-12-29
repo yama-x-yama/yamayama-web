@@ -5,10 +5,10 @@ import * as P from './people.js';
 import { S, view, cut, glide, move, tween, wait, ease, shake, addDoll, onFrame, hands } from './core.js';
 import { audio } from './audio.js';
 import { flash, say, hush } from './ui.js';
-import { pic, font, mid, quiet, put, kneel } from './set-soshiki.js';
+import { pic, font, mid, quiet, put, kneel, koden } from './set-soshiki.js';
 import { C, full, jump, HID, pop, land, STAND, run, puff, debris, flyStar, splat, only, stare } from './stage.js';
 export * from './stage.js';
-export { pic, font, mid, quiet, put, kneel };
+export { pic, font, mid, quiet, put, kneel, koden };
 
 export const W = {};
 const V3 = THREE.Vector3, PI = Math.PI;
@@ -72,13 +72,13 @@ const CALX = 0.95;
 const page = (g, y, sub, col) => pic(g, 0.98, 1.96, (c, w, h) => { c.fillStyle = '#fffdf4'; c.fillRect(0, 0, w, h); c.fillStyle = col; c.fillRect(0, 0, w, h * 0.24); c.fillStyle = '#fff'; mid(c); c.font = font(h * 0.15); c.fillText(y, w / 2, h * 0.125); c.fillStyle = '#1a1410'; c.font = font(h * 0.075); c.fillText(sub, w / 2, h * 0.31); c.strokeStyle = '#8a8478'; c.lineWidth = 2; for (let i = 0; i < 30; i++) { const x = w * (0.08 + (i % 5) * 0.17), z = h * (0.39 + (i / 5 | 0) * 0.095); c.strokeRect(x, z, w * 0.155, h * 0.085); } c.fillStyle = '#d8443a'; c.beginPath(); c.arc(w * 0.5, h * 0.62, w * 0.075, 0, 7); c.fill(); c.strokeStyle = '#5a554c'; c.lineWidth = 5; c.strokeRect(0, 0, w, h); }, { px: 190, two: 1 });
 function makeHome() {
   const g = group(null), r = { g }, st = group(g); box(st, 5, 0.1, 6, WOOD, [0, -0.05, 0.6], { line: 0 }); for (let i = -5; i <= 5; i++) box(st, 0.012, 0.004, 6, 0x93683d, [i * 0.42, 0.003, 0.6], { line: 0 });
-  const wl = 0xe6ecd9; box(st, 0.7, 2.9, 0.1, wl, [-1.9, 1.45, -1.65]); box(st, 1.22, 2.9, 0.1, wl, [-0.16, 1.45, -1.65]); box(st, 0.8, 2.9, 0.1, wl, [1.85, 1.45, -1.65]); box(st, 1.0, 0.85, 0.1, wl, [CALX, 2.48, -1.65]); box(st, 0.8, 0.95, 0.1, wl, [-1.16, 0.47, -1.65]); box(st, 0.8, 0.75, 0.1, wl, [-1.16, 2.53, -1.65]); for (const s of [-1, 1]) box(st, 0.1, 2.9, 6, 0xd9e0c8, [s * 2.15, 1.45, 0.9]); box(st, 4.5, 0.1, 6, 0xf6f4ea, [0, 2.92, 0.9], { line: 0 }); box(st, 1.9, 0.1, 0.03, WHITE, [-0.6, 0.05, -1.59]);
+  const wl = 0xe6ecd9; box(st, 0.7, 2.9, 0.1, wl, [-1.9, 1.45, -1.65]); box(st, 1.22, 2.9, 0.1, wl, [-0.16, 1.45, -1.65]); box(st, 0.8, 2.9, 0.1, wl, [1.85, 1.45, -1.65]); box(st, 1.0, 0.84, 0.1, wl, [CALX, 2.485, -1.65]); box(st, 0.8, 0.95, 0.1, wl, [-1.16, 0.47, -1.65]); box(st, 0.8, 0.75, 0.1, wl, [-1.16, 2.53, -1.65]); for (const s of [-1, 1]) box(st, 0.1, 2.9, 6, 0xd9e0c8, [s * 2.15, 1.45, 0.9]); box(st, 4.5, 0.1, 6, 0xf6f4ea, [0, 2.92, 0.9], { line: 0 }); box(st, 1.9, 0.1, 0.03, WHITE, [-0.6, 0.05, -1.59]);
   // 窓と、押し入れ（カレンダーのうしろ）
   pic(g, 3, 2.4, noon(), { p: [-1.6, 1.6, -4.2], px: 100 }); for (const [x, y, a, b] of [[-1.16, 0.95, 0.86, 0.06], [-1.16, 2.16, 0.86, 0.06], [-1.57, 1.55, 0.06, 1.25], [-0.75, 1.55, 0.06, 1.25], [-1.16, 1.55, 0.04, 1.2]]) box(st, a, b, 0.14, WHITE, [x, y, -1.62]);
-  box(st, 1.1, 2.1, 0.05, 0x8d7355, [CALX, 1.02, -2.75]); for (const s of [-1, 1]) { box(st, 0.05, 2.1, 1.1, 0x9b805f, [CALX + s * 0.54, 1.02, -2.2]); box(st, 0.06, 2.1, 0.16, DARK, [CALX + s * 0.51, 1.03, -1.62]); } box(st, 1.1, 0.05, 1.1, 0x7a6248, [CALX, 2.1, -2.2]); box(st, 1.12, 0.07, 0.17, DARK, [CALX, 2.09, -1.62]);
+  box(st, 1.1, 2.1, 0.05, 0x8d7355, [CALX, 1.02, -2.75]); for (const s of [-1, 1]) { box(st, 0.05, 2.1, 1.1, 0x9b805f, [CALX + s * 0.535, 1.02, -2.21]); box(st, 0.06, 2.1, 0.16, DARK, [CALX + s * 0.51, 1.03, -1.62]); } box(st, 1.1, 0.05, 1.1, 0x7a6248, [CALX, 2.1, -2.2]); box(st, 1.12, 0.07, 0.17, DARK, [CALX, 2.09, -1.62]);
   // 低い棚と、観葉植物
   box(st, 0.62, 0.5, 0.34, 0xc98a52, [-0.15, 0.25, -1.4]); part(st, G.cyl(0.09, 0.07, 0.14, 12), 0xb8694a, { p: [-0.3, 0.57, -1.4] }); for (let i = 0; i < 5; i++) part(st, G.sphere(1, 8), i % 2 ? LEAF : 0x8cc070, { p: [-0.3 + Math.sin(i * 1.3) * 0.1, 0.74 + (i % 3) * 0.05, -1.4 + Math.cos(i * 1.3) * 0.06], s: [0.07, 0.11, 0.05], line: 0.6 }); part(st, G.round(0.2, 0.14, 0.1, 0.03), 0x6b7a8f, { p: [0.0, 0.57, -1.36] }); bake(st);
-  r.pages = [['今年', '三回忌', '#d8443a'], ['来年', '（まだ先）', '#3f6fae'], ['再来年', '（もっと先）', '#5a9a5a']].map((a, i) => { const q = group(g, [CALX, 2.03, -1.54 - i * 0.012]); const m = page(q, ...a); m.position.y = -0.98; q.home = q.position.toArray(); return q; }); return r;
+  r.pages = [['今年', '春の予定', '#d8443a'], ['来年', '（まだ先）', '#3f6fae'], ['再来年', '（もっと先）', '#5a9a5a']].map((a, i) => { const q = group(g, [CALX, 2.03, -1.525 - i * 0.012]); const m = page(q, ...a); m.position.y = -0.98; q.home = q.position.toArray(); return q; }); return r;
 }
 function makeGate() {
   const g = group(null), r = { g }, st = group(g); box(st, 14, 0.1, 10, 0xd8cdb4, [0, -0.06, 0.5], { line: 0 }); pic(g, 24, 11, noon(), { p: [0, 4.2, -9], px: 50 });
@@ -152,6 +152,8 @@ export function build(root) {
   // びりびり（足のしびれ）、ぞうきん、畳
   w.biri = Array.from({ length: 6 }, () => { const q = group(root); for (let i = 0; i < 3; i++) part(q, G.box(0.05, 0.16, 0.03), 0xffe23a, { p: [i % 2 ? 0.045 : 0, i * 0.12, 0], r: [0, 0, i % 2 ? 0.75 : -0.75], flat: true, line: 0.9 }); return q; });
   w.rag = group(root); part(w.rag, G.round(0.62, 0.34, 0.05, 0.04), WHITE, { p: [0, 0.03, 0], r: [PI / 2, 0, 0] }); for (const x of [-0.12, 0.12]) box(w.rag, 0.02, 0.012, 0.3, 0x6f95c8, [x, 0.06, 0], { line: 0 }); bake(w.rag);
+  w.env = koden(); // 袋（表の字は w.env.write、下の名前は w.env.sign で書く）
+  { const cv = document.createElement('canvas'); cv.width = 84; cv.height = 116; const c = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; part(w.env.g, new THREE.PlaneGeometry(0.066, 0.09), new THREE.MeshBasicMaterial({ map: tex }), { p: [0, 0.052, 0.0135], line: 0 }); w.env.sign = (t = '', ink = '#17151a') => { c.fillStyle = '#fff'; c.fillRect(0, 0, 84, 116); c.fillStyle = ink; mid(c); c.font = '900 44px "Yu Mincho","Zen",serif'; [...t].forEach((q, i) => c.fillText(q, 42, 42 + i * 48)); tex.needsUpdate = true; }; w.env.sign(); }
   w.mat = group(root); box(w.mat, 1.25, 0.07, 0.86, TATAMI, [0, 0.035, 0]); for (const z of [-0.41, 0.41]) box(w.mat, 1.26, 0.08, 0.06, 0x4f7a5a, [0, 0.036, z], { line: 0.4 }); bake(w.mat); tidy();
 }
 const HIDE = () => { const w = W; return [w.sk, w.sh, w.met, w.rag, w.mat, w.michi.take, w.hondo.kage, w.umi.g, ...w.biri]; };

@@ -12,8 +12,8 @@ export const K = {}, Q = {};
 const PI = Math.PI, V3 = THREE.Vector3;
 export const COL = { WHITE: 0xfffdf6, DARK: 0x2a2433, RED: 0xe0403a, YEL: 0xffd23a, GOLD: 0xe8b83a, BLUE: 0x3f7fc8, SKY: 0x7fc8f0, PINK: 0xff8fb0, WOOD: 0xc98a4a, BROWN: 0x7a4a2c, SILVER: 0xc8ced6, LILAC: 0xc9b4ff, ORANGE: 0xffa94a, CREAM: 0xfff0cf, CASE: 0xff7f6a, SKIN: 0xf3c49a };
 const { WHITE, DARK, RED, YEL, GOLD, BLUE, SKY, PINK, WOOD, BROWN, SILVER, LILAC, ORANGE, CREAM, CASE, SKIN } = COL;
-export const HOME = { heya: [[0, 1.62, 3.35], [0, 1.2, -0.4]], eki: [[0, 1.65, 3.7], [0, 1.3, -0.4]], cafe: [[0, 1.68, 3.3], [0, 1.18, -0.5]], naka: [[0, 1.65, 3.7], [0, 1.3, -0.4]] };
-const LZ = { heya: 0.35, eki: 0.6, cafe: 0.72, naka: 0.6 };
+export const HOME = { heya: [[0, 1.62, 3.35], [0, 1.2, -0.4]], eki: [[0, 1.65, 3.7], [0, 1.3, -0.4]], cafe: [[0, 1.68, 3.3], [0, 1.18, -0.5]], naka: [[0, 1.65, 3.7], [0, 1.3, -0.4]], eiga: [[0, 1.75, 3.9], [0, 1.15, -0.5]], byoin: [[0, 1.68, 3.7], [0, 1.2, -0.5]] };
+const LZ = { heya: 0.35, eki: 0.6, cafe: 0.72, naka: 0.6, eiga: 1.05, byoin: 0.7 };
 export const mk = f => { const g = group(null); f(g); return bake(g); };
 const def = (k, f) => { Q[k] = mk(f); };
 const eyes = (g, y, z, w, r) => { for (const s of [-1, 1]) { part(g, G.sphere(r, 12), 0xffffff, { p: [s * w, y, z], s: [1, 1.15, 0.6], line: 0.7 }); part(g, G.sphere(r * 0.45, 8), 0x120d0a, { p: [s * w * 0.92, y, z + r * 0.52], line: 0 }); } };
@@ -108,6 +108,8 @@ const LOOKS = {
   tan: { top: 0xb8895a, bottom: 0x6a5240, hairColor: 0x2b211c, brow: 1.8, scale: 1.04, hair: (h, c) => { part(h, G.sphere(0.27), c, { p: [0, 0.02, -0.06], s: [1.06, 1, 0.9] }); part(h, G.cyl(0.4, 0.42, 0.035, 24), 0x9a6f45, { p: [0, 0.19, 0], r: [0.08, 0, 0] }); part(h, G.dome(0.27, 20, 0.5), 0xb8895a, { p: [0, 0.2, -0.01], s: [1, 0.95, 1] }); part(h, G.cyl(0.274, 0.28, 0.06, 22), DARK, { p: [0, 0.23, -0.01], line: 0 }); }, extra: d => { for (const s of [-1, 1]) part(d.body, G.box(0.1, 0.26, 0.03), 0x9a6f45, { p: [s * 0.09, 0.42, 0.2], r: [-0.18, s * 0.2, s * -0.35], line: 0.6 }); part(d.body, G.torus(0.268, 0.028, 6.3, 24), 0x6a4a2c, { p: [0, 0.16, 0], r: [PI / 2, 0, 0], s: [1, 0.82, 1], line: 0.6 }); } },
   // 決めつけ博士：白い上着、四角いぼうし、うずまきメガネ
   haka: { top: 0xf6f4ff, bottom: 0x5a3a7a, hairColor: 0x8a5ac8, brow: 1.6, glasses: 0x5a3a7a, scale: 1.0, hair: (h, c) => { part(h, G.sphere(0.28), c, { p: [0, 0.02, -0.07], s: [1.05, 1, 0.9] }); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) part(h, G.cone(0.07, 0.2, 7), c, { p: [s * 0.29, 0.06 - i * 0.09, -0.06], r: [0, 0, s * (-1.3 - i * 0.3)], line: 0.8 }); part(h, G.cyl(0.24, 0.26, 0.12, 20), DARK, { p: [0, 0.25, -0.02] }); part(h, G.box(0.56, 0.035, 0.56), DARK, { p: [0, 0.33, -0.02], r: [0, PI / 4, 0] }); part(h, G.cap(0.012, 0.22, 6), GOLD, { p: [0.33, 0.24, 0.05], line: 0.5 }); }, extra: d => { part(d.body, G.box(0.1, 0.34, 0.02), RED, { p: [0, 0.36, 0.215], r: [-0.14, 0, 0], line: 0.5 }); } },
+  // まんがの主人公：とがった髪、赤いマント
+  hiro: { top: 0x3f7fc8, bottom: 0xfffdf6, shoes: 0xe0403a, hairColor: 0xffd23a, brow: 2.0, scale: 1.02, hair: (h, c) => { part(h, G.sphere(0.27), c, { p: [0, 0.05, -0.05], s: [1.05, 0.95, 0.95] }); for (let i = 0; i < 7; i++) part(h, G.cone(0.1, 0.42, 7), c, { p: [(i - 3) * 0.095, 0.34 - Math.abs(i - 3) * 0.035, -0.02], r: [0, 0, (3 - i) * 0.32], line: 0.8 }); }, extra: d => { part(d.body, G.round(0.72, 0.9, 0.05, 0.1), RED, { p: [0, 0.08, -0.29], r: [0.16, 0, 0] }); part(d.body, G.torus(0.2, 0.05, 6.3, 20), RED, { p: [0, 0.53, 0], r: [PI / 2, 0, 0] }); part(d.body, G.sphere(0.09, 5), YEL, { p: [0, 0.3, 0.25], s: [1, 1, 0.4] }); } },
   ka: { top: 0x8a94a8, bottom: 0x4a4e60, hairColor: 0x2b211c, hair: P.hair.short, scale: 1.0 },
   kb: { top: 0xd88ab0, bottom: 0x6a4a6a, hairColor: 0x3a2620, hair: P.hair.bob, scale: 0.97 },
 };
@@ -150,6 +152,20 @@ function buildCafe(root) {
   board(g, 0.86, 0.8, text('きょうの\nケーキ\nスマホ味', 430, 400, '#33463f', '#fff4d8', 78), [-0.72, 1.95, -1.93], null, WOOD);
   K.tb = mk(q => { part(q, G.cyl(0.62, 0.62, 0.05, 28), WOOD, { p: [0, 0.74, 0] }); part(q, G.cyl(0.05, 0.06, 0.7, 10), DARK, { p: [0, 0.37, 0] }); part(q, G.cyl(0.3, 0.34, 0.04, 18), DARK, { p: [0, 0.02, 0] }); for (const s of [-1, 1]) { const c = Q.cup.clone(); c.position.set(s * 0.3, 0.77, s * 0.12); q.add(c); } }); g.add(K.tb); K.tb.position.set(0, 0, -0.15);
 }
+/** 映画館。客席を、スクリーンの方から見る */
+function buildEiga(root) {
+  const g = K.eiga = group(root), st = group(g); part(st, G.box(14, 0.1, 9), 0x5a2a3a, { p: [0, -0.05, 1], line: 0 }); part(st, G.box(9, 12, 0.1), 0x3a2438, { p: [0, 6, -2.95], line: 0 }); for (let i = 0; i < 9; i++) part(st, G.box(0.05, 5, 0.04), 0x4e3048, { p: [-4 + i, 2.5, -2.87], line: 0 });
+  for (const [r, z] of [[1, -0.95], [2, -1.95]]) part(st, G.box(9, 0.32 * r, 1.0), 0x6a3446, { p: [0, 0.16 * r, z], line: 0.6 });
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.72, y = r * 0.32, z = 0.05 - r * 1.0; part(st, G.round(0.56, 0.5, 0.14, 0.06), 0xc8344a, { p: [x, y + 0.36, z], r: [-PI / 2, 0, 0] }); part(st, G.round(0.58, 0.8, 0.13, 0.1), 0xd8405a, { p: [x, y + 0.78, z - 0.3], r: [-0.08, 0, 0] }); part(st, G.box(0.5, 0.3, 0.36), 0x2a1a24, { p: [x, y + 0.15, z], line: 0 }); } bake(st);
+  board(g, 0.8, 0.26, text('出口', 240, 78, '#2f9a5a', '#fffdf6', 60), [0, 3.2, -2.85], null, WHITE); part(g, new THREE.ConeGeometry(1.5, 7, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff6d0, transparent: true, opacity: 0.09, depthWrite: false, side: THREE.DoubleSide }), { p: [0, 3.6, 0.6], r: [-1.25, 0, 0], line: 0 });
+}
+/** 病院の待合室 */
+function buildByoin(root) {
+  const g = K.byoin = group(root), st = group(g); room(st, 0xd8efe6, 0xe8ece8, -2.0); for (let i = 0; i < 8; i++) part(st, G.box(9, 0.006, 0.02), 0xc4ccc8, { p: [0, 0.003, -1.6 + i * 0.7], line: 0 }); part(st, G.box(9, 0.12, 0.03), 0x5ab09a, { p: [0, 1.05, -1.93], line: 0 });
+  part(st, G.round(2.5, 0.5, 0.14, 0.05), 0x4fa08a, { p: [-0.35, 0.4, -0.8], r: [-PI / 2, 0, 0] }); part(st, G.round(2.5, 0.42, 0.12, 0.06), 0x4fa08a, { p: [-0.35, 0.74, -1.08], r: [-0.1, 0, 0] }); for (const x of [-1.4, -0.35, 0.7]) part(st, G.box(0.08, 0.34, 0.4), SILVER, { p: [x, 0.17, -0.8] });
+  part(st, G.box(1.1, 1.0, 0.5), WHITE, { p: [1.75, 0.5, -1.6] }); part(st, G.box(1.2, 0.06, 0.6), 0x5ab09a, { p: [1.75, 1.03, -1.6] }); part(st, G.cyl(0.14, 0.11, 0.3, 14), WHITE, { p: [-1.75, 0.15, -1.6] }); for (let i = 0; i < 7; i++) part(st, G.sphere(0.13, 9), 0x4f9a5a, { p: [-1.75 + Math.cos(i * 0.9) * 0.14, 0.48 + (i % 3) * 0.14, -1.6 + Math.sin(i * 0.9) * 0.1], s: [1, 1.3, 0.6], line: 0.8 }); bake(st);
+  board(g, 0.7, 0.26, text('受付', 240, 90, '#5ab09a', '#fffdf6', 64), [1.45, 2.2, -1.9], null, WHITE); K.hari = board(g, 0.95, 0.7, text('スマホ\nメール ○\n診察室は 電話 ×', 520, 384, '#fffdf6', '#2a2433', 62), [-0.55, 1.95, -1.9], null, 0x3f7fc8);
+}
 function buildNaka(root) {
   const g = K.naka = group(root), st = group(g); part(st, G.box(20, 0.1, 14), 0x7a6ad8, { p: [0, -0.05, -1], line: 0 }); for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) part(st, G.round(0.62, 0.62, 0.012, 0.12), (i + j) % 2 ? 0x8f80e8 : 0x9a8cf0, { p: [-3.2 + i * 0.8, 0.004, -2.2 + j * 0.8], r: [-PI / 2, 0, 0], line: 0 });
   // 画面のわくと、アプリの ならび
@@ -158,10 +174,10 @@ function buildNaka(root) {
   const bg = canvasTex(64, 256, c => { const a = c.createLinearGradient(0, 0, 0, 256); a.addColorStop(0, '#5b4bb8'); a.addColorStop(0.6, '#b07ad8'); a.addColorStop(1, '#ffb08a'); c.fillStyle = '#a07ad0'; c.fillRect(0, 0, 64, 256); c.fillStyle = a; c.fillRect(0, 0, 64, 256); }); card(g, 16, 13, bg, [0, 5, -2.8]);
   board(g, 1.9, 0.44, text('電池 のこり 3%', 950, 220, '#2a2433', '#ffd23a', 112), [0, 4.55, -2.3], null, DARK);
 }
-export function build(root) { screens(); props(); buildHeya(root); buildEki(root); buildCafe(root); buildNaka(root); bigs(root); people(root); }
+export function build(root) { screens(); props(); buildHeya(root); buildEki(root); buildCafe(root); buildNaka(root); buildEiga(root); buildByoin(root); bigs(root); people(root); }
 
 /** いつもの立ち位置 */
-export function seat(p) { away(); if (p === 'cafe') cast([[K.yui, 0, 0, -0.95, 0, 'happy', { lx: -0.7, rx: -0.7, le: -0.9, re: -0.9 }]]); if (p === 'eki') cast([[K.ka, -0.72, 0, -0.55, 0.3], [K.kb, 0.78, 0, -0.6, -0.3]]); }
+export function seat(p) { away(); if (p === 'cafe') cast([[K.yui, 0, 0, -0.95, 0, 'happy', { lx: -0.7, rx: -0.7, le: -0.9, re: -0.9 }]]); if (p === 'eki') cast([[K.ka, -0.72, 0, -0.55, 0.3], [K.kb, 0.78, 0, -0.6, -0.3]]); const S = { lk: -1.5, rk: -1.5, lx: -0.5, rx: -0.5, le: -0.7, re: -0.7 }; if (p === 'eiga') cast([[K.ka, -0.72, 0.14, -0.95, 0, 'happy', S], [K.kb, 0.72, 0.14, -0.95, 0, 'happy', S], [K.taka, 0, 0.44, -1.95, 0, 'happy', S], [K.yui, 0.72, -0.18, 0.05, 0, 'happy', S]]); if (p === 'byoin') cast([[K.kb, -1.1, -0.14, -0.8, 0.1, 'calm', S], [K.ka, 0.45, -0.14, -0.8, -0.1, 'calm', S]]); }
 export function reset(p) {
   hideFx(); for (const o of K.fx.children) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); } K.ph.show('lock'); K.bu.forEach((b, i) => { b.position.set((i ? 1 : -1) * 0.9, 0.9, 0.5); b.rotation.z = i ? -0.2 : 0.2; }); K.pct.forEach(q => q.position.set(0, 2.75, 0)); K.guru.b.forEach((b, i) => { b.visible = true; const a = i * PI / 4; b.position.set(Math.cos(a), Math.sin(a), 0); }); K.jido.ha.forEach(h => h.rotation.set(0, 0, 0)); K.den.set(1);
   K.tb.visible = K.toko.visible = true; K.toko.position.set(-0.95, 0, -0.95); K.toko.rotation.set(0, 0, 0); K.ekiB.visible = true; if (p) seat(p); else away();

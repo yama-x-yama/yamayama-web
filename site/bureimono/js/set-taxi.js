@@ -127,7 +127,7 @@ export const home2self = () => { common.add(C.self.root); C.self.root.scale.setS
 export const park = name => M.taxi.set(...T[name]);
 /** いつもの立ち位置にもどす */
 export function seat(name) {
-  gone(...M.all); reset(); if (name === 'michi') { if (M.jika) { M.taxi.g.visible = false; M.car2.set(...T.michi); sit(M.boss, 'dr', 'happy', M.car2); } else if (M.yet) { M.taxi.g.visible = false; cast([[M.urusai, 0.85, 0.05, -2.4, -0.5, 'calm']]); } else { park('michi'); sit(M.driver, 'dr', 'happy'); cast([[M.guest, 0.95, 0.05, -1.0, -0.2, 'calm'], [M.boss, 1.55, 0.05, -1.55, -0.3, 'sleepy']]); } }
+  gone(...M.all); reset(); if (name === 'michi') { if (M.free) { park('michi'); sit(M.driver, 'dr', 'happy'); } else if (M.jika) { M.taxi.g.visible = false; M.car2.set(...T.michi); sit(M.boss, 'dr', 'happy', M.car2); } else if (M.yet) { M.taxi.g.visible = false; cast([[M.urusai, 0.85, 0.05, -2.4, -0.5, 'calm']]); } else { park('michi'); sit(M.driver, 'dr', 'happy'); cast([[M.guest, 0.95, 0.05, -1.0, -0.2, 'calm'], [M.boss, 1.55, 0.05, -1.55, -0.3, 'sleepy']]); } }
   else if (name === 'naka') { park('naka'); crew(); M.speed = 7; }
   else if (name === 'ryotei') { park('ryotei'); sit(M.driver, 'dr', 'happy'); if (M.okuri) cast([[M.senpai, -0.55, 0.05, -1.5, 0.3, 'happy']]); else cast([[M.haiku, -0.5, 0.05, -1.35, 0.3, 'happy'], [M.boss, -1.2, 0.05, -1.9, 0.4, 'sleepy']]); }
 }
