@@ -14,7 +14,7 @@ const STEEL = 0xb9c2cc, DARKST = 0x6d7885, WHITE = 0xf6f5f0, WOOD = 0xb87a48, GR
 // ---------------------------------------------------------------- 字と絵
 const font = (c, px) => { c.font = `900 ${px}px Dela, "Hiragino Sans", "Yu Gothic", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; };
 /** 文字の板。lines の数で行がふえる */
-function sign(parent, w, h, lines, o = {}) {
+export function sign(parent, w, h, lines, o = {}) {
   const k = 480 / Math.max(w, h), t = canvasTex(w * k | 0, h * k | 0, (c, W, H) => {
     c.fillStyle = o.bg ?? '#fffdf5'; c.fillRect(0, 0, W, H); if (o.line !== 0) { c.strokeStyle = INK; c.lineWidth = 10; c.strokeRect(0, 0, W, H); }
     c.fillStyle = o.fg ?? INK; const L = [].concat(lines), row = H / (L.length + 0.35);
@@ -130,7 +130,7 @@ function outside() {
   r.cans = [0x3b8fd0, 0xf2c230, 0x5fa84a, 0xf07a3a].map((c, i) => { const m = part(g, G.cyl(0.06, 0.06, 0.2, 12), c); m.visible = false; return m; });
   // 宅配の大きな段ボール箱
   const bx = r.box = group(g, [1.5, 0, 2.1], [0, -0.22, 0]); part(bx, G.box(1.06, 1.0, 0.04), CARTON, { p: [0, 0.5, 0.48] }); part(bx, G.box(1.06, 1.0, 0.04), CARTON, { p: [0, 0.5, -0.48] }); for (const s of [-1, 1]) part(bx, G.box(0.04, 1.0, 0.94), CARTON, { p: [s * 0.51, 0.5, 0] }); sign(bx, 0.66, 0.42, ['取扱注意', 'なまもの'], { p: [0, 0.55, 0.505], bg: '#cf9a5c', fg: '#a4281e', line: 0 });
-  r.flaps = [-1, 1].map(s => { const f = group(bx, [0, 1.0, s * 0.5]); part(f, G.box(1.06, 0.03, 0.5), 0xdbab70, { p: [0, 0, s * -0.25] }); f.userData.live = true; return f; }); r.tape = part(bx, G.box(1.08, 0.012, 0.1), 0xf0dca8, { p: [0, 1.02, 0], line: 0.4 }); r.tape.userData.live = true; bake(bx);
+  r.flaps = [-1, 1].map(s => { const f = group(bx, [0, 1.018, s * 0.5]); part(f, G.box(1.06, 0.03, 0.5), 0xdbab70, { p: [0, 0, s * -0.25] }); f.userData.live = true; return f; }); r.tape = part(bx, G.box(1.08, 0.012, 0.1), 0xf0dca8, { p: [0, 1.042, 0], line: 0.4 }); r.tape.userData.live = true; bake(bx);
   // 街：植えこみ・木・街灯・となりのビル・雲
   for (const x of [-5.2, 5.2]) { part(st, G.box(2.2, 0.5, 0.9), 0xa89f8c, { p: [x, 0.25, 2.2] }); for (let i = 0; i < 4; i++) part(st, G.sphere(0.4, 12), GREEN, { p: [x - 0.8 + i * 0.52, 0.72, 2.2], s: [1, 0.8, 1] }); }
   for (const x of [-3.6, 3.7]) { part(st, G.cyl(0.09, 0.13, 2.2, 10), 0x6d4a33, { p: [x, 1.1, 3.2] }); for (const [a, b, k] of [[-0.4, 2.3, 0.6], [0.4, 2.5, 0.65], [0, 3.0, 0.55]]) part(st, G.sphere(k, 14), GREEN, { p: [x + a, b, 3.2], s: [1.1, 0.8, 1] }); }
@@ -189,7 +189,7 @@ function room() {
   part(g, new THREE.PlaneGeometry(8, 8), toon(0xffffff, { map: canvasTex(128, 128, (c, w) => { c.fillStyle = '#6f9a94'; c.fillRect(0, 0, w, w); c.fillStyle = '#7aa59e'; c.fillRect(0, 0, w / 2, w / 2); c.fillRect(w / 2, w / 2, w / 2, w / 2); }, [7, 7]) }), { p: [0, 0, 0], r: [-PI / 2, 0, 0], line: 0 });
   // おくの壁と、入口の戸（x=-1.6）
   part(st, G.box(1.4, 3, 0.1), WL, { p: [-2.8, 1.5, B] }); part(st, G.box(4.7, 3, 0.1), WL, { p: [1.22, 1.5, B] }); part(st, G.box(1.02, 0.85, 0.1), WL, { p: [-1.62, 2.58, B] }); part(st, G.box(7, 0.13, 0.14), 0x8a6a4a, { p: [1.4, 0.06, B + 0.02] }); for (const s of [-1, 1]) part(st, G.box(0.09, 2.2, 0.16), 0x8a6a4a, { p: [-1.62 + s * 0.5, 1.08, B] }); part(st, G.box(1.1, 0.09, 0.16), 0x8a6a4a, { p: [-1.62, 2.18, B] });
-  part(st, G.box(2.4, 2.6, 0.06), 0xbfcabf, { p: [-1.62, 1.3, B - 1.6] }); part(st, G.box(2.4, 0.04, 1.6), 0x9aa79a, { p: [-1.62, -0.02, B - 0.8], line: 0 });
+  part(st, G.box(2.4, 2.6, 0.06), 0xbfcabf, { p: [-1.62, 1.3, B - 1.6] }); part(st, G.box(2.4, 0.04, 1.6), 0x9aa79a, { p: [-1.62, -0.01, B - 0.8], line: 0 });
   const dr = r.door = group(g, [-2.08, 1.08, B + 0.02]); part(dr, G.box(0.92, 2.1, 0.05), 0xc98a52, { p: [0.46, 0, 0] }); part(dr, G.box(0.5, 0.8, 0.06), 0xdff1ee, { p: [0.46, 0.4, 0], line: 0.7 }); part(dr, G.sphere(0.045), 0xf2c230, { p: [0.82, -0.06, 0.06] }); bake(dr);
   // 給茶機と社訓
   const tea = group(st, [-0.62, 0, B + 0.3]); part(tea, G.round(0.5, 1.4, 0.46, 0.05), 0xf6f5f0, { p: [0, 0.7, 0] }); part(tea, G.box(0.38, 0.3, 0.03), 0x2a2f38, { p: [0, 0.86, 0.23] }); part(tea, G.box(0.4, 0.22, 0.03), 0x7dc46a, { p: [0, 1.22, 0.23] }); for (let i = 0; i < 3; i++) part(tea, G.sphere(0.03, 8), [0x5fa84a, 0xe0483d, 0x3b8fd0][i], { p: [-0.11 + i * 0.11, 1.07, 0.24], line: 0.5 }); sign(g, 0.34, 0.15, 'お茶', { p: [-0.62, 1.22, B + 0.55], bg: '#7dc46a', fg: '#fff', line: 0 });

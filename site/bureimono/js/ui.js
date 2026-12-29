@@ -52,7 +52,7 @@ export function abortAsk() { bail?.(CANCEL); bail = null; closeAsk(); $('#spots'
 /** 切れ目のない所が長い選択肢は、字を少し小さくして、半端な所で折れないようにする（calm の日本語だけ） */
 const fit = t => { if (!calm || isEn()) return ''; const n = Math.max(...t.split(/[、。 　]/).map(x => [...x].length)); return n > 9 ? ` style="font-size:${Math.max(0.78, 9.2 / n).toFixed(2)}em"` : ''; };
 export async function choose(q, opts, time) {
-  open(q, opts.map((t, i) => `<button data-i="${i}" style="--i:${i};--c:${KEYS[i][1]};--k:${KEYS[i][2] || '#fff'}"><b>${KEYS[i][0]}</b><span${fit(t)}>${calm ? esc(t).replace(/([、。])/g, '<i>$1</i>') : esc(t)}</span></button>`).join(''), time);
+  open(q, opts.map((t, i) => `<button data-i="${i}" style="--i:${i};--c:${KEYS[i % KEYS.length][1]};--k:${KEYS[i % KEYS.length][2] || '#fff'}"><b>${KEYS[i % KEYS.length][0]}</b><span${fit(t)}>${calm ? esc(t).replace(/([、。])/g, '<i>$1</i>') : esc(t)}</span></button>`).join(''), time);
   const r = await new Promise((res, rej) => { bail = rej; clock = { t: time, max: time, end: res }; op.onclick = e => { const b = e.target.closest('button'); if (!b || op.classList.contains('done')) return; op.classList.add('done'); b.classList.add('sel'); audio.play('tap'); clock = null; res(+b.dataset.i); }; });
   bail = null; op.onclick = null; if (r < 0) op.classList.add('done');
   await wait(r < 0 ? 0.1 : 0.26); closeAsk(); return r;

@@ -70,6 +70,8 @@ const LOOKS = {
   haru: boy(KON), haru2: boy(MIDORI), haru3: boy(0xc8452c),
   // 姉：うす緑の着物に、金の帯
   ane: kimono({ top: 0x7cc7b4, obi: KIN, sleeve: 0.44, hairColor: 0x4a2d22, scale: 0.97, hair: (h, c) => { part(h, G.dome(0.292, 22, 0.56), c, { p: [0, 0.03, -0.03], r: [-0.45, 0, 0] }); part(h, G.sphere(0.24), c, { p: [0, 0.02, -0.1], s: [1.05, 1.05, 0.85] }); part(h, G.sphere(0.16), c, { p: [-0.05, 0.26, -0.17], s: [1.2, 0.9, 1] }); for (let i = 0; i < 5; i++) part(h, G.sphere(0.045, 8), WHITE, { p: [-0.24 + Math.cos(i * 1.256) * 0.05, 0.14 + Math.sin(i * 1.256) * 0.05, 0.12], line: 0.5 }); part(h, G.sphere(0.03, 8), KIN, { p: [-0.24, 0.14, 0.155], line: 0.4 }); }, more: d => { for (const [x, y] of [[-0.14, 0.24], [0.1, 0.36], [0.16, 0.16], [-0.04, 0.5]]) part(d.root, G.sphere(0.032, 8), WHITE, { p: [x, y, 0.235], s: [1, 1, 0.4], line: 0 }); } }),
+  // 7さいの 女の子ナツ：赤い着物に、金の 帯
+  natsu: kimono({ top: 0xe8485c, obi: KIN, sleeve: 0.42, hairColor: 0x3a2620, hair: (h, c) => { P.hair.bob(h, c); for (let i = 0; i < 5; i++) part(h, G.sphere(0.05, 8), WHITE, { p: [0.22 + Math.cos(i * 1.256) * 0.055, 0.2 + Math.sin(i * 1.256) * 0.055, 0.12], line: 0.5 }); part(h, G.sphere(0.035, 8), KIN, { p: [0.22, 0.2, 0.16], line: 0.4 }); }, more: d => { for (const [x, y] of [[-0.13, 0.22], [0.1, 0.34], [0.15, 0.14], [-0.05, 0.48]]) part(d.root, G.sphere(0.034, 8), WHITE, { p: [x, y, 0.235], s: [1, 1, 0.4], line: 0 }); } }),
   // 義兄：紺のスーツ。いつも あわてている
   gikei: { top: 0x46608f, bottom: 0x35486e, hair: P.hair.short, hairColor: 0x3a2a20, glasses: 0x2a2422, shoes: 0x3a2a22, scale: 1.05, extra: d => { part(d.body, G.box(0.13, 0.34, 0.02), 0xffffff, { p: [0, 0.36, 0.205], r: [-0.15, 0, 0], line: 0.5 }); part(d.body, G.box(0.055, 0.32, 0.02), KIN, { p: [0, 0.35, 0.222], r: [-0.15, 0, 0], line: 0.5 }); } },
   // ばあば：むらさきの着物。まめちしきが多い
@@ -83,7 +85,7 @@ const LOOKS = {
   // 忍者
   ninja: { top: 0x3a3f78, bottom: 0x3a3f78, shoes: 0x23264a, scale: 1.0, hairColor: 0x3a3f78, brow: 1.6, browColor: 0x1a1410, hair: (h, c) => { part(h, G.sphere(0.292, 22), c, { p: [0, 0.02, -0.045], s: [1.04, 1.06, 1] }); part(h, G.sphere(0.25, 18), c, { p: [0, -0.13, 0.055], s: [1.02, 0.6, 1.02] }); part(h, G.torus(0.29, 0.035, 6.3, 24), AKA, { p: [0, 0.18, -0.02], r: [PI / 2 - 0.1, 0, 0], line: 0.6 }); } },
 };
-const SCALE = { haru: 0.68, haru2: 0.62, haru3: 0.56 };
+const SCALE = { haru: 0.68, haru2: 0.62, haru3: 0.56, natsu: 0.76 };
 export const put = (d, x, y, z, ry = 0, m = 'calm', pose = {}, s = 1) => { d.root.visible = true; d.root.position.set(x, y, z); d.root.rotation.set(0, ry, 0); d.root.scale.setScalar(s * (d.s0 ?? 1)); d.mood = m; d.look = null; d.snappy = 11; d.squint = false; d.rest(); d.set({ bow: 0, tilt: 0, nod: 0, twist: 0, lean: 0, turn: 0, lk: 0, rk: 0, ...pose }, true); d.update(0.001); return d; };
 export const cast = l => l.forEach(a => put(...a));
 export const gone = (...l) => l.forEach(d => { d.root.visible = false; });

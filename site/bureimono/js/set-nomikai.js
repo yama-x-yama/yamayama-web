@@ -26,7 +26,7 @@ export const TOP = 0.52; // つくえの上
 export function mug(parent, p, k = BEER, n = 1, foam = true, s = 1, raw) {
   const g = group(parent, p); part(g, G.cyl(0.052, 0.047, 0.13, 14), 0xe6f3f6, { p: [0, 0.065, 0], line: 0.8 }); if (n > 0) part(g, G.cyl(0.0535, 0.049, 0.105 * n, 14), k, { p: [0, 0.012 + 0.0525 * n, 0], line: 0 });
   part(g, G.torus(0.036, 0.011, 6.3, 12), 0xe6f3f6, { p: [0.062, 0.065, 0], s: [0.8, 1, 1], line: 0.6 }); if (foam) { part(g, G.cyl(0.056, 0.054, 0.03, 14), 0xffffff, { p: [0, 0.125, 0], line: 0.6 }); for (let i = 0; i < 4; i++) part(g, G.sphere(0.026, 8), 0xffffff, { p: [Math.cos(i * 1.57) * 0.026, 0.142, Math.sin(i * 1.57) * 0.026], line: 0.4 }); }
-  else part(g, G.cyl(0.049, 0.049, 0.004, 14), 0xffffff, { p: [0, 0.128, 0], line: 0 }); if (!raw) bake(g); g.scale.setScalar(s); return g;
+  else part(g, G.cyl(0.049, 0.049, 0.004, 14), 0xffffff, { p: [0, 0.1295, 0], line: 0 }); if (!raw) bake(g); g.scale.setScalar(s); return g;
 }
 /** ビールびん。ラベルは +z */
 export function bottle(parent, p, s = 1, raw) {
@@ -91,7 +91,7 @@ function zashiki() {
   const g = group(null), r = { g }, st = group(g), Z = -3.0;
   part(g, plane(4.8, 9), toon(0xffffff, { map: canvasTex(480, 480, c => { c.fillStyle = '#c3c67e'; c.fillRect(0, 0, 480, 480); c.strokeStyle = 'rgba(120,125,60,.35)'; c.lineWidth = 2; for (let i = 0; i < 60; i++) { c.beginPath(); c.moveTo(0, i * 8); c.lineTo(480, i * 8); c.stroke(); } c.fillStyle = '#3f5a3a'; for (const x of [0, 236, 472]) c.fillRect(x, 0, 9, 480); c.fillRect(0, 0, 480, 8); }, [1, 4]) }), { p: [0, 0, 1.4], r: [-Math.PI / 2, 0, 0], line: 0 });
   // 奥の壁とふすま（まん中2枚が動く）
-  for (const s of [-1, 1]) part(st, G.box(1.5, 3.0, 0.1), WALL, { p: [s * 1.65, 1.5, Z] }); part(st, G.box(4.8, 0.85, 0.1), WALL, { p: [0, 2.58, Z] }); part(st, G.box(4.8, 0.1, 0.14), DARK, { p: [0, 2.12, Z + 0.02] }); for (const x of [-0.94, 0.94, -2.3, 2.3]) part(st, G.box(0.1, 2.2, 0.14), DARK, { p: [x, 1.08, Z + 0.02] });
+  for (const s of [-1, 1]) part(st, G.box(1.5, 3.0, 0.1), WALL, { p: [s * 1.65, 1.5, Z] }); part(st, G.box(4.8, 0.85, 0.1), WALL, { p: [0, 2.58, Z] }); part(st, G.box(4.8, 0.1, 0.14), DARK, { p: [0, 2.12, Z + 0.02] }); for (const x of [-0.94, 0.94, -2.3, 2.3]) part(st, G.box(0.1, 2.2, 0.17), DARK, { p: [x, 1.08, Z + 0.02] });
   const ft = canvasTex(256, 512, (c, w, h) => { c.fillStyle = '#f3e3bd'; c.fillRect(0, 0, w, h); c.fillStyle = '#e2a53a'; for (let i = 0; i < 26; i++) { c.beginPath(); c.arc((i * 83) % w, (i * 137) % h, 6 + i % 9, 0, 7); c.fill(); } c.strokeStyle = '#1a1410'; c.lineWidth = 6; c.fillStyle = '#fffdf5'; c.beginPath(); c.ellipse(128, 330, 74, 40, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(188, 316); c.quadraticCurveTo(214, 220, 190, 180); c.lineWidth = 15; c.stroke(); c.strokeStyle = '#fffdf5'; c.lineWidth = 7; c.stroke(); c.fillStyle = '#d8343a'; c.beginPath(); c.arc(188, 176, 11, 0, 7); c.fill(); });
   r.fusuma = [-0.45, 0.45].map((x, i) => { const f = group(g, [x, 1.04, Z + 0.02 + i * 0.05]); part(f, G.box(0.92, 2.06, 0.035), 0x3a241a); part(f, plane(0.84, 1.98), toon(0xffffff, { map: ft }), { p: [0, 0, 0.02], line: 0 }); part(f, G.cyl(0.045, 0.045, 0.02, 14), GOLD, { p: [i ? -0.33 : 0.33, 0, 0.025], r: [Math.PI / 2, 0, 0], line: 0.5 }); return bake(f); });
   // となりの宴会場

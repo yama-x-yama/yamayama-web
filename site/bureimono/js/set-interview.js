@@ -51,6 +51,7 @@ function people(root) {
   // 受付の人、駅員
   O.uke = cast({ top: 0xd86a86, bottom: 0x7a3a52, hair: P.hair.bun, hairColor: 0x54382b, extra: d => { suit(0, 0xd86a86)(d); part(d.body, G.sphere(0.06, 10), 0xffc72e, { p: [0.05, 0.53, 0.16], s: [1.4, 0.8, 0.6], line: 0.6 }); } });
   O.eki = cast({ top: 0x2f4a6a, bottom: 0x26364c, shoes: 0x17151a, hair: h => { part(h, G.dome(0.3, 20, 0.5), 0x2f4a6a, { p: [0, 0.07, -0.03], r: [-0.12, 0, 0] }); part(h, G.cyl(0.3, 0.3, 0.06, 20), 0xc8342f, { p: [0, 0.1, -0.02] }); part(h, G.cyl(0.2, 0.22, 0.02, 18), 0x17151a, { p: [0, 0.08, 0.2], r: [0.25, 0, 0] }); }, extra: d => { suit(0xffc72e, 0x2f4a6a)(d); } });
+  O.tonari = cast(RECRUIT(0x3a5a9a)); addDoll(O.tonari, root); O.tonari.root.visible = false; // 集団面接の、となりの人
   for (const d of [O.uke, O.eki]) { addDoll(d, root); d.root.visible = false; }
   // 講師のかつら（就活生にまぎれる時）
   O.wig = group(C.sen.head); part(O.wig, G.sphere(0.33, 20), 0x231c1a, { p: [0, 0.1, -0.07], s: [1, 0.95, 0.95] }); part(O.wig, G.sphere(0.2), 0x231c1a, { p: [-0.06, 0.29, 0.1], s: [1.45, 0.5, 0.8], r: [0, 0, 0.2] }); bake(O.wig); O.wig.visible = false; O.wigFly = O.wig.clone(); root.add(O.wigFly); O.wigFly.visible = false;
@@ -72,7 +73,7 @@ export const SX = [-0.82, 0, 0.82], SZ = -1.42;
 const MEMO = { lx: -0.95, le: -0.75, lz: 0.12, rx: -1.0, re: -0.8, rz: -0.28 };
 /** 面接官3人が、いつもの席にすわる */
 export function seat(snap = true) { O.idle = true; O.iv.forEach((d, i) => { put(d, [SX[i], 0.5, SZ], 0, { sit: 1, snap, pose: i === 2 ? MEMO : {} }); d.look = null; d.mood = 'calm'; d.snappy = 13; }); }
-export const hideAll = () => { for (const d of [...O.iv, O.uke, O.eki, O.me]) d.root.visible = false; };
+export const hideAll = () => { for (const d of [...O.iv, O.uke, O.eki, O.me, O.tonari]) d.root.visible = false; };
 
 // ---------------------------------------------------------------- 小物
 export function pipeChair(parent, p, ry = 0, col = 0x3f5a86) {
@@ -215,7 +216,7 @@ function home(root) {
   sign(g, 0.42, 1.0, ['内', '定'], { p: [-0.98, 1.9, -2.24], fit: 0.8 }); sign(g, 0.6, 0.6, ['ESの山', '44社目'], { p: [0.55, 2.35, -2.24], bg: '#ffd21f' }); part(st, G.box(0.9, 0.05, 0.24), WOOD, { p: [-0.1, 2.05, -2.12] }); for (let i = 0; i < 6; i++) part(st, G.box(0.07, 0.24 + (i % 3) * 0.04, 0.18), [0x3f7fd0, 0xf0662b, 0x4dbf6a, 0x8a4fc0, 0xffd21f, 0xd8202f][i], { p: [-0.42 + i * 0.08, 2.2, -2.12] });
   // ベッドとふとん（左）、押し入れ（右）
   const bz = -0.9; part(st, G.box(1.1, 0.34, 2.2), WOOD, { p: [-1.95, 0.17, bz] }); part(st, G.round(1.05, 2.1, 0.16, 0.06), 0xffffff, { p: [-1.95, 0.42, bz], r: [H, 0, 0] }); part(st, G.round(0.7, 0.4, 0.16, 0.07), 0xffffff, { p: [-1.95, 0.55, bz - 0.8], r: [H, 0, 0] }); part(st, G.box(1.1, 0.8, 0.06), WOOD, { p: [-1.95, 0.5, bz - 1.12] }); r.duvet = group(g, [-1.95, 0.72, bz + 0.1]); part(r.duvet, G.round(1.14, 1.9, 0.66, 0.26), 0x6a8fd0, { r: [H, 0, 0] }); for (let i = 0; i < 6; i++) part(r.duvet, G.sphere(0.075, 8), 0xffd21f, { p: [-0.32 + (i % 2) * 0.62, 0.2, -0.6 + i * 0.24], s: [1, 0.3, 1], line: 0.6 }).position.y = 0.33; bake(r.duvet);
-  part(st, G.box(1.8, 2.3, 0.05), 0x5a4030, { p: [1.75, 1.15, -2.22] }); part(st, G.box(1.8, 0.08, 0.7), 0xb87a48, { p: [1.75, 0.95, -1.9] }); part(st, G.box(1.9, 0.1, 0.72), 0x7a5638, { p: [1.75, 2.32, -1.9] }); part(st, G.box(0.08, 2.3, 0.72), 0x7a5638, { p: [0.83, 1.15, -1.9] }); part(st, G.box(1.5, 0.35, 0.55), 0xffffff, { p: [1.75, 0.25, -1.9] }); part(st, G.box(1.5, 0.3, 0.55), 0xf0a0b0, { p: [1.75, 0.58, -1.9] }); r.oshi = [1.3, 2.18].map((x, i) => { const d = group(g, [x, 1.15, -1.52 - i * 0.05]); part(d, G.box(0.92, 2.2, 0.04), 0xf3ead2); part(d, G.cyl(0.05, 0.05, 0.012, 14), 0x2a2422, { p: [i ? -0.32 : 0.32, 0, 0.025], r: [H, 0, 0], line: 0.5 }); for (const y of [-1, 1]) part(d, G.box(0.92, 0.05, 0.05), 0x2a2422, { p: [0, y * 1.08, 0], line: 0.4 }); return bake(d); });
+  part(st, G.box(1.8, 2.3, 0.05), 0x5a4030, { p: [1.75, 1.15, -2.22] }); part(st, G.box(1.8, 0.08, 0.6), 0xb87a48, { p: [1.75, 0.95, -1.92] }); part(st, G.box(1.9, 0.1, 0.72), 0x7a5638, { p: [1.75, 2.32, -1.9] }); part(st, G.box(0.08, 2.3, 0.72), 0x7a5638, { p: [0.83, 1.15, -1.9] }); part(st, G.box(1.5, 0.35, 0.55), 0xffffff, { p: [1.75, 0.25, -1.9] }); part(st, G.box(1.5, 0.3, 0.55), 0xf0a0b0, { p: [1.75, 0.58, -1.9] }); r.oshi = [1.3, 2.18].map((x, i) => { const d = group(g, [x, 1.15, -1.52 - i * 0.05]); part(d, G.box(0.92, 2.2, 0.04), 0xf3ead2); part(d, G.cyl(0.05, 0.05, 0.012, 14), 0x2a2422, { p: [i ? -0.32 : 0.32, 0, 0.025], r: [H, 0, 0], line: 0.5 }); for (const y of [-1, 1]) part(d, G.box(0.92, 0.05, 0.05), 0x2a2422, { p: [0, y * 1.08, 0], line: 0.4 }); return bake(d); });
   bake(st);
 }
 
