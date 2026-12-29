@@ -3,12 +3,13 @@
 import { onFrame, wait, view, shake } from './core.js';
 import { makeBeat, backing } from './beat.js';
 import { audio } from './audio.js';
-import { T } from './ui.js';
+import { T, isEn } from './ui.js';
 
 const BPM = 116, SPB = 60 / BPM, REPS = [[4, 1], [8, 1], [12, 0.5], [14, 0.5]], END = 18, BEST = 0.08, OK = 0.17; // REPS＝[何拍めから, 合図の間（拍）]。はじめの1つが、お手本
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), smooth = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 /** 合図の拍に「着く」動き：n-0.5 から n の間に動いて、n で止まる。p＝-0.5〜4 */
 export const land = p => { const n = Math.floor(p), f = p - n; return n + smooth((f - 0.4) / 0.6); };
+const WORDS = { jp: { demo: 'お手本', you: 'きみの番！', tap: 'タップ', best: 'ぴたり', okk: 'よし', early: '早い', late: 'おそい', cue: h => `<b>${h}</b>、タップ！` }, en: { demo: 'WATCH', you: 'YOUR TURN!', tap: 'TAP', best: 'WOW!', okk: 'GOOD', early: 'EARLY', late: 'LATE', cue: h => `TAP <b>${h}</b>` } }; // 英語の hint は「when the cup stops」のように、TAP のあとに続く形で書く
 let box = null;
 
 /**
@@ -18,7 +19,8 @@ let box = null;
  */
 export async function rhythm(o) {
   if (!box) { box = document.createElement('div'); box.id = 'rt'; document.body.append(box); }
-  box.innerHTML = `<h2>${T(o.cmd)}</h2><div class="foot"><span class="turn">お手本</span><div class="marks"><i></i><i></i><i></i></div><div class="dots"><i></i><i></i><i></i><i class="hit">タップ</i></div><p><b>${esc(o.hint)}</b>、タップ！</p></div>`; box.hidden = false;
+  const w = WORDS[isEn() ? 'en' : 'jp']; box.lang = isEn() ? 'en' : 'ja';
+  box.innerHTML = `<h2>${T(o.cmd)}</h2><div class="foot"><span class="turn">${w.demo}</span><div class="marks"><i></i><i></i><i></i></div><div class="dots"><i></i><i></i><i></i><i class="hit">${w.tap}</i></div><p>${w.cue(esc(o.hint))}</p></div>`; box.hidden = false;
   const dots = [...box.querySelectorAll('.dots i')], marks = [...box.querySelectorAll('.marks i')], turn = box.querySelector('.turn'), B = makeBeat(), sim = globalThis.RT_SIM; // RT_SIM＝試験用。本当の時計を使わず、進めたコマの分だけ進む
   const plan = [], sec = b => 0.35 + b * SPB; backing(plan, sec, 0, 4, true); backing(plan, sec, 4, 12, false); backing(plan, sec, 16, 2, true); for (const [b, u] of REPS) for (let c = 0; c < 3; c++) plan.push({ at: sec(b + c * u), fn: (k, t) => k.cue(t, 72 + c * 2) });
   let acc = 0, was = 0, rep = -1, h = null, done = false, err = null, res = [], last = null, key = ''; const taps = [], now = () => sim ? acc : B.t;
@@ -29,12 +31,12 @@ export async function rhythm(o) {
     acc += dt; const t = now(); if (!sim && t - was > 0.7) { begin(); return; } was = t; B.tick(); // ほかの画面へ行って、もどってきたら、頭から
     const b = (t - 0.35) / SPB; if (b >= END) { done = true; return; }
     let k = -1; for (let i = 0; i < REPS.length; i++) if (b >= REPS[i][0] - 0.5 * REPS[i][1]) k = i;
-    if (k !== rep) { rep = k; h = null; o.rest?.(k); turn.textContent = k > 0 ? 'きみの番！' : 'お手本'; turn.className = k > 0 ? 'turn you' : 'turn'; }
+    if (k !== rep) { rep = k; h = null; o.rest?.(k); turn.textContent = k > 0 ? w.you : w.demo; turn.className = k > 0 ? 'turn you' : 'turn'; }
     const [b0, u] = REPS[Math.max(0, rep)], p = rep < 0 ? -0.5 : (b - b0) / u, us = u * SPB;
     while (taps.length) { const a = taps.shift(); if (rep < 1 || h || b >= 16.6) continue; const pp = ((a - 0.35) / SPB - b0) / u, d = (pp - 3) * us; if (d < -0.42) continue; /* 早すぎる押しは、数えない */ judge(Math.abs(d) <= BEST ? 'best' : Math.abs(d) <= OK ? 'okk' : d < 0 ? 'early' : 'late', pp); }
     if (rep === 0 && !h && p >= 3) judge('best', p); else if (rep > 0 && !h && (p - 3) * us > OK + 0.03) judge('late', p);
     o.frame?.(p, h, dt);
-    const n = p < -0.02 ? -1 : Math.floor(p + 0.02), s = `${n}|${rep}|${h?.q}`; if (s !== key) { key = s; dots.forEach((d, i) => { d.className = i < 3 ? (i <= n && n < 4 ? 'on' : '') : `hit ${h ? h.q : n === 2 ? 'next' : ''}`; }); if (dots[3]) dots[3].textContent = !h ? 'タップ' : h.q === 'best' ? 'ぴたり' : h.q === 'okk' ? 'よし' : h.q === 'early' ? '早い' : 'おそい'; }
+    const n = p < -0.02 ? -1 : Math.floor(p + 0.02), s = `${n}|${rep}|${h?.q}`; if (s !== key) { key = s; dots.forEach((d, i) => { d.className = i < 3 ? (i <= n && n < 4 ? 'on' : '') : `hit ${h ? h.q : n === 2 ? 'next' : ''}`; }); if (dots[3]) dots[3].textContent = !h ? w.tap : w[h.q]; }
   };
   audio.bgm(null, { fade: 0.05 }); view.shift = view.H * 0.07; addEventListener('pointerdown', down); addEventListener('keydown', kd); begin(); const off = onFrame(dt => { if (done || err) return; try { tick(dt); } catch (e) { err = e; } });
   globalThis.RT = { get rep() { return rep; }, get done() { return done; }, get h() { return h; }, /** つぎに押す所まで、あと何秒 */ get left() { if (rep < 1 || h) return null; const [b0, u] = REPS[rep]; return 0.35 + (b0 + 3 * u) * SPB - now(); } };

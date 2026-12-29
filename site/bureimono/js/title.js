@@ -29,7 +29,7 @@ const L = {
   },
 };
 const D = {
-  sub: '楽しくマナーを勉強', hint: '屋台を選んでね', hb: 'レストラン', hbNote: '食事のマナー、27問', zukan: '図鑑', who: '講師', how: '遊び方', jpSign: '日本の作法', jpTop: '上級者むけ', jpNote: '日本人も意外と知らない', noren: '日本作法', enSign: 'JAPAN MANNERS', enTop: 'For Travelers', enNoren: 'WELCOME', nobori: ['射的', '礼儀'],
+  sub: '楽しくマナーを勉強', hint: '屋台を選んでね', hb: 'レストラン', hbNote: '食事のマナー、42問', zukan: '図鑑', who: '講師', how: '遊び方', jpSign: '日本の作法', jpTop: '上級者むけ', jpNote: '日本人も意外と知らない', noren: '日本作法', enSign: 'JAPAN MANNERS', enTop: 'For Travelers', enNoren: 'WELCOME', nobori: ['射的', '礼儀'],
   street: ['姿勢！', 'くつ、そろえた？', '見てますよ。', 'おじぎ、浅い！'],
   who1: 'きびしい先生', sel: '選択中', others: ['紳士', '着物の師範', '侍', '体育教師', '忍者', '雷さま', '元CA風', 'さわやか講師'], whoH: '講師を選ぶ',
   howT: ['屋台で、行きたい場所を撃つ。', 'マナーの問題に、時間内に答える。', 'まちがえると、講師がとんでもない所から来る。'],
