@@ -1,9 +1,9 @@
-// 法事ステージ（親せきの三回忌に行く）：9つの場面。マナーの出典は docs/manners-hoji.md
+// 法事ステージ（親せきの三回忌に行く）：14の場面。マナーの出典は docs/manners-hoji.md
 // 笑うのは「やらかした自分」「講師」「よけいなことを言うおじさん」だけ。仏前・お墓・お寺の人は、ネタにしない
 import { THREE, G, part, group, bake } from './toon.js';
 import { cam, view, cut, glide, move, tween, wait, ease, shake, hands, pose, dropHands, onFrame } from './core.js';
 import { audio } from './audio.js';
-import { C, W, HOME, ENTER, SPOTS, BLASTS, build, reset, tidy, homeCam, puff, debris, scold, lights, only, jump, STAND, put, kneel, niwa, hideAll, dress, pic, fuda, bag, zabu, buzz, quiet, BLK, WHITE, DARK, LEAF, AI, GOLD } from './set-hoji.js';
+import { C, W, HOME, ENTER, SPOTS, BLASTS, build, reset, tidy, homeCam, puff, debris, scold, lights, only, jump, STAND, put, kneel, niwa, hideAll, dress, pic, fuda, bag, zabu, buzz, quiet, font, mid, BLK, WHITE, DARK, LEAF, AI, GOLD } from './set-hoji.js';
 import { free, say, hush, flash } from './ui.js';
 
 const { L, R } = hands, V3 = THREE.Vector3, PI = Math.PI;
@@ -11,7 +11,7 @@ const near = o => { cam.add(o); o.visible = true; return o; }, drop = o => o?.re
 /** その場面だけで足した物。片づけで消す */
 const temp = o => { (W.tmp ||= []).push(o); return o; }, sweep = () => { W.tmp?.forEach(drop); W.tmp = null; };
 const box = (g, w, h, d, c, p, o) => part(g, G.box(w, h, d), c, { p, ...o });
-let card, chute, noodles, heaps, haori, hakama, broom, leaves, kashi, buri, maguro, crows, manju, ball, sign, tasuki, mega, coat, hakari, ride, pond, scope, lap;
+let card, chute, noodles, heaps, haori, hakama, broom, leaves, kashi, buri, maguro, crows, manju, ball, sign, tasuki, mega, coat, hakari, ride, pond, scope, lap, brush;
 
 const fish = (c, belly, line = 0xf6d24a) => { const g = group(null); part(g, G.sphere(1, 18), c, { s: [0.55, 0.19, 0.12], line: 1.1 }); part(g, G.sphere(1, 16), belly, { p: [0.02, -0.055, 0.012], s: [0.48, 0.13, 0.115], line: 0 }); part(g, G.box(0.8, 0.02, 0.05), line, { p: [0, 0.02, 0.09], line: 0 }); for (const s of [-1, 1]) part(g, G.cone(0.09, 0.32, 8), c, { p: [-0.66, s * 0.1, 0], r: [0, 0, s * 0.9 + PI / 2 * 0], s: [1, 1, 0.4], line: 0.8 }); part(g, G.cone(0.08, 0.2, 7), c, { p: [0.0, 0.2, 0], r: [0, 0, 0.7], s: [1, 1, 0.4], line: 0.8 }); for (const z of [-1, 1]) { part(g, G.sphere(0.05, 10), 0xffffff, { p: [0.37, 0.05, z * 0.075], s: [1, 1, 0.6], flat: true, line: 0.7 }); part(g, G.sphere(0.024, 8), 0x120d0a, { p: [0.38, 0.05, z * 0.105], flat: true, line: 0 }); } part(g, G.torus(0.04, 0.012, PI * 2, 10), 0xd98a8a, { p: [0.54, -0.02, 0], r: [0, PI / 2, 0], line: 0.5 }); return bake(g); };
 const crow = root => { const g = group(root), b = group(g), K = 0x4b4a68; part(b, G.sphere(1, 12), K, { p: [0, 0.2, 0], s: [0.13, 0.12, 0.2], r: [-0.35, 0, 0] }); part(b, G.sphere(0.1, 12), K, { p: [0, 0.36, 0.13] }); part(b, G.cone(0.035, 0.16, 7), 0xe0a83a, { p: [0, 0.345, 0.27], r: [PI / 2, 0, 0], line: 0.7 }); part(b, G.box(0.1, 0.02, 0.2), K, { p: [0, 0.16, -0.24], r: [0.3, 0, 0], line: 0.7 }); for (const s of [-1, 1]) { part(b, G.sphere(0.03, 8), 0xffffff, { p: [s * 0.05, 0.39, 0.205], line: 0.5 }); part(b, G.sphere(0.014, 6), 0x120d0a, { p: [s * 0.053, 0.39, 0.232], line: 0 }); part(b, G.cyl(0.01, 0.01, 0.12, 5), 0xe0a83a, { p: [s * 0.05, 0.05, 0.02], line: 0.4 }); } bake(b); g.w = [-1, 1].map(s => { const q = group(g, [s * 0.1, 0.26, 0]); part(q, G.sphere(1, 9), 0x5d5c80, { p: [s * 0.03, -0.06, -0.03], s: [0.035, 0.11, 0.17], line: 0.8 }); return bake(q); }); g.head = g.root = g; g.visible = false; return g; };
@@ -48,11 +48,12 @@ function props() {
   hakari = live(g(W.oji.head)); hakari.position.set(0.03, 0.47, -0.12); hakari.rotation.set(0.1, PI, 0.12); box(hakari, 0.5, 0.44, 0.09, 0xdfe6ee, [0, 0.0, -0.33]); part(hakari, G.cyl(0.11, 0.11, 0.02, 16), WHITE, { p: [0, 0.08, -0.385], r: [PI / 2, 0, 0], line: 0.7 }); box(hakari, 0.015, 0.1, 0.01, 0xd8443a, [0.02, 0.11, -0.4], { r: [0, 0, -0.5], line: 0 }); bake(hakari);
   ride = zabu(0x5f9a7a); root.add(ride); pond = g(); part(pond, G.cyl(1.15, 1.2, 0.06, 26), 0x6cc0e0, { s: [1.2, 1, 0.9] }); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; part(pond, G.sphere(0.17, 7), i % 2 ? 0xc4c0b6 : 0xb0aca0, { p: [Math.cos(a) * 1.38, 0.05, Math.sin(a) * 1.06], s: [1.2, 0.8, 1] }); } for (const [x, z] of [[-0.8, 0.4], [0.75, -0.3], [0.7, 0.5]]) part(pond, G.cyl(0.2, 0.2, 0.02, 14), LEAF, { p: [x, 0.045, z], line: 0.7 }); part(pond, G.cone(0.1, 0.14, 7), 0xffb0c8, { p: [0.75, 0.12, -0.3], line: 0.6 }); bake(pond); pond.position.set(5.75, -0.27, -1.4);
   scope = g(); part(scope, G.cyl(0.018, 0.018, 0.5, 6), DARK, { p: [0, 0.2, 0], line: 0.6 }); fuda(scope, 0.9, 0.36, 'カラス会議', { p: [0, 0.6, 0], edge: '#6e4a33', px: 260 });
+  brush = g(); part(brush, G.cyl(0.011, 0.011, 0.2, 10), 0x3a3644, { p: [0, 0.13, 0], line: 0.7 }); part(brush, G.cone(0.012, 0.04, 8), 0x1c1b21, { p: [0, 0.012, 0], r: [PI, 0, 0], line: 0.5 }); bake(brush);
   clearProps(); W.clear = () => { sweep(); clearProps(); };
 }
-const PROPS = () => [card, chute, ...noodles, ...heaps, haori, ...haori.s, hakama, broom, leaves, kashi, lap, buri, maguro, ...crows, manju, ball, sign, tasuki, mega, coat, ...coat.s, coat.h, hakari, ride, pond, scope];
-const FREE = () => [card, broom, kashi, lap, buri, maguro, manju, sign, mega, ride, leaves, scope, ...crows];
-const clearProps = () => { PROPS().forEach(o => { o.visible = false; }); for (const o of FREE()) { W.root.add(o); o.rotation.set(0, 0, 0); o.scale.setScalar(1); } crows.forEach(c => wing(c, 0)); W.biri.forEach(b => { b.visible = false; }); for (const d of [W.me, W.orig]) { d.root.scale.setScalar(1); d.legs.forEach(l => { l.visible = true; }); d.arms.forEach(a => { a.sh.visible = true; }); } W.me.lap.visible = false; W.umi.g.visible = false; };
+const PROPS = () => [card, chute, ...noodles, ...heaps, haori, ...haori.s, hakama, broom, leaves, kashi, lap, buri, maguro, ...crows, manju, ball, sign, tasuki, mega, coat, ...coat.s, coat.h, hakari, ride, pond, scope, brush];
+const FREE = () => [card, broom, kashi, lap, buri, maguro, manju, sign, mega, ride, leaves, scope, brush, ...crows];
+const clearProps = () => { PROPS().forEach(o => { o.visible = false; }); for (const o of FREE()) { W.root.add(o); o.rotation.set(0, 0, 0); o.scale.setScalar(1); } crows.forEach(c => wing(c, 0)); W.biri.forEach(b => { b.visible = false; }); for (const d of [W.me, W.orig]) { d.root.scale.setScalar(1); d.legs.forEach(l => { l.visible = true; }); d.arms.forEach(a => { a.sh.visible = true; }); } W.me.lap.visible = false; W.umi.g.visible = false; drop(W.env.g); W.env.g.scale.setScalar(1); };
 
 // ---------------------------------------------------------------- 動きの部品
 const noHands = () => { L.root.visible = R.root.visible = false; };
@@ -68,9 +69,18 @@ const bowDown = async () => { const p = view.pos.clone(), l = view.look.clone();
 const HOLD = { r: [-0.4, 0, 0.25], curl: 0.6, thumb: 0.9 };
 const both = (y = -0.3, z = -0.78, sec = 0.25, x = 0.2) => Promise.all([pose(L, { p: [x, y, z], ...HOLD }, sec), pose(R, { p: [x, y, z], ...HOLD }, sec)]);
 const showCard = async () => { near(card); card.position.set(-0.12, -0.9, -0.62); card.rotation.set(-0.5, 0.1, 0.1); quiet(pose(R, { p: [-0.03, -0.24, -0.6], r: [-0.4, 0, 0.1], curl: 0.6, thumb: 0.9 }, 0.3)); card.scale.setScalar(0.85); await move(card, { p: [-0.1, 0.03, -0.62], r: [0, 0.12, 0.04] }, 0.35, ease.back); };
+/** 袋を出す */
+const showEnv = async () => { const e = W.env.g; near(e); e.position.set(0, -0.9, -0.7); e.rotation.set(-0.5, 0, 0.2); await move(e, { p: [0, -0.2, -0.66], r: [0, 0, 0] }, 0.35, ease.back); };
+/** 袋に字を書く。y0：書き始めの高さ */
+async function writeOn(put1, s, y0, ink, gap = 0.05) { near(brush); brush.rotation.set(-0.5, 0, -0.45); pose(R, { p: [0.2, y0 - 0.37, -0.62], r: [-0.5, 0, 0.35], curl: 0.75, thumb: 0.8 }, 0.15); const f = [...s]; for (let i = 0; i < f.length; i++) { audio.play('slide', { volume: 0.25 }); await tween(0.17, k => { const y = y0 - i * gap - k * 0.02, x = Math.sin(k * 12) * 0.02; brush.position.set(x + 0.01, y, -0.6); R.root.position.set(x + 0.13, y - 0.12, -0.58); }, ease.lin); put1(s.slice(0, i + 1), ink); } W.root.add(brush); brush.visible = false; }
+/** 札。横に1行 */
+const plate = (g, w, h, t, o = {}) => fuda(g, w, h, t, { edge: '#7a5a8f', two: 1, ...o });
+/** 虫めがね。目が大きく見える */
+const loupe = d => { const g = temp(group(d.head, [0.07, 0.05, 0.36])); part(g, G.torus(0.155, 0.022, PI * 2, 24), 0x3a3644, {}); part(g, G.cyl(0.02, 0.024, 0.24, 8), 0x8a5f42, { p: [0.09, -0.25, 0], r: [0, 0, 0.35] }); part(g, G.cyl(0.145, 0.145, 0.01, 22), 0xe6f4fb, { p: [0, 0, -0.01], r: [PI / 2, 0, 0], line: 0 }); part(g, G.sphere(0.115, 16), 0xffffff, { p: [0, 0, 0.004], s: [1, 1, 0.3], line: 0.8 }); g.eye = part(g, G.sphere(0.05, 10), 0x120d0a, { p: [0, 0, 0.034], s: [1, 1, 0.3], line: 0 }); return g; };
 const ARMS = { lx: -1.2, rx: -1.2, le: -0.55, re: -0.55, lz: 0.05, rz: -0.05 };
 const T3 = '三回忌は、亡くなって\n2年後。3年後ではない', N3 = '亡くなった時を1回目と数えて、2年後が3回目。同じように、七回忌は6年後、十三回忌は12年後です', TS = '「志」は、来てくれた\nお礼の気持ち', TN = 'ど忘れした時は、早めに\n正直に聞くほうがよい', TO = '持って帰り、\nみんなで分ける';
-let nod = null;
+const NEMU = 'ねむい時は、お経の本を\n目で追うとよい', NEMU2 = 'お寺でも すすめている方法です。声に出すかは、お寺の案内に合わせます。足は、くずしても大丈夫', TKES = '線香の火は、\n手であおいで消す', NKES = '線香には、息を吹きかけません。すっと手前に引いて、消してもかまいません', TSUMI = '薄い墨は、四十九日の前まで。\n三回忌は、濃い墨で', TGO = '四十九日をすぎたら、\n「御仏前」', NGO = '仏式の場合です。神式やキリスト教では、べつの字を使います', TRIN = 'おりんは、お経の合図。\n呼び鈴のように鳴らさない', NRIN = 'お参りの時は鳴らさない宗派も、1回鳴らす家もあります。迷ったら、その家のやり方に合わせます', TKE = '早めに、おわびの返事。\n「御仏前」やお供えを送る', NKE = '三回忌ごろまでは、送ることが多いようです。どこまでするかは、間がらによります';
+let nod = null, fire = null;
 const nodTest = (c, want) => { if (!nod) return false; if (!want) { const k = nod.a + nod.v * 0.55; want = Math.abs(k) < 0.04 ? '' : k > 0 ? '.l' : '.r'; } if (c.mem.w !== want) { c.up(); c.mem.w = want; if (want) c.down(c.$(want)); } return false; };
 
 const HOJI = [
@@ -89,7 +99,7 @@ const HOJI = [
     ], late: { cause: 'カレンダーを3年分めくって、指がつった', name: '指がつった人', teach: T3, pt: 20 },
     clean: () => home('home') },
 
-  { id: 'fuku', min: 2, time: '1か月前', place: 'home', h: '「平服で」の服', q: '案内に「平服で」とある。\n何を着ていく？',
+  { id: 'fuku', min: 2, time: '1か月前', place: 'home', h: '「平服で」の服', teach: '「平服で」は、\n略式の喪服のこと', note: '三回忌までは、黒い喪服の人も多いようです。迷ったら施主に聞きます', q: '案内に「平服で」とある。\n何を着ていく？',
     async setup() { await homeCam('home', 0.2); await showCard(); },
     opts: [
       { t: '黒や紺の、地味なスーツ', ok: 1, async act() { drop(card); noHands(); dress(true); flash('#1a1410', 1); const d = selfAt([0, 0, 0], 0); d.look = view.pos; cut([0, 1.5, 2.0], [0, 1.2, 0]); audio.play('bag'); d.set({ lx: -1.0, rx: -1.0, le: -1.7, re: -1.7, lz: 0.15, rz: -0.15 }); await wait(0.4); d.rest(); d.set({ bow: 0.4 }); await wait(0.45); } },
@@ -108,8 +118,39 @@ const HOJI = [
     ], late: { cause: '服になやんで、着がえを40回くり返した', name: 'なやみすぎの人', teach: '「平服で」は、\n略式の喪服のこと', pt: 20 },
     clean: () => home('home') },
 
+  { id: 'sumi', min: 3, time: '前の日', place: 'home', h: '三回忌の袋の、墨の濃さ', q: '三回忌の袋に、名前を書く。\n墨の濃さは？', teach: TSUMI, note: '薄い墨は、「なみだで墨が薄まった」という意味だ、という説があります',
+    async setup() { W.env.write(''); W.env.sign(''); await homeCam('home', 0.2); await showEnv(); },
+    opts: [
+      { t: 'ふつうの、濃い墨', ok: 1, async act() { await writeOn(W.env.sign, '健一', -0.13, '#17151a', 0.035); audio.play('twinkle', { volume: 0.5 }); await wait(0.35); } },
+      { t: 'お葬式と同じ、薄い墨', ng: { cause: '名前がうすすぎて、虫めがねの行列ができた', name: 'うすすぎる人', teach: TSUMI, note: '薄い墨は、「なみだで墨が薄まった」という意味だ、という説があります', pt: 18, spot: '植木屋' }, async act() {
+        const w = W, e = w.env; await writeOn(e.sign, '健一', -0.13, '#d3d1d8', 0.035); await wait(0.2); drop(e.g); visit('gate'); niwa(); const d = selfAt([0, 0, -1.55], 0, 'calm'); d.look = view.pos; d.body.add(e.g); e.g.visible = true; e.g.scale.setScalar(1.25); e.g.position.set(0, 0.02, 0.42); e.g.rotation.set(0, 0, 0); d.set({ lx: -0.95, rx: -0.95, le: -0.55, re: -0.55, lz: 0.05, rz: -0.05 }, true); cut([0, 1.6, 2.4], [0, 1.0, -1.1]);
+        const Q = [[w.sesyu, -0.92, -1.3, 0.8], [w.oji, 0.95, -1.3, -0.8], [w.nazo, -0.52, -2.15, 0.35], [w.ito, 0.56, -2.1, -0.35]]; for (const [q, x, z, a] of Q) { q.root.visible = false; } for (const [i, [q, x, z, a]] of Q.entries()) { put(q, [x, 0, z], a); q.look = e.g; const g = loupe(q); q.g2 = g; q.set({ rx: -1.9, re: -1.7, rz: -0.2, bow: 0.12 }, true); audio.play('glass', { volume: 0.5 }); shake(0.2); await tween(0.16, k => { g.scale.setScalar(0.3 + 0.7 * k); }, ease.back); if (i === 0) say(q, 'だれの、お名前かしら'); if (i === 2) say(q, 'これは……けむり？'); await wait(0.42); } say(w.oji, '読めた！ 「……」だ！'); d.mood = 'shock'; await during(t => { for (const [i, [q]] of Q.entries()) { q.set({ bow: 0.14 + Math.sin(t * 6 + i) * 0.06 }); q.g2.eye.position.x = Math.sin(t * 5 + i) * 0.035; } }, async () => { await wait(0.8); C.pic(0.38); await wait(0.6); }); hush();
+      } },
+      { t: '目立つように、赤いペン', ng: { cause: '赤いペンで書いたら、花丸をつけて返された', name: '花丸の人', teach: TSUMI, note: '薄い墨は、「なみだで墨が薄まった」という意味だ、という説があります', pt: 22, spot: 'カレンダー' }, async act() {
+        const w = W, e = w.env; await writeOn(e.sign, '健一', -0.13, '#d8302a', 0.035); await wait(0.2); drop(e.g); visit('gate'); niwa(); const u = put(w.sesyu, [0.8, 0, -1.0], -0.35, 'glare'), d = selfAt([-0.84, 0, -0.95], 0.45, 'happy'); d.look = u.head; u.look = view.pos; cut([0, 1.55, 2.35], [0, 1.18, -1.0]); say(u, 'あら、赤い字。では……'); await wait(0.8); hush();
+        const b = temp(group(w.root, [0, 1.12, -0.85])), R2 = '#e0342c', cv = k => pic(b, 0.82, 1.06, (c, W2, H2) => { c.fillStyle = '#fffdf6'; c.fillRect(0, 0, W2, H2); c.strokeStyle = '#1a1410'; c.lineWidth = 8; c.strokeRect(0, 0, W2, H2); c.fillStyle = '#d8302a'; mid(c); c.font = font(W2 * 0.2); c.fillText('健一', W2 / 2, H2 * 0.13); c.strokeStyle = R2; c.lineWidth = W2 * 0.028; if (k > 0) { c.beginPath(); for (let i = 0; i <= 60; i++) { const a = i * 0.32, r = W2 * 0.02 + i * W2 * 0.0036; c.lineTo(W2 / 2 + Math.cos(a) * r, H2 * 0.49 + Math.sin(a) * r); } c.stroke(); for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; c.beginPath(); c.arc(W2 / 2 + Math.cos(a) * W2 * 0.27, H2 * 0.49 + Math.sin(a) * W2 * 0.27, W2 * 0.09, a - 1.7, a + 1.7); c.stroke(); } } if (k > 1) { c.fillStyle = R2; c.font = font(W2 * 0.14); c.fillText('たいへん', W2 / 2, H2 * 0.83); c.fillText('よくできました', W2 / 2, H2 * 0.93, W2 * 0.9); } }, { px: 420, two: 1, p: [0, 0, 0] });
+        let m = cv(0); audio.play('whoosh'); await tween(0.2, k => { b.scale.setScalar(k); }, ease.back); for (let i = 1; i < 3; i++) { u.set({ rx: -1.7, re: -0.3 }); await wait(0.22); drop(m); m = cv(i); audio.play('step'); shake(0.6); quiet(tween(0.18, k => { b.scale.setScalar(1.12 - 0.12 * k); })); await wait(0.35); } audio.play('clap'); u.mood = 'happy'; d.mood = 'shock'; d.look = view.pos; d.set({ lx: -1.4, rx: -1.4, le: -1.4, re: -1.4 }); say(u, 'つぎは、黒でね'); await wait(0.5); C.pic(0.38); await wait(0.7); hush();
+      } },
+    ], late: { cause: '墨をすりつづけて、すずりに穴があいた', name: 'すりすぎの人', teach: TSUMI, pt: 16 },
+    clean: () => home('home') },
+
+  { id: 'gobutsuzen', min: 4, time: '前の日', place: 'home', h: '三回忌の袋の、表の字', q: '三回忌の袋。\n表の字は、どれ？', teach: TGO, note: NGO,
+    async setup() { W.env.write(''); W.env.sign('健一'); await homeCam('home', 0.2); await showEnv(); },
+    opts: [
+      { t: '御仏前', ok: 1, async act() { await writeOn(W.env.write, '御仏前', 0.13, '#17151a'); audio.play('twinkle', { volume: 0.5 }); await wait(0.35); } },
+      { t: '御霊前', ng: { cause: '「御霊前」のせいで、2年おくれの人だと思われた', name: '2年おくれの人', teach: TGO, note: NGO, pt: 20, spot: '植木屋' }, async act() {
+        const w = W; await writeOn(w.env.write, '御霊前', 0.13, '#17151a'); await wait(0.2); drop(w.env.g); visit('gate'); niwa(); const u = put(w.sesyu, [0.95, 0, -1.35], -0.45), d = selfAt([-2.4, 0, -0.75], PI / 2, 'sleepy'); u.look = d.head; const g = temp(group(d.head)), F = 0xe8e6ea; for (let i = 0; i < 5; i++) part(g, G.sphere(0.085 - i * 0.008, 9), F, { p: [Math.sin(i * 2) * 0.05, -0.19 - i * 0.075, 0.2 - i * 0.012], line: 0.8 }); for (const s of [-1, 1]) { part(g, G.sphere(0.07, 9), F, { p: [s * 0.13, -0.15, 0.18], line: 0.8 }); part(g, G.sphere(0.05, 8), F, { p: [s * 0.1, 0.14, 0.255], s: [1.4, 0.6, 0.6], line: 0.6 }); } for (const [x, y, z] of [[0.05, 0.3, 0.05], [-0.16, 0.25, 0.08]]) part(g, G.sphere(0.06, 8), LEAF, { p: [x, y, z], s: [1.6, 0.4, 0.9], r: [0, x * 9, 0.4], line: 0.6 }); bake(g);
+        const st = temp(group(d.arms[1].hand)); part(st, G.cyl(0.018, 0.02, 0.85, 7), 0x8a5f42, { p: [0, -0.26, 0.04] }); bake(st); const b = temp(group(d.body, [0, 0.12, -0.36])); part(b, G.sphere(0.27, 14), 0x4f7a5a, { s: [1, 0.85, 0.7] }); bake(b); cut([0, 1.55, 2.5], [0, 1.02, -0.9]); d.set({ bow: 0.35, rx: -0.75, re: -0.2 }); await walk(d, [-0.55, 0, -0.75], 1.25, 0.45); d.root.rotation.y = 0.55; d.look = u.head; d.set({ bow: 0.3 }); say(d, 'ただいま、着きました……'); await wait(0.95); u.mood = 'shock'; u.set({ lx: -1.6, rx: -1.6, le: -1.2, re: -1.2 }); say(u, 'お葬式は、2年前よ！？'); await wait(0.6); d.mood = 'shock'; d.look = view.pos; C.pic(0.38); await wait(0.6); hush();
+      } },
+      { t: '寸志', ng: { cause: '「寸志」と書いたら、なぜか胴上げされた', name: '胴上げされた人', teach: TGO, note: NGO, pt: 24, spot: '植木屋' }, async act() {
+        const w = W; await writeOn(w.env.write, '寸志', 0.13, '#17151a'); await wait(0.2); drop(w.env.g); visit('gate'); niwa(); const d = selfAt([0, 0, -0.9], 0, 'happy'), Q = [[w.oji, -0.85, -1.35, 0.4], [w.nazo, 0.85, -1.35, -0.4], [w.ito, -0.3, -1.6, 0.1], [w.sesyu, 0.32, -1.6, -0.1]]; for (const [q, x, z, a] of Q) { put(q, [x, 0, z], a, 'happy'); q.look = d.head; } d.look = view.pos; cut([0, 1.7, 3.0], [0, 1.35, -0.9]); say(w.oji, 'ごちそうさまです！'); await wait(0.6); d.mood = 'shock'; audio.play('whoosh'); d.legs.forEach(l => { l.visible = true; }); d.root.rotation.order = 'YXZ'; const at = (y, r = 0) => { d.root.rotation.set(-PI / 2 + r, PI / 2 - 0.25, 0); d.root.position.set(0.8, y, -0.8); }; await tween(0.2, k => { d.root.position.set(0.8 * k, 1.35 * k, -0.8); d.root.rotation.set(-PI / 2 * k, (PI / 2 - 0.25) * k, 0); });
+        for (let i = 0; i < 3; i++) { for (const [q] of Q) q.set({ lx: -2.0, rx: -2.0, le: -0.3, re: -0.3 }); await wait(0.1); for (const [q] of Q) q.set({ lx: -2.8, rx: -2.8, le: 0, re: 0 }); say(Q[i][0], ['わっしょい！', 'わっしょーい！', 'わーっしょい！！'][i]); audio.play('launch', { volume: 0.4 }); d.set({ lx: -2.4, rx: -2.4, lz: -0.6, rz: 0.6, lk: -0.4, rk: 0.4 }); await tween(0.62, k => { at(1.35 + Math.sin(k * PI) * (0.4 + i * 0.22), Math.sin(k * PI) * 0.35); if (i === 2 && k > 0.45 && !w.sh1) { w.sh1 = 1; C.pic(0.36); } }, ease.lin); audio.play('step'); shake(0.4); } w.sh1 = 0; hush(); d.look = view.pos; say(() => new V3(-0.7, 1.75, -0.6), 'おろしてくださーい'); await wait(0.8); hush();
+      } },
+    ], late: { cause: '筆を持ったまま、朝まで固まっていた', name: '筆の像の人', teach: TGO, pt: 16 },
+    clean() { W.sh1 = 0; C.self.root.rotation.order = 'XYZ'; C.self.root.rotation.set(0, 0, 0); home('home'); } },
+
   // ------------------------------------------------------------ お寺の玄関
-  { id: 'sonae', min: 0, place: 'gate', h: 'お供えのわたし方', q: 'お供えを、持ってきた。\n正しいのは、どれ？',
+  { id: 'sonae', min: 0, place: 'gate', h: 'お供えのわたし方', teach: 'お供えは、施主にわたす。\n自分で仏前に置かない', note: '「お供えください」と、ひと言そえます。日もちするお菓子や果物、お線香などが定番です', q: 'お供えを、持ってきた。\n正しいのは、どれ？',
     async setup() { W.sesyu.look = view.pos; await homeCam('gate', 0.25); near(kashi); kashi.position.set(0, -0.8, -0.72); kashi.rotation.set(0.55, 0, 0); quiet(both(-0.33, -0.7, 0.3, 0.2)); await move(kashi, { p: [0, -0.25, -0.72] }, 0.3, ease.back); },
     opts: [
       { t: 'お菓子を、施主にわたす', ok: 1, async act() { W.sesyu.look = view.pos; await glide([0.55, 1.5, 0.6], [0.92, 1.15, -1.4], 0.35); await tween(0.2, k => { kashi.rotation.set(0.55, k * PI, 0); }); say(() => new V3(0.55, 1.0, -0.4), '「お供えください」'); await move(kashi, { p: [0, -0.2, -1.05] }, 0.25); W.sesyu.mood = 'happy'; W.sesyu.set({ bow: 0.35 }); await wait(0.45); hush(); drop(kashi); } },
@@ -142,7 +183,7 @@ const HOJI = [
     ], late: { cause: '席をゆずり合って、立ったまま法事が終わった', name: '立ちっぱなしの人', teach: '前から、施主・子・孫・\n兄弟、そのあとに「おい」', pt: 18 },
     clean: () => home('hondo') },
 
-  { id: 'nemu', min: 25, place: 'hondo', h: '長いお経と、ねむけ', kind: 'mini',
+  { id: 'nemu', min: 25, place: 'hondo', h: '長いお経と、ねむけ', kind: 'mini', teach: NEMU, note: NEMU2,
     tests: { ok: c => nodTest(c), ひざ: c => nodTest(c, '.r'), 舟: c => nodTest(c, '.l') },
     async setup() { const w = W, d = C.self; hideAll(); noHands(); kneel(d, 0, -1.5, PI, 'sleepy', 0.1); kneel(w.nazo, 0.95, -1.5, PI, 'calm', 0.1); kneel(w.oji, -0.95, -1.5, PI, 'calm', 0.1); kneel(w.ko1, 0.5, -0.4, PI, 'happy', 0.12); d.look = null; flash('#1a1410', 1); cut([0, 1.5, -4.85], [0, 0.2, -1.5]); await wait(0.3); say(d, 'ねむい……ここは、がまん……'); await wait(0.9); hush(); },
     async play() {
@@ -153,7 +194,7 @@ const HOJI = [
         const off = onFrame(dt => { if (over) return; S.t += dt; if (S.t > S.n) { S.n = S.t + 1.15 + Math.random() * 0.6; const s = Math.abs(S.a) > 0.3 ? -Math.sign(S.a) : Math.random() < 0.5 ? -1 : 1; S.v += s * (0.34 + S.t * 0.045); if (Math.random() < 0.6) say(d, ['すや……', 'こくっ', 'むにゃ……', 'はっ！'][Math.random() * 4 | 0], 0.6); } S.v += (S.a * 2.0 + (S.r - S.l) * 3.4) * dt; S.v *= 1 - 0.9 * dt; S.a += S.v * dt; show(); if (Math.abs(S.a) > 0.52 && S.t > last + 0.35) { last = S.t; audio.play('tickFast', { volume: 0.6 }); shake(0.2); } if (Math.abs(S.a) > 0.95) { over = true; end(S.a > 0 ? 'hiza' : 'fune'); } });
         return () => { off(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
       });
-      nod = null; hush(); w.oji.set({ lean: 0 }); w.nazo.set({ lean: 0 }); w.oji.look = w.nazo.look = null; const teach = 'ねむい時は、お経の本を\n目で追うとよい', note = 'お寺でも すすめている方法です。声に出すかは、お寺の案内に合わせます。足は、くずしても大丈夫';
+      nod = null; hush(); w.oji.set({ lean: 0 }); w.nazo.set({ lean: 0 }); w.oji.look = w.nazo.look = null; const teach = NEMU, note = NEMU2;
       if (r === 'timeout') { d.root.rotation.z = 0; d.rest(); d.set({ lean: 0, tilt: 0, nod: 0, lx: -0.55, rx: -0.55, le: -0.7, re: -0.7 }); d.mood = 'happy'; say(w.nazo, 'お、しっかりしてるな'); d.set({ bow: 0.35 }); await wait(0.8); hush(); return { ok: 1 }; }
       if (r === 'hiza') return { ng: { cause: 'おじさんのひざで、朝までぐっすりねむった', name: 'ひざまくらの人', teach, note, pt: 22 }, async act() {
         audio.play('whoosh'); d.mood = 'sleepy'; await tween(0.25, k => { d.root.rotation.z = -0.5 - k * 0.92; d.root.position.set(0.5 * k, -0.26 + 0.5 * k, -1.5 - 0.62 * k); }, ease.in); audio.play('tatami'); shake(0.7); w.oji.mood = 'shock'; w.oji.look = d.head; w.nazo.look = d.head; d.set({ lean: 0, tilt: 0.2, nod: 0 }); d.squint = true; quiet(glide([-0.3, 1.45, -4.35], [-0.42, 0.5, -1.7], 0.4)); say(d, 'おかわり……むにゃ'); await during(t => { d.set({ bow: Math.sin(t * 3) * 0.05 }); }, async () => { await wait(0.8); audio.play('slide', { volume: 0.4 }); w.oji.set({ lx: -1.3, rx: -1.3, le: -0.5, re: -0.5 }); say(w.oji, '……動けん'); w.oji.mood = 'sad'; await wait(0.45); C.pic(0.38); await wait(0.6); }); hush(); d.squint = false; } };
@@ -163,6 +204,33 @@ const HOJI = [
         hush(); d.root.rotation.y = 0.15; await during(t => { const y = Math.sin(t * 3) * 0.03; ride.position.y = -0.2 + y; d.root.position.y = -0.46 + y; ride.rotation.z = d.root.rotation.z = Math.sin(t * 2.4) * 0.06; }, async () => { await wait(0.5); d.squint = false; d.mood = 'shock'; d.look = view.pos; audio.play('awkward', { volume: 0.4 }); say(d, 'ここ、どこ……？'); d.set({ lx: -1.4, rx: -1.4, le: -1.4, re: -1.4, bow: 0 }); await wait(0.6); C.pic(0.38); await wait(0.6); }); hush();
       } };
     }, clean() { nod = null; C.self.squint = false; C.self.root.rotation.set(0, 0, 0); C.self.set({ lean: 0 }, true); home('hondo'); } },
+
+  { id: 'senko', min: 45, place: 'hondo', h: '線香の火の消し方', kind: 'mini', teach: TKES, note: NKES,
+    tests: { ok: c => fanTest(c, 5), はげしく: c => fanTest(c, 26), 吹く: c => { c.$('.fu').click(); return true; }, late: () => false },
+    async setup() { const w = W; hideAll(); await homeCam('hondo', 0.25); const s = temp(group(null)); part(s, G.cyl(0.0065, 0.0065, 0.34, 7), 0x6f8a4a, { p: [0, 0, 0], line: 0.7 }); bake(s); s.tip = temp(group(s, [0, 0.18, 0])); for (const [c, k, y, z] of [[0xff7a2a, 1, -0.012, 0], [0xffb52e, 0.7, -0.006, 0.02], [0xfff3b0, 0.38, 0, 0.034]]) part(s.tip, G.lathe([[0, 0], [0.024, 0.012], [0.036, 0.042], [0.03, 0.076], [0.014, 0.112], [0, 0.15]], 16), c, { p: [0, y, z], s: [k, k, k * 0.6], flat: true, line: k === 1 ? 0.8 : 0 }); s.tip.visible = false; near(s); W.sen = s; if (view.W > view.H) s.scale.setScalar(0.6); s.position.set(0.05, -0.7, -0.55); s.rotation.set(-0.1, 0, -0.12); quiet(pose(R, { p: [0.08, -0.27, -0.55], r: [-0.3, 0, 0.1], curl: 0.75, thumb: 0.9 }, 0.3)); await move(s, { p: [0.03, -0.09, -0.52] }, 0.3); audio.play('whoosh', { volume: 0.4 }); s.tip.visible = true; await tween(0.3, k => { s.tip.scale.setScalar(k); }, ease.back); await wait(0.1); },
+    async play() {
+      const w = W, s = w.sen, F = fire = { hp: 1, v: 0, hot: 0, t: 0, on: 0, x: 0 };
+      const r = await free('線香から、炎が出た！\nどうやって、消す？', '<div class="ao" style="touch-action:none;user-select:none;-webkit-user-select:none;height:min(104px,23vh);border:3px solid var(--ink);border-radius:13px;background:#2b62c9;color:#fff;display:grid;place-content:center;text-align:center;font:900 19px/1.35 Zen,sans-serif;box-shadow:0 5px 0 var(--ink)"><span>手であおぐ</span><span style="font-size:15px">← ここを、左右になでる →</span><span class="ms" style="font-size:16px;min-height:22px;color:#ffe14a"></span></div><button class="fu" style="grid-column:1/-1"><span>息で、ふっと吹く</span></button>', 16, (el, end) => {
+        const a = el.querySelector('.ao'), ms = el.querySelector('.ms'); let over = false, px = null, py = 0, acc = 0; const fin = v => { if (!over) { over = true; end(v); } };
+        const dn = e => { e.preventDefault?.(); px = e.clientX; py = e.clientY; F.on = 1; pose(L, { p: [0.17, -0.1, -0.5], r: [-0.2, -0.7, 0.1], curl: 0.05, thumb: 0.2 }, 0.12).catch(() => {}); }, mv = e => { if (px === null) return; acc += Math.hypot(e.clientX - px, e.clientY - py) / Math.min(view.W, 560); F.x += (e.clientX - px) / Math.min(view.W, 560); px = e.clientX; py = e.clientY; }, up = () => { px = null; F.on = 0; };
+        a.addEventListener('pointerdown', dn); addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); el.querySelector('.fu').onclick = () => { audio.play('tap'); fin('fu'); }; let sw = 0;
+        const off = onFrame(dt => { if (over || dt <= 0) return; F.t += dt; const q = acc / dt; acc = 0; F.v += (q - F.v) * (1 - Math.exp(-dt * 5)); F.x = Math.max(-0.4, Math.min(0.4, F.x)) * (F.on ? 1 : 0.9); if (F.on) { L.root.position.x = -0.17 + F.x * 0.28; L.root.rotation.z = -F.x * 0.7; sw += F.v * dt; if (sw > 0.35) { sw = 0; audio.play('whoosh', { volume: Math.min(0.5, 0.1 + F.v * 0.08) }); } }
+          F.hot = Math.max(0, F.hot + (F.v > 3.0 ? dt : -dt * 1.5)); if (F.hot > 0.6) return fin('hard'); F.hp = Math.min(1, F.hp + (F.v > 3.0 ? dt * 0.5 : F.v > 0.3 ? -dt * 0.5 : dt * 0.07)); ms.textContent = F.v > 2.6 ? '強すぎる！ そっと！' : F.v > 0.3 ? 'その調子、そっと…' : ''; const j = 1 + Math.sin(F.t * 31) * 0.09 + Math.sin(F.t * 19) * 0.07; s.tip.scale.set(0.35 + F.hp * 0.75, (0.3 + F.hp * 0.95) * j, 0.35 + F.hp * 0.75); s.tip.rotation.z = Math.max(-0.8, Math.min(0.8, F.x * 1.6)) * Math.min(1, F.v) + Math.sin(F.t * 7) * 0.06; if (F.hp <= 0.02) fin('ok'); });
+        return () => { off(); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+      });
+      fire = null; const o = { teach: TKES, note: NKES };
+      if (r === 'ok') { s.tip.visible = false; audio.play('twinkle', { volume: 0.5 }); const m = temp(part(s, G.sphere(0.02, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false }), { line: 0 })); quiet(dropHands(0.3)); await tween(0.55, k => { m.position.set(Math.sin(k * 6) * 0.02, 0.19 + k * 0.16, 0); m.scale.setScalar(1 + k * 1.6); }, ease.lin); drop(s); return { ok: 1 }; }
+      const stage3 = () => { drop(s); noHands(); hideAll(); const d = kneel(C.self, 0, -1.5, PI, 'calm', 0.1); kneel(w.nazo, 0.95, -1.5, PI, 'calm', 0.1); kneel(w.oji, -0.95, -1.5, PI, 'calm', 0.1); kneel(w.ko1, 0.5, -0.4, PI, 'happy', 0.12); for (const q of [w.nazo, w.oji, w.ko1]) q.look = d.head; d.look = view.pos; flash('#1a1410', 1); cut([0, 1.5, -4.85], [0, 0.5, -1.5]); return d; };
+      if (r === 'fu') return { ng: { cause: '線香の火を吹いたら、灰をかぶってまっ白になった', name: '灰かぶりの人', ...o, pt: 22 }, async act() {
+        const d = stage3(), k = temp(group(w.root, [0, 0, -2.25])); part(k, G.round(0.5, 0.34, 0.05, 0.05), DARK, { p: [0, 0.3, 0], r: [PI / 2, 0, 0] }); for (const x of [-0.18, 0.18]) box(k, 0.05, 0.28, 0.24, DARK, [x, 0.14, 0]); part(k, G.lathe([[0, 0], [0.08, 0], [0.13, 0.07], [0.12, 0.13], [0.1, 0.14]], 18), 0x7a9ac0, { p: [0, 0.325, 0] }); part(k, G.cyl(0.1, 0.1, 0.012, 16), 0xe9e6ea, { p: [0, 0.455, 0], line: 0 }); bake(k); d.set({ bow: 0.3, lx: -1.1, rx: -1.1, le: -0.4, re: -0.4 }); await wait(0.25); say(d, 'ふーーーっ！'); audio.play('whoosh'); await wait(0.35); audio.play('fart', { size: 0.5, volume: 0.6 }); shake(0.9); puff([0, 0.75, -2.35], 10, 1.7); flash('#f3f1f4', 0.9);
+        const a = temp(group(d.head)), Y = 0xf1eff3; part(a, G.sphere(0.285, 22), Y, { p: [0, -0.005, -0.012], s: [1, 1.04, 0.955] }); part(a, G.sphere(0.052, 10), Y, { p: [0, -0.035, 0.27] }); for (let i = 0; i < 9; i++) { const q = i * 0.7; part(a, G.sphere(0.1, 9), Y, { p: [Math.cos(q) * 0.17, 0.25 + (i % 3) * 0.03, Math.sin(q) * 0.15 - 0.02], line: 0.7 }); } bake(a); const b = temp(group(d.body)); for (const [x, y] of [[-0.12, 0.42], [0.13, 0.36], [0, 0.2]]) part(b, G.sphere(0.09, 9), Y, { p: [x, y, 0.2], s: [1.2, 0.5, 0.5], line: 0.5 }); bake(b);
+        d.mood = 'shock'; d.set({ bow: 0, lx: -0.55, rx: -0.55, le: -0.7, re: -0.7 }); hush(); await wait(0.6); for (const q of [w.oji, w.nazo]) q.mood = 'shock'; d.set({ nod: -0.35 }); say(d, 'へ、へっ……'); await wait(0.45); d.set({ nod: 0.4, bow: 0.4 }); say(d, 'へっくしょん！'); audio.play('fart', { size: 0.8, volume: 0.6 }); shake(1); puff([0, 1.0, -2.2], 10, 1.4); await wait(0.5); d.set({ nod: 0, bow: 0 }); say(w.ko1, 'おもちみたい！'); await wait(0.45); C.pic(0.4); await wait(0.65); hush();
+      } };
+      if (r === 'hard') return { ng: { cause: 'はげしくあおいだら、天井までうかび上がった', name: 'うかんだ人', ...o, pt: 22 }, async act() {
+        const d = stage3(); d.mood = 'glare'; d.snappy = 40; await wait(0.2); let y = 0, n = 0; const y0 = d.root.position.y; await during(t => { const a = Math.sin(t * 34); d.set({ lx: -0.2, rx: -0.2, le: 0, re: 0, lz: -1.45 + a * 0.75, rz: 1.45 - a * 0.75 }); y = Math.min(1, Math.max(0, (t - 0.5) / 1.3)); d.root.position.y = y0 + y * y * 1.62 + Math.sin(t * 17) * 0.02; d.root.rotation.z = Math.sin(t * 4) * 0.08; view.look.y = 0.5 + y * 0.95; view.pos.y = 1.5 + y * 0.2; if (t > n * 0.13) { n++; audio.play('whoosh', { volume: 0.25 }); } if (t > 0.6) for (const q of [w.oji, w.nazo]) q.mood = 'shock'; }, async () => { await wait(0.8); say(w.ko1, 'とんだー！'); await wait(1.0); hush(); audio.play('step'); shake(1); d.mood = 'shock'; say(d, 'お、おろして……'); await wait(0.45); C.pic(0.4); await wait(0.6); }); hush(); d.snappy = 11;
+      } };
+      return { ng: { cause: '炎を見つめるうちに、線香がもえつきた', name: '炎を見る人', ...o, pt: 18 }, async act() { const d = stage3(); d.squint = true; d.mood = 'sleepy'; say(d, 'きれいだなあ……'); await wait(0.9); d.squint = false; d.mood = 'shock'; audio.play('boing'); d.set({ rx: -2.2, re: -0.6 }); say(d, 'あ、あちちち！'); await during(t => { d.set({ rx: -2.2 + Math.sin(t * 30) * 0.5 }); }, 0.9); hush(); } };
+    }, clean() { fire = null; C.self.squint = false; C.self.root.rotation.set(0, 0, 0); home('hondo'); } },
 
   // ------------------------------------------------------------ お墓参りの道
   { id: 'haka', min: 70, place: 'michi', h: 'お墓に供えた食べ物', q: 'お墓参りの、おまんじゅう。\n供えたあとは？',
@@ -183,6 +251,19 @@ const HOJI = [
     ], late: { cause: 'カラスとにらみ合ったまま、日がくれた', name: 'にらみ合う人', teach: TO, pt: 18 },
     clean: () => home('michi') },
 
+  // ------------------------------------------------------------ 施主の家
+  { id: 'rin', min: 92, place: 'room', h: '仏壇の、おりん', q: '施主の家の仏壇に、\nお線香をあげた。おりんは？', teach: TRIN, note: NRIN,
+    async setup() { const w = W; hideAll(); w.room.table.visible = w.room.my.visible = false; const k = temp(group(w.root, [0, 0, 0.35])); part(k, G.round(0.9, 0.5, 0.05, 0.05), 0x7a3f2a, { p: [0, 0.36, 0], r: [PI / 2, 0, 0] }); for (const x of [-0.36, 0.36]) box(k, 0.06, 0.34, 0.38, DARK, [x, 0.17, 0]); part(k, G.round(0.24, 0.24, 0.06, 0.05), 0x7a5a8f, { p: [0.12, 0.415, 0], r: [PI / 2, 0, 0] }); part(k, G.lathe([[0, 0], [0.05, 0], [0.095, 0.05], [0.105, 0.12], [0.096, 0.12], [0.085, 0.05], [0, 0.03]], 20), GOLD, { p: [0.12, 0.445, 0] }); part(k, G.lathe([[0, 0], [0.05, 0], [0.075, 0.05], [0.07, 0.1], [0, 0.09]], 16), 0x7a9ac0, { p: [-0.2, 0.385, -0.02] }); for (const x of [-0.02, 0.02]) part(k, G.cyl(0.005, 0.005, 0.18, 6), 0x6f8a4a, { p: [-0.2 + x, 0.55, -0.02], r: [0, 0, -x * 4], line: 0.5 }); bake(k); w.bo = temp(group(w.root, [0.36, 0.42, 0.45], [0, 0.6, PI / 2])); part(w.bo, G.cyl(0.013, 0.013, 0.24, 8), 0x8a5f42, {}); part(w.bo, G.cyl(0.021, 0.021, 0.07, 10), 0x7a3f58, { p: [0, 0.1, 0] }); bake(w.bo); kneel(w.sesyu, -0.5, -0.85, 0.3, 'calm', 0); w.sesyu.look = view.pos; await glide([0.05, 1.2, 1.5], [0.02, 0.68, -0.4], 0.35); },
+    opts: [
+      { t: '鳴らさず、手を合わせる', ok: 1, async act() { const o = { r: [-0.5, 1.35, 0.1], curl: 0.02, thumb: 0.1 }; quiet(pose(L, { p: [0.03, -0.25, -0.7], ...o }, 0.25)); await pose(R, { p: [0.03, -0.25, -0.7], ...o }, 0.25); W.sesyu.set({ bow: 0.3 }); await wait(0.35); } },
+      { t: '1回だけ、静かに鳴らす', ok: 1, async act() { await ring1(0.3); audio.play('bell', { volume: 0.5 }); W.sesyu.set({ bow: 0.3 }); await wait(0.6); } },
+      { t: '何度も鳴らして、知らせる', ng: { cause: 'おりんを連打したら、ご注文は、と聞かれた', name: '呼び鈴の人', teach: TRIN, note: NRIN, pt: 20, spot: '特大のおわん' }, async act() {
+        const w = W; for (let i = 0; i < 6; i++) { await ring1(0.1); audio.play('bell', { volume: 0.6 }); shake(0.15 + i * 0.06); await wait(0.05); } drop(w.bo); noHands(); flash('#1a1410', 1); const d = kneel(C.self, 0.1, -0.35, 0.1, 'calm', 0), i = put(w.ito, [2.4, 0, -1.55], -PI / 2, 'happy'); kneel(w.sesyu, -0.95, -0.75, 0.6, 'glare', 0); d.look = view.pos; w.sesyu.look = d.head; const ap = temp(group(i.body)); part(ap, G.lathe([[0.325, -0.2], [0.315, 0.1], [0.28, 0.3]], 18), 0xf6c23a, { s: [1, 1, 0.86] }); bake(ap); const me2 = temp(group(i.arms[0].hand, [0.02, -0.08, 0.08], [0.9, 0, 0])); part(me2, G.box(0.2, 0.28, 0.02), 0x8c2f2a); bake(me2); fuda(me2, 0.18, 0.26, ['注', '文'], { p: [0, 0, 0.012], px: 500 });
+        cut([0.05, 1.45, 2.6], [0.1, 0.88, -0.6]); await wait(0.15); say(i, 'はーい、ただいまー！'); await walk(i, [0.98, 0, -1.0], 0.65); i.root.rotation.y = -0.5; i.look = d.head; i.set({ lx: -1.25, le: -0.9, rx: -1.3, re: -1.3, bow: 0.25 }); await wait(0.25); say(i, 'ご注文は、おきまりですか？'); d.mood = 'shock'; d.look = i.head; await wait(0.75); d.look = view.pos; d.set({ lx: -1.3, rx: -1.3, le: -1.2, re: -1.2 }); C.pic(0.4); await wait(0.65); hush();
+      } },
+    ], late: { cause: 'おりんとにらめっこして、足がしびれた', name: 'おりんを見る人', teach: TRIN, pt: 14 },
+    clean() { sweep(); home('room'); } },
+
   // ------------------------------------------------------------ 会食
   { id: 'namae', min: 105, place: 'room', h: '名前が出てこない親せき', q: '「久しぶり！ 元気か？」\n……名前が、出てこない。',
     async setup() { const w = W; w.nazo.mood = 'happy'; w.nazo.look = view.pos; w.oji.look = w.nazo.head; await glide([0.35, 1.2, 1.1], [0.72, 0.92, -1.35], 0.35); w.nazo.set({ rx: -2.4, re: -0.5, rz: 0.2 }); say(w.nazo, 'おーい、元気か！'); await wait(0.7); hush(); },
@@ -192,7 +273,7 @@ const HOJI = [
         const w = W; say(w.nazo, '来週の、あれ。行くよな？'); await wait(0.75); say(() => new V3(0.3, 0.75, 0.2), 'どうも どうも！ もちろん！'); await wait(0.75); hush(); noHands(); hideAll(); flash('#fff', 1); w.room.g.visible = false; const u = w.umi, d = C.self; dress(true); u.g.visible = true; coat.visible = coat.h.visible = true; coat.s.forEach(q => { q.visible = true; }); put(d, [-0.42, 0.42, 0.5], 0.15, 'shock'); d.look = view.pos; put(w.nazo, [0.5, 0.42, 0.2], -0.2, 'happy'); maguro.visible = true; cut([0, 1.95, 4.3], [0, 1.15, -0.2]); audio.play('whoosh'); say(w.nazo, '3か月は、帰れんぞー！'); let n = 0;
         await during(t => { const a = Math.sin(t * 3) * 0.1, y = Math.sin(t * 3 + 1) * 0.1; u.boat.rotation.z = a; u.boat.position.y = y; for (const [q, x] of [[d, -0.42], [w.nazo, 0.5]]) { q.root.position.y = 0.42 + y + x * a; q.root.rotation.z = a; } w.nazo.set({ rx: -2.7 + Math.sin(t * 9) * 0.25, re: -0.2, lx: -0.6 }); d.set({ lx: -1.7, rx: -1.7, le: -1.5, re: -1.5 }); const k = (t * 0.75) % 1; maguro.scale.setScalar(1.15); maguro.position.set(-1.5 + k * 3, -0.5 + Math.sin(k * PI) * 3.2, -0.9); maguro.rotation.z = 1.0 - k * 2.2; if (t > n * 0.66) { n++; audio.play('slide', { volume: 0.4 }); debris([n % 2 ? 1.2 : -1.2, 0, 0.8], 6, 3, [0xffffff, 0xd9f1fa], 0.3); } }, async () => { await wait(1.2); say(d, '（だれなんだ……！）'); await wait(0.35); C.pic(0.38); await wait(0.9); }); hush();
       } },
-      { t: '「田中さん！」と当ててみる', ng: { cause: '名前を20回はずして、巨大な名札を出された', name: 'はずし続ける人', teach: TN, note: '親せきなら「〇〇の息子の、△△です」と先に名のると、相手も名のってくれやすくなります', pt: 26, spot: '特大のおわん' }, async act() {
+      { t: '「田中さん！」と、当てる', ng: { cause: '名前を20回はずして、巨大な名札を出された', name: 'はずし続ける人', teach: TN, note: '親せきなら「〇〇の息子の、△△です」と先に名のると、相手も名のってくれやすくなります', pt: 26, spot: '特大のおわん' }, async act() {
         const w = W, me = () => new V3(0.3, 0.75, 0.2); for (const [s, m, t] of [['田中さん！', 'calm', 0], ['鈴木さん！', 'glare', 0.25], ['高橋さん！ 佐藤さん！', 'glare', -0.3], ['……山本、さま？', 'angry', 0]]) { say(me, s); audio.play('tap'); await wait(0.32); w.nazo.mood = m; w.nazo.set({ turn: t, tilt: t }); w.nazo.look = t ? null : view.pos; audio.play('awkward', { volume: 0.25 }); shake(0.15); await wait(0.24); } hush(); noHands(); flash('#1a1410', 1); w.oji.root.visible = w.ko2.root.visible = false; const d = kneel(C.self, -0.15, 0.55, PI - 0.5, 'shock', 0.1); d.look = w.nazo.head; w.nazo.set({ turn: 0, tilt: 0 }); put(w.nazo, [0, 0, -1.6], 0, 'angry'); w.nazo.look = view.pos; cut([0.55, 1.65, 2.5], [0.05, 1.2, -1.3]); sign.visible = true; sign.position.set(0, 4, -1.25); audio.play('whoosh'); w.nazo.set({ lx: -2.9, rx: -2.9, le: 0, re: 0, lz: -0.3, rz: 0.3 }); await tween(0.3, k => { sign.position.y = 4 - 1.72 * k; }, ease.in); audio.play('crash'); shake(1.4); puff([0, 2.2, -1.0], 8, 1.3); d.set({ lx: -2.2, rx: -2.2, lz: -0.6, rz: 0.6, bow: -0.2 }); await wait(0.25); say(() => new V3(0.1, 1.72, -1.2), 'ご・ろ・う・だ！'); await during(t => { sign.rotation.z = Math.sin(t * 28) * 0.02; }, async () => { await wait(0.45); C.pic(0.36); await wait(0.7); }); hush();
       } },
     ], late: { cause: '笑ってごまかすうちに、笑顔がもどらなくなった', name: '笑顔の人', teach: TN, pt: 18 },
@@ -200,7 +281,7 @@ const HOJI = [
 
   { id: 'futo', min: 118, place: 'room', h: '「太ったな！」と言われた', q: 'おじさんが、大声で\n「太ったな！ 何キロだ？」', twist: 1,
     async setup() { const w = W; w.oji.look = view.pos; w.oji.mood = 'happy'; await glide([-0.3, 1.2, 1.2], [-0.68, 0.9, -1.35], 0.35); w.oji.set({ rx: -1.5, re: -0.1, rz: -0.15, bow: 0.3 }); say(w.oji, 'おう、太ったな！ 何キロだ？'); w.nazo.look = w.oji.head; w.nazo.mood = 'shock'; audio.play('awkward', { volume: 0.3 }); await wait(0.9); hush(); },
-    opts: [{ t: '「お膳が、おいしくて」', ok: 1 }, { t: '「おじさんは、お元気ですね」', ok: 1 }, { t: '「それは、体重計にしか言いません」', ok: 1 }],
+    opts: [{ t: '「お膳が、おいしくて」', ok: 1 }, { t: '「おじさんは、お元気ですね」', ok: 1 }, { t: '「体重計にしか、言いません」', ok: 1 }],
     // どう答えても正解。怒られるのは、聞いた人。畳返しで飛ばされ、体重計をつけて もどってくる
     async after() {
       const w = W, u = w.oji; hush(); await scold({ spot: '特大のおわん', target: u, teach: 'あなたは、悪くない。\n体のことを言うほうが、無礼者！', note: '体型・結婚・子ども・お給料。久しぶりの席で、聞かれてこまる話です', hold: 2.8 });
@@ -215,28 +296,49 @@ const HOJI = [
     async setup() { const w = W; await homeCam('room', 0.25); w.nazo.look = w.oji.look = view.pos; const b = temp(bag(1.05, 1)); fuda(b, 0.16, 0.2, '志', { p: [0, 0.25, 0.095], px: 400, edge: '#8a93a8' }); near(b); W.fukuro = b; b.position.set(0, -1.1, -0.95); quiet(both(-0.2, -0.85, 0.3, 0.12)); audio.play('bag'); await move(b, { p: [0, -0.42, -0.9] }, 0.35, ease.back); },
     opts: [
       { t: '来てくれた、お礼の気持ち', ok: 1, async act() { audio.play('bag'); say(W.nazo, '気をつけて帰れよ〜'); W.nazo.mood = 'happy'; W.nazo.set({ rx: -2.5, re: -0.4 }); await bowDown(); await wait(0.2); hush(); } },
-      { t: '「志を高く持て」という応援', ng: { cause: '「志」のたすきをかけ、その場で市長選に出た', name: '出馬した人', teach: TS, note: '法事のお返しに書く、決まった字です。「粗供養」と書く土地もあります。悪口ではなく、へりくだった言い方', pt: 20, spot: '歩く紙ぶくろ' }, async act() {
+      { t: '「志を高く」と、応援', ng: { cause: '「志」のたすきをかけ、その場で市長選に出た', name: '出馬した人', teach: TS, note: '法事のお返しに書く、決まった字です。「粗供養」と書く土地もあります。悪口ではなく、へりくだった言い方', pt: 20, spot: '歩く紙ぶくろ' }, async act() {
         const w = W; drop(W.fukuro); visit('room'); w.room.my.visible = false; const d = selfAt([0, 0.37, -0.35], 0, 'happy'); d.look = view.pos; tasuki.visible = true; w.room.table.position.y = 0; d.arms[1].hand.add(mega); mega.visible = true; mega.position.set(-0.02, -0.08, 0.1); mega.rotation.set(1.6, 0, 0); d.set({ rx: -1.75, re: -1.6, rz: -0.35, lx: -2.7, le: -0.1, lz: -0.3 }); put(w.nazo, [-0.95, 0, -1.35], 0.5, 'shock'); put(w.oji, [0.95, 0, -1.35], -0.5, 'shock'); put(w.ko2, [0.72, 0, 0.3], -0.9, 'happy'); for (const q of [w.nazo, w.oji, w.ko2]) q.look = d.head; cut([0.05, 1.6, 2.7], [0, 1.25, -0.6]); shake(0.4); audio.play('step'); say(d, '志を、高く！ 市長選に出ます！'); await during(t => { d.set({ lx: -2.7 + Math.sin(t * 10) * 0.25 }); }, 1.1); hush(); w.nazo.mood = w.oji.mood = 'happy'; let n = 0; say(w.oji, 'よっ、市長！'); await during(t => { const a = Math.sin(t * 20) * 0.25; for (const q of [w.nazo, w.oji, w.ko2]) q.set({ lx: -1.4, rx: -1.4, le: -0.5, re: -0.5, lz: 0.2 + a, rz: -0.2 - a }); if (t > n * 0.16) { n++; audio.play('clap', { volume: 0.5 }); } d.set({ lx: -2.7 + Math.sin(t * 10) * 0.25 }); }, async () => { await wait(0.5); C.pic(0.36); await wait(0.7); }); hush();
       } },
-      { t: '「志さん」という人の、忘れ物', ng: { cause: '「志さーん！」と、さけびながら町内を3周した', name: '志さんをさがす人', teach: TS, note: '法事のお返しに書く、決まった字です。「粗供養」と書く土地もあります。悪口ではなく、へりくだった言い方', pt: 24, spot: '植木屋' }, async act() {
+      { t: '「志さん」の、忘れ物', ng: { cause: '「志さーん！」と、さけびながら町内を3周した', name: '志さんをさがす人', teach: TS, note: '法事のお返しに書く、決まった字です。「粗供養」と書く土地もあります。悪口ではなく、へりくだった言い方', pt: 24, spot: '植木屋' }, async act() {
         const w = W; drop(W.fukuro); visit('gate'); niwa(); put(w.sesyu, [1.25, 0, -1.7], -0.3); const d = selfAt([-3, 0, -0.5], PI / 2, 'calm'), b = W.fukuro; d.arms[0].hand.add(b); b.visible = true; b.position.set(0, -0.42, 0); b.rotation.set(0, 0.6, 0); b.scale.setScalar(1.0); w.sesyu.look = d.head; d.set({ lx: -1.5, le: -0.1, rx: -2.2, re: -1.6, rz: -0.3 }, true); cut([0, 1.65, 2.9], [-0.05, 1.1, -0.9]); d.snappy = 24; let t = 0; const off = onFrame(dt => { t += dt; const a = Math.sin(t * 22); d.set({ lk: a * 0.9, rk: -a * 0.9 }); }); try { for (let i = 0; i < 3; i++) { say(d, ['志さーん！', '志さーん！！', 'こころざしさーん！'][i]); for (let j = 0; j < 4; j++) audio.play('step', { delay: j * 0.12, volume: 0.5 }); const e = i === 2 ? 0.25 : 2.9; d.root.rotation.y = i % 2 ? -PI / 2 : PI / 2; await tween(0.62, k => { d.root.position.x = i % 2 ? 2.9 - 5.8 * k : -2.9 + (e + 2.9) * k; d.root.position.y = Math.abs(Math.sin(k * 18)) * 0.05; }, ease.lin); } } finally { off(); }
         d.set({ lk: 0, rk: 0 }); hush(); d.root.rotation.y = 0.1; d.look = view.pos; await wait(0.3); audio.play('chopsticks'); say(w.niwa, '……はい？'); await wait(0.35); d.mood = 'shock'; d.look = w.niwa.head; audio.play('boing'); shake(0.5); await move(d.root, { r: [0, -0.6, 0] }, 0.15); await wait(0.35); C.pic(0.36); await wait(0.5); hush();
       } },
     ], late: { cause: '「志」の字を見つめるうちに、全員帰っていた', name: '読めない人', teach: TS, pt: 16 },
     clean: () => home('room') },
+
+  { id: 'kesseki', min: 151, time: '1か月後', place: 'home', h: '法事に行けない時', q: 'べつの三回忌の、案内。\nその日は、行けない。', teach: TKE, note: NKE,
+    async setup() { audio.play('chime', { volume: 0.4 }); await homeCam('home', 0.2); await showCard(); },
+    opts: [
+      { t: 'おわびと、お供えを送る', ok: 1, async act() { near(kashi); kashi.position.set(0.06, -0.8, -0.72); kashi.rotation.set(0.55, 0, 0); quiet(move(card, { p: [-0.12, 0.08, -0.66] }, 0.2)); await move(kashi, { p: [0.05, -0.22, -0.7] }, 0.3, ease.back); audio.play('tap'); await wait(0.35); drop(card); } },
+      { t: '返事だけして、おわりに', ng: { cause: '返事のはがきだけが、親せきの席にすわっていた', name: 'はがきの人', teach: TKE, note: NKE, pt: 16, spot: 'カレンダー' }, async act() {
+        const w = W; drop(card); visit('room'); w.room.my.visible = false; kneel(w.oji, -0.75, -1.35, 0.3, 'happy', 0.1); kneel(w.nazo, 0.75, -1.35, -0.3, 'calm', 0.1); const h = temp(group(w.root, [0, 0.12, -1.3])); h.add(card); card.visible = true; card.scale.setScalar(2.1); card.position.set(0, 0.62, 0.02); card.rotation.set(-0.06, 0, 0); for (const q of [w.oji, w.nazo]) q.look = h; cut([0, 1.35, 1.75], [0, 0.85, -1.2]); await wait(0.6); say(w.oji, 'おう、久しぶり！'); await wait(0.8); w.oji.set({ lx: -1.4, le: -0.3, lz: -0.35 }); say(w.oji, 'おまえ、やせたなあ！'); audio.play('awkward', { volume: 0.4 }); await during(t => { h.rotation.z = Math.sin(t * 6) * 0.04; }, 0.9); w.nazo.mood = 'happy'; w.nazo.set({ rx: -1.6, re: -0.2 }); say(w.nazo, 'まあ、一杯どうだ'); await wait(0.4); C.pic(0.4); await wait(0.7); hush();
+      } },
+      { t: '当日、だまって休む', ng: { cause: 'だまって休んだら、親せき全員が家までむかえに来た', name: '見つかった人', teach: TKE, note: NKE, pt: 24, spot: 'カレンダー' }, async act() {
+        const w = W; drop(card); visit('home', false); const d = selfAt([0, 0, 0.25], 0, 'happy'), c = temp(group(d.arms[1].hand, [0, -0.06, 0.06])); part(c, G.round(0.17, 0.22, 0.09, 0.03), 0xf2c21f); bake(c); fuda(c, 0.14, 0.1, 'ポテチ', { p: [0, 0, 0.048], ink: '#d8443a', px: 600 }); d.set({ rx: -1.1, re: -1.0, lx: -1.5, le: -1.8 }); d.look = view.pos; cut([0, 1.55, 2.6], [0, 1.05, -0.2]); say(d, 'きょうは、お休み〜'); await wait(0.9); hush(); audio.play('fusumaBang'); shake(0.7);
+        const Q = [[w.sesyu, -0.8, -0.75, 0.5, -3.2], [w.oji, 0.85, -0.7, -0.5, 3.2], [w.nazo, 1.15, -1.3, -0.4, 3.4], [w.ito, -1.2, -1.3, 0.5, -3.4], [w.ko1, -0.62, 0.45, 0.9, -3.0], [w.ko2, 0.66, 0.5, -0.9, 3.0]]; d.mood = 'shock'; for (const [i, [q, x, z, a, f]] of Q.entries()) { put(q, [f, 0, z], f < 0 ? PI / 2 : -PI / 2, 'glare'); q.look = d.head; quiet(wait(i * 0.07).then(() => walk(q, [x, 0, z], 0.45, 1.5)).then(() => { q.root.rotation.y = a; q.set({ rx: -1.5, re: 0 }); })); } await wait(0.65); say(w.ko1, 'いたーーっ！'); d.set({ lx: -2.6, rx: -2.6, lz: -0.5, rz: 0.5, le: 0, re: 0 }); audio.play('crash', { volume: 0.4 }); shake(0.8); await wait(0.6); C.pic(0.38); await wait(0.7); hush();
+      } },
+      { t: 'かわりに、等身大の写真を送る', odd: 1, ng: { cause: '等身大の写真を送ったら、本人より評判がよかった', name: '写真の人', teach: TKE, note: NKE, pt: 26, spot: 'カレンダー' }, async act() {
+        const w = W; drop(card); visit('room'); w.room.my.visible = false; w.room.table.visible = false; const d = selfAt([0, 0.05, -1.0], 0, 'happy'); d.root.scale.set(1, 1, 0.06); d.look = view.pos; const f = temp(group(w.root, [0, 0, -1.09])); box(f, 0.98, 2.0, 0.03, 0xdff1fa, [0, 1.0, 0]); for (const s of [-1, 1]) box(f, 0.06, 2.04, 0.05, 0xf6f1de, [s * 0.5, 1.0, 0]); for (const y of [0.0, 2.0]) box(f, 1.06, 0.06, 0.05, 0xf6f1de, [0, y + 0.02, 0]); bake(f); put(w.oji, [-0.92, 0, -0.75], 0.7, 'happy'); put(w.nazo, [0.95, 0, -0.8], -0.7, 'happy'); for (const q of [w.oji, w.nazo]) q.look = d.head; cut([0, 1.5, 2.45], [0, 1.08, -0.9]); d.set({ rx: -2.5, re: -0.4 }); await wait(0.5); say(w.oji, '今日は、しずかでいいな'); w.oji.set({ rx: -1.4, re: -0.2 }); await wait(0.95); put(w.ko2, [0.42, 0, -0.1], PI - 0.35, 'happy'); w.ko2.look = d.head; say(w.nazo, 'ずっと、写真でいいぞ'); w.nazo.set({ lx: -1.5, le: -0.2 }); await wait(0.5); C.pic(0.36); await wait(0.7); hush();
+      } },
+    ], late: { cause: '返事を出しわすれて、三回忌が七回忌になった', name: '返事を忘れた人', teach: TKE, pt: 16 },
+    clean: () => home('home') },
 ];
+/** おりんを1回たたく */
+async function ring1(sec) { const b = W.bo; await move(b, { p: [0.34, 0.66, 0.42], r: [0, 0, 0.9] }, sec); await move(b, { p: [0.29, 0.58, 0.4], r: [0, 0, 1.25] }, sec * 0.5, ease.in); }
+/** 自動プレイ：線香をあおぐ */
+function fanTest(c, w) { if (!fire) return false; const a = c.$('.ao'); if (!a) return false; const at = { clientX: view.W * (0.5 + (w > 9 ? 0.42 : 0.22) * Math.sin(fire.t * w)), clientY: view.H * 0.85 }; if (!fire.on) { c.up(); c.down(a, at); } else c.move(at); return false; }
 const k0 = i => i === 2;
 
 /** ステージの形は docs/stage-guide.md */
 export default {
-  id: 'hoji', name: '法事', lang: 'jp', quiet: true, at: 630, scenes: HOJI, spots: SPOTS, blasts: BLASTS,
+  id: 'hoji', name: '法事', lang: 'jp', quiet: true, calm: true, mild: 0.57, at: 630, scenes: HOJI, spots: SPOTS, blasts: BLASTS,
   build(root) { build(root); props(); },
-  reset() { nod = null; sweep(); clearProps(); C.self.squint = false; W.mess = false; reset(); },
+  reset() { nod = fire = null; W.me.root.rotation.order = 'XYZ'; C.self.root.scale.setScalar(1); sweep(); clearProps(); C.self.squint = false; W.mess = false; reset(); },
   places: { home: { get g() { return W.home.g; }, home: HOME.home, back: 0.4, enter: ENTER.home }, gate: { get g() { return W.gate.g; }, home: HOME.gate, amb: 'outside', enter: ENTER.gate }, hondo: { get g() { return W.hondo.g; }, home: HOME.hondo, back: 0.3, enter: ENTER.hondo }, michi: { get g() { return W.michi.g; }, home: HOME.michi, amb: 'outside', enter: ENTER.michi }, room: { get g() { return W.room.g; }, home: HOME.room, enter: ENTER.room } },
   people: () => W.all.filter(d => d !== W.niwa),
   onLeave() { sweep(); clearProps(); hideAll(); },
   after() { C.self.root.visible = false; },
-  beforeScold() { W.mess = C.self.root.visible || W.umi.g.visible; for (const o of [card, kashi, manju, W.fukuro]) if (o?.parent === cam) drop(o); },
+  beforeScold() { C.self.root.rotation.order = 'XYZ'; W.mess = C.self.root.visible || W.umi.g.visible; for (const o of [card, kashi, manju, W.fukuro, W.env.g, W.sen, brush]) if (o?.parent === cam) drop(o); },
   afterLast() { sweep(); clearProps(); tidy(); hideAll(); C.self.root.visible = false; },
   clear: [{ name: '次の幹事の人', cause: '気がきくので、次の法事の幹事にされた' }, { name: '親せきの代表', cause: '評判がよすぎて、知らない家の法事にも招かれた' }],
   // 全部終わった：親せき中から、案内はがきがとどく
@@ -245,5 +347,5 @@ export default {
     const K = Array.from({ length: 6 }, (_, i) => { const k = temp(card.clone()); w.root.add(k); k.visible = true; quiet(wait(i * 0.05).then(() => tween(0.5, t => { const a = i * 2.4; k.position.set(Math.cos(a) * 0.4, 3.6 - 3.45 * t + (i % 3) * 0.05, -0.75 + Math.sin(a) * 0.35); k.rotation.set(-1.4 * t + 0.1, a, (1 - t) * 6); }, ease.in))); return k; }); void K; audio.play('envelope'); await wait(0.5); audio.play('envelope'); await wait(0.5);
   },
   // ミニゲームの中だけに出る呼び名（図鑑用）
-  extra: [{ name: 'ひざまくらの人', cause: 'おじさんのひざで、朝までぐっすりねむった' }, { name: '舟をこぐ人', cause: 'いねむりで舟をこぎ、庭の池まで出ていった' }],
+  extra: [{ name: 'ひざまくらの人', cause: 'おじさんのひざで、朝までぐっすりねむった' }, { name: '舟をこぐ人', cause: 'いねむりで舟をこぎ、庭の池まで出ていった' }, { name: '灰かぶりの人', cause: '線香の火を吹いたら、灰をかぶってまっ白になった' }, { name: 'うかんだ人', cause: 'はげしくあおいだら、天井までうかび上がった' }, { name: '炎を見る人', cause: '炎を見つめるうちに、線香がもえつきた' }],
 };

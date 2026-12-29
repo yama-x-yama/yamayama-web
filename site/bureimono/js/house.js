@@ -51,7 +51,7 @@ export function zabuton(color = 0x6a3f8f) {
   part(g, G.round(0.78, 0.78, 0.11, 0.12), color, { p: [0, 0.055, 0], r: [-Math.PI / 2, 0, 0] });
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) part(g, G.sphere(0.035, 8), 0xf2c230, { p: [x * 0.36, 0.06, z * 0.36], line: 0.6 });
   part(g, G.sphere(0.03, 8), 0xf2c230, { p: [0, 0.115, 0], s: [1, 0.5, 1], line: 0.6 });
-  return g;
+  return bake(g); // 描画の回数をへらす
 }
 
 /** 居間。食卓の中心が原点。床は y=0、家族は奥(-z)に座り、プレイヤーは手前(+z) */
