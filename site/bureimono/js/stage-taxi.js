@@ -102,7 +102,7 @@ const SCENES = [
     async setup() {
       lit('dusk'); M.yet = 0; seat('michi'); const t = M.taxi, [X, , Z] = T.michi[0]; t.roof.visible = t.lamp.visible = false; const d = me([0, 0, 0]);
       const P4 = [[M.guest, 'お客さま', '#ffe14a'], [M.boss, '部長', '#bfe0ff'], [M.senpai, '先輩', '#c8f0d0'], [d, 'あなた', '#ffd0b0']]; Q.men = P4.map(([q, n, c], i) => { const h = [X + 1.68 + (i % 2) * 0.88, 0.05, Z + (i < 2 ? 1.0 : -0.55)]; if (q !== d) cast([[q, ...h, -0.25, 'calm']]); else me(h, -0.25); const tag = add(group(null), q.head, [0, 0.52, 0]); board(tag, n.length * 0.15 + 0.1, 0.2, text(n, (n.length * 0.15 + 0.1) * 300, 60, c, '#1a1410', 42), [0, 0, 0], null, COL.DARK); return { q, h, seat: null, tag }; }); loop(() => Q.men.forEach(m => { m.tag.quaternion.copy(m.q.head.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(cam.quaternion); }));
-      await glide([X + 0.98, 6.3, Z + 5.0], [X + 0.98, 0.1, Z + 1.25], 0.5); say(M.driver, 'お好きな席へ どうぞ〜'); await wait(0.8); hush(); },
+      await glide(...(view.W > view.H ? [[X + 0.98, 7.4, Z + 3.3], [X + 0.98, 0.1, Z - 0.05]] : [[X + 0.98, 6.3, Z + 5.0], [X + 0.98, 0.1, Z + 1.25]]), 0.5); say(M.driver, 'お好きな席へ どうぞ〜'); await wait(0.8); hush(); },
     async play() {
       const F = Q.men, K = ['rr', 'rl', 'rm', 'fl'], car = M.taxi; let held = null, off;
       const wp = k => car.g.localToWorld(new V3(SEAT_AT[k][0], SEAT_AT[k][1] + 0.35, SEAT_AT[k][2])); Q.wp = wp; const ray = new THREE.Raycaster(), pl = new THREE.Plane(new V3(0, 1, 0), -1.5), hit = new V3();

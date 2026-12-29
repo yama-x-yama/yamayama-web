@@ -96,9 +96,10 @@ const fetched = async k => { const h = setTimeout(() => veil(1), 500); try { con
 async function run() {
   veil(1);
   start(); ST.buildCommon();
-  const font = (f, ms) => Promise.race([document.fonts.load(f, '無礼者'), new Promise(r => setTimeout(r, ms))]).catch(() => {}); await font('20px Dela', 2500); await font('900 20px Zen', 800);
+  // 看板の字：Dela の全部のファイルを待つ（あとから字がとどいても、3Dの看板は、かき直さないため）。回線が遅い時は、3秒で先に進む。ほかの読みこみは、いっしょに進める
+  const fonts = Promise.race([Promise.allSettled([...[...document.fonts].filter(f => /Dela/.test(f.family)).map(f => f.load()), document.fonts.load('900 20px Zen', '無礼者')]), new Promise(r => setTimeout(r, 3000))]);
   const [{ title }, { result, initZukan, progress }] = await Promise.all([import('./title.js').catch(e => { console.error(e); return { title: async () => {} }; }), import('./result.js')]); initZukan?.(names);
-  const only = qs.get('stage'); if (only) await load(only);
+  const only = qs.get('stage'); if (only) await load(only); await fonts;
   for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, () => audio.unlock(), true);
   veil(0);
   let id = only ?? 'giri'; if (qs.has('sheet')) ST.use(await load(id)); begun(); if (qs.has('spots')) return; let skip = qs.has('q'), from = +qs.get('q') || 0, first = true;

@@ -177,7 +177,7 @@ const GIRI = [
     clean() { W.roka.visible = false; W.prints.forEach(o => { o.visible = false; }); W.slip.forEach(o => W.roka.add(o)); W.sn.root.visible = false; W.sn.set({ bow: 0 }); W.myZabuton.visible = true; seats(); } },
 
   { id: 'seat', min: 7, place: 'liv', h: 'すわる場所', q: 'どこにすわる？', kind: 'spot',
-    async setup() { W.myZabuton.visible = false; await glide([0.05, 2.35, 3.6], [-0.15, 0.05, -0.6], 0.5); },
+    async setup() { W.myZabuton.visible = false; await glide(...(view.W > view.H && view.H <= 520 ? [[0.05, 2.3, 4.5], [-0.15, 0.75, -0.6]] : [[0.05, 2.35, 3.6], [-0.15, 0.05, -0.6]]), 0.5); },
     spots: [
       { t: '入口のそば', at: [0.95, 0.35, 1.35], ok: 1, async act() { const d = selfAt([2.4, 0, 2.2], -1.6); await walk(d, [0.95, 0, 1.25], 0.6); sit(d); await move(d.root, { p: [0.95, -0.5, 1.35], r: [0, Math.PI, 0] }, 0.25); happy(); await wait(0.35); } },
       { t: '広くあいた、床の間の前', at: [-2.2, 0.2, -2.2], ng: { cause: '床の間の前に、どっかりすわった', name: '床の間の人', teach: 'すすめられるまで、\n入口の近くで待つ', note: '床の間の前は、いちばん大事な人の席（上座）', pt: 30, spot: '掛け軸' }, async act() { const d = selfAt([0.4, 0, 1.8], -2.6); await walk(d, [-1.75, 0, -1.5], 0.75); sit(d); await move(d.root, { p: [-1.75, -0.5, -2.1], r: [0, 0.3, 0] }, 0.2); audio.play('step'); d.mood = 'happy'; await wait(0.5); } },

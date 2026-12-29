@@ -223,7 +223,7 @@ const SCENES = [
       for (let i = 0; i < 2; i++) { audio.play('bell', { volume: 0.5 }); audio.play('glass'); await tween(0.2, k => { const a = Math.sin(k * PI * 2) * 0.2; H.rope.rotation.z = a; H.suzu.rotation.z = -a * 1.5; R.root.position.x = 0.05 + a * 0.3; L.root.position.x = -0.05 + a * 0.3; }); } H.rope.rotation.z = H.suzu.rotation.z = 0; dropHands(0.12); say(H.kan, 'さあおまいりくださいどうぞどうぞ！'); H.kan.talk = 1.2; await homeCam('haiden', 0.3); await wait(0.6); hush();
     },
     async play() {
-      const SEQ = 'bbccpb', K = { b: 'おじぎ', c: 'パン！', p: '祈る' }; let n = 0, over = false, chain = Promise.resolve(), y0 = null, held = 0;
+      const SEQ = 'bbccpb', K = { b: 'おじぎ', c: 'パン！', p: '祈る' }; let n = 0, over = false, chain = Promise.resolve(), y0 = null, held = 0, t0 = 0;
       const r = await free('おまいりの順番は？\n祈るのは、いつ？', `<div style="display:flex;justify-content:center;gap:6px">${[1, 2, 3, 4, 5, 6].map(t => `<i style="width:50px;height:42px;border:4px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;font-style:normal;font-size:13px">${t}</i>`).join('')}</div><button class="big" style="min-height:128px;font-size:19px;line-height:1.5;touch-action:none"><span style="text-align:left;flex:none">↓ なぞる … おじぎ<br>ポン … 手を打つ<br>長押し … 祈る</span></button>`, 12, (el, end) => {
         const b = el.querySelector('.big'), dots = el.querySelectorAll('i'), done = v => { over = true; chain.then(() => end(v), () => {}); };
         const act = { b: () => bow(0.1, 0.13), c: () => clap(0.05), p: async () => { audio.play('twinkle', { volume: 0.5 }); await palms(0.03, 0.1); await wait(0.2); } };
@@ -231,8 +231,8 @@ const SCENES = [
           if (over) return; if (SEQ[n] !== k) return done(k === 'p' ? 'early' : k === 'c' ? (n < 2 ? 'first' : 'encore') : n === 4 ? 'forget' : 'bows');
           dots[n].style.background = 'var(--yel)'; dots[n].textContent = K[k]; n++; hush(); chain = chain.then(act[k]); chain.catch(() => {}); if (n === 6) done('ok');
         };
-        const off = onFrame(dt => { if (y0 === null) return; held += dt; if (held > 0.5) { y0 = null; b.classList.remove('on'); hit('p'); } });
-        const down = e => { e.preventDefault(); y0 = e.clientY; held = 0; b.classList.add('on'); }, mv = e => { if (y0 !== null && e.clientY - y0 > 30) { y0 = null; b.classList.remove('on'); hit('b'); } }, up = () => { b.classList.remove('on'); if (y0 !== null) { y0 = null; hit('c'); } };
+        const long = () => performance.now() - t0 > 500; /* 本当の時間でも数える：とても遅い機械では、ゲームの時計が遅れるため */ const off = onFrame(dt => { if (y0 === null) return; held += dt; if (held > 0.5 || long()) { y0 = null; b.classList.remove('on'); hit('p'); } });
+        const down = e => { e.preventDefault(); y0 = e.clientY; held = 0; t0 = performance.now(); b.classList.add('on'); }, mv = e => { if (y0 !== null && e.clientY - y0 > 30) { y0 = null; b.classList.remove('on'); hit('b'); } }, up = () => { b.classList.remove('on'); if (y0 !== null) { y0 = null; hit(long() ? 'p' : 'c'); } };
         b.addEventListener('pointerdown', down); b.addEventListener('contextmenu', e => e.preventDefault()); const lost = () => { y0 = null; b.classList.remove('on'); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', lost); return () => { off(); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', lost); };
       });
       over = true; await chain; hush(); const teach = '二礼 → 二拍手 →\n祈る → 一礼', note = '四拍手など、ちがう神社もある。そこの案内のとおりに';

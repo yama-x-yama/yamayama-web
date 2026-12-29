@@ -268,7 +268,7 @@ export default {
     if (k === 'night') { hemi.color.set(0xe6e4ff); hemi.groundColor.set(0x8a7aa0); hemi.intensity = 1.5; sun.color.set(0xffe2b0); sun.intensity = 1.75; } if (k === 'dusk') { hemi.intensity = 1.6; sun.intensity = 1.9; } paint(k);
   },
   afterLast() { bare(); },
-  clear: [{ name: '花火の生還者', cause: '生還したが、耳の中で まだ「ドーン」と 鳴っている' }, { name: '真の 花火名人', cause: '気が利きすぎて、来年の 場所取り大臣に 任命された' }],
+  clear: [{ name: '花火の生還者', cause: '生還したが、耳の中で まだ「ドーン」と 鳴っている' }, { name: '真の 花火名人', cause: '気が利きすぎて、来年の場所取り大臣に 任命された' }],
   async finale() {
     flash('#1a1410', 1); hush(); tidy(); F.sky.clear(); only('kawara', true); reset(); lights('night'); gone(...F.all); F.kawara.food.visible = false; const d = me([0, 0, -0.55], 0, 'happy'); cut([0, 1.55, 3.0], [0, 1.95, -1.2]); put(F.natsu, -0.8, 0, -0.95, 0.15, 'happy'); put(F.sora, 0.82, 0, -0.95, -0.15, 'happy'); [d, F.natsu, F.sora].forEach(q => { q.look = view.pos; }); F.sky.refl = true; audio.play('fate', { volume: 0.4 }); const ta = add(mk(g => part(g, G.box(0.14, 0.78, 0.02), COL.WHITE, { r: [-0.12, 0, 0.55] })), d.body, [0, 0.3, 0.262]); void ta; add(mk(g => { part(g, G.cyl(0.2, 0.22, 0.12, 16), COL.GOLD, { p: [0, 0.33, -0.02] }); for (let i = 0; i < 6; i++) part(g, G.cone(0.05, 0.14, 6), COL.GOLD, { p: [Math.cos(i * 1.047) * 0.18, 0.44, -0.02 + Math.sin(i * 1.047) * 0.18] }); }), d.head); sign('来年の 場所取り大臣', 1.75, 0.28, [0, 2.32, -1.0], 70); star(7, { gap: 0.1, vol: 0.4 }); clap(8); say(F.natsu, '来年も、よろしく大臣！'); await wait(1.1); star(7, { gap: 0.08, vol: 0.4 }); hush(); [d, F.natsu, F.sora].forEach(q => q.set({ lx: -2.7, rx: -2.7, lz: -0.3, rz: 0.3 })); d.mood = 'shock'; await glide([0, 1.5, 2.9], [0, 2.1, -1.2], 0.9, { ease: ease.out }); await wait(0.35);
   },

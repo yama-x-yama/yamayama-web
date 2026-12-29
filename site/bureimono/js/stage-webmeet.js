@@ -144,7 +144,7 @@ const SCENES = [
 
   { id: 'hanasu', min: 36, place: 'heya', h: '話す時だけ、ミュートを外す', teach: '話す時は、ミュートを外す。\n話し終えたら、また入れる', note: '話す前に「聞こえますか？」と言うと、すぐ気づける', kind: 'mini', bgm: 'cancan',
     tests: { ok: c => talkTest(c, 0), noise: c => talkTest(c, 1), late: () => {} },
-    async setup() { await homeCam('heya', 0.3); near(false); M.B.mood = 'happy'; ring(0); say(M.B, 'きみの意見を、聞こう'); await wait(0.9); hush(); ring(-1); glide([0.03, 1.55, 1.45], [0.03, 1.5, MZ], 0.35).catch(() => {}); },
+    async setup() { await homeCam('heya', 0.3); near(false); M.B.mood = 'happy'; ring(0); say(M.B, 'きみの意見を、聞こう'); await wait(0.9); hush(); ring(-1); glide(...(view.W > view.H ? [[0.03, 1.55, 1.75], [0.03, 1.42, MZ]] : [[0.03, 1.55, 1.45], [0.03, 1.5, MZ]]), 0.35).catch(() => {}); },
     async play() {
       const N = [[1.9, 1.35, 'ごはんよ〜！'], [5.0, 1.3, 'おふろ わいたよ〜！'], [8.1, 1.4, 'パンツ どこ〜！'], [11.2, 1.2, 'へんじは〜！？']], NEED = 4.6; let v = 0, t = 0, bad = 0, on = 0, cur = -1; const h = M.H, X = Q.x = { warn: 0 };
       const r = await free('話す時だけ、\nマイクを 入れろ！', '<div style="height:26px;border:4px solid var(--ink);border-radius:13px;background:#fff;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--green)"></i></div><button class="big talk" style="min-height:104px;font-size:28px;touch-action:none">おしている間、話す</button>', 15, (el, end) => {

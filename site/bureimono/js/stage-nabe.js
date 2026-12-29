@@ -196,7 +196,7 @@ const SCENES = [
     ], late: { cause: 'はしを 持ったまま休み、うでが 木の枝に なった', name: '枝になる人', teach: WATASHI, pt: 12 }, clean },
 
   { id: 'shabu', min: 68, place: 'ima', h: 'しゃぶしゃぶの肉を上げる時', kind: 'mini', tests: { ok: tapBeat, late() {} }, teach: SHABU, note: '厚さで 変わるので、秒数でなく 色を見る。ぶた肉は、赤い所が なくなるまで',
-    async setup() { setPot('shabu'); await homeCam('ima', 0.2); audio.play('bell'); say(M.yuki, '第3回戦、豚しゃぶ〜！'); await wait(0.8); hush(); await glide([0, 1.72, 0.78], [0, 0.72, -0.36], 0.35); },
+    async setup() { setPot('shabu'); await homeCam('ima', 0.2); audio.play('bell'); say(M.yuki, '第3回戦、豚しゃぶ〜！'); await wait(0.8); hush(); await glide(...(view.W > view.H ? [[0, 1.76, 0.86], [0, 0.72, -0.5]] : [[0, 1.72, 0.78], [0, 0.72, -0.36]]), 0.35); },
     async play() {
       const r0 = [-1.05, 0, 0.1], raw = new THREE.Color(0xf0506a), mid = new THREE.Color(0xe0b49c), old = new THREE.Color(0x6a5a52), w = new V3(0.1, 1.12, -0.24), h0 = Q.hashi.clone(); R.item.clear(); R.item.add(h0); h0.visible = true; h0.position.set(0, 0.42, 0.02); h0.rotation.set(PI, 0, 0); await pose(R, { p: aim([w.x, w.y, w.z], r0, [0, 0.47, 0.02]), r: r0, curl: 0.75, thumb: 0.7 }, 0.2);
       const m = add(group(null), M.ima.g), mat = new THREE.MeshToonMaterial({ color: 0xf0506a, gradientMap: toon(0xffffff).gradientMap }); for (let i = 0; i < 3; i++) part(m, G.round(0.1, 0.17, 0.018, 0.035), mat, { p: [(i - 1) * 0.075, (i % 2) * 0.012, 0], r: [-PI / 2, 0, (i - 1) * 0.12], line: 0.8 }); part(m, G.round(0.25, 0.028, 0.022, 0.01), 0xfff4ea, { p: [0, 0.012, -0.085], r: [-PI / 2, 0, 0], line: 0.6 });
