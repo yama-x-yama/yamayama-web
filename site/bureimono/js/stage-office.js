@@ -124,7 +124,7 @@ const SCENES = [
 
   // ------------------------------------------------------------ 応接室
   { id: 'seat', min: 8, place: 'rm', h: '応接室で待つ場所', q: '「すぐ まいります」\nどこで待つ？', kind: 'spot',
-    async setup() { O.host.forEach(d => { d.root.visible = false; }); O.rm.door.rotation.y = -1.75; stand(O.uke, [-1.62, 0, -2.75], 0.2).look = view.pos; await glide([0.1, 2.55, 3.9], [-0.1, 0.45, -1.0], 0.45); say(O.uke, '少々、お待ちください'); await wait(0.9); hush(); },
+    async setup() { O.host.forEach(d => { d.root.visible = false; }); O.rm.door.rotation.y = -1.75; stand(O.uke, [-1.62, 0, -2.75], 0.2).look = view.pos; await glide(...(view.W > view.H ? [[0.1, 2.55, 4.0], [-0.1, 0.62, -1.0]] : [[0.1, 2.55, 3.9], [-0.1, 0.45, -1.0]]), 0.45); say(O.uke, '少々、お待ちください'); await wait(0.9); hush(); },
     spots: [
       { t: '入口に、近い席', at: [-0.8, 1.15, -1.5], ok: 1, async act() { hush(); const d = selfAt([-1.6, 0, -2.0], 0); O.uke.root.visible = false; await walk(d, [-1.42, 0, -1.05], 0.4); await turn(d, 0.5); d.mood = 'happy'; await wait(0.15); O.uke.root.visible = true; say(O.uke, 'どうぞ、おくの席へ'); d.set({ bow: 0.4 }); audio.play('cup'); await wait(0.8); d.set({ bow: 0 }); hush(); await walk(d, [-1.45, 0, 0.8], 0.4); } },
       { t: 'お客用の、おくのソファ', at: [0.3, 1.0, 1.7], ng: { cause: 'すすめられる前に、お客用のソファでねていた', name: 'ソファの人', teach: 'おくは客の席。でも、\nすすめられるまでは入口側で', note: '「どうぞ」と言われたら、えんりょせず、おくへ', pt: 24 }, async act() {

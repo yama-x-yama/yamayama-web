@@ -169,7 +169,7 @@ body.calm, #result.calm { --c1: #2b62c9; --c2: #d23a3f; --c3: #17794a; --c4: #ff
 @keyframes btn { from { transform: translateY(70px) scale(.7) rotate(-5deg); opacity: 0; } }
 .calm .opts button:nth-child(1) { --cc: var(--c1); } .calm .opts button:nth-child(2) { --cc: var(--c2); } .calm .opts button:nth-child(3) { --cc: var(--c3); } .calm .opts button:nth-child(4) { --cc: var(--c4); --ck: var(--ink); }
 .calm .opts button:nth-child(3):last-child:not(.big) { grid-column: 1 / -1; min-height: 52px; }
-.calm .opts button > b { display: none; } .calm .opts button > span { padding: 6px 5px; letter-spacing: -.03em; } .calm .opts button > span > i { font-style: normal; margin-right: -.7em; letter-spacing: 0; } .calm .opts button > span > i::after { content: ' '; font-size: .8em; } /* 「、」が行の頭に来ないように */
+.calm .opts button > b { display: none; } .calm .opts button > span { padding: 6px 5px; letter-spacing: -.03em; } .calm .opts button > span > i { font-style: normal; margin-right: -.7em; letter-spacing: 0; } .calm .opts button > span > i::after { content: ' '; font-size: .8em; } .calm .opts button > span > u { white-space: nowrap; text-decoration: none; } /* 「、」が行の頭に来ないように */
 .calm .opts button:not(.big):active { transform: translateY(5px); box-shadow: 0 0 0 var(--ink); }
 .calm .opts.done button { opacity: .3; animation: none; } .calm .opts.done button.sel { opacity: 1; background: var(--cc); outline: 4px solid #fff; animation: pick .3s; }
 .calm .opts > .big, .calm .opts > .pair, .calm .opts > p, .calm .opts > div { grid-column: 1 / -1; } .calm .opts .big { background: var(--c2); min-height: 80px; } .calm .pair .big + .big { background: var(--c1); }
@@ -204,3 +204,21 @@ body.calm, #result.calm { --c1: #2b62c9; --c2: #d23a3f; --c3: #17794a; --c4: #ff
 #rt .dots i.on { background: #2b62c9; transform: scale(1.25); } #rt .dots i.hit { width: 66px; height: 66px; display: grid; place-items: center; font: 400 15px/1 "Dela", sans-serif; background: #fff; border-color: #cf2f36; border-width: 6px; } #rt .dots i.hit.next { background: var(--yel); transform: scale(1.1); } #rt .dots i.hit.best, #rt .dots i.hit.okk { background: #17794a; border-color: var(--ink); color: #fff; } #rt .dots i.hit.early, #rt .dots i.hit.late { background: #cf2f36; border-color: var(--ink); color: #fff; }
 #rt .turn { position: absolute; left: 50%; top: -19px; translate: -50% 0; white-space: nowrap; font: 400 16px/1 "Dela", sans-serif; padding: 7px 14px 8px; border: 4px solid var(--ink); border-radius: 99px; background: #fff; } #rt .turn.you { background: var(--c2, #d23a3f); color: #fff; }
 #rt .marks { position: absolute; right: 12px; top: 11px; display: flex; gap: 4px; } #rt .marks i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; } #rt .marks i.g { background: #17794a; } #rt .marks i.b { background: #cf2f36; }
+
+/* ================================================================ スマホを横にした画面（高さ520まで）。縦長とPCの画面には、かからない
+   札が画面の半分以上をかくすので、「質問は左、ボタンは右」に並べて、低くする */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .calm #ask { max-width: 820px; bottom: max(8px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); grid-template-rows: 1fr auto; column-gap: 9px; align-items: end; }
+  .calm #ask h2 { grid-column: 1; grid-row: 1; align-self: stretch; display: grid; place-content: center; min-height: 44px; font-size: clamp(14px, 2.06vw, 17px); line-height: 1.3; padding: 5px 4px; } .calm #ask:lang(en) h2 { font-size: clamp(14px, 2vw, 16px); }
+  .calm #ask .timer { grid-column: 1; grid-row: 2; height: 12px; margin: 0 0 5px; } .calm #ask:has(.timer[hidden]) h2 { grid-row: 1 / 3; border-bottom: 4px solid var(--ink); border-radius: 14px; margin-bottom: 5px; }
+  .calm #ask .opts, .calm #ask .timer[hidden] + .opts { grid-column: 2; grid-row: 1 / 3; margin: 0; gap: 7px; }
+  .calm #ask .opts button:not(.big) { min-height: 46px; font-size: 16px; line-height: 1.2; } .calm #ask .opts:lang(en) button:not(.big), .calm #ask:lang(en) .opts button:not(.big) { font-size: 15px; } .calm #ask .opts button > span { padding: 3px 5px; } .calm #ask .opts button:nth-child(3):last-child:not(.big) { min-height: 42px; }
+  .calm #ask .opts .big { min-height: 56px !important; padding: 6px 8px 8px; line-height: 1.2; font-size: 21px !important; margin-bottom: 2px; box-shadow: 0 5px 0 var(--ink), inset 0 0 0 3px #fff; }
+  .calm #ask .opts > p[style*="stroke"] { font-size: 17px !important; line-height: 1.3 !important; min-height: 24px !important; -webkit-text-stroke-width: 4px !important; } .calm #ask .opts > p.cnt[style*="stroke"] { font-size: 21px !important; } .calm #ask .opts > p.num[style*="stroke"] { font-size: 30px !important; }
+  #pop .t { font-size: 36px; --sw: 10px; } #pop { top: 31%; }
+  .calm #cap { bottom: max(8px, env(safe-area-inset-bottom)); } .calm #cap .read { max-width: 760px; display: grid; grid-template-columns: minmax(0, 1fr) 150px; } .calm #cap .read > b { grid-column: 1 / 3; min-height: 34px; padding-top: 3px; padding-bottom: 4px; font-size: 17px; }
+  .calm #cap .read p { grid-column: 1; padding-top: 7px; padding-bottom: 8px; font-size: 18px; line-height: 1.4; } .calm #cap .read small { grid-column: 1; padding: 0 14px 9px; font-size: 14px; line-height: 1.5; } .calm #cap .read i { grid-column: 2; grid-row: 2 / 4; align-self: center; margin: 9px 12px 11px 0; }
+  #rt h2 { top: 44px; } #rt h2 .t { font-size: 30px; --sw: 9px; }
+  #rt .foot { max-width: 640px; bottom: max(8px, env(safe-area-inset-bottom)); padding: 5px 12px; display: flex; align-items: center; justify-content: center; gap: 22px; } #rt .foot p { font-size: 17px; max-width: 300px; }
+  #rt .dots { height: 62px; gap: 12px; } #rt .dots i { width: 26px; height: 26px; } #rt .dots i.hit { width: 58px; height: 58px; font-size: 13px; border-width: 5px; } #rt .marks { top: 6px; right: 9px; } #rt .turn { left: 22%; }
+}

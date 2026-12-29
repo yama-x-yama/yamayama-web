@@ -113,10 +113,10 @@ const SUSHI = [
     clean() { tidy(); M.belly = 0; M.cats.forEach(c => { c.visible = false; }); M.ct.geta.visible = false; } },
 
   { id: 'seki', min: 2, place: 'counter', light: 'dusk', h: 'すわる席', q: 'お客は少ない。\nどこに行く？', kind: 'spot',
-    async setup() { M.ct.yoyaku.visible = true; M.tsure.root.visible = false; await glide([0.5, 2.2, 4.25], [0.42, 0.95, -0.2], 0.5); },
+    async setup() { M.ct.yoyaku.visible = true; M.tsure.root.visible = false; await glide(...(view.W > view.H ? view.H > 520 ? [[0.1, 2.4, 4.9], [0.05, 0.3, -0.2]] : [[0.1, 2.2, 4.4], [0.05, 0.75, -0.2]] : [[0.5, 2.2, 4.25], [0.42, 0.95, -0.2]]), 0.5); },
     spots: [
       { t: '入口で、案内を待つ', at: [-0.1, 0.3, 1.9], ok: 1, async act() { M.ct.yoyaku.visible = false; say(M.taisho, 'こちらへ、どうぞ'); M.taisho.set({ rx: -1.5, re: -0.1, rz: 0.4 }); audio.play('tatami'); await glide([-0.1, 1.55, 2.4], [0, 1.2, -0.4], 0.8); hush(); } },
-      { t: 'えんりょして、はしの席', at: [1.15, 1.1, 1.05], ng: { cause: 'えんりょして はしにすわり、全員の席がずれた', name: 'えんりょの人', teach: '席は、お店の人の\n案内を待つ', note: 'だれがどこにすわるか、先に決めてあることも多い', pt: 22 }, async act() {
+      { t: 'えんりょして、はしの席', at: [0.95, 0.78, 1.05], ng: { cause: 'えんりょして はしにすわり、全員の席がずれた', name: 'えんりょの人', teach: '席は、お店の人の\n案内を待つ', note: 'だれがどこにすわるか、先に決めてあることも多い', pt: 22 }, async act() {
         flash('#1a1410', 1); M.ct.yoyaku.visible = false; cut([0.25, 2.3, 3.9], [0.0, 0.85, 0]); const d = me([1.6, 0, 2.2], -2.4, 'happy'); const K = [0.27, -0.42, 0], J = [-0.98, -0.62, 0.95], N = [0.02, 1.08, Math.PI], T = [0.86, 1.02, Math.PI], ring = [T, N, J, K], who = [d, M.tsure, M.joren, M.taisho];
         const put = (q, s, t) => { const y = q.legs ? (s === K ? 0 : -0.06) : 0.5; if (q.legs) q.set(s === K ? { lk: 0, rk: 0 } : SIT); q.look = null; return jump(q.root, [s[0], y, s[1]], t, 0.7, [0, s[2], 0]); }; await put(d, T, 0.3); audio.play('step'); M.tsure.root.visible = true; M.tsure.root.position.set(1.7, 0.5, 2.0); say(M.tsure, 'あれ？ わたしの席……'); await wait(0.75); hush(); audio.setTempo(1.4); audio.bgm('cancan'); who.forEach(q => { q.mood = 'shock'; });
         for (let i = 0; i < 6; i++) { audio.play('boing', { volume: 0.5 }); await Promise.all(who.map((q, j) => put(q, ring[(j + i) % 4], 0.26 - i * 0.018))); shake(0.4); } M.minarai.mood = 'shock'; await wait(0.15); W.pic(0.42); await wait(0.45); flash('#1a1410', 1); seat('counter'); M.tsure.root.visible = false; d.root.visible = false; } },
@@ -171,7 +171,7 @@ const SUSHI = [
 
   { id: 'shoyu', min: 14, place: 'counter', light: 'dusk', h: 'しょうゆの つけ方', kind: 'mini', bgm: 'cancan', teach: 'すしを横にたおして、\nネタの先に少しつける', note: 'シャリにつけると、くずれやすく、味もこくなる',
     tests: { ok: c => { const o = { clientX: 195, clientY: 600 }; c.down(c.big, o); c.move({ clientX: 195 + Math.min(110, c.t * 70), clientY: 600 }); }, early: () => {} },
-    async setup() { say(M.taisho, 'へい、まぐろ！'); reach(); await glide([0, 1.55, 1.45], [0, 1.16, 0], 0.4); add(Q.saucer); Q.saucer.position.set(0, TOP + 0.002, 0.5); Q.saucer.scale.setScalar(1.35); audio.play('cup'); const h = Q.dip = group(null, [0, 0.02, -0.66]); cam.add(h); temp.push(h); const s = Q.dipS = sushi('maguro', h, [0, -0.06, 0], 1.0); s.rotation.y = Math.PI / 2 - 0.35; await wait(0.35); hush(); reach(false); },
+    async setup() { say(M.taisho, 'へい、まぐろ！'); reach(); await glide(...(view.W > view.H ? [[0, 1.55, 1.5], [0, 1.04, 0]] : [[0, 1.55, 1.45], [0, 1.16, 0]]), 0.4); add(Q.saucer); Q.saucer.position.set(0, TOP + 0.002, 0.5); Q.saucer.scale.setScalar(1.35); audio.play('cup'); const h = Q.dip = group(null, [0, 0.02, -0.66]); cam.add(h); temp.push(h); const s = Q.dipS = sushi('maguro', h, [0, -0.06, 0], 1.0); s.rotation.y = Math.PI / 2 - 0.35; await wait(0.35); hush(); reach(false); },
     async play() {
       const h = Q.dip, S = Q.dipS; let a = 0, want = 0, x0 = null, t = 0, over = false;
       const r = await free('ネタにだけ\nしょうゆを つけろ！', '<button class="big">指を、左右にうごかす</button>', 0, (el, end) => {
@@ -234,7 +234,7 @@ const SUSHI = [
 
   { id: 'hayaku', min: 27, place: 'counter', light: 'dusk', h: '出されたら、早めに食べる', kind: 'mini',
     tests: { ok: tapBeat, late() {} }, teach: '出されたら、早めに。\nできれば、ひと口で', note: 'にぎりたてが、いちばんおいしい',
-    async setup() { M.ct.geta.visible = true; await glide([0.02, 1.5, 1.72], [0.1, 1.2, -0.15], 0.35); },
+    async setup() { M.ct.geta.visible = true; await glide(...(view.W > view.H ? [[0.02, 1.62, 1.95], [0.08, 0.98, 0]] : [[0.02, 1.5, 1.72], [0.1, 1.2, -0.15]]), 0.35); },
     async play() {
       const T = M.taisho, kinds = ['maguro', 'ebi', 'tamago', 'maguro'], G0 = [0, TOP + 0.062, 0.45], H = [0.2, 1.1, 0.02]; let s = null, n0 = -9, i = 0;
       const put = () => { if (s) drop(s); s = add(sushi(kinds[i], null, H, 1.35)); s.kind = kinds[i]; s.visible = false; };

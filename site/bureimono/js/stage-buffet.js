@@ -123,7 +123,7 @@ const SCENES = [
 
   { id: 'mori', min: 11, place: 'dai', h: '1皿に、どう盛るか', kind: 'mini', bgm: 'cancan', teach: MORI, note: '何度でも取りに行けるので、少しずつでよい',
     tests: { ok: c => moriTest(c, 'cold', 3), mix: c => moriTest(c, 'hot', 9), many: c => moriTest(c, 'cold', 9), late: () => {} },
-    async setup() { cast([[M.tsure, 0.02, 0, -1.4, 0, 'happy'], [M.chef, -1.5, 0, -2.0, 0.4]]); M.mgr.root.visible = false; await glide([0, 1.78, 1.85], [0, 1.2, -0.7], 0.4); say(M.tsure, '元を取るぞ！ のせろ〜！'); await wait(0.85); hush(); },
+    async setup() { cast([[M.tsure, 0.02, 0, -1.4, 0, 'happy'], [M.chef, -1.5, 0, -2.0, 0.4]]); M.mgr.root.visible = false; await glide(...(view.W > view.H ? [[0, 1.82, 2.0], [0, 0.98, -0.7]] : [[0, 1.78, 1.85], [0, 1.2, -0.7]]), 0.4); say(M.tsure, '元を取るぞ！ のせろ〜！'); await wait(0.85); hush(); },
     async play() {
       const D = M.dai.g, P = add(group(null), D, [0, 1.0, 0.55]); P.add(Q.plate.clone()); P.children[0].scale.setScalar(1.25); let x = 0, tx = 0, n = 0, T = 0.2, i = 0; const fly = [], SEQ = ['salad', 'karaage', 'salmon', 'gratin', 'ham', 'curry', 'salmon', 'karaage', 'salad', 'gratin', 'ham', 'salad', 'curry', 'salmon', 'ham', 'karaage'], XS = [-0.26, 0.24, 0.05, -0.3, 0.3, 0.0, -0.2, 0.28], NAME = { salad: 'サラダ', salmon: 'サーモン', ham: 'なまハム', karaage: 'からあげ', gratin: 'グラタン', curry: 'カレー' }, HOT = { karaage: 1, gratin: 1, curry: 1 }; const TR2 = [-1.0, 0, 0.5];
       const lay = () => { P.position.x = x; P.rotation.z = (x - tx) * 0.5; for (const h of [L, R]) { h.root.visible = true; h.curl = 0.5; h.thumb = 0.95; const s = h.side; h.root.position.set(...aim([x + s * 0.24, 0.98, 0.6], [TR2[0], 0, s * 0.35], [0, 0.1, 0.03])); h.root.rotation.set(TR2[0], 0, s * 0.35); } }; lay();

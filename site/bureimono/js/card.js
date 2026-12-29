@@ -66,7 +66,7 @@ function fit(c, s, w, h, max, font, rows = 4) {
       // 大きさのほかに、読みやすさも見る：「、」で切れているか、行の途中に「、」が残らないか、短すぎる行がないか
       const comma = lines.slice(0, -1).filter(l => /[、。！？]$/.test(l)).length, mid = lines.filter(l => /[、。！？](?=.)/.test(l)).length;
       const score = Math.min(size, 124) + size * 0.12 + comma * 5 - mid * 13 - (wide - Math.min(...ws)) / wide * 12 - lines.length * 2 - (lines.length > 3 ? 12 : 0);
-      if (!best || score > best.score) best = { lines, size, score };
+      if (!best || score > best.score) best = { lines: lines.map(l => l.trim()), size, score }; // 行の頭と終わりの空白は、かかない
     }
     return best;
   };

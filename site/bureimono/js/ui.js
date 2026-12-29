@@ -51,8 +51,11 @@ export function abortAsk() { bail?.(CANCEL); bail = null; closeAsk(); $('#spots'
 /** 3〜4択。返り値は選んだ番号。時間切れは -1 */
 /** 切れ目のない所が長い選択肢は、字を少し小さくして、半端な所で折れないようにする（calm の日本語だけ） */
 const fit = t => { if (!calm || isEn()) return ''; const n = Math.max(...t.split(/[、。 　]/).map(x => [...x].length)); return n > 9 ? ` style="font-size:${Math.max(0.78, 9.2 / n).toFixed(2)}em"` : ''; };
+/** 選択肢の字。「、」「。」が行の頭に来ない。短い「〇〇」と すぐ後ろの助詞1字（次が空白の時）、「2〜3分」のような数は、とちゅうで折れない（calm の日本語だけ） */
+const NB = /「[^「」、。]{1,5}」[ぁ-ん](?= )|\d+〜\d+[^\s、。「」]?/g;
+const words = t => calm ? (isEn() ? esc(t) : esc(t).replace(NB, '<u>$&</u>')).replace(/([、。])/g, '<i>$1</i>') : esc(t);
 export async function choose(q, opts, time) {
-  open(q, opts.map((t, i) => `<button data-i="${i}" style="--i:${i};--c:${KEYS[i % KEYS.length][1]};--k:${KEYS[i % KEYS.length][2] || '#fff'}"><b>${KEYS[i % KEYS.length][0]}</b><span${fit(t)}>${calm ? esc(t).replace(/([、。])/g, '<i>$1</i>') : esc(t)}</span></button>`).join(''), time);
+  open(q, opts.map((t, i) => `<button data-i="${i}" style="--i:${i};--c:${KEYS[i % KEYS.length][1]};--k:${KEYS[i % KEYS.length][2] || '#fff'}"><b>${KEYS[i % KEYS.length][0]}</b><span${fit(t)}>${words(t)}</span></button>`).join(''), time);
   const r = await new Promise((res, rej) => { bail = rej; clock = { t: time, max: time, end: res }; op.onclick = e => { const b = e.target.closest('button'); if (!b || op.classList.contains('done')) return; op.classList.add('done'); b.classList.add('sel'); audio.play('tap'); clock = null; res(+b.dataset.i); }; });
   bail = null; op.onclick = null; if (r < 0) op.classList.add('done');
   await wait(r < 0 ? 0.1 : 0.26); closeAsk(); return r;
@@ -60,7 +63,10 @@ export async function choose(q, opts, time) {
 /** 部屋の中の札を選ぶ */
 export async function chooseSpot(q, spots, time) {
   open(q, '', time); view.shift = -view.H * 0.02; const box = $('#spots'); box.innerHTML = spots.map((s, i) => `<button data-i="${i}" style="--i:${i}">${esc(s.t)}</button>`).join('');
-  const place = () => [...box.children].forEach((b, i) => { const p = toScreen(spots[i].at), w = b.offsetWidth / 2 + 6; b.style.left = Math.max(w, Math.min(view.W - w, p.x)) + 'px'; b.style.top = p.y - 12 + 'px'; }); const off = onFrame(place); place();
+  const top = hud.hidden ? [] : [gauge, $('.side'), $('.wipe')].map(e => e.getBoundingClientRect()); // 上のゲージ・時刻・小窓にかさなる札は、その下まで下げる
+  const place = () => { const put = [...box.children].map((b, i) => { const p = toScreen(spots[i].at), w = b.offsetWidth / 2 + 6, x = Math.max(w, Math.min(view.W - w, p.x)), low = Math.max(0, ...top.filter(r => x + w > r.left && x - w < r.right).map(r => r.bottom)) + 5 + b.offsetHeight; return { b, x, y: Math.max(low, p.y - 12), w: w - 6, h: b.offsetHeight, down: low > p.y - 12 }; });
+    for (const a of put) { if (a.down) for (const o of put) { const n = a.w + o.w + 6; if (o !== a && !o.down && Math.abs(a.x - o.x) < n && a.y > o.y - o.h - 4 && a.y - a.h < o.y + 4) a.x = Math.max(a.w + 6, Math.min(view.W - a.w - 6, o.x + (a.x < o.x ? -n : n))); } a.b.style.left = a.x + 'px'; a.b.style.top = a.y + 'px'; } }; // 下げた札が、ほかの札にかさなる時は、横へよける
+  const off = onFrame(place); place();
   try { const r = await new Promise((res, rej) => { bail = rej; clock = { t: time, max: time, end: res }; box.onclick = e => { const b = e.target.closest('button'); if (!b) return; audio.play('tap'); clock = null; res(+b.dataset.i); }; }); bail = null; return r; }
   finally { off(); box.innerHTML = ''; closeAsk(); }
 }
