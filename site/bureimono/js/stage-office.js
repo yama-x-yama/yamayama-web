@@ -4,14 +4,14 @@ import { cam, view, cut, glide, move, tween, wait, ease, shake, hands, pose, dro
 import { audio } from './audio.js';
 import { C, hop, stare, puff, debris, scold, lights, jump, only } from './stage.js';
 import { free, setQ, say, hush, flash } from './ui.js';
-import { O, SPOTS, BLASTS, HOME, SEAT, CHZ, build, reset, stand, sitDown, seatHosts, edoor, autodoor, meishi } from './set-office.js';
+import { sign, O, SPOTS, BLASTS, HOME, SEAT, CHZ, build, reset, stand, sitDown, seatHosts, edoor, autodoor, meishi } from './set-office.js';
 
 const { L, R } = hands, V3 = THREE.Vector3, PI = Math.PI;
 const near = (o, p, r = [0, 0, 0], s = 1) => { cam.add(o); o.visible = true; o.position.set(...p); o.rotation.set(...r); o.scale.setScalar(s); return o; };
 let root, bin = [];
 /** 使い終わったら消す物 */
 const temp = o => { bin.push(o); return o; };
-const sweep = () => { bin.forEach(o => o.removeFromParent()); bin = []; for (const k in O.card) { root.add(O.card[k]); O.card[k].visible = false; O.card[k].scale.setScalar(1); } root.add(O.coat); root.add(O.wallet); root.add(O.foldIn); root.add(O.foldOut); O.coat.visible = O.foldIn.visible = O.foldOut.visible = O.wallet.visible = false; O.coat.scale.setScalar(1); O.wallet.scale.setScalar(1); O.wallet.rotation.set(0, 0, 0); };
+const sweep = () => { bin.forEach(o => o.removeFromParent()); bin = []; for (const k in O.card) { root.add(O.card[k]); O.card[k].visible = false; O.card[k].scale.setScalar(1); } root.add(O.coat); root.add(O.wallet); root.add(O.foldIn); root.add(O.foldOut); for (const k of ['phone', 'kami', 'hako']) { root.add(O[k]); O[k].visible = false; O[k].scale.setScalar(1); O[k].rotation.set(0, 0, 0); } O.phone.lit.visible = true; O.futa.visible = false; O.coat.visible = O.foldIn.visible = O.foldOut.visible = O.wallet.visible = false; O.coat.scale.setScalar(1); O.wallet.scale.setScalar(1); O.wallet.rotation.set(0, 0, 0); };
 const selfAt = (p, ry = 0, m = 'calm') => { const d = C.self; d.root.visible = true; d.root.position.set(...p); d.root.rotation.set(0, ry, 0); d.root.scale.setScalar(1); d.mood = m; d.rest(); d.set({ lk: 0, rk: 0, bow: 0 }, true); d.look = null; return d; };
 async function walk(d, p, sec) {
   let t = 0; const a = d.root.position, dx = p[0] - a.x, dz = p[2] - a.z; if (Math.hypot(dx, dz) > 0.1) d.root.rotation.y = Math.atan2(dx, dz);
@@ -44,8 +44,14 @@ async function sip(s = 0.25) { const c = O.cups[3]; O.steam.visible = false; awa
 const seats = () => O.host.map((d, i) => [d.root.position.x, ['bu', 'sha', 'ka'][i]]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 /** 自動テスト用：名刺を順番に押す。0 席の順 / 1 役職の順 / 2 でたらめ */
 function pick(c, k) { const m = c.mem; if (!m.w) { const s = seats(); m.w = k === 1 ? ['sha', 'bu', 'ka'] : k ? (s[1] === 'sha' || s[2] !== 'sha' ? [s[1], s[0], s[2]] : [s[0], s[2], s[1]]) : s; } m.i ??= 0; if (c.t < 0.4 + m.i * 0.35) return false; c.$(`.opts [data-k="${m.w[m.i]}"]`)?.click(); return ++m.i > 2; }
-/** 自動テスト用：せりふを順番に選ぶ */
-function say3(c, L) { const m = c.mem; m.i ??= 0; const b = c.all('.opts button').find(x => x.dataset.t === L[m.i]); if (!b || c.t < (m.w ?? 0)) return false; b.click(); m.w = c.t + 0.8; return ++m.i >= L.length; }
+/** ふたを、湯のみの上に */
+const lidOn = () => { const l = O.futa.lid; l.visible = true; l.position.set(0, 0.155, 0); l.rotation.set(0, 0, 0); l.scale.setScalar(1); };
+/** 相手の名刺を、空中のその場所に出す */
+const meishiAt = (k, p) => { const c = O.card[k]; root.add(c); c.visible = true; c.position.set(...p); c.rotation.set(-0.4, 0, 0); return c; };
+/** 先輩と、相手の2人 */
+const two = () => { O.host.forEach(h => { h.root.visible = false; }); stand(O.sha, [-1.95, 0, -0.95]); stand(O.ka, [-1.28, 0, -1.05]); for (const d of [O.sha, O.ka]) { d.mood = 'happy'; d.look = O.sen.head; } const s = stand(O.sen, [-2.4, 0, 0.35], PI - 0.3); s.look = null; s.mood = 'calm'; };
+
+const JUN = '上の人どうしから、順に。\n先輩が終わるまで待つ', JUNN = '役職の高い人から順に、交換します', SUMA = '電源を切るのが、安心。\nふるえる音も、聞こえます', SUMAN = '電源までは切らない会社もある。音もふるえも、出ないように', MIYA = 'あいさつのあと、\n紙袋から出してわたす', MIYAN = '紙袋は、持ち運びの ほこりよけ。外でわたす時や急ぐ時は、袋のままでもよい', KIRE = '「切らしております」とわび、\n名のって、後でわたすと言う', KIREN = '名刺がなくても、会社名と名前は、きちんと言います', FUTA = '裏を上にして、右に置く。\nふせると、机がぬれます', FUTAN = 'しずくは、湯のみの中に落としてから。飲んだら、ふたをもどします';
 
 const SCENES = [
   // ------------------------------------------------------------ ビルの前
@@ -135,8 +141,33 @@ const SCENES = [
     ], late: { cause: '入口で待つうちに、かざりだと思われた', name: '入口のかざりの人', teach: 'すすめられるまで、\n入口に近い所で待つ', pt: 22 },
     clean() { sweep(); O.rm.door.rotation.y = 0; O.uke.root.visible = false; O.rm.chairs.forEach(c => { c.visible = true; c.rotation.y = 0; }); } },
 
+  // ------------------------------------------------------------ 先輩と2人の、名刺交換
+  { id: 'joushi', min: 9, place: 'rm', h: '先輩といっしょの、名刺交換の順番', q: '先輩と、2人で訪問。\n自分の名刺は、いつ出す？', teach: JUN, note: JUNN,
+    async setup() { two(); await hop([-1.5, 1.72, 2.2], [-1.78, 1.1, -0.8], 0.35); near(O.card.me, [0.1, -0.2, -0.665], [-0.5, 0, 0]); say(O.sen, 'よし、名刺交換だ！'); await wait(0.9); },
+    opts: [
+      { t: '先輩の交換が、終わってから', ok: 1, async act() {
+        hush(); O.card.me.visible = false; const s = O.sen, S = O.sha, m = meishiAt('ka', [-2.1, 1.05, -0.2]); void m; for (const d of [s, S]) d.set({ bow: 0.35, lx: -1.2, rx: -1.2, le: -0.1, re: -0.1, lz: 0.3, rz: -0.3 }); audio.play('envelope'); await wait(0.65); for (const d of [s, S]) { d.set({ bow: 0 }); d.mood = 'happy'; } O.card.ka.visible = false;
+        await walk(s, [-2.75, 0, 0.75], 0.35); s.root.rotation.y = PI - 0.9; O.card.me.visible = true; S.look = view.pos; say(S, 'では、次はきみだね'); S.set({ lx: -1.2, rx: -1.2 }); await move(O.card.me, { p: [0.0, -0.12, -1.0] }, 0.25); audio.play('twinkle'); await wait(0.75);
+      } },
+      { t: '若手から先に、さっと出す', ng: { cause: '先輩をぬかして名刺を出し、先輩が「お付きの人」に', name: 'ぬかす人', teach: JUN, note: JUNN, pt: 24, spot: 'ロッカー' }, async act() {
+        hush(); O.card.me.visible = false; const s = O.sen, S = O.sha, d = selfAt([-1.35, 0, 1.0], PI, 'happy'); audio.play('whoosh'); s.mood = 'shock'; move(s.root, { p: [-2.85, 0, 0.6] }, 0.2).catch(() => {}); await move(d.root, { p: [-1.95, 0, 0.1] }, 0.25); audio.play('step'); shake(0.6); d.set({ lx: -1.5, rx: -1.5, le: 0, re: 0, bow: 0.3 }); S.look = O.ka.look = d.head; S.mood = 'happy'; say(S, 'おお、お若い社長さんだ！'); await wait(1.0); hush();
+        flash('#1a1410', 1); d.root.rotation.y = 0.15; d.root.position.set(-1.95, 0, 0.1); d.look = view.pos; d.rest(); d.set({ bow: 0, lz: -0.7, rz: 0.7, le: -1.3, re: -1.3 }, true); crown(d); s.root.position.set(-1.3, 0, 0.35); s.root.rotation.y = -0.4; s.mood = 'sad'; s.look = view.pos; s.set({ bow: 0.35 }); for (const x of [-1, 1]) { const b = temp(group(s.arms[x < 0 ? 0 : 1].hand, [0, -0.22, 0])); part(b, G.round(0.4, 0.3, 0.14, 0.04), 0x2a2f38); part(b, G.torus(0.08, 0.015, PI), 0x2a2f38, { p: [0, 0.15, 0] }); }
+        audio.play('gag'); await glide([-1.7, 1.6, 2.35], [-1.65, 1.05, -0.4], 0.3); say(s, 'かばん、お持ちします……'); await wait(0.3); C.pic(0.42); await wait(1.0); hush();
+      } },
+      { t: '同時に、もう1人の相手と', ng: { cause: '4人で同時に名刺を出し、うでが結び目になった', name: '結び目の人', teach: JUN, note: JUNN, pt: 20, spot: 'コピー機' }, async act() {
+        hush(); O.card.me.visible = false; flash('#1a1410', 1); const D = [selfAt([0, 0, 0], 0, 'happy'), O.sen, O.sha, O.ka], c = [-1.9, 0, 0.1]; const put = a => D.forEach((d, i) => { const q = a + i * PI / 2; d.root.visible = true; d.root.position.set(c[0] + Math.sin(q) * 0.62, 0, c[2] + Math.cos(q) * 0.62); d.root.rotation.y = q + PI; }); put(0.8); D.forEach(d => { d.look = null; d.set({ lx: -1.5, rx: -1.5, le: 0, re: 0, lz: 0.25, rz: -0.25 }, true); });
+        const k = temp(group(O.rm.g, [c[0], 1.08, c[2]])); for (let i = 0; i < 7; i++) part(k, G.torus(0.13, 0.045), [0xf0662b, 0x3a62a8, 0x6a3f8f, 0x7a5230][i % 4], { r: [i * 0.9, i * 1.3, 0] }); k.visible = false; cut([-1.75, 2.75, 1.75], [-1.88, 0.95, 0.0]); say(O.ka, 'あれ？ あれれ？'); await wait(0.6); k.visible = true; audio.play('boing'); shake(0.6); D.forEach(d => { d.mood = 'shock'; }); audio.setTempo(1.4); audio.bgm('cancan'); await wait(0.25); say(O.sen, 'だれの手だ、これ！？'); let shot = 0;
+        await tween(1.7, q => { put(0.8 + q * q * 13); k.rotation.y = q * q * 13; D.forEach((d, i) => d.set({ lk: Math.sin(q * 40 + i) * 0.5, rk: -Math.sin(q * 40 + i) * 0.5 })); if (q > 0.35 && !shot) { shot = 1; C.pic(0.45); } }, ease.lin); audio.play('crash'); shake(1); hush();
+      } },
+      { t: '先輩を、名刺がわりに出す', odd: 1, ng: { cause: '先輩を名刺がわりに出して、名刺入れにしまわれた', name: '先輩を出す人', teach: JUN, note: '先輩は、名刺ではありません', pt: 34, spot: '天井の板' }, async act() {
+        hush(); O.card.me.visible = false; const s = O.sen, S = O.sha, d = selfAt([-2.0, 0, 1.0], PI, 'happy'); flash('#1a1410', 1); O.ka.root.visible = false; cut([0.75, 1.7, 0.75], [-1.95, 1.05, 0.05]); S.root.position.set(-2.0, 0, -0.95); s.root.position.set(-2.0, 0, 0.45); d.set({ lx: -1.9, rx: -1.9, le: 0, re: 0 }); s.look = null; s.mood = 'shock'; s.set({ lx: 0, rx: 0, lz: -0.05, rz: 0.05, le: 0, re: 0 }, true); audio.play('launch'); await move(s.root, { p: [-2.0, 1.2, 1.0], r: [-PI / 2, PI, 0] }, 0.3, ease.back); say(at(-1.9, 1.5, 0.4), 'わたくし、こういう者です'); await wait(0.8); hush();
+        const w = O.wallet; root.add(w); w.visible = true; w.scale.setScalar(2.2); w.position.set(-2.0, 1.0, -0.42); w.rotation.set(0.5, 0, 0); S.look = O.ka.look = w; S.set({ lx: -1.2, rx: -1.2, le: -0.2, re: -0.2 }); audio.play('slide'); await move(s.root, { p: [-2.0, 1.1, -0.25], s: 0.16 }, 0.4, ease.in); s.root.visible = false; s.root.scale.setScalar(1); audio.play('clap'); shake(0.7); S.mood = 'happy'; say(S, 'ごていねいに、どうも'); C.pic(0.42); await wait(0.9); say(at(-2.0, 1.1, -0.4), '（ここ、せまい！）'); await wait(0.9); hush();
+      } },
+    ], late: { cause: '順番を考えるうちに、先輩が全員と友だちになった', name: '順番になやむ人', teach: JUN, pt: 20 },
+    clean() { sweep(); O.sen.rest(); O.sen.root.visible = false; O.sen.root.scale.setScalar(1); O.sen.root.rotation.set(0, 0, 0); O.sen.look = null; C.self.look = null; } },
+
   // ------------------------------------------------------------ 名刺をわたす
-  { id: 'give', min: 10, place: 'rm', h: '名刺は、どこで・どちらから', q: '名刺は、どうわたす？',
+  { id: 'give', min: 10, place: 'rm', h: '名刺は、どこで・どちらから', q: '名刺は、どうわたす？', teach: '机をまわって、相手の正面で。\n訪ねた側から、先に名のる', note: '動けない時は「机ごしに失礼します」と、ひと言',
     async setup() { row(); const k = O.ka, c = O.card.ka; O.cups.forEach(x => { x.visible = true; }); c.visible = true; c.position.set(0.8, 1.02, -0.36); c.rotation.set(-0.4, 0, 0); k.set({ lx: -1.25, rx: -1.25, le: -0.15, re: -0.15, lz: 0.32, rz: -0.32 }); k.mood = 'happy'; await glide([0.35, 1.55, 1.5], [0.6, 1.12, -0.86], 0.35); say(k, 'わたしの名刺、3時間みがきました'); near(O.card.me, [0, -0.19, -0.665], [-0.5, 0, 0]); await both(-0.25, -0.7); await wait(0.6); },
     opts: [
       { t: '机をまわって、自分から出す', ok: 1, async act() { hush(); await dropHands(0.12); O.card.me.visible = O.card.ka.visible = false; alone(O.ka, 'happy'); await hop(...FACE, 0.35); const c = O.card.ka, m = O.card.me; c.visible = true; c.position.set(X - 0.12, 1.08, -0.3); c.rotation.set(-0.4, 0, 0); near(m, [0.1, -0.24, -0.8], [-0.5, 0, 0]); O.ka.set({ bow: 0.3 }); reach(O.ka, 1.06, -0.3); pose(L, { p: [0.02, -0.29, -0.78], ...HOLD }); await pose(R, { p: [0.22, -0.29, -0.78], ...HOLD }); await move(m, { p: [0.04, -0.17, -1.15] }, 0.25); audio.play('envelope'); audio.play('cup'); say(O.ka, 'ちょうだいします……！'); O.ka.look = m; await wait(0.9); hush(); } },
@@ -144,7 +175,7 @@ const SCENES = [
         hush(); L.root.visible = R.root.visible = false; flash('#1a1410', 1); O.rm.sofa.visible = false; const m = O.card.me, d = selfAt([0.72, 0, 1.0], PI, 'glare'); cut([2.05, 1.85, 2.1], [0.55, 0.85, -0.1]); O.rm.g.add(m); m.scale.setScalar(1); d.set({ bow: 1.35, lx: -2.9, rx: -2.9, le: 0, re: 0 }); audio.play('slide');
         await tween(0.55, k => { d.root.position.set(0.72, 0.16 * k, 1.0 - 0.42 * k); d.set({ lk: 0.7 * k, rk: 1.1 * k }); m.position.set(0.72, 0.85, 0.1 - 0.5 * k); m.rotation.set(-1.2, 0, 0); }); audio.play('cup'); audio.play('glass'); shake(0.6); const q = O.cups[3]; jump(q, [1.5, 0.05, 0.7], 0.4, 0.5, [3, 0, 3]).catch(() => {}); O.host.forEach(h => { h.mood = 'shock'; h.set({ bow: -0.25 }); }); let t = 0; const off = onFrame(dt => { t += dt; d.set({ lk: 0.7 + Math.sin(t * 20) * 0.4, rk: 0.9 - Math.sin(t * 20) * 0.4 }); }); try { say(d, 'と、とどいて……'); await wait(0.25); C.pic(0.45); await wait(0.8); } finally { off(); } hush(); O.host.forEach(h => { h.set({ bow: 0 }); }); q.rotation.set(0, 0, 0); q.position.set(0.1, 0.6, 0.32); m.visible = false; O.rm.sofa.visible = true;
       } },
-      { t: '相手が先に出すのを、待つ', ng: { cause: 'ゆずり合って、だれも名刺を出さないまま夜になった', name: '待ちつづける人', teach: '訪ねた側から、\n先に名のってわたす', note: '「お先にどうぞ」の気持ちは、ここでは逆になります', pt: 26 }, async act() {
+      { t: '相手が出すのを、待つ', ng: { cause: 'ゆずり合って、だれも名刺を出さないまま夜になった', name: '待ちつづける人', teach: '訪ねた側から、\n先に名のってわたす', note: '「お先にどうぞ」の気持ちは、ここでは逆になります', pt: 26 }, async act() {
         hush(); O.host.forEach(h => { h.mood = 'happy'; }); say(O.ka, 'どうぞどうぞ、そちらから'); await wait(0.7); say(at(0.3, 0.9, 0.7), 'いえいえ、そちらから'); await wait(0.6); for (let i = 0; i < 6; i++) { lights(['dusk', 'night', 'day', 'dusk', 'night', 'night'][i]); audio.play(i % 2 ? 'tick' : 'tickFast'); await wait(0.15); } hush(); const w = temp(group(O.ka.head, [0.12, 0.38, 0.16])); part(w, G.sphere(0.055), 0x22252c, {}); for (const s of [-1, 1]) { part(w, G.sphere(0.018), 0xffffff, { p: [s * 0.02, 0.015, 0.05], line: 0.3 }); for (let i = 0; i < 3; i++) part(w, G.cap(0.007, 0.09, 6), 0x22252c, { p: [s * 0.07, 0, -0.03 + i * 0.03], r: [0, 0, s * (0.7 + i * 0.3)], line: 0.4 }); } O.host.forEach(h => { h.mood = 'sleepy'; h.set({ bow: 0.18 }); }); O.sha.doYawn(1.3); await glide([0.4, 1.55, 0.95], [0.68, 1.25, -0.86], 0.4); say(O.ka, '……どうぞ……'); C.pic(0.4); await wait(1.0); hush(); lights('day');
       } },
       { t: '手裏剣のように、投げる', odd: 1, ng: { cause: '投げた名刺が、課長のおでこにはりついた', name: '手裏剣の人', teach: '相手の正面へ行って、\n両手でわたす', note: '訪ねた側から、先に名のります', pt: 40 }, async act() {
@@ -158,8 +189,28 @@ const SCENES = [
     ], late: { cause: '名刺入れが見つからず、体じゅうをさわっていた', name: 'さがす人', teach: '名刺は、すぐ出せる所に\n用意しておく', pt: 22 },
     clean() { sweep(); O.pile.visible = false; O.rm.sofa.visible = true; O.host.forEach(h => { h.rest(); h.set({ bow: 0 }); }); O.ka.look = null; } },
 
+  // ------------------------------------------------------------ 話の前の、スマホ
+  { id: 'sumaho', min: 11, place: 'rm', h: '商談の間の、スマホ', q: 'これから、商談だ。\nスマホは、どうする？', teach: SUMA, note: SUMAN,
+    async setup() { seated(); O.cups.forEach(x => { x.visible = false; }); await hop([0, 1.5, 1.8], [0, 0.95, -1.1], 0.3); near(O.phone, [0.14, -0.13, -0.6], [-0.2, 0, 0.05]); await pose(R, { p: [0.17, -0.24, -0.62], r: [-0.4, 0, 0.1], curl: 0.6, thumb: 0.8 }); say(O.sha, 'では……始めようか……'); await wait(0.8); },
+    opts: [
+      { t: '電源を切って、しまう', ok: 1, async act() { hush(); audio.play('tap'); O.phone.lit.visible = false; await wait(0.3); audio.play('bag'); move(O.phone, { p: [0.3, -0.9, -0.5] }, 0.25).catch(() => {}); await dropHands(0.25); say(O.sha, 'おかげで、よく ねむれそう'); O.sha.mood = 'happy'; audio.play('twinkle'); await wait(1.0); } },
+      { t: 'マナーモードで、ポケット', ng: { cause: 'ポケットのふるえが広がり、社長が部屋を出ていった', name: 'ブルブルの人', teach: SUMA, note: SUMAN, pt: 22, spot: '回転いす' }, async act() {
+        hush(); O.phone.visible = false; await dropHands(0.15); say(at(0, 0.6, 1.0), 'ブブブブ……'); audio.play('fridge'); O.cups.slice(0, 3).forEach(c => { c.visible = true; }); const D = O.host, A = D.map(d => d.root.position.clone()), c = O.rm.chairs, B = c.map(q => q.position.clone()), U = O.cups.slice(0, 3).map(q => q.position.clone()); D.forEach(d => { d.mood = 'shock'; d.look = null; }); let t = 0; const off = onFrame(dt => { t += dt; const a = Math.min(1, t) * 0.03; D.forEach((d, i) => { const x = i === 1 ? Math.max(0, t - 0.9) * 1.25 : 0, n = Math.sin(t * 70 + i) * a; d.root.position.set(A[i].x + n, A[i].y, A[i].z + x); c[i].position.set(B[i].x + n, 0, B[i].z + x); O.cups[i].position.set(U[i].x + Math.sin(t * 3 + i) * a * 5, U[i].y + Math.abs(n), U[i].z); d.set({ tilt: n * 5 }); }); shake(0.22); });
+        try { await wait(0.8); say(O.ka, 'じ、じしん！？'); await wait(0.1); O.rm.table.visible = false; O.cups.forEach(x => { x.visible = false; }); await wait(0.6); C.pic(0.42); say(O.sha, 'と、止まらな〜い'); audio.play('slide'); await wait(1.0); } finally { off(); } hush(); O.rm.table.visible = true; D.forEach((d, i) => { d.root.position.copy(A[i]); c[i].position.copy(B[i]); O.cups[i].position.copy(U[i]); d.set({ tilt: 0 }); });
+      } },
+      { t: '机の上に、ふせておく', ng: { cause: 'ふせたスマホが鳴りだし、机の上を走って逃げた', name: 'スマホを追う人', teach: SUMA, note: SUMAN, pt: 20, spot: 'ホワイトボード' }, async act() {
+        hush(); const p = O.phone; O.rm.g.add(p); p.scale.setScalar(1); p.position.set(0.2, 0.62, 0.25); p.rotation.set(PI / 2, 0, 0.2); audio.play('cup'); await dropHands(0.15); await wait(0.35); audio.play('chime'); say(at(0.2, 0.75, 0.25), 'ブーッ！ ブーッ！'); O.host.forEach(d => { d.look = p; d.mood = 'shock'; }); for (const s of [-1, 1]) { const l = temp(group(p, [s * 0.05, 0, 0])); part(l, G.cap(0.012, 0.1, 6), 0x22242c, { p: [0, -0.02, 0.07], r: [PI / 2, 0, 0] }); part(l, G.sphere(0.025, 8), 0xffffff, { p: [0, -0.04, 0.13] }); }
+        await wait(0.35); p.scale.setScalar(2.4); p.rotation.set(0.1, 0, 0); audio.setTempo(1.5); audio.bgm('cancan'); const E = temp(group(p)); for (const s of [-1, 1]) { part(E, G.sphere(0.025, 10), 0xffffff, { p: [s * 0.028, 0.04, 0.02], line: 0.6 }); part(E, G.sphere(0.01, 8), 0x120d0a, { p: [s * 0.028, 0.04, 0.042], line: 0 }); } p.children.filter(q => q.children.length && q !== E).slice(0, 2).forEach(q => { q.rotation.x = PI / 2; q.position.y = -0.09; }); const h = [L, R]; h.forEach(q => pose(q, { p: [0.16, -0.27, -0.75], r: [-1.1, 0, 0.2], curl: 0.2 }, 0.1)); let n = 0, sh = 0;
+        await tween(2.0, k => { const a = k * 9; p.position.set(Math.sin(a) * 0.55, 0.92 + Math.abs(Math.sin(k * 40)) * 0.06, 0.12 + Math.cos(a * 1.3) * 0.18); p.rotation.z = Math.sin(k * 40) * 0.2; h.forEach(q => { q.root.position.x = q.side * 0.16 + Math.sin(a - 0.5) * 0.3; }); if (k * 9 > n) { n++; audio.play('step', { volume: 0.4 }); } if (k > 0.45 && !sh) { sh = 1; hush(); C.pic(0.45); say(O.ka, 'そっち！ そっち行きました！'); } }, ease.lin); hush();
+      } },
+      { t: '社長に、あずかってもらう', odd: 1, ng: { cause: '社長にあずけたら、友だち全員と長電話された', name: 'あずける人', teach: SUMA, note: SUMAN, pt: 32, spot: '天井の板' }, async act() {
+        hush(); const p = O.phone, S = O.sha; await move(p, { p: [0, -0.05, -1.2] }, 0.2); await dropHands(0.1); S.head.add(p); p.scale.setScalar(1); p.position.set(0.3, -0.02, 0.06); p.rotation.set(0, 1.4, 0); S.set({ rx: -2.3, re: -1.8, rz: 0.2 }); S.mood = 'happy'; audio.play('chime'); await glide([0, 1.5, 0.9], [0, 1.15, -1.2], 0.3); O.bu.look = O.ka.look = S.head; O.bu.mood = O.ka.mood = 'shock'; const W = ['あ、もしもし、たけし君？', 'いま？ ひま ひま〜', 'え、カラオケ？ 行く行く']; for (let i = 0; i < 3; i++) { lights(['day', 'dusk', 'night'][i]); audio.play('tick'); say(S, W[i]); if (i === 1) C.pic(0.4); await wait(0.85); } hush(); lights('day');
+      } },
+    ], late: { cause: '電源の切り方をさがすうちに、充電が切れた', name: '充電が切れた人', teach: SUMA, pt: 18 },
+    clean() { sweep(); lights('day'); O.host.forEach(relaxSit); O.host.forEach(d => { d.set({ tilt: 0 }); }); O.rm.table.visible = true; } },
+
   // ------------------------------------------------------------ ミニゲーム：名刺の高さ
-  { id: 'height', min: 11, place: 'rm', h: '名刺を出す高さ', kind: 'mini', bgm: 'cancan',
+  { id: 'height', min: 12, place: 'rm', h: '名刺を出す高さ', teach: '胸の高さで、\n相手より少し低く出す', note: '腰より下には、下げません', kind: 'mini', bgm: 'cancan',
     tests: {
       ok: c => { const d = +c.big.dataset.d, m = c.mem; m.y ??= 500; if (!m.on) { m.on = 1; c.down(c.big, { clientX: 100, clientY: m.y }); } else if (d < 0.045) c.move({ clientX: 100, clientY: m.y += 5 }); else if (d > 0.09) c.move({ clientX: 100, clientY: m.y -= 5 }); return false; },
       high: () => false,
@@ -206,8 +257,43 @@ const SCENES = [
     ], late: { cause: '「一」が名字か名前か、10分なやんだ', name: '一になやむ人', teach: '読めない時は、\nその場で聞いてよい', pt: 22 },
     clean() { sweep(); O.ka.rest(); lights('day'); } },
 
+  // ------------------------------------------------------------ 手土産
+  { id: 'temiyage', min: 14, place: 'rm', h: '手土産の、わたし方', q: 'あいさつが、終わった。\n手土産は、どうわたす？', teach: MIYA, note: MIYAN,
+    async setup() { seated(); O.cups.forEach(x => { x.visible = false; }); O.sha.mood = 'happy'; await hop([0, 1.55, 1.85], [0, 0.95, -1.1], 0.3); near(O.kami, [0, -0.38, -0.75], [0.1, 0, 0]); both(-0.2, -0.75, 0.2, 0.1); say(O.ka, 'おや、その袋は……'); await wait(0.8); },
+    opts: [
+      { t: '紙袋から出して、わたす', ok: 1, async act() { hush(); near(O.hako, [0, -0.36, -0.76], [0.3, 0, 0]); audio.play('bag'); move(O.kami, { p: [0.5, -1.0, -0.6] }, 0.3).catch(() => {}); await move(O.hako, { p: [0, -0.16, -0.8], r: [0.7, 0, 0] }, 0.3); both(-0.24, -0.8, 0.1, 0.17); say(at(0, 0.95, 0.8), 'みなさまで、どうぞ'); await wait(0.6); await move(O.hako, { p: [0, -0.1, -1.3] }, 0.25); O.sha.look = O.hako; O.host.forEach(d => { d.mood = 'happy'; }); say(O.sha, 'やあ、目が さめたよ'); audio.play('twinkle'); await wait(1.0); } },
+      { t: '紙袋に入れたまま、わたす', ng: { cause: '紙袋ごとわたしたら、社長が袋の中に住みはじめた', name: '袋の人', teach: MIYA, note: MIYAN, pt: 20, spot: 'ロッカー' }, async act() {
+        hush(); const S = O.sha, k = O.kami; await move(k, { p: [0, -0.1, -1.25] }, 0.2); dropHands(0.1); await wait(0.1); O.nightcap.visible = false; S.head.add(k); k.scale.setScalar(1); k.position.set(0, 0.95, 0); k.rotation.set(PI, 0, 0); S.mood = 'happy'; audio.play('bag'); await move(k, { p: [0, 0.34, 0.02], s: [2.0, 1.5, 4.5] }, 0.3, ease.in); audio.play('step'); shake(0.5); O.bu.look = O.ka.look = S.head; O.bu.mood = O.ka.mood = 'shock'; await glide([0, 1.5, 0.95], [0, 1.15, -1.2], 0.3); say(S, 'くらくて、いい所だ……'); await wait(0.9); say(O.ka, '社長！ そこは袋です！'); S.set({ tilt: 0.3 }); C.pic(0.4); await wait(0.9); say(S, 'ぐう……'); await wait(0.6); hush();
+      } },
+      { t: '机に置いて、すべらせる', ng: { cause: '手土産をすべらせたら、社長がいすごと飛んだ', name: 'カーリングの人', teach: MIYA, note: MIYAN, pt: 24, spot: 'コピー機' }, async act() {
+        hush(); O.kami.visible = false; await dropHands(0.1); const h = O.hako, S = O.sha, c = O.rm.chairs[1], p = S.root.position.clone(); O.rm.g.add(h); h.visible = true; h.scale.setScalar(1.2); h.position.set(0, 0.66, 0.4); h.rotation.set(0, 0, 0); audio.play('slide'); O.host.forEach(d => { d.look = h; d.mood = 'shock'; }); say(at(0, 0.95, 0.8), 'はい、どうぞ！'); for (const [i, d] of [O.bu, O.ka].entries()) { d.set({ bow: 0.55, lx: -1.4, rx: -1.4, le: -0.2, re: -0.2 }); void i; } await tween(0.5, k => { h.position.z = 0.4 - 1.25 * k; h.rotation.y = k * 5; if (k > 0.2) for (const d of [O.bu, O.ka]) d.set({ lx: -1.4 + Math.sin(k * 50) * 0.3, rx: -1.4 + Math.sin(k * 50) * 0.3 }); }, ease.lin); audio.play('crash'); shake(1.2); hush(); S.set({ lx: -2.6, rx: -2.6, lz: -0.7, rz: 0.7, le: 0, re: 0 });
+        audio.play('launch'); for (const d of [O.bu, O.ka]) { relaxSit(d); d.look = S.head; } say(S, 'ストラ〜イク！'); let sh = 0; await tween(1.1, k => { const y = Math.sin(k * PI) * 1.0; c.position.set(0, y, CHZ - k * 0.75); c.rotation.set(-k * 0.5, k * 12.566, 0); S.root.position.set(0, p.y + y, p.z - k * 0.75); S.root.rotation.set(-k * 0.5, k * 12.566, 0); h.position.set(0, 0.95 + y, -0.85 - k * 0.7); if (k > 0.35 && !sh) { sh = 1; C.pic(0.42); } }, ease.lin); audio.play('crash'); puff([0, 0.6, -1.7], 7, 1); await wait(0.5); hush(); c.position.set(0, 0, CHZ); c.rotation.set(0, 0, 0); S.root.position.copy(p); S.root.rotation.set(0, 0, 0);
+      } },
+      { t: '先に、1つ味見しておく', odd: 1, ng: { cause: '味見が止まらず、わたす時は、から箱だった', name: '味見の人', teach: MIYA, note: 'なまものの時は、わたす時に、ひと言そえます', pt: 34, spot: '回転いす' }, async act() {
+        hush(); O.kami.visible = false; L.root.visible = R.root.visible = false; flash('#1a1410', 1); O.rm.sofa.visible = false; O.host.forEach(q => { q.root.visible = false; }); const d = selfAt([0, 0, 1.3], PI - 0.2, 'happy'), h = O.hako; cut([0.35, 1.5, -0.35], [0.02, 1.02, 1.3]); d.look = view.pos; d.body.add(h); h.visible = true; h.scale.setScalar(1); h.position.set(0, 0.2, 0.4); h.rotation.set(0, 0, 0); for (let i = 0; i < 8; i++) { d.set(i % 2 ? { lx: -1.9, le: -1.8, lz: 0.4, rx: -0.9, re: -0.6 } : { rx: -1.9, re: -1.8, rz: -0.4, lx: -0.9, le: -0.6 }); d.talk = 0.4; audio.play('crunch', { volume: 0.6 }); await wait(0.15); } for (const s of [-1, 1]) temp(part(d.head, G.sphere(0.12, 14), 0xf3c49a, { p: [s * 0.2, -0.09, 0.14] })); temp(part(d.head, G.sphere(0.03, 8), 0x7a4a2a, { p: [0.1, -0.15, 0.27], line: 0.4 })); audio.play('fart', { size: 0.4 }); say(d, 'ど、どうぞ……もぐ'); C.pic(0.42); await wait(1.1); hush(); d.root.visible = false; O.rm.sofa.visible = true; flash('#1a1410', 1); O.host.forEach(q => { q.root.visible = true; q.look = view.pos; }); cut(...HOME.rm); stare('shock'); O.sha.mood = 'sad'; say(O.sha, '軽い……。からっぽ……'); await wait(1.0); hush();
+      } },
+    ], late: { cause: '手土産をかかえたまま、最後まで紹介しなかった', name: '袋をかくす人', teach: MIYA, pt: 18 },
+    clean() { sweep(); O.nightcap.visible = true; O.rm.sofa.visible = true; O.host.forEach(relaxSit); O.sha.set({ tilt: 0 }); } },
+
+  // ------------------------------------------------------------ 名刺を切らした
+  { id: 'kirashi', min: 17, place: 'rm', h: '名刺が、もうない時の言い方', q: '社長の番で、名刺がない！\n何と言う？', teach: KIRE, note: KIREN,
+    async setup() { alone(O.sha); await hop(...FACE, 0.3); const w = near(O.wallet, [0, -0.2, -0.55], [0.9, 0, 0], 1.1); both(-0.25, -0.55, 0.2); say(O.sha, '社長の、ねみやです……'); await wait(0.6); for (let i = 0; i < 2; i++) { audio.play('bag', { volume: 0.5 }); await move(w, { r: [2.4, 0, 0.2] }, 0.1); await move(w, { r: [2.0, 0, -0.2] }, 0.1); } say(at(X, 1.0, 0.3), '（か、からっぽだ！）'); await wait(0.6); },
+    opts: [
+      { t: '「切らしております」', ok: 1, async act() { hush(); O.wallet.visible = false; dropHands(0.15); say(at(X, 0.85, 0.2), '申し訳ありません。切らしておりまして'); await wait(1.15); say(at(X, 0.85, 0.2), 'ヒヤアセ工業の、汗田と申します'); await wait(0.9); O.sha.mood = 'happy'; O.sha.set({ bow: 0.3 }); say(O.sha, '汗田くんか。おぼえたよ'); audio.play('twinkle'); await wait(0.95); O.sha.set({ bow: 0 }); } },
+      { t: '「忘れてきました」', ng: { cause: '「忘れました」と言ったら、社長も自分の名を忘れた', name: '忘れた人', teach: KIRE, note: '「忘れた」は、うっかりした印象に。' + KIREN, pt: 20, spot: '観葉植物' }, async act() {
+        hush(); O.wallet.visible = false; await dropHands(0.12); const S = O.sha; say(at(X, 0.85, 0.2), '忘れてきました！'); await wait(0.75); S.look = null; S.mood = 'shock'; S.set({ tilt: 0.35, rx: -2.3, re: -1.9, rz: -0.1 }); say(S, '忘れた……？ わしは……だれ？'); await wait(1.0); hush(); O.bu.root.visible = O.ka.root.visible = true; stand(O.bu, [X - 0.68, 0, -1.0], 0.4); stand(O.ka, [X + 0.72, 0, -1.0], -0.4); await glide([X, 1.55, 1.55], [X, 1.15, -0.8], 0.3); audio.play('awkward', { volume: 0.5 }); O.host.forEach((d, i) => { d.mood = 'shock'; d.look = null; const q = temp(group(d.head, [0, 0.52, 0])); sign(q, 0.24, 0.24, '？', { bg: '#ffd21f', fg: '#d8202f' }); void i; }); O.ka.set({ tilt: -0.35 }); O.bu.set({ tilt: 0.35 }); say(O.ka, 'わたしも、だれでしたっけ？'); await wait(0.2); C.pic(0.4); await wait(1.0); hush(); O.host.forEach(d => { d.set({ tilt: 0 }); d.rest(); });
+      } },
+      { t: 'だまって、相手のだけもらう', ng: { cause: 'だまって名刺だけもらい、取り調べが始まった', name: 'だまってもらう人', teach: KIRE, note: 'ひと言もないと、あやしまれます。' + KIREN, pt: 24, spot: 'ホワイトボード' }, async act() {
+        hush(); O.wallet.visible = false; near(O.card.sha, [0, -0.1, -1.0], [-0.4, 0, 0]); audio.play('envelope'); await move(O.card.sha, { p: [0, -0.2, -0.55] }, 0.25); O.sha.mood = 'glare'; await wait(0.45); O.card.sha.visible = false; L.root.visible = R.root.visible = false; flash('#000', 1); lights('night'); seated(); O.cups.forEach(q => { q.visible = false; }); O.rm.sofa.visible = false; const d = selfAt([0, -0.22, 0.95], PI, 'shock'); d.set({ lk: -1.5, rk: -1.5 }, true); audio.bgm('doom'); const l = temp(group(O.rm.g, [0.72, 0.6, 0.1])); part(l, G.cyl(0.1, 0.12, 0.03), 0x2a2f38); part(l, G.cyl(0.015, 0.015, 0.42), 0xb9c2cc, { p: [0, 0.2, 0] }); part(l, G.cone(0.13, 0.18), 0x3f8a4a, { p: [-0.1, 0.42, 0.05], r: [0, 0, -0.9] }); part(l, G.sphere(0.06, 10), 0xffe14a, { p: [-0.17, 0.37, 0.05], flat: true, line: 0 }); cut([1.75, 1.95, 1.7], [-0.1, 0.95, -0.25]); O.host.forEach(q => { q.look = d.head; q.mood = 'glare'; q.set({ bow: 0.3 }); }); d.look = O.sha.head; say(O.ka, 'なまえは。……なまえは！'); audio.play('step'); shake(0.6); await wait(1.0); say(O.bu, '（カツ丼、食うか……？）'); C.pic(0.44); await wait(1.1); hush(); lights('day'); d.root.visible = false; O.rm.sofa.visible = true; flash('#1a1410', 1); cut(...HOME.rm);
+      } },
+      { t: 'かわりに、レシートをわたす', odd: 1, ng: { cause: 'レシートをわたし、昼のニンニク大もりがばれた', name: 'レシートの人', teach: KIRE, note: KIREN, pt: 34, spot: '窓ふき' }, async act() {
+        hush(); O.wallet.visible = false; const S = O.sha, r = temp(group(null)); part(r, G.box(0.16, 0.5, 0.004), 0xffffff, { line: 0.8 }); sign(r, 0.155, 0.48, ['昼めし', 'ギョーザ 5', 'ニンニク', '大もり×3', '1,980円'], { p: [0, 0, 0.004], line: 0 }); near(r, [0, -0.2, -0.6], [-0.2, 0, 0]); audio.play('envelope'); await wait(0.55); await move(r, { p: [0, -0.05, -1.15], r: [-0.1, PI, 0] }, 0.25); S.look = r; await wait(0.3); S.mood = 'shock'; say(S, 'ニンニク……大もり、3つ！？'); await wait(0.9); hush(); dropHands(0.1); r.visible = false; const P = Array.from({ length: 12 }, (_, i) => temp(part(O.rm.g, G.sphere(0.1 + (i % 3) * 0.03, 10), 0xb7d85a, { p: [X, 1.2, 0.7], line: 0.6 }))); say(at(X, 0.95, 0.4), 'ハァ〜……おはずかしい'); audio.play('whoosh'); let s = 0; await tween(1.2, k => { P.forEach((m, i) => { const u = Math.max(0, Math.min(1, k * 1.6 - (i % 6) * 0.1)); m.visible = u > 0; m.scale.setScalar(0.3 + 0.7 * u); m.position.set(X + Math.sin(i * 2.4) * 0.45 * u, 1.05 + u * 0.35 + Math.sin(i + k * 9) * 0.05, 0.7 - 1.35 * u); }); if (k > 0.45) { S.set({ bow: -0.5, lx: -1.2, rx: -1.2, lz: -1, rz: 1 }); O.nightcap.rotation.z = 0.5; } if (k > 0.6 && !s) { s = 1; C.pic(0.4); audio.play('boing'); } }, ease.lin); await wait(0.4); hush(); S.rest(); S.set({ bow: 0 }); O.nightcap.rotation.z = 0;
+      } },
+    ], late: { cause: '名刺をさがして、ポケットを37か所あけた', name: 'ポケットの人', teach: KIRE, pt: 18 },
+    clean() { sweep(); lights('day'); O.rm.sofa.visible = true; O.host.forEach(d => { d.rest(); d.set({ bow: 0, tilt: 0 }); }); } },
+
   // ------------------------------------------------------------ ミニゲーム：名刺をならべる
-  { id: 'order', min: 15, place: 'rm', h: 'もらった名刺のならべ方', kind: 'mini', bgm: 'cancan',
+  { id: 'order', min: 19, place: 'rm', h: 'もらった名刺のならべ方', teach: 'もらった名刺は、\nすわっている順にならべる', note: '役職の順では、ありません', kind: 'mini', bgm: 'cancan',
     tests: { ok: c => pick(c, 0), rank: c => pick(c, 1), wrong: c => pick(c, 2), late: () => false },
     async setup() {
       let p; do p = [0, 1, 2].sort(() => Math.random() - 0.5); while (p[1] === 0 && p[0] === 1); O.host.forEach((d, i) => { sitDown(d, [SEAT[p[i]], -0.02, CHZ + 0.06]); d.look = view.pos; O.rm.chairs[i].position.x = SEAT[p[i]]; }); O.cups.forEach(x => { x.visible = false; }); await hop([0, 1.55, 1.85], [0, 0.95, -1.1], 0.35);
@@ -215,10 +301,10 @@ const SCENES = [
     },
     async play() {
       const N = { bu: '部長　蚊細', sha: '社長　寝宮', ka: '課長　一' }, ks = Object.keys(N).sort(() => Math.random() - 0.5), put = [], C3 = ['var(--blue)', 'var(--red)', 'var(--green)']; await glide([0, 1.7, 1.85], [0, 0.85, -0.75], 0.25);
-      const r = await free('もらった名刺を、\n左からならべる！', ks.map((k, i) => `<button data-k="${k}" style="--i:${i};--c:${C3[i]};--k:#fff"><b>？</b><span>${N[k]}</span></button>`).join(''), 9.5, (el, end) => {
+      const r = await free('もらった名刺を、\n左からならべる！', ks.map((k, i) => `<button data-k="${k}" style="--i:${i};--c:${C3[i]};--k:#fff"><b style="display:inline;margin-right:6px">？</b><span>${N[k]}</span></button>`).join(''), 9.5, (el, end) => {
         el.onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.on || put.length > 2) return; b.dataset.on = 1; const i = put.push(b.dataset.k) - 1, m = O.card[b.dataset.k]; b.querySelector('b').textContent = i + 1; b.style.opacity = 0.45; audio.play('envelope'); O.rm.g.add(m); m.visible = true; m.scale.setScalar(1.5); m.position.set(0, 0.9, 1.0); m.rotation.set(-0.6, 0, 0); if (b.dataset.k === 'sha') { O.wallet.visible = true; O.wallet.scale.setScalar(1.45); O.wallet.position.set(SEAT[i] * 0.62, 0.615, 0.24); } move(m, { p: [SEAT[i] * 0.62, b.dataset.k === 'sha' ? 0.65 : 0.61, 0.24], r: [-PI / 2, 0, 0] }, 0.22).then(() => { audio.play('cup'); if (i === 2) end('done'); }, () => {}); };
       });
-      const want = seats(), T = { teach: 'もらった名刺は、\nすわっている順にならべる', note: '役職順ではない。いちばん上の人だけ、名刺入れの上に' };
+      const want = seats(), T = { teach: 'もらった名刺は、\nすわっている順にならべる', note: '役職の順では、ありません' };
       if (r === 'done' && want.every((k, i) => put[i] === k)) { O.host.forEach(d => { d.mood = 'happy'; d.set({ bow: 0.3 }); }); say(O.sha, 'ほう、おぼえてくれたか'); await wait(0.9); hush(); O.host.forEach(d => d.set({ bow: 0 })); return { ok: 1 }; }
       if (r !== 'done') return { ng: { cause: '名刺を3枚持って、ババぬきのようになやんだ', name: 'ババぬきの人', ...T, pt: 22 }, async act() { const f = ['bu', 'sha', 'ka'].map((k, i) => near(O.card[k], [(i - 1) * 0.12, -0.12 - Math.abs(i - 1) * 0.02, -0.55], [-0.1, 0, (1 - i) * 0.25])); O.wallet.visible = false; both(-0.24, -0.55, 0.15); O.host.forEach(d => { d.look = f[1]; d.mood = 'shock'; }); say(at(0, 1.0, 1.0), 'どれに しようかな'); for (let i = 0; i < 4; i++) { const x = ((i % 3) - 1) * 0.12; await move(f[i % 3], { p: [x, -0.05, -0.55] }, 0.1); await move(f[i % 3], { p: [x, -0.13, -0.55] }, 0.1); } await wait(0.3); hush(); f.forEach(m => { m.visible = false; }); } };
       const rank = put.join() === 'sha,bu,ka'; return { ng: { cause: rank ? '名刺を役職の順にならべて、社長と部長をとりちがえた' : '名刺をならべまちがえて、社長がだれだかわからなくなった', name: rank ? '役職順の人' : 'まぜる人', ...T, pt: rank ? 22 : 28 }, async act() {
@@ -227,7 +313,7 @@ const SCENES = [
     }, clean() { sweep(); O.rm.chairs.forEach((c, i) => { c.position.x = SEAT[i]; }); } },
 
   // ------------------------------------------------------------ お茶
-  { id: 'tea', min: 19, place: 'rm', h: '商談で出されたお茶', q: 'お茶が出た。\nいつ飲む？',
+  { id: 'tea', min: 22, place: 'rm', h: '商談で出されたお茶', q: 'お茶が出た。\nいつ飲む？',
     async setup() { seated(); const c = O.cups[3]; c.position.set(0.05, 0.6, 0.32); O.sha.mood = 'happy'; await hop([0, 1.45, 1.75], [0.02, 0.85, -0.9], 0.3); audio.play('cup'); await tween(0.3, k => { c.position.y = 1.0 - 0.4 * k; }); O.steam.visible = true; say(O.bu, '（そちゃ……ですが……）'); await wait(0.6); },
     opts: [
       { t: '「どうぞ」と言われてから', ok: 1, async act() { say(O.bu, '（どうぞ……）'); await wait(0.6); hush(); say(at(0, 0.9, 0.9), 'ちょうだいします'); await sip(); audio.play('gulp'); O.host.forEach(d => { d.mood = 'happy'; }); await wait(0.5); hush(); O.cups[3].visible = false; await dropHands(); } },
@@ -245,8 +331,25 @@ const SCENES = [
     ], late: { cause: 'お茶を見つめるうちに、商談が終わった', name: '茶ばしらを待つ人', teach: 'すすめられたら、\nえんりょせず飲んでよい', pt: 20 },
     clean() { sweep(); O.steam.visible = false; cupBack(); O.cups[3].visible = true; lights('day'); O.host.forEach(relaxSit); } },
 
+  // ------------------------------------------------------------ ふた付きの湯のみ
+  { id: 'futa', min: 24, place: 'rm', h: '湯のみの、ふたの置き方', q: '2はい目は、ふた付きだ。\n取ったふたは、どう置く？', teach: FUTA, note: FUTAN,
+    async setup() { seated(); O.cups[3].visible = false; const f = O.futa; f.visible = true; f.position.set(0.02, 0.6, 0.28); lidOn(); await hop([0, 1.42, 1.4], [0.02, 0.72, -0.35], 0.3); audio.play('cup'); say(O.bu, '（とくべつな、お茶です……）'); await wait(0.9); },
+    opts: [
+      { t: '裏返して、右に置く', ok: 1, async act() { hush(); const l = O.futa.lid; await pose(R, { p: [0.12, -0.28, -0.85], r: [-1.0, 0, 0.2], curl: 0.6, thumb: 0.8 }, 0.15); audio.play('cup'); await move(l, { p: [0.02, 0.28, 0], r: [0, 0, -0.9] }, 0.2); audio.play('tick'); await wait(0.2); await move(l, { p: [0.27, 0.05, 0.02], r: [PI, 0, 0] }, 0.25); audio.play('cup'); dropHands(0.15); O.host.forEach(d => { d.mood = 'happy'; }); say(O.bu, '（おみごと……！）'); audio.play('twinkle'); await wait(0.9); } },
+      { t: 'そのまま、ふせて置く', ng: { cause: 'ふせたふたのしずくで、机が池になり、カモが来た', name: '池を作る人', teach: FUTA, note: FUTAN, pt: 20, spot: '窓ふき' }, async act() {
+        hush(); const l = O.futa.lid; await pose(R, { p: [0.12, -0.28, -0.85], r: [-1.0, 0, 0.2], curl: 0.6, thumb: 0.8 }, 0.12); await move(l, { p: [0.05, 0.25, 0] }, 0.12); await move(l, { p: [0.3, 0.02, 0.04], r: [0, 0, 0] }, 0.18); audio.play('cup'); dropHands(0.12); await wait(0.2); const w = temp(part(O.rm.g, G.cyl(0.5, 0.5, 0.012, 28), 0x7ecbe8, { p: [0.1, 0.606, 0.05], line: 0.6 })); w.scale.set(0.1, 1, 0.1); audio.play('gulp'); O.host.forEach(d => { d.look = w; d.mood = 'shock'; }); await glide([0, 1.62, 1.9], [0, 0.85, -0.8], 0.3); await move(w, { p: [0, 0.606, 0], s: [2.1, 1, 0.92] }, 0.5); const K = [0, 1, 2].map(i => { const g = temp(group(O.rm.g, [-1.6, 0.62, -0.1 + i * 0.12])); g.scale.setScalar(i ? 0.6 : 1); part(g, G.sphere(0.12, 14), i ? 0xffe14a : 0xb08a5a, { p: [0, 0.07, 0], s: [1.35, 0.8, 0.9] }); part(g, G.sphere(0.075, 12), i ? 0xffe14a : 0x2f8a5a, { p: [0.13, 0.2, 0] }); part(g, G.cone(0.03, 0.08, 6), 0xf2a03a, { p: [0.22, 0.19, 0], r: [0, 0, -PI / 2] }); part(g, G.sphere(0.012, 6), 0x120d0a, { p: [0.17, 0.23, 0.055], line: 0 }); return g; }); audio.play('chopsticks'); let s = 0; say(at(0, 1.05, 0), 'ガア、ガア'); await tween(1.7, k => { K.forEach((g, i) => { g.position.x = -1.35 - i * 0.3 + k * 2.1; g.position.y = 0.61 + Math.sin(k * 20 + i) * 0.012; g.rotation.z = Math.sin(k * 20 + i) * 0.06; }); if (k > 0.55 && !s) { s = 1; C.pic(0.44); say(O.sha, 'いい、ながめだ……'); } }, ease.lin); hush();
+      } },
+      { t: '少しずらして、すき間から', ng: { cause: 'すき間から飲んで、ふたが顔にすいついた', name: 'ふたの顔の人', teach: FUTA, note: FUTAN, pt: 22, spot: 'ロッカー' }, async act() {
+        hush(); const f = O.futa; flash('#1a1410', 1); O.rm.sofa.visible = false; O.host.forEach(q => { q.root.visible = false; }); const d = selfAt([0, -0.2, 1.15], PI - 0.25, 'happy'); d.set({ lk: -1.5, rk: -1.5, lx: -1.7, rx: -1.7, le: -1.4, re: -1.4, lz: 0.35, rz: -0.35 }, true); cut([0.5, 1.45, -0.1], [0.02, 1.15, 1.15]); f.visible = false; const l = temp(O.futa.lid.clone()); d.head.add(l); l.visible = true; l.scale.setScalar(2.3); l.position.set(0, -0.12, 0.42); l.rotation.set(PI / 2, 0, 0); audio.play('gulp'); say(d, 'ずず……'); await wait(0.6); audio.play('boing'); shake(0.5); await move(l, { p: [0, -0.06, 0.29] }, 0.1, ease.in); hush(); d.mood = 'shock'; d.set({ lx: -2.0, rx: -2.0 }); for (let i = 0; i < 4; i++) { audio.play('slide', { volume: 0.4 }); await tween(0.2, k => { l.position.z = 0.29 + Math.sin(k * PI) * 0.09; d.set({ bow: Math.sin(k * PI) * -0.2 }); }); } say(d, 'ほ、ほれはい！（とれない）'); C.pic(0.4); await wait(1.1); hush(); d.root.visible = false; O.rm.sofa.visible = true; O.host.forEach(q => { q.root.visible = true; }); flash('#1a1410', 1); cut(...HOME.rm); stare('shock');
+      } },
+      { t: '頭の上に、のせておく', odd: 1, ng: { cause: 'ふたを頭にのせたら、会社じゅうがカッパになった', name: 'カッパの人', teach: FUTA, note: FUTAN, pt: 34, spot: '観葉植物' }, async act() {
+        hush(); const D = O.host; O.futa.visible = false; const lid = (d, y) => { const g = temp(group(d.head, [0, y, 0])); const l = O.futa.lid.clone(); g.add(l); l.visible = true; l.position.set(0, 0, 0); l.rotation.set(0, 0, 0); l.scale.setScalar(2.6); for (let i = 0; i < 10; i++) part(g, G.cone(0.06, 0.16, 4), 0x2f8a4a, { p: [Math.sin(i * 0.628) * 0.25, -0.03, Math.cos(i * 0.628) * 0.25], r: [Math.cos(i * 0.628) * 1.9, 0, -Math.sin(i * 0.628) * 1.9] }); const b = part(d.head, G.cone(0.075, 0.13, 8), 0xffc72e, { p: [0, -0.1, 0.32], r: [PI / 2, 0, 0], s: [1.3, 1, 0.7] }); temp(b); }; flash('#1a1410', 1); O.nightcap.visible = false; D.forEach((d, i) => { wait(0.15 * i).then(() => { lid(d, [0.27, 0.27, 0.38][i]); audio.play('cup'); d.mood = 'happy'; }).catch(() => {}); }); cut([0, 1.5, 1.7], [0, 1.0, -1.2]); await wait(0.6); audio.setTempo(1.3); audio.bgm('cancan'); let t = 0; const off = onFrame(dt => { t += dt; D.forEach((d, i) => d.set({ lx: -1.6 + Math.sin(t * 10 + i) * 0.7, rx: -1.6 - Math.sin(t * 10 + i) * 0.7, tilt: Math.sin(t * 5 + i) * 0.2 })); }); try { say(O.ka, 'カッパッパー！'); await wait(0.8); C.pic(0.4); say(O.sha, 'きゅうり、たべる……？'); await wait(1.1); } finally { off(); } hush(); O.nightcap.visible = true;
+      } },
+    ], late: { cause: 'ふたが取れず、お茶を見るだけで終わった', name: 'ふたを見る人', teach: FUTA, pt: 18 },
+    clean() { sweep(); O.nightcap.visible = O.rm.sofa.visible = true; O.host.forEach(d => { relaxSit(d); d.set({ tilt: 0 }); }); } },
+
   // ------------------------------------------------------------ もらった名刺
-  { id: 'keep', min: 22, place: 'rm', h: '話の間、もらった名刺をどうするか', q: 'もらった名刺。\n話の間は、どうする？',
+  { id: 'keep', min: 27, place: 'rm', h: '話の間、もらった名刺をどうするか', q: 'もらった名刺。\n話の間は、どうする？',
     async setup() { seated(); O.ka.mood = 'happy'; await hop([0.1, 1.45, 1.75], [0.12, 0.92, -1.1], 0.3); near(O.card.ka, [0, -0.205, -0.49], [-0.35, 0, 0]); both(-0.27, -0.53, 0.2); say(O.ka, 'その名刺、ひと晩かけて切りました'); await wait(0.7); },
     opts: [
       { t: '名刺入れの上に、置いておく', ok: 1, async act() { hush(); const c = O.card.ka; cam.updateMatrixWorld(true); O.rm.g.attach(c); O.wallet.visible = true; O.wallet.position.set(-0.32, 0.612, 0.3); await Promise.all([move(c, { p: [-0.32, 0.632, 0.3], r: [-PI / 2, 0, 0], s: 1.1 }, 0.35), dropHands(0.3)]); audio.play('cup'); O.ka.mood = 'sad'; O.ka.set({ lx: -1.9, rx: -1.9, le: -1.8, re: -1.8, lz: 0.2, rz: -0.2 }); say(O.ka, 'ざぶとんに のせてくれた……！'); audio.play('twinkle'); await wait(1.1); relaxSit(O.ka); } },
@@ -268,46 +371,34 @@ const SCENES = [
     ], late: { cause: '名刺を見つめすぎて、課長に照れられた', name: '見つめる人', teach: '話の間は、名刺入れの上に\nのせて、机に置く', pt: 20 },
     clean() { sweep(); O.sha.yawn = 0; C.self.squint = false; O.rm.sofa.visible = true; O.host.forEach(relaxSit); } },
 
-  // ------------------------------------------------------------ ミニゲーム：先輩のカンペ
-  { id: 'kanpe', min: 34, place: 'rm', h: '社長の質問に、敬語で答える', kind: 'mini', bgm: 'cancan',
-    tests: { ok: c => say3(c, ['拝見しました', '社長の汗川は、元気です', 'いえ、ございません']), keigo: c => say3(c, ['ご覧になりました']), omie: c => say3(c, ['お見えになりました']), miuchi: c => say3(c, ['拝見しました', '汗川社長は、お元気です']), tabun: c => say3(c, ['拝見しました', 'たぶん、生きてます']), hanage: c => say3(c, ['拝見しました', '社長の汗川は、元気です', '社長、鼻毛が出てます']), hiru: c => say3(c, ['拝見しました', '社長の汗川は、元気です', 'お昼ごはん、何ですか']) },
-    async setup() {
-      seated(); O.nose.visible = true; const s = stand(O.sen, [-0.43, 0.34, -2.05]); s.set({ lx: -2.75, rx: -2.75, le: -0.05, re: -0.05, lz: -0.5, rz: 0.5 }, true); s.mood = 'happy'; O.stepBox.visible = true; O.kp.visible = false; await hop([0, 1.45, 2.05], [-0.02, 1.34, -1.15], 0.35); say(O.sen, '（カンペ出すぞ！ たぶん合ってる！）'); await wait(1.1); hush();
-    },
-    async play() {
-      const Q = [
-        { q: 'この資料、\n見たかね？', k: ['ご覧に', 'なりました！'], a: [['拝見しました', 0], ['ご覧になりました', { cause: '自分が見たのに「ご覧になりました」と言った', name: '自分が王様の人', teach: '自分が見た時は、\n「拝見しました」', note: '「ご覧になる」は相手が見た時の言葉。カンペのまちがい', pt: 24 }], ['お見えになりました', { cause: '資料が、歩いてやって来たことになった', name: '資料がお見えの人', teach: '自分が見た時は、\n「拝見しました」', note: '「お見えになる」は、相手が来た時の言葉', pt: 28 }]] },
-        { q: 'そちらの社長は、\n元気かね？', k: ['汗川は', '元気です！'], a: [['社長の汗川は、元気です', 0], ['汗川社長は、お元気です', { cause: '自分の会社の社長を、よその社長の前であがめた', name: '身内をあがめる人', teach: '社外の人には、自分の会社の\n社長にも敬語を使わない', note: '「社長の汗川は、元気です」。今度のカンペは正しい', pt: 24 }], ['たぶん、生きてます', { cause: '自分の会社の社長を、行方不明にした', name: 'たぶんの人', teach: '「社長の〇〇は、元気です」', note: '社外の人には、身内の名前に敬称を付けません', pt: 30 }]] },
-        { q: 'ほかに、\n何かあるかね？', k: ['鼻毛 出てる', '(←社長)', '※言うなよ'], a: [['いえ、ございません', 0], ['社長、鼻毛が出てます', { cause: 'カンペをそのまま読んで、社長の鼻毛を発表した', name: '全部読む人', teach: '見た目のことは、\nみんなの前で言わない', note: 'カンペは、読む前に中身をたしかめる', pt: 36 }], ['お昼ごはん、何ですか', { cause: '「ほかに何か？」と聞かれて、昼めしを聞いた', name: '昼めしの人', teach: '仕事の話が終わったら、\nお礼を言って帰る', pt: 26 }]] },
-      ], K = [['青', 'var(--blue)', '#fff'], ['赤', 'var(--red)', '#fff'], ['緑', 'var(--green)', '#fff']], S = O.sha, kp = O.kp; let n = 0, bad = null;
-      const r = await free('先輩のカンペ、\n信じるか？', '', 24, (el, end) => {
-        const show = async () => {
-          const c = Q[n], a = c.a.slice().sort(() => Math.random() - 0.5); el.innerHTML = ''; S.look = view.pos; say(S, c.q.replace('\n', '')); setQ('「' + c.q + '」'); audio.play('awkward', { volume: 0.15 }); await wait(0.6); hush(); O.kanpe(...c.k); kp.visible = true; audio.play('envelope'); kp.rotation.set(0, 0, 0); kp.position.set(-0.12, 1.6, -1.93); await move(kp, { p: [0.02, 2.44, -1.88] }, 0.18, ease.back);
-          el.innerHTML = a.map((x, i) => `<button data-t="${x[0]}" style="--i:${i};--c:${K[i][1]};--k:${K[i][2]}"><b>${K[i][0]}</b><span>${x[0]}</span></button>`).join(''); view.shift = Math.min(document.querySelector('#ask').offsetHeight * 0.44, view.H * 0.24);
-          el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.onclick = null; b.classList.add('sel'); audio.play('tap'); const h = c.a.find(x => x[0] === b.dataset.t); if (h[1]) { bad = h; wait(0.35).then(() => end('bad'), () => {}); return; } audio.play('correct', { volume: 0.6 }); S.set({ nod: 0.35 }); n++; if (n >= Q.length) { wait(0.35).then(() => end('ok'), () => {}); return; } wait(0.5).then(() => { S.set({ nod: 0 }); return move(kp, { p: [-0.12, 1.6, -1.93] }, 0.12); }).then(show).catch(() => {}); };
-        }; show().catch(() => {});
-      });
-      hush(); S.set({ nod: 0 });
-      if (r === 'ok') { O.sen.mood = 'happy'; S.mood = 'happy'; say(S, 'うむ。気に入った'); await wait(0.9); hush(); return { ok: 1 }; }
-      if (r === 'timeout') return { ng: { cause: 'カンペを信じるか迷って、固まった', name: 'カンペになやむ人', teach: '見た時は「拝見しました」\n身内には、敬語を使わない', pt: 22 }, async act() { O.sen.mood = 'angry'; for (let i = 0; i < 4; i++) { audio.play('bag'); await move(kp, { r: [0, 0, i % 2 ? 0.25 : -0.25] }, 0.09); } S.look = O.sen.head; await wait(0.5); } };
-      const t = bad[0]; return { ng: bad[1], async act() {
-        const me = at(0, 0.95, 0.7), all = f => O.host.forEach(f);
-        if (t.includes('鼻毛')) { say(me, '社長！ 鼻毛が出てます！'); O.sen.mood = 'shock'; O.sen.set({ lx: -2.2, rx: -2.2, le: -1.9, re: -1.9 }); kp.visible = false; await wait(0.6); S.look = null; S.mood = 'shock'; O.bu.mood = O.ka.mood = 'shock'; O.bu.look = O.ka.look = S.head; await glide([0, 1.45, 0.05], [0, 1.27, -1.2], 0.3); hush(); audio.play('boing'); await tween(0.7, k => { O.nose.scale.set(1 + k * 0.8, 1 + k * 7, 1); }, ease.back); C.pic(0.4); shake(0.5); await wait(0.6); O.bu.look = O.ka.look = view.pos; }
-        else if (t.includes('ご覧')) {
-          hush(); flash('#1a1410', 1); O.rm.sofa.visible = false; const d = selfAt([0, -0.05, 1.25], PI, 'happy'); d.root.rotation.y = PI - 0.35; d.set({ lk: -1.5, rk: -1.5, lz: -0.9, rz: 0.9, le: -1.3, re: -1.3 }, true); crown(d); cut([0.75, 1.55, -0.75], [0.05, 1.15, 1.25]); all(h => { h.root.visible = false; }); audio.play('clear', { volume: 0.6 }); say(d, 'わたくしが、ご覧になりました'); await wait(0.2); C.pic(0.4); await wait(1.3); hush(); flash('#1a1410', 1); d.root.visible = false; O.rm.sofa.visible = true; all(h => { h.root.visible = true; }); cut(...HOME.rm); S.mood = 'shock'; O.sen.mood = 'sad'; say(O.sen, '（ごめん、まちがえた）'); await wait(0.9); hush();
-        } else if (t.includes('お見え')) {
-          const a = temp(group(O.rm.g, [-1.1, 0.6, 0.1])); part(a, G.box(0.34, 0.46, 0.03), 0xfffdf5, { p: [0, 0.36, 0] }); for (let i = 0; i < 4; i++) part(a, G.box(0.24, 0.02, 0.01), 0x8a8a8a, { p: [0, 0.3 - i * 0.05, 0.02], line: 0 }); for (const s of [-1, 1]) { part(a, G.sphere(0.035), 0xffffff, { p: [s * 0.07, 0.47, 0.025], line: 0.6 }); part(a, G.sphere(0.014), 0x120d0a, { p: [s * 0.07, 0.47, 0.055], line: 0 }); part(a, G.cap(0.018, 0.12, 6), 0x3a4152, { p: [s * 0.08, 0.08, 0] }); }
-          all(h => { h.look = a; h.mood = 'shock'; }); for (let i = 0; i < 6; i++) { audio.play('step', { volume: 0.6 }); await tween(0.15, k => { a.position.x = -1.1 + (i + k) * 0.19; a.position.y = 0.6 + Math.sin(k * PI) * 0.07; a.rotation.z = (i % 2 ? 1 : -1) * 0.12; }); } a.rotation.z = 0; say(at(0.04, 1.12, 0.1), 'こんにちは、資料です'); C.pic(0.45); await wait(1.1); hush(); a.visible = false;
-        } else if (t.includes('汗川')) {
-          hush(); const P = temp(group(O.rm.g, [0, 1.3, 0.35])); part(P, G.box(0.8, 0.95, 0.04), 0xf2c230); part(P, G.box(0.68, 0.83, 0.05), 0xbfe6ee); part(P, G.sphere(0.2), 0xf0bd92, { p: [0, 0.06, 0.03], s: [1, 1.05, 0.3] }); part(P, G.sphere(0.27), 0x3a62a8, { p: [0, -0.34, 0.03], s: [1.1, 0.7, 0.2] }); part(P, G.cap(0.012, 0.07, 6), 0x5a1216, { p: [0, -0.04, 0.095], r: [0, 0, PI / 2], line: 0 }); for (const s of [-1, 1]) { part(P, G.sphere(0.04), 0xffffff, { p: [s * 0.075, 0.1, 0.1], s: [1, 1, 0.4], line: 0.6 }); part(P, G.sphere(0.015), 0x120d0a, { p: [s * 0.075, 0.1, 0.12], line: 0 }); part(P, G.sphere(0.035), 0x8fd6f2, { p: [s * 0.23, 0.12 - s * 0.03, 0.07], s: [0.7, 1.3, 0.5], line: 0.6 }); }
-          audio.play('clear', { volume: 0.6 }); flash('#ffd21f', 0.6); await tween(0.5, k => { P.scale.setScalar(Math.max(0.01, k)); P.rotation.y = PI * (1 - k) * 3; P.position.y = 0.9 + k * 0.45; }, ease.back); all(h => { h.look = P; h.mood = 'shock'; }); say(at(0, 0.8, 0.6), '汗川社長さまは、お元気でいらっしゃいます！'); C.pic(0.4); await wait(1.5); hush(); P.visible = false; all(h => { h.look = view.pos; });
-        } else if (t.includes('生きて')) { say(me, 'たぶん、生きてます'); await wait(0.6); all(h => { h.mood = 'sad'; h.set({ lx: -1.3, rx: -1.3, le: -1.4, re: -1.4, lz: 0.4, rz: -0.4, bow: 0.3 }); }); O.sen.mood = 'shock'; hush(); audio.play('bell'); lights('dusk'); await glide([0, 1.45, 1.3], [0, 1.15, -1.15], 0.4); await wait(0.3); say(O.ka, 'おしい方を……'); C.pic(0.4); await wait(1.0); hush(); lights('day'); all(relaxSit); }
-        else { say(S, 'わしは、そば'); O.ka.mood = 'glare'; O.bu.mood = 'shock'; audio.play('fart', { size: 0.7 }); shake(0.4); await wait(1.1); hush(); }
-      } };
-    }, clean() { sweep(); O.kp.visible = O.stepBox.visible = O.nose.visible = false; O.nose.scale.setScalar(1); O.sen.root.visible = false; O.sha.look = null; O.sha.set({ nod: 0 }); O.rm.sofa.visible = true; } },
+  // ------------------------------------------------------------ 先輩のカンペ（敬語）
+  { id: 'goran', min: 34, place: 'rm', h: '「見た」の敬語', q: '「この資料、見たかね？」\n先輩のカンペは、合ってる？', slack: 0.8, teach: '自分が見た時は、\n「拝見しました」', note: '「ご覧になる」は、相手が見た時の言葉。カンペは、まちがい',
+    async setup() { await kanpe('この資料、見たかね？', 'ご覧に', 'なりました！'); },
+    opts: [
+      { t: '「拝見しました」', ok: 1, async act() { say(at(0, 0.95, 0.7), '拝見しました！'); await wait(0.7); O.sha.mood = 'happy'; O.sha.set({ nod: 0.35 }); say(O.sha, 'うむ。どこが よかった？'); O.sen.mood = 'shock'; await wait(0.95); O.sha.set({ nod: 0 }); hush(); } },
+      { t: '「ご覧になりました」', ng: { cause: '自分が見たのに「ご覧になりました」と言った', name: '自分が王様の人', teach: '自分が見た時は、\n「拝見しました」', note: '「ご覧になる」は、相手が見た時の言葉。カンペは、まちがい', pt: 24 }, async act() { const S = O.sha, kp = O.kp, me = at(0, 0.95, 0.7), all = f => O.host.forEach(f); void S; void kp; void me; 
+        hush(); flash('#1a1410', 1); O.rm.sofa.visible = false; const d = selfAt([0, -0.05, 1.25], PI, 'happy'); d.root.rotation.y = PI - 0.35; d.set({ lk: -1.5, rk: -1.5, lz: -0.9, rz: 0.9, le: -1.3, re: -1.3 }, true); crown(d); cut([0.75, 1.55, -0.75], [0.05, 1.15, 1.25]); all(h => { h.root.visible = false; }); audio.play('clear', { volume: 0.6 }); say(d, 'わたくしが、ご覧になりました'); await wait(0.2); C.pic(0.4); await wait(1.3); hush(); flash('#1a1410', 1); d.root.visible = false; O.rm.sofa.visible = true; all(h => { h.root.visible = true; }); cut(...HOME.rm); S.mood = 'shock'; O.sen.mood = 'sad'; say(O.sen, '（ごめん、まちがえた）'); await wait(0.9); hush(); } },
+      { t: '「お見えになりました」', ng: { cause: '資料が、歩いてやって来たことになった', name: '資料がお見えの人', teach: '自分が見た時は、\n「拝見しました」', note: '「お見えになる」は、相手が来た時の言葉', pt: 26 }, async act() { const S = O.sha, kp = O.kp, me = at(0, 0.95, 0.7), all = f => O.host.forEach(f); void S; void kp; void me; 
+        const a = temp(group(O.rm.g, [-1.1, 0.6, 0.1])); part(a, G.box(0.34, 0.46, 0.03), 0xfffdf5, { p: [0, 0.36, 0] }); for (let i = 0; i < 4; i++) part(a, G.box(0.24, 0.02, 0.01), 0x8a8a8a, { p: [0, 0.3 - i * 0.05, 0.02], line: 0 }); for (const s of [-1, 1]) { part(a, G.sphere(0.035), 0xffffff, { p: [s * 0.07, 0.47, 0.025], line: 0.6 }); part(a, G.sphere(0.014), 0x120d0a, { p: [s * 0.07, 0.47, 0.055], line: 0 }); part(a, G.cap(0.018, 0.12, 6), 0x3a4152, { p: [s * 0.08, 0.08, 0] }); }
+          all(h => { h.look = a; h.mood = 'shock'; }); for (let i = 0; i < 6; i++) { audio.play('step', { volume: 0.6 }); await tween(0.15, k => { a.position.x = -1.1 + (i + k) * 0.19; a.position.y = 0.6 + Math.sin(k * PI) * 0.07; a.rotation.z = (i % 2 ? 1 : -1) * 0.12; }); } a.rotation.z = 0; say(at(0.04, 1.12, 0.1), 'こんにちは、資料です'); C.pic(0.45); await wait(1.1); hush(); a.visible = false; } },
+    ], late: { cause: 'カンペを信じるか迷って、固まった', name: 'カンペになやむ人', teach: '自分が見た時は、\n「拝見しました」', pt: 18 },
+    clean() { endKanpe(); } },
+  { id: 'miuchi', min: 37, place: 'rm', h: '自分の会社の社長の、よび方', q: '「そちらの社長は、元気？」\nカンペ、今度はどうだ？', slack: 0.8, teach: '社外の人には、\n「社長の〇〇」と言う', note: '「社長の汗川」と言います。今度のカンペは、正しい',
+    async setup() { await kanpe('そちらの社長は、元気かね？', '社長の汗川は', '元気です！'); },
+    opts: [
+      { t: '「社長の汗川は、元気です」', ok: 1, async act() { say(at(0, 0.95, 0.7), '社長の汗川は、元気です！'); await wait(0.9); O.sha.mood = 'happy'; O.sen.mood = 'happy'; O.sen.set({ lx: -2.9, rx: -2.9, lz: -0.2, rz: 0.2 }); audio.play('twinkle'); say(O.sha, 'うむ。うらやましい'); await wait(0.95); hush(); } },
+      { t: '「汗川社長は、お元気です」', ng: { cause: '自分の会社の社長を、よその社長の前であがめた', name: '身内をあがめる人', teach: '社外の人には、\n「社長の〇〇」と言う', note: '名前のあとの「社長」は、うやまうよび方になります', pt: 24 }, async act() { const S = O.sha, kp = O.kp, me = at(0, 0.95, 0.7), all = f => O.host.forEach(f); void S; void kp; void me; 
+        hush(); const P = temp(group(O.rm.g, [0, 1.3, 0.35])); part(P, G.box(0.8, 0.95, 0.04), 0xf2c230); part(P, G.box(0.68, 0.83, 0.05), 0xbfe6ee); part(P, G.sphere(0.2), 0xf0bd92, { p: [0, 0.06, 0.03], s: [1, 1.05, 0.3] }); part(P, G.sphere(0.27), 0x3a62a8, { p: [0, -0.34, 0.03], s: [1.1, 0.7, 0.2] }); part(P, G.cap(0.012, 0.07, 6), 0x5a1216, { p: [0, -0.04, 0.095], r: [0, 0, PI / 2], line: 0 }); for (const s of [-1, 1]) { part(P, G.sphere(0.04), 0xffffff, { p: [s * 0.075, 0.1, 0.1], s: [1, 1, 0.4], line: 0.6 }); part(P, G.sphere(0.015), 0x120d0a, { p: [s * 0.075, 0.1, 0.12], line: 0 }); part(P, G.sphere(0.035), 0x8fd6f2, { p: [s * 0.23, 0.12 - s * 0.03, 0.07], s: [0.7, 1.3, 0.5], line: 0.6 }); }
+          audio.play('clear', { volume: 0.6 }); flash('#ffd21f', 0.6); await tween(0.5, k => { P.scale.setScalar(Math.max(0.01, k)); P.rotation.y = PI * (1 - k) * 3; P.position.y = 0.9 + k * 0.45; }, ease.back); all(h => { h.look = P; h.mood = 'shock'; }); say(at(0, 0.8, 0.6), '汗川社長さまは、お元気でいらっしゃいます！'); C.pic(0.4); await wait(1.5); hush(); P.visible = false; all(h => { h.look = view.pos; }); } },
+      { t: '「たぶん、生きてます」', ng: { cause: '自分の会社の社長を、行方不明にした', name: 'たぶんの人', teach: '社外の人には、\n「社長の〇〇」と言う', note: '社外の人には、身内の名前に敬称を付けません', pt: 28 }, async act() { const S = O.sha, kp = O.kp, me = at(0, 0.95, 0.7), all = f => O.host.forEach(f); void S; void kp; void me; 
+        say(me, 'たぶん、生きてます'); await wait(0.6); all(h => { h.mood = 'sad'; h.set({ lx: -1.3, rx: -1.3, le: -1.4, re: -1.4, lz: 0.4, rz: -0.4, bow: 0.3 }); }); O.sen.mood = 'shock'; hush(); audio.play('bell'); lights('dusk'); await glide([0, 1.45, 1.3], [0, 1.15, -1.15], 0.4); await wait(0.3); say(O.ka, 'おしい方を……'); C.pic(0.4); await wait(1.0); hush(); lights('day'); all(relaxSit); } },
+      { t: '「社長、鼻毛が出てます」', odd: 1, ng: { cause: '元気かと聞かれて、社長の鼻毛を発表した', name: '全部言う人', teach: '見た目のことは、\nみんなの前で言わない', pt: 34 }, async act() { const S = O.sha, kp = O.kp, me = at(0, 0.95, 0.7), all = f => O.host.forEach(f); void S; void kp; void me; 
+        say(me, '社長！ 鼻毛が出てます！'); O.sen.mood = 'shock'; O.sen.set({ lx: -2.2, rx: -2.2, le: -1.9, re: -1.9 }); kp.visible = false; await wait(0.6); S.look = null; S.mood = 'shock'; O.bu.mood = O.ka.mood = 'shock'; O.bu.look = O.ka.look = S.head; await glide([0, 1.45, 0.05], [0, 1.27, -1.2], 0.3); hush(); audio.play('boing'); await tween(0.7, k => { O.nose.scale.set(1 + k * 0.8, 1 + k * 7, 1); }, ease.back); C.pic(0.4); shake(0.5); await wait(0.6); O.bu.look = O.ka.look = view.pos; } },
+    ], late: { cause: '社長が元気か、電話で聞いてから答えた', name: '確かめる人', teach: '社外の人には、\n「社長の〇〇」と言う', pt: 18 },
+    clean() { endKanpe(); } },
 
   // ------------------------------------------------------------ どう答えても正解
-  { id: 'kekkon', min: 41, place: 'rm', h: '「結婚してるの？」と聞かれた', q: '「結婚してるの？」', twist: 1,
+  { id: 'kekkon', min: 44, place: 'rm', h: '「結婚してるの？」と聞かれた', q: '「結婚してるの？」', twist: 1,
     async setup() { seated(); O.sha.mood = 'happy'; await glide([0.1, 1.42, 1.6], [0, 1.0, -1.2], 0.35); O.sha.set({ bow: 0.25 }); say(O.sha, 'ところで……結婚してるの？'); await wait(0.6); },
     opts: [{ t: '「このお茶、おいしいですね」', ok: 1 }, { t: '「仕事と、しています」', ok: 1 }, { t: '「社長は、ねてますか？」', ok: 1 }],
     async after() {
@@ -318,40 +409,46 @@ const SCENES = [
     },
     late: { cause: '「結婚してるの？」の沈黙に、コピー機の音がひびいた', name: '沈黙の人', teach: '', pt: 0 } },
 
-  // ------------------------------------------------------------ ミニゲーム：見送り
-  { id: 'bow', min: 55, place: 'elev', h: 'エレベーターの見送り', kind: 'mini', bgm: 'cancan',
-    tests: { ok: c => { c.down(c.big); return c.big.dataset.shut ? c.up() : false; }, early: c => { c.down(c.big); return c.big.dataset.gap && c.t > 2.6 ? c.up() : false; }, deep: c => { c.down(c.big); return false; }, none: () => false },
-    async setup() { const l = O.lob; l.low.visible = false; l.up.visible = true; l.floor('10'); await edoor(true, 0); O.host.forEach((d, i) => { stand(d, [l.ex + [-0.62, 0.02, 0.64][i], 0, [-1.75, -1.5, -1.75][i]], PI); d.look = view.pos; d.mood = 'happy'; }); await hop([l.ex, 1.55, l.F - 1.66], [l.ex, 1.22, -1.6], 0.35); say(O.ka, '本日は、ありがとうございました！'); await wait(0.8); },
-    async play() {
-      const l = O.lob, door = (g, s) => Promise.all(l.ed.map((d, i) => move(d, { p: [l.ex + (i ? 1 : -1) * (0.325 + g), 1.09, -3.06] }, s))); let st = 'idle', shut = false;
-      const r = await free('見送られた。\nおじぎは、いつまで？', '<button class="big">押しつづけて、おじぎ</button>', 0, (el, end) => {
-        const b = el.querySelector('button'), run = async () => {
-          glide([l.ex, 1.18, l.F - 1.22], [l.ex, 0.42, -2.6], 0.35).catch(() => {}); O.host.forEach(d => { d.look = null; d.set({ bow: 0.85 }); }); audio.play('whoosh', { volume: 0.4 }); hush(); await wait(0.5); b.dataset.gap = 1; audio.play('doorSlide', { volume: 0.5 }); await door(0.2, 0.9);
-          say(at(l.ex, 0.75, -2.4), 'あっ、名刺をもう1枚！'); audio.play('chime'); await door(0.6, 0.25); await wait(0.75); hush(); audio.play('doorSlide', { volume: 0.5 }); await door(0.07, 1.0); if (Math.random() < 0.7) { say(at(l.ex, 0.75, -2.4), 'ふわぁ……わしも乗る？'); audio.play('chime'); await door(0.45, 0.25); await wait(0.7); hush(); audio.play('doorSlide', { volume: 0.5 }); await door(0.05, 0.7); await wait(0.25); }
-          await door(0, 0.25); audio.play('step'); shake(0.35); shut = true; b.dataset.shut = 1; delete b.dataset.gap; await wait(1.45); end('deep');
-        };
-        const down = e => { e.preventDefault(); if (st !== 'idle') return; st = 'hold'; b.classList.add('on'); b.textContent = 'おじぎ中……'; setQ('ここだ、と思ったら\nはなせ！'); run().catch(() => {}); }, up = () => { if (st === 'hold') { st = 'up'; end(shut ? 'ok' : 'early'); } };
-        b.addEventListener('pointerdown', down); b.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('pointerup', up); addEventListener('pointercancel', up); (async () => { await wait(5); if (st === 'idle') end('none'); })().catch(() => {});
-        return () => { st = 'end'; removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
-      }); hush();
-      if (r === 'ok') { await glide([l.ex, 1.55, l.F - 1.6], [l.ex, 1.3, -3], 0.3); for (const n of ['8', '5', '2', '1']) { l.floor(n); audio.play('tick'); await wait(0.08); } return { ok: 1 }; }
-      if (r === 'deep') return { gag: { cause: 'おじぎが深すぎて、下の階の天井からあいさつした', name: 'おじぎの深い人' }, async act() {
+  // ------------------------------------------------------------ 見送り
+  { id: 'bow', min: 55, place: 'elev', h: 'エレベーターの見送りと、おじぎ', q: '3人が、見送ってくれる。\nおじぎは、いつまで？', teach: '戸がしまりきるまで、\nおじぎを続ける', note: '見送る人だけでなく、見送られる人も',
+    async setup() { const l = O.lob; l.low.visible = false; l.up.visible = true; l.floor('10'); await edoor(true, 0); O.host.forEach((d, i) => { stand(d, [l.ex + [-0.62, 0.02, 0.64][i], 0, [-1.75, -1.5, -1.75][i]], PI); d.look = view.pos; d.mood = 'happy'; }); await hop([l.ex, 1.55, l.F - 1.66], [l.ex, 1.22, -1.6], 0.35); say(O.ka, '本日は、ありがとうございました！'); await wait(0.9); },
+    opts: [
+      { t: '戸が、しまりきるまで', ok: 1, async act() { const l = O.lob; hush(); await bowDown(); audio.play('doorSlide', { volume: 0.5 }); await door(0.12, 0.6); say(at(l.ex, 0.75, -2.4), 'あっ、名刺をもう1枚！'); audio.play('chime'); await door(0.6, 0.2); await wait(0.7); hush(); await door(0, 0.55); audio.play('step'); await wait(0.25); await glide([l.ex, 1.55, l.F - 1.6], [l.ex, 1.3, -3], 0.25); for (const n of ['8', '5', '2', '1']) { l.floor(n); audio.play('tick'); await wait(0.07); } } },
+      { t: '戸が、しまり始めるまで', ng: { cause: '戸のすきまから、つかれた顔を見られた', name: 'すきまの人', teach: '戸がしまりきるまで、\nおじぎを続ける', note: 'しまりかけで頭を上げると、すきまから見えます', pt: 28, spot: '台車' }, async act() {
+        const l = O.lob; hush(); await bowDown(); await door(0.3, 0.5); O.host.forEach(d => { d.look = null; }); await glide([l.ex, 1.5, l.F - 1.5], [l.ex, 1.3, -1.6], 0.25, { roll: 0.12 }); say(at(l.ex, 0.85, -2.9), 'ふぃーー、つかれた〜'); audio.play('fart', { size: 0.4, delay: 0.35 }); await wait(0.8); O.host.forEach(d => { d.set({ bow: 0 }); d.look = view.pos; d.mood = 'glare'; }); await door(0.62, 0.35); shake(0.4); await wait(0.7); hush();
+      } },
+      { t: '見送られる側は、しない', ng: { cause: 'おじぎをせず、殿様のように見送られた', name: '殿様の人', teach: '見送られる側も、\n戸がしまるまでおじぎ', note: '見送る人だけでは、ありません', pt: 24, spot: '台車' }, async act() {
+        const l = O.lob; hush(); flash('#1a1410', 1); const d = selfAt([l.ex, 0.02, l.F - 0.75], 0, 'happy'); d.set({ lz: -0.6, rz: 0.6, le: -1.5, re: -1.5, bow: -0.12 }, true); d.look = view.pos; const h = temp(group(d.head, [0, 0.26, -0.04])); part(h, G.sphere(0.12, 14), 0x1d1a20, { s: [1.4, 0.5, 1] }); part(h, G.cap(0.05, 0.2, 10), 0x1d1a20, { p: [0, 0.12, 0.02], r: [1.2, 0, 0] }); O.host.forEach((q, i) => { q.root.position.set(l.ex + [-0.75, 0, 0.75][i], 0, [-1.7, -1.05, -1.7][i]); q.root.visible = i !== 1; }); cut([l.ex, 1.75, 0.35], [l.ex, 1.1, -3.4]); say(d, 'うむ、くるしゅうない'); await wait(0.8); O.host.forEach(q => { q.look = null; q.set({ bow: 1.35, lx: -2.6, rx: -2.6 }); }); audio.play('koto'); await wait(0.25); say(O.ka, 'ははーーっ！'); C.pic(0.42); await wait(1.1); hush();
+      } },
+      { t: '下の階に、着くまで', odd: 1, gag: { cause: 'おじぎが深すぎて、下の階の天井からあいさつした', name: 'おじぎの深い人' }, async act() {
+        const l = O.lob; hush(); await bowDown(); await door(0, 0.4);
         O.host.forEach(d => { d.root.visible = false; }); for (let i = 0; i < 3; i++) { audio.play('crunch'); shake(0.5 + i * 0.3); await glide([l.ex, 0.95 - i * 0.22, l.F - 1.1], [l.ex, 0.0, -3.9], 0.14); } audio.play('crash'); flash('#000', 1); shake(1.5); only('rm', true); const r = O.rm, d = selfAt([0, 4.9, -0.35], 0, 'happy'); seatHosts(); O.host.forEach(h => { h.look = d.head; h.mood = 'calm'; }); O.cups.forEach(x => { x.visible = true; }); r.panel.visible = false; cut([0.35, 1.35, 2.3], [0, 1.55, -0.6]); await wait(0.35); d.root.rotation.set(0, 0, PI); d.look = view.pos; d.set({ lx: 0, rx: 0, lz: -0.05, rz: 0.05, le: 0, re: 0 }, true); debris([0, 2.7, 0.2], 12, 1, [0xf4f1e6, 0xfffdf2], 0.6); audio.play('fusumaBang'); shake(1); O.host.forEach(h => { h.mood = 'shock'; h.set({ bow: -0.2 }); }); await move(d.root, { p: [0, 3.65, -0.35] }, 0.22, ease.back); audio.play('gag'); say(d, 'お世話に、なりました！'); await wait(1.7); hush(); r.panel.visible = true;
-      } };
-      return { ng: r === 'none' ? { cause: 'おじぎをせず、殿様のように見送られた', name: '殿様の人', teach: '見送られる側も、\n戸がしまるまでおじぎ', note: '見送る側だけではありません', pt: 26, spot: '台車' } : { cause: '戸のすきまから、つかれた顔を見られた', name: 'すきまの人', teach: '戸がしまりきるまで、\nおじぎを続ける', note: 'しまりかけで頭を上げると、すきまから見えます', pt: 30, spot: '台車' }, async act() {
-        if (r === 'none') { O.host.forEach(d => { d.look = view.pos; d.mood = 'shock'; }); say(at(l.ex, 0.9, -2.6), 'うむ、くるしゅうない'); await wait(1.1); hush(); return; }
-        O.host.forEach(d => { d.look = null; }); door(0.3, 0.2).catch(() => {}); await glide([l.ex, 1.5, l.F - 1.5], [l.ex, 1.3, -1.6], 0.25, { roll: 0.12 }); say(at(l.ex, 0.85, -2.9), 'ふぃーー、つかれた〜'); audio.play('fart', { size: 0.4, delay: 0.35 }); await wait(0.7); O.host.forEach(d => { d.set({ bow: 0 }); d.look = view.pos; d.mood = 'glare'; }); await door(0.62, 0.35); shake(0.4); await wait(0.6); hush();
-      } };
-    }, clean() { sweep(); O.host.forEach(d => { d.set({ bow: 0 }); d.root.visible = false; }); } },
+       } },
+    ], late: { cause: 'なやむ間に戸がしまり、だれもいない所におじぎした', name: 'おそいおじぎの人', teach: '戸がしまりきるまで、\nおじぎを続ける', pt: 20 },
+    clean() { sweep(); O.host.forEach(d => { d.set({ bow: 0 }); d.root.visible = false; }); O.rm.panel.visible = true; } },
 ];
+/** 頭を下げる（一人称）。相手も下げる */
+const bowDown = async () => { const l = O.lob; glide([l.ex, 1.18, l.F - 1.22], [l.ex, 0.42, -2.6], 0.35).catch(() => {}); O.host.forEach(d => { d.look = null; d.set({ bow: 0.85 }); }); audio.play('whoosh', { volume: 0.4 }); await wait(0.5); };
+/** エレベーターの戸。g はまん中からの、すきま */
+const door = (g, s) => Promise.all(O.lob.ed.map((d, i) => move(d, { p: [O.lob.ex + (i ? 1 : -1) * (0.325 + g), 1.09, -3.06] }, s)));
+/** 社長が聞く → うしろで、先輩がカンペを出す */
+async function kanpe(q, ...L) {
+  seated(); O.nose.visible = true; const s = stand(O.sen, [-0.43, 0.34, -2.05]), kp = O.kp; s.set({ lx: -2.75, rx: -2.75, le: -0.05, re: -0.05, lz: -0.5, rz: 0.5 }, true); s.mood = 'happy'; O.stepBox.visible = true; O.kanpe(...L); kp.visible = false; await hop([0, 1.45, 2.05], [-0.02, 1.34, -1.15], 0.3); O.sha.look = view.pos; say(O.sha, q); await wait(0.9); hush(); kp.visible = true; audio.play('envelope'); kp.rotation.set(0, 0, 0); kp.position.set(-0.12, 1.6, -1.93); await move(kp, { p: [0.02, 2.44, -1.88] }, 0.18, ease.back); await wait(0.35);
+}
+const endKanpe = () => { sweep(); O.kp.visible = O.stepBox.visible = O.nose.visible = false; O.nose.scale.setScalar(1); O.sen.root.visible = false; O.sen.rest(); O.sha.look = null; O.sha.set({ nod: 0 }); O.rm.sofa.visible = true; O.host.forEach(d => { d.root.visible = true; relaxSit(d); }); };
 const cupBack = () => { const c = O.cups[3]; O.rm.g.add(c); c.position.set(0.05, 0.6, 0.32); c.rotation.set(0, 0, 0); c.scale.setScalar(1); };
 
 /** ステージの形は docs/stage-guide.md */
 export default {
-  id: 'office', name: '会社訪問', lang: 'jp', at: 830, scenes: SCENES, spots: SPOTS, blasts: BLASTS,
+  id: 'office', name: '会社訪問', lang: 'jp', calm: true, mild: 0.55, at: 830, scenes: SCENES, spots: SPOTS, blasts: BLASTS,
   build(r) {
     root = r; build(r); O.nose = group(O.sha.head, [0, -0.075, 0.29]); for (const s of [-1, 0.2, 1]) part(O.nose, G.cap(0.005, 0.03, 6), 0x1a1410, { p: [s * 0.017, -0.02, 0], r: [0, 0, s * 0.2], line: 0 }); O.nose.visible = false;
     O.stepBox = group(O.rm.g, [-0.43, 0, -2.05]); part(O.stepBox, G.box(0.6, 0.34, 0.5), 0xcf9a5c, { p: [0, 0.17, 0] }); part(O.stepBox, G.box(0.1, 0.01, 0.52), 0xf0dca8, { p: [0, 0.345, 0], line: 0.3 }); O.stepBox.visible = false;
+    O.phone = group(root); part(O.phone, G.round(0.12, 0.22, 0.02, 0.02), 0x22242c); O.phone.lit = part(O.phone, G.box(0.1, 0.19, 0.004), 0xbfe9ff, { p: [0, 0, 0.012], flat: true, line: 0 });
+    O.kami = group(root); part(O.kami, G.box(0.34, 0.36, 0.16), 0xf6f1e2, { p: [0, 0.18, 0] }); part(O.kami, G.box(0.345, 0.07, 0.165), 0xc93a3a, { p: [0, 0.1, 0], line: 0 }); for (const z of [-0.06, 0.06]) part(O.kami, G.torus(0.07, 0.009, PI, 14), 0x8a5530, { p: [0, 0.36, z] });
+    O.hako = group(root); part(O.hako, G.box(0.36, 0.09, 0.27), 0xf6e3c8, {}); part(O.hako, G.box(0.05, 0.1, 0.28), 0xc93a3a, { line: 0 }); part(O.hako, G.box(0.37, 0.097, 0.05), 0xc93a3a, { line: 0 }); for (const q of [-1, 1]) part(O.hako, G.cone(0.035, 0.08, 6), 0xc93a3a, { p: [q * 0.04, 0.06, 0], r: [0, 0, q * PI / 2], line: 0.6 });
+    O.futa = group(O.rm.g); part(O.futa, G.cyl(0.13, 0.1, 0.02, 20), 0x7a3b2a, { p: [0, 0.01, 0], line: 0.7 }); part(O.futa, G.lathe([[0, 0], [0.05, 0], [0.085, 0.05], [0.09, 0.13], [0.08, 0.13], [0, 0.04]], 20), 0xe8f0f6, { p: [0, 0.02, 0] }); part(O.futa, G.torus(0.09, 0.007, PI * 2, 20), 0x2e6fb0, { p: [0, 0.11, 0], r: [PI / 2, 0, 0], line: 0 }); part(O.futa, G.cyl(0.08, 0.08, 0.004, 18), 0x9fb23f, { p: [0, 0.135, 0], line: 0 });
+    O.futa.lid = group(O.futa); part(O.futa.lid, G.dome(0.095, 20, 0.4), 0xe8f0f6, { p: [0, -0.03, 0], s: [1, 0.75, 1] }); part(O.futa.lid, G.cyl(0.033, 0.026, 0.025, 14), 0x2e6fb0, { p: [0, 0.045, 0], line: 0.7 });
     O.butt = group(C.self.body, [0, 0.02, -0.12]); for (const s of [-1, 1]) part(O.butt, G.sphere(0.19), 0x35507a, { p: [s * 0.115, -0.02, -0.03] }); O.butt.visible = false;
     O.steam = group(O.rm.g, [0.05, 0.76, 0.32]); const st = [0, 1, 2].map(() => part(O.steam, G.sphere(0.03, 8), 0xffffff, { flat: true, line: 0.4 })); O.steam.visible = false; onFrame((dt, t) => { if (O.steam.visible) st.forEach((m, i) => { const u = (t * 0.7 + i / 3) % 1; m.position.set(Math.sin(u * 7 + i) * 0.025, u * 0.26, 0); m.scale.setScalar(0.6 + Math.sin(u * PI) * 0.7 - u * 0.4); }); });
   },
@@ -374,5 +471,5 @@ export default {
     for (let i = 0; i < 3; i++) { audio.play('whoosh'); await tween(i === 2 ? 0.3 : 0.55, k => { const h = i === 2 ? Math.sin(k * PI / 2) : Math.sin(k * PI); d.root.position.set(0.75, 1.9 + h * 0.5, 2.3); }, ease.lin); if (i < 2) { audio.play('clap'); shake(0.3); } } await wait(0.5);
   },
   // ミニゲームの中だけに出る呼び名（図鑑用）
-  extra: [['見おろす人', '部長のおでこの高さから、名刺をわたした'], ['高さの人', '高さを合わせるのに夢中で、名刺をわたし忘れた'], ['地下3階の人', '名刺の低さをゆずり合って、2人とも地下3階に着いた'], ['ババぬきの人', '名刺を3枚持って、ババぬきのようになやんだ'], ['役職順の人', '名刺を役職の順にならべて、社長と部長をとりちがえた'], ['まぜる人', '名刺をならべまちがえて、社長がだれだかわからなくなった'], ['自分が王様の人', '自分が見たのに「ご覧になりました」と言った'], ['資料がお見えの人', '資料が、歩いてやって来たことになった'], ['身内をあがめる人', '自分の会社の社長を、よその社長の前であがめた'], ['たぶんの人', '自分の会社の社長を、行方不明にした'], ['全部読む人', 'カンペをそのまま読んで、社長の鼻毛を発表した'], ['昼めしの人', '「ほかに何か？」と聞かれて、昼めしを聞いた'], ['カンペになやむ人', 'カンペを信じるか迷って、固まった'], ['すきまの人', '戸のすきまから、つかれた顔を見られた'], ['殿様の人', 'おじぎをせず、殿様のように見送られた'], ['おじぎの深い人', 'おじぎが深すぎて、下の階の天井からあいさつした', 'gag']].map(([name, cause, type]) => ({ name, cause, ...(type ? { type } : {}) })),
+  extra: [['見おろす人', '部長のおでこの高さから、名刺をわたした'], ['高さの人', '高さを合わせるのに夢中で、名刺をわたし忘れた'], ['地下3階の人', '名刺の低さをゆずり合って、2人とも地下3階に着いた'], ['ババぬきの人', '名刺を3枚持って、ババぬきのようになやんだ'], ['役職順の人', '名刺を役職の順にならべて、社長と部長をとりちがえた'], ['まぜる人', '名刺をならべまちがえて、社長がだれだかわからなくなった']].map(([name, cause, type]) => ({ name, cause, ...(type ? { type } : {}) })),
 };

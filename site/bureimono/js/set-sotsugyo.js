@@ -79,7 +79,7 @@ function people(root) {
 export const away = () => gone(...K.all);
 
 // ---------------------------------------------------------------- 場所
-const kohaku = (g, w, h, y, z, s = 0.3) => { const n = Math.round(w / s); for (let i = 0; i < n; i++) part(g, G.box(s + 0.004, h, 0.05), i % 2 ? AKA : WHITE, { p: [(i - (n - 1) / 2) * s, y + h / 2, z], line: 0 }); part(g, G.box(w, 0.07, 0.07), 0x2f4678, { p: [0, y + h, z], line: 0.6 }); };
+const kohaku = (g, w, h, y, z, s = 0.3) => { const n = Math.round(w / s); for (let i = 0; i < n; i++) part(g, G.box(s + 0.004, h, 0.05), i % 2 ? AKA : WHITE, { p: [(i - (n - 1) / 2) * s, y + h / 2, z + (i % 2) * 0.006], line: 0 }); part(g, G.box(w, 0.07, 0.07), 0x2f4678, { p: [0, y + h, z], line: 0.6 }); };
 function buildMon(root) {
   const g = K.mon = group(root), st = group(g); part(st, G.box(26, 0.1, 22), 0xd8e8b0, { p: [0, -0.06, -3], line: 0 }); part(st, G.box(3.2, 0.1, 22), 0xf0e4cc, { p: [0, -0.05, -2], line: 0 });
   for (const s of [-1, 1]) { part(st, G.box(0.6, 2.2, 0.55), 0xb86a4a, { p: [s * 1.5, 1.1, -0.9] }); part(st, G.box(0.74, 0.14, 0.68), 0xeee6d8, { p: [s * 1.5, 2.25, -0.9] }); for (let i = 0; i < 6; i++) part(st, G.box(0.61, 0.018, 0.56), 0x8f4c34, { p: [s * 1.5, 0.3 + i * 0.33, -0.9], line: 0 }); part(st, G.box(4, 1.2, 0.3), 0xeee6d8, { p: [s * 3.9, 0.6, -0.95] }); for (let i = 0; i < 5; i++) part(st, G.sphere(0.36, 12), 0x6fae5a, { p: [s * (2.1 + i * 0.55), 1.25, -1.35], line: 0.7 }); }

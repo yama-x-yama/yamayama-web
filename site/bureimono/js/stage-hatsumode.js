@@ -1,4 +1,4 @@
-// 初詣ステージ：9つの場面。マナーの出典は docs/manners-hatsumode.md
+// 初詣ステージ：14の場面。マナーの出典は docs/manners-hatsumode.md
 import { THREE, G, part, group, canvasTex } from './toon.js';
 import { cam, view, cut, glide, move, tween, wait, ease, shake, hands, pose, dropHands, onFrame } from './core.js';
 import { audio } from './audio.js';
@@ -10,7 +10,7 @@ import { H, HOME, SPOTS, BLAST, build, reset, cast, put, lineUp, LINE, junk, sto
 const say = (...a) => { $('#bubble').style.width = 'max-content'; return say0(...a); };
 const { L, R } = hands, V3 = THREE.Vector3, PI = Math.PI, TX = HOME.temizu[0][0], JX = HOME.juyo[0][0];
 const drop = o => o?.removeFromParent(), near = o => { cam.add(o); return o; };
-let phone, coin, lad, slip, mamo, bills;
+let phone, coin, lad, slip, mamo, bills, house, yashiro, fuda;
 /** 字を書いた紙 */
 const paper = (w, h, title, lines = 7, o = {}) => part(null, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: canvasTex(160, 160 * h / w | 0, (c, W, Hh) => {
   c.fillStyle = o.bg ?? '#fffdf5'; c.fillRect(0, 0, W, Hh); c.strokeStyle = o.fg ?? '#e3122d'; c.lineWidth = 6; c.strokeRect(6, 6, W - 12, Hh - 12); c.fillStyle = o.fg ?? '#e3122d'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${Math.min(W * 0.8 / title.length, W * 0.42)}px "Dela","Hiragino Sans","Yu Gothic",sans-serif`; c.fillText(title, W / 2, lines ? W * 0.34 : Hh / 2);
@@ -23,9 +23,35 @@ function fighter(q) { const f = group(q); f.name = 'face'; for (const s of [-1, 
 const unface = q => { for (const c of [...q.children]) if (c.name === 'face') drop(c); };
 function props() {
   phone = group(null); part(phone, G.round(0.1, 0.2, 0.02, 0.02), 0x22242c); part(phone, G.box(0.085, 0.17, 0.004), 0xbfe9ff, { p: [0, 0, 0.012], flat: true, line: 0 });
-  coin = part(null, G.cyl(0.045, 0.045, 0.012, 16), 0xf2c230, {}); lad = ladle(); slip = paper(0.15, 0.32, '小吉'); mamo = charm(0xe3122d);
+  coin = part(null, G.cyl(0.045, 0.045, 0.012, 16), 0xf2c230, {}); lad = ladle(); fuda = ofuda(); slip = paper(0.15, 0.32, '小吉'); mamo = charm(0xe3122d);
   bills = group(null); for (const i of [-1, 0, 1]) { const b = group(bills, [0, 0, i * 0.008], [0, 0, i * -0.4]); part(b, G.box(0.1, 0.2, 0.004), 0xd9cfae, { p: [0, 0.12, 0] }); part(b, G.box(0.05, 0.05, 0.006), 0x8a7a5a, { p: [0, 0.13, 0], line: 0.3 }); }
 }
+
+/** 字を何行か書いた板。lines は行の並び */
+const plate = (w, h, lines, o = {}) => part(null, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: canvasTex(300, 300 * h / w | 0, (c, W, Hh) => { c.fillStyle = o.bg ?? '#e8c48e'; c.fillRect(0, 0, W, Hh); c.fillStyle = o.fg ?? '#1a1410'; c.textAlign = 'center'; c.textBaseline = 'middle'; const px = Math.min(W * 0.88 / Math.max(...lines.map(l => l.length)), Hh * 0.84 / lines.length); c.font = `${px}px "Dela","Hiragino Sans","Yu Gothic",sans-serif`; lines.forEach((l, i) => c.fillText(l, W / 2, Hh / 2 + (i - (lines.length - 1) / 2) * px * 1.08)); }) }), { line: 0 });
+/** 大きな絵馬。まん中が原点 */
+function emaBig(lines, k = 1) { const g = group(null); part(g, G.box(0.94, 0.62, 0.05), 0xe8c48e); for (const a of [-1, 1]) part(g, G.box(0.58, 0.08, 0.1), 0xd8392b, { p: [a * 0.25, 0.41, 0], r: [0, 0, a * -0.38] }); const f = plate(0.86, 0.54, lines); f.position.z = 0.032; g.add(f); g.scale.setScalar(k); return g; }
+/** 境内の、小さなお社たち。拝殿の左手前にならべる（はじめて使う時に1回だけ作る） */
+const YS = [[-7.0, -10.1], [-5.4, -10.1], [-7.7, -11.5], [-6.2, -11.7], [-4.7, -11.5]];
+function yashiros() {
+  if (yashiro) return yashiro; yashiro = group(H.at.haiden);
+  YS.forEach(([x, z], i) => { const g = group(yashiro, [x, 0, z]), b = i > 1 ? 0.62 : 0.3; part(g, G.box(0.86, b, 0.74), 0xb9b4a6, { p: [0, b / 2, 0] }); part(g, G.box(0.6, 0.56, 0.5), 0xe0b27a, { p: [0, b + 0.28, 0] }); for (const s of [-1, 1]) { part(g, G.box(0.24, 0.42, 0.03), 0xd8392b, { p: [s * 0.13, b + 0.25, 0.262] }); part(g, G.box(0.94, 0.07, 0.56), 0x5f8f7a, { p: [0, b + 0.72, s * 0.22], r: [s * 0.6, 0, 0] }); } part(g, G.cap(0.05, 0.94, 8), 0x77a892, { p: [0, b + 0.89, 0], r: [0, 0, PI / 2] }); for (const s of [-1, 0, 1]) part(g, G.box(0.05, 0.13, 0.012), 0xfffdf5, { p: [s * 0.17, b + 0.47, 0.31], line: 0.5 }); });
+  return yashiro;
+}
+/** 自分の家（授与所の場所の、ずっと右）。たな x=0、くつ箱 x=-3.4、たんす x=3.4 */
+const IX = 60, IZ = -4;
+function ie() {
+  if (house) return house; house = group(H.at.juyo, [IX, 0, IZ]); const g = house;
+  part(g, G.box(12, 8, 0.1), 0xf6e6c4, { p: [0, 4, -1.5] }); part(g, G.box(12, 0.08, 7), 0xc98f58, { p: [0, 0.02, 1.4] }); part(g, G.box(12, 0.14, 0.06), 0x8a5a34, { p: [0, 0.13, -1.42], line: 0.6 });
+  part(g, G.box(1.5, 0.07, 0.44), 0xe0b27a, { p: [0, 2.12, -1.2] }); for (const x of [-0.55, 0.55]) part(g, G.box(0.06, 0.26, 0.3), 0xb87845, { p: [x, 1.96, -1.28] }); for (const x of [-0.5, 0.5]) { part(g, G.cyl(0.06, 0.05, 0.16, 12), 0xfffdf5, { p: [x, 2.23, -1.15] }); for (let i = 0; i < 4; i++) part(g, G.sphere(0.085, 8), i % 2 ? 0x3f7d4a : 0x5a9a58, { p: [x + (i % 2 - 0.5) * 0.08, 2.36 + i * 0.07, -1.15], s: [1, 0.7, 0.7], line: 0.7 }); }
+  // くつ箱と、くつ
+  part(g, G.box(1.5, 0.92, 0.5), 0xb87845, { p: [-3.4, 0.52, -1.15] }); for (const y of [0.38, 0.72]) part(g, G.box(1.4, 0.03, 0.52), 0x8a5a34, { p: [-3.4, y, -1.14], line: 0 }); for (const [x, y, c] of [[-3.9, 0.76, 0xe3122d], [-3.4, 0.76, 0x1457d6], [-2.95, 0.76, 0x2a2422], [-3.75, 0.42, 0xffffff], [-3.1, 0.42, 0x0c9a43]]) for (const s of [-1, 1]) part(g, G.sphere(0.075, 10), c, { p: [x + s * 0.085, y + 0.04, -0.9], s: [0.85, 0.6, 1.5], line: 0.7 });
+  // たんす（引き出しは、べつに動かす）
+  part(g, G.box(1.5, 1.4, 0.56), 0x9a6238, { p: [3.4, 0.76, -1.18] }); house.hiki = [0, 1, 2].map(i => { const d = group(g, [3.4, 0.36 + i * 0.44, -0.88]); part(d, G.box(1.34, 0.38, 0.1), 0xb5764a); part(d, G.cap(0.03, 0.26, 8), 0xf2c230, { p: [0, 0, 0.08], r: [0, 0, PI / 2], line: 0.6 }); return d; });
+  return house;
+}
+/** お札 */
+function ofuda() { const g = group(null); part(g, G.box(0.2, 0.46, 0.03), 0xfffdf5); part(g, G.cone(0.145, 0.12, 4), 0xfffdf5, { p: [0, 0.28, 0], r: [0, PI / 4, 0], s: [1, 1, 0.16] }); const f = plate(0.16, 0.42, [...'礼儀神社'], { bg: '#fffdf5' }); f.position.z = 0.018; g.add(f); part(g, G.box(0.21, 0.05, 0.05), 0xe3122d, { p: [0, -0.12, 0], line: 0 }); return g; }
 
 // ---------------------------------------------------------------- 動きの部品
 const selfAt = (p, ry = 0, m = 'calm') => { const d = C.self; d.root.visible = true; d.root.position.set(...p); d.root.rotation.set(0, ry, 0); d.root.scale.setScalar(1); d.mood = m; d.snappy = 14; d.rest(); d.set({ lk: 0, rk: 0, bow: 0, nod: 0, tilt: 0 }, true); d.look = null; return d; };
@@ -47,11 +73,13 @@ const newCoin = (i = 0) => junk(part(null, G.cyl(0.05, 0.05, 0.014, 14), COINS[i
 /** 朝→夕→夜と、時間がたつ */
 async function days(n, f) { for (let i = 0; i < n; i++) { lights(['day', 'dusk', 'night'][i % 3]); audio.play(i % 2 ? 'tick' : 'tickFast'); f?.(i); await wait(0.13); } lights('day'); }
 const sleepMiko = on => { const m = H.miko; m.squint = on; m.mood = on ? 'sleepy' : 'happy'; m.set({ nod: on ? 0.5 : 0, tilt: on ? 0.25 : 0 }); m.look = on ? null : view.pos; };
+/** 家の絵に切りかえる */
+const home = () => { hush(); dropHands(0.01).catch(() => {}); drop(fuda); flash('#1a1410', 1); ie(); };
 const holdMamo = () => { R.item.add(mamo); mamo.visible = true; mamo.scale.setScalar(1); mamo.position.set(0, 0.13, 0.03); mamo.rotation.set(0.2, 0, 0); };
 
 /*  q: 質問, h: 記録用の見出し, min: 着いてからの分, opts: [{t, ok|ng|gag, odd, act}] */
 const SCENES = [
-  { id: 'wataru', min: 2, place: 'sando', h: '参道のまん中を、横切る', q: 'まん中は、神さまの通り道。\n反対側へ渡るには？',
+  { id: 'wataru', min: 2, place: 'sando', h: '参道のまん中を、横切る', q: 'まん中は、神さまの通り道。\n反対側へ渡るには？', teach: '軽く頭を下げて、\nしずかに渡る', note: 'まん中で、社殿に一礼してから渡る形もあります',
     async setup() { // 鳥居をくぐって入ってくる
       cut([0.5, 1.6, 9.8], [0, 2.1, 0]); say(H.tomo, 'あけまして、おめでとう！'); await glide([-0.35, 1.75, 3.5], [0.05, 1.0, -3.4], 1.0); await wait(0.25); hush();
     },
@@ -78,7 +106,7 @@ const SCENES = [
     ], late: { cause: '渡るタイミングを見失って、参道のはしに根がはえた', name: '根がはえた人', teach: '軽く頭を下げて、渡ってよい', pt: 24 },
     clean() { H.crown.visible = false; } },
 
-  { id: 'temizu', min: 5, place: 'temizu', h: '手水の順番', kind: 'mini', bgm: 'cancan',
+  { id: 'temizu', min: 5, place: 'temizu', h: '手水の順番', kind: 'mini', bgm: 'cancan', teach: '左手 → 右手 → 口 →\nもう一度左手 → 柄', note: '口をつけた左手を、もう一度清める。手水がお休みの所もある',
     tests: (() => { const seq = (...k) => c => { const i = c.mem.i ?? 0; if (i < k.length) { if (c.t > 0.5 + i * 0.35) { c.$(`.opts [data-k="${k[i]}"]`).click(); c.mem.i = i + 1; } return false; } return true; }; return { ok: seq('L', 'R', 'M', 'L', 'H'), drink: seq('L', 'R', 'D'), forget: seq('L', 'R', 'M', 'H'), order: seq('R'), shower: seq('S'), late: () => true }; })(),
     async setup() { H.ladles[2].visible = false; R.item.add(lad); lad.position.set(0, -0.02, 0.03); lad.rotation.set(0, 0, 0); lad.visible = true; say(H.know, '手水の順番、知っとるか？'); await pose(R, { p: [0.16, -0.25, -0.72], r: [-1.25, 0, 0.35], curl: 0.75, thumb: 0.8 }); await wait(0.4); },
     async play() {
@@ -93,10 +121,10 @@ const SCENES = [
       };
       let n = 0, chain = Promise.resolve(), over = false, r;
       try {
-        r = await free('手水、正しい順番は？\n（全部で5回）', `<div style="display:flex;justify-content:center;gap:8px">${ORDER.map((_, i) => `<i style="width:34px;height:34px;border:4px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:16px">${i + 1}</i>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${B.map(([k, t]) => `<button data-k="${k}" style="animation:none;justify-content:center"><span style="text-align:center;padding:6px 4px">${t}</span></button>`).join('')}</div>`, 13, (el, end) => {
+        r = await free('手水、正しい順番は？\n（全部で5回）', `<div style="display:flex;justify-content:center;gap:8px">${ORDER.map((_, i) => `<i style="width:34px;height:34px;border:4px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:16px">${i + 1}</i>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px 7px">${B.map(([k, t], i) => `<button data-k="${k}" style="animation:none;justify-content:center;--cc:${['var(--c1)', 'var(--c2)', 'var(--c3)', '#6a3f9a', '#b8562a', '#2f6f86'][i]};--ck:#fff;grid-column:auto"><span style="text-align:center;padding:6px 4px">${t}</span></button>`).join('')}</div>`, 13, (el, end) => {
           el.onclick = e => {
             const b = e.target.closest('[data-k]'); if (!b || over) return; const k = b.dataset.k; audio.play('tap'); if (k !== ORDER[n]) { over = true; return end(k === 'D' || k === 'S' ? k : k === 'H' && n === 3 ? 'forget' : 'order'); }
-            el.querySelectorAll('i')[n].style.background = 'var(--yel)'; n++; b.style.background = 'var(--yel)'; setTimeout(() => { b.style.background = ''; }, 160); hush(); chain = chain.then(A[k]); chain.catch(() => {}); if (n === 5) { over = true; chain.then(() => end('ok'), () => {}); }
+            el.querySelectorAll('i')[n].style.background = 'var(--yel)'; n++; b.style.background = 'var(--yel)'; b.style.color = 'var(--ink)'; setTimeout(() => { b.style.background = b.style.color = ''; }, 160); hush(); chain = chain.then(A[k]); chain.catch(() => {}); if (n === 5) { over = true; chain.then(() => end('ok'), () => {}); }
           };
         });
         over = true; await chain;
@@ -188,7 +216,7 @@ const SCENES = [
     ], late: { cause: 'さいふの底の5円玉を、10分さがしつづけた', name: '小銭をほる人', teach: '金額に、決まりはない', pt: 22 },
     clean() { drop(coin); drop(bills); bills.children.forEach(b => { b.visible = true; }); H.eboshi.position.set(0, 0.2, -0.05); H.eboshi.rotation.set(0, 0, 0); H.box.rotation.set(0, 0, 0); } },
 
-  { id: 'hairei', min: 40, place: 'haiden', h: 'おまいりの順番と、祈る時', kind: 'mini', bgm: 'cancan',
+  { id: 'hairei', min: 40, place: 'haiden', h: 'おまいりの順番と、祈る時', kind: 'mini', bgm: 'cancan', teach: '二礼 → 二拍手 →\n祈る → 一礼', note: '四拍手など、ちがう神社もある。そこの案内のとおりに',
     tests: (() => { const Y = 560, seq = k => c => { const m = c.mem; m.i ??= 0; m.t ??= 0.6; if (m.i >= k.length) return true; if (c.t < m.t) return false; const s = k[m.i]; if (!m.dn) { c.down(c.big, { clientX: 190, clientY: Y }); m.dn = 1; m.t = c.t + (s === 'p' ? 0.75 : 0.05); return false; } if (s === 'b') c.move({ clientX: 190, clientY: Y + 100 }); c.up({ clientX: 190, clientY: s === 'b' ? Y + 100 : Y }); m.dn = 0; m.i++; m.t = c.t + 0.4; return false; }; return { ok: seq('bbccpb'), encore: seq('bbccc'), bows: seq('bbb'), early: seq('bbp'), forget: seq('bbccb'), first: seq('c'), late: () => true }; })(),
     async setup() {
       await glide([0, 1.62, -9.7], [0, 1.6, -12.5], 0.3); pose(L, { p: [0.05, -0.2, -0.86], r: [-0.5, 0, 0.3], curl: 0.95 }, 0.16); await pose(R, { p: [0.05, -0.04, -0.86], r: [-0.5, 0, 0.3], curl: 0.95, thumb: 0.9 }, 0.16);
@@ -196,7 +224,7 @@ const SCENES = [
     },
     async play() {
       const SEQ = 'bbccpb', K = { b: 'おじぎ', c: 'パン！', p: '祈る' }; let n = 0, over = false, chain = Promise.resolve(), y0 = null, held = 0;
-      const r = await free('おまいりの順番は？\n祈るのは、いつ？', `<div style="display:flex;justify-content:center;gap:6px">${[1, 2, 3, 4, 5, 6].map(t => `<i style="width:50px;height:42px;border:4px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;font-style:normal;font-size:13px">${t}</i>`).join('')}</div><button class="big" style="min-height:158px;font-size:21px;line-height:1.55;touch-action:none"><span style="text-align:left;flex:none">↓ なぞる … おじぎ<br>ポン … 手を打つ<br>長押し … 祈る</span></button>`, 12, (el, end) => {
+      const r = await free('おまいりの順番は？\n祈るのは、いつ？', `<div style="display:flex;justify-content:center;gap:6px">${[1, 2, 3, 4, 5, 6].map(t => `<i style="width:50px;height:42px;border:4px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;font-style:normal;font-size:13px">${t}</i>`).join('')}</div><button class="big" style="min-height:128px;font-size:19px;line-height:1.5;touch-action:none"><span style="text-align:left;flex:none">↓ なぞる … おじぎ<br>ポン … 手を打つ<br>長押し … 祈る</span></button>`, 12, (el, end) => {
         const b = el.querySelector('.big'), dots = el.querySelectorAll('i'), done = v => { over = true; chain.then(() => end(v), () => {}); };
         const act = { b: () => bow(0.1, 0.13), c: () => clap(0.05), p: async () => { audio.play('twinkle', { volume: 0.5 }); await palms(0.03, 0.1); await wait(0.2); } };
         const hit = k => {
@@ -221,6 +249,25 @@ const SCENES = [
       } };
     }, clean() { H.lively = 0; H.box.position.y = 0.7; } },
 
+  { id: 'sessha', min: 43, place: 'haiden', h: '小さなお社を、全部回るか', q: '小さなお社が、たくさん。\n全部、回らないとだめ？', teach: '回れる所だけでも\nよいとされる', note: '神田明神の案内より。回る時は、ひとつずつ、ゆっくり',
+    async setup() { yashiros().visible = true; H.know.root.visible = H.kan.root.visible = false; put(H.tomo, -5.55, 0, -8.9, -2.7, 'happy'); await hop([-6.1, 2.0, -6.2], [-6.1, 0.95, -10.7], 0.4); say(H.tomo, 'わあ、こんなにある！'); await wait(0.6); H.tomo.root.rotation.y = -0.3; H.tomo.look = view.pos; hush(); },
+    opts: [
+      { t: '回れる所だけで、いい', ok: 1, async act() { H.tomo.root.position.x = -5.1; const d = selfAt([-7.0, 0, -8.9], PI); await wait(0.15); d.set({ bow: 0.8 }); await wait(0.35); d.set({ bow: 0 }); await wait(0.1); await tween(0.2, k => { d.root.rotation.y = PI - 2.6 * k; }); d.mood = H.tomo.mood = 'happy'; H.tomo.look = d.head; say(H.tomo, 'ゆっくりで、いいよね'); await wait(1.0); } },
+      { t: '全部、走って回る', ng: { cause: 'お社を走って回ったら、後ろに9人ついてきた', name: '駅伝の人', teach: '走らず、ゆっくり。\n回れる所だけでもよいとされる', note: 'どのお社に参るかは、自由とされます（神田明神の案内）', pt: 30, spot: 'おみこし' }, async act() {
+        hush(); H.tomo.root.visible = false; flash('#1a1410', 1); cut([-6.1, 1.75, -5.2], [-6.1, 0.95, -9.0]); const d = selfAt([-6, 0, -9], 0, 'glare'), P = a => [-6.1 + Math.cos(a) * 1.55, 0, -8.85 + Math.sin(a) * 0.42]; d.snappy = 40; const sash = junk(part(null, G.torus(0.33, 0.035), 0xe3122d, { p: [0, 0.3, 0], r: [0.5, 0.6, 0] })); d.body.add(sash); audio.setTempo(1.5); audio.bgm('cancan'); H.mobs.forEach(m => { m.visible = false; }); let t = 0, n = 0;
+        await tween(2.3, k => { t = k * 13; const run = (o, a, y) => { const p = P(a); o.position.set(p[0], y, p[2]); o.rotation.y = -a; }; run(d.root, t, Math.abs(Math.sin(t * 5)) * 0.07); const q = Math.sin(t * 5); d.set({ lk: q * 1.1, rk: -q * 1.1, lx: q * 1.3, rx: -q * 1.3, le: -1.3, re: -1.3, bow: 0.2 }); H.mobs.forEach((m, i) => { m.visible = i < 9 && k > 0.2 + i * 0.05; run(m, t - 0.62 * (i + 1), Math.abs(Math.sin(t * 5 + i)) * 0.12); m.rotation.x = 0.15; }); if (k * 9 > n) { n++; audio.play('step'); puff([d.root.position.x, 0.2, d.root.position.z], 3, 0.5); } }, ease.lin);
+        say(at(-6.1, 2.0, -8.6), 'えっほ、えっほ！'); C.pic(0.45); await tween(0.9, k => { const a = 13 + k * 5; H.mobs.forEach((m, i) => { const p = P(a - 0.62 * (i + 1)); m.position.set(p[0], Math.abs(Math.sin(a * 5 + i)) * 0.12, p[2]); m.rotation.y = -(a - 0.62 * (i + 1)); }); const p = P(a); d.root.position.set(p[0], Math.abs(Math.sin(a * 5)) * 0.07, p[2]); d.root.rotation.y = -a; const q = Math.sin(a * 5); d.set({ lk: q, rk: -q, lx: q, rx: -q }); }, ease.lin); H.mobs.forEach(m => { m.rotation.x = 0; });
+      } },
+      { t: 'だめ。全部で、1セット', ng: { cause: 'お社をスタンプラリーにして、景品を待ちつづけた', name: '景品を待つ人', teach: '全部でなくても\nよいとされる', note: '数より、気持ち。どのお社に参るかは、自由とされます（神田明神の案内）', pt: 26, spot: 'さい銭箱' }, async act() {
+        hush(); H.tomo.root.visible = false; put(H.kan, -5.35, 0, -8.8, -0.5, 'calm'); const d = selfAt([-6.75, 0, -8.7], 0.5, 'happy'), c = junk(plate(0.72, 0.5, ['●●●', '●● 済'], { bg: '#fffdf5', fg: '#e3122d' })); part(c, G.box(0.76, 0.54, 0.02), 0x1457d6, { p: [0, 0, -0.014] }); d.root.add(c); c.position.set(0.05, 1.05, 0.62); c.rotation.x = -0.15; d.set({ lx: -1.35, rx: -1.35, le: -0.3, re: -0.3, lz: 0.1, rz: -0.1 }); d.look = H.kan.head; H.kan.look = d.head; cut([-6.05, 1.65, -5.2], [-6.05, 1.15, -8.8]); say(d, '全部たまりました！ 景品は？'); await wait(1.2); H.kan.mood = 'shock'; H.kan.look = view.pos; audio.play('awkward'); say(H.kan, 'ございません'); await wait(0.9); d.mood = 'glare'; hush(); await days(6, i => { if (i === 3) { const b = junk(part(null, G.dome(0.3, 16, 0.5), 0xffffff, { p: [0, 0.12, 0] })); d.head.add(b); } }); d.look = view.pos; say(d, '……タオルでも、いいです'); C.pic(0.45); await wait(1.1);
+      } },
+      { t: '分身して、いちどに回る', odd: 1, gag: { cause: '分身してお参りしたら、どれが自分か わからなくなった', name: '本物をさがす人' }, async act() {
+        hush(); H.tomo.root.visible = false; const d = selfAt([-6.1, 0, -8.3], 0, 'glare'); d.look = view.pos; cut([-6.1, 1.75, -4.9], [-6.1, 1.1, -9.4]); d.set({ lx: -1.4, rx: -1.4, le: -1.5, re: -1.5, lz: 0.35, rz: -0.35 }); say(d, 'ぶんしん！'); audio.play('fate', { volume: 0.5 }); await wait(0.6); hush(); d.rest(); d.update(0.5); const X = [[-7.15, -8.6], [-5.05, -8.6], [-7.35, -9.5]].map(([x, z], i) => { const c = junk(d.root.clone()); c.position.set(x, 0, z); c.visible = false; return c; });
+        for (const [i, c] of X.entries()) { c.visible = true; audio.play('boing', { volume: 0.6 }); puff([c.position.x, 0.9, c.position.z + 0.3], 5, 0.8); await wait(0.13); } await wait(0.2); await tween(0.5, k => { X.forEach(c => { c.rotation.x = Math.sin(k * PI) * 0.5; }); d.set({ bow: Math.sin(k * PI) * 0.7 }); }); d.mood = 'happy'; const S = ['ぼくが、本物！', 'いや、ぼくだ！', 'ぼくです！', '……だれ？']; audio.play('gag'); for (let i = 0; i < 4; i++) { const c = X[i % 3]; say(at(c.position.x, 1.95, c.position.z), S[i]); tween(0.25, k => { c.position.y = Math.sin(k * PI) * 0.25; }).catch(() => {}); audio.play('step'); if (i === 3) { d.mood = 'shock'; C.pic(0.45); } await wait(0.55); } say(d, 'あれ？ ぼくは……どれ？'); await wait(1.2); hush();
+      } },
+    ], late: { cause: 'お社の数を数えて、日がくれた', name: '数えつづける人', teach: '回れる所だけでも\nよいとされる', pt: 20 },
+    clean() { yashiros().visible = false; } },
+
   { id: 'omikuji', min: 45, place: 'juyo', h: '引いたおみくじ', q: 'おみくじは「小吉」。\n結ぶ？ 持って帰る？', twist: 1,
     async setup() { put(H.know, JX - 0.75, 0, -6.35, 0.35, 'glare'); H.know.look = view.pos; H.tomo.root.visible = false; await glide([JX - 0.2, 1.5, -4.0], [JX - 0.45, 1.3, -7], 0.3); R.item.add(slip); slip.position.set(-0.02, 0.17, 0.05); slip.rotation.set(0.2, 0, 0); await pose(R, { p: [0.17, -0.24, -0.72], r: [-0.3, 0, 0.08], curl: 0.6, thumb: 0.9 }); H.know.set({ rx: -1.5, re: -0.1, rz: 0.2 }); say(H.know, 'わしは、くわしいぞ！'); await wait(0.5); },
     opts: [
@@ -237,7 +284,41 @@ const SCENES = [
     },
     late: { cause: '', name: '', teach: '', pt: 0 }, clean() { drop(slip); slip.visible = true; } },
 
-  { id: 'furui', min: 49, place: 'juyo', h: '別の神社の、古いお守り', q: '遠い神社の、古いお守り。\nここで納めてもいい？',
+  { id: 'ema', min: 48, place: 'juyo', h: '絵馬の書き方', q: '絵馬に、願いを書く。\n書き方の、決まりは？', teach: '書き方に、厳しい決まりはない。\n願いを、自由に', note: 'ほかの人も読むので、住所や、人の悪口は さける（神田明神の案内）',
+    async setup() { H.tomo.root.visible = H.know.root.visible = false; await hop([11.6, 1.6, -3.9], [11.6, 1.35, -7.2], 0.35); const e = emaBig(['？？？']); H.junk.push(e); R.item.add(e); e.position.set(-0.06, 0.2, 0.05); e.rotation.set(0.15, 0, 0); e.scale.setScalar(0.42); await pose(R, { p: [0.13, -0.24, -0.72], r: [-0.35, 0, 0.08], curl: 0.6, thumb: 0.9 }, 0.22); },
+    opts: [
+      { t: '決まりはない。自由に', ok: 1, async act() { dropHands(0.12).catch(() => {}); const e = junk(emaBig(['家族みんな', '元気で']));  e.position.set(11.35, 1.75, -5.9); e.scale.setScalar(0.1); audio.play('twinkle'); await move(e, { s: 0.95 }, 0.3, ease.back); put(H.tomo, 11.95, 0, -5.7, -0.2, 'happy'); H.tomo.look = view.pos; say(H.tomo, 'いいお願いだね！'); await wait(1.1); } },
+      { t: '番地まで書かないと、だめ', ng: { cause: '絵馬に番地まで書いたら、年賀状が314通とどいた', name: '番地まで書く人', teach: '書き方に、厳しい決まりはない。\n住所は、書かないほうが安心', note: 'ほかの人も読みます。個人的すぎることは さける（神田明神の案内）', pt: 30, spot: '絵馬' }, async act() {
+        dropHands(0.01).catch(() => {}); flash('#1a1410', 1); const d = selfAt([11.3, 0, -5.6], 0, 'happy'), e = junk(emaBig(['3丁目4番5号', '山田'], 1.0)); e.position.set(11.6, 1.95, -6.5); cut([11.55, 1.7, -2.2], [11.55, 1.2, -5.8]); H.mobs.forEach((m, i) => { m.visible = i < 3; if (i < 3) { m.position.set(12.35 + (i % 2) * 0.35, 0, -5.9 + i * 0.35); m.rotation.y = -0.9; } }); d.look = view.pos; say(at(12.4, 1.75, -5.6), 'へえ、3丁目の山田さん'); await wait(1.0); hush(); d.mood = 'shock'; audio.play('envelope'); const N = Array.from({ length: 26 }, (_, i) => { const c = junk(part(null, G.box(0.24, 0.02, 0.34), i % 4 ? 0xfffdf5 : 0xffe0dc)); c.position.y = -9; return c; });
+        for (let i = 0; i < 5; i++) audio.play('bag', { delay: i * 0.2, volume: 0.5 }); shake(0.6); await tween(1.2, k => { N.forEach((c, i) => { const u = Math.max(0, Math.min(1, k * 1.9 - i * 0.034)), a = i * 2.4, r = 0.18 + (i % 5) * 0.08, y1 = 0.06 + (i / 26) * 1.15; c.position.set(11.3 + Math.cos(a) * r, 4.6 + (y1 - 4.6) * u, -5.2 + Math.sin(a) * r * 0.6); c.rotation.set(u < 1 ? k * 9 + i : (i % 3 - 1) * 0.25, a, (i % 5 - 2) * 0.12); }); }, ease.in); d.set({ lx: -2.7, rx: -2.7, lz: -0.4, rz: 0.4 }); say(d, 'だれ！？ だれから！？'); await wait(0.35); C.pic(0.46); await wait(0.9);
+      } },
+      { t: '四字熟語でないと、だめ', ng: { cause: '四字熟語が出てこなくて、「焼肉定食」とかざった', name: '焼肉定食の人', teach: '書き方に、厳しい決まりはない。\n願いを、自分の言葉で', note: '願いごとと名前を書くことが多い（神田明神の案内）', pt: 26, spot: 'おみくじの筒' }, async act() {
+        dropHands(0.01).catch(() => {}); flash('#1a1410', 1); const d = selfAt([11.05, 0, -5.8], 0.35, 'glare'), e = junk(emaBig(['焼肉', '定食'], 1.35)); e.position.set(11.75, 2.05, -6.6); e.visible = false; cut([11.55, 1.7, -2.1], [11.55, 1.25, -5.9]); d.set({ rx: -1.2, re: -1.9, tilt: 0.25 }); say(d, '四字……四字……'); audio.play('tick'); audio.play('tick', { delay: 0.3 }); await wait(0.9); hush(); e.visible = true; e.scale.setScalar(0.1); d.rest(); d.set({ tilt: 0, rx: -2.6 }); d.mood = 'happy'; audio.play('clear', { volume: 0.4 }); await move(e, { s: 1.35 }, 0.22, ease.back); await wait(0.35); H.mobs.forEach((m, i) => { m.visible = i < 5; if (i < 5) { m.position.set(11.95 + (i % 3) * 0.36, 0, -5.4 - (i / 3 | 0) * 0.5); m.rotation.y = -0.5; } });
+        H.lively = 0.7; audio.play('fart', { size: 0.3 }); say(at(12.0, 1.75, -5.4), 'ここ、ならべば食べられる？'); d.mood = 'shock'; d.look = view.pos; await wait(0.5); C.pic(0.44); await wait(0.9); H.lively = 0;
+      } },
+      { t: 'ライバルに勝つ、と名指しで', odd: 1, ng: { cause: '絵馬にライバルの名前を書いたら、となりに本人がいた', name: 'となりの絵馬の人', teach: 'ほかの人も読む物。\n人を悪く言うことは、さける', note: '書き方に、厳しい決まりはない（神田明神の案内）', pt: 34, spot: '絵馬' }, async act() {
+        dropHands(0.01).catch(() => {}); flash('#1a1410', 1); const d = selfAt([11.12, 0, -5.4], 0.2, 'glare'), a = junk(emaBig(['ハンチングの', '人に勝つ'], 0.78)), k = H.know, b = junk(emaBig(['オレンジの服', 'に負けない'], 0.78)); put(k, 12.05, 0, -5.4, -0.2, 'glare'); d.root.add(a); k.root.add(b); for (const q of [a, b]) { q.position.set(0, 0.95, 0.5); q.rotation.x = -0.1; } for (const q of [d, k]) q.set({ lx: -1.2, rx: -1.2, le: -0.4, re: -0.4, lz: -0.1, rz: 0.1 }, true); cut([11.58, 1.65, -1.9], [11.58, 1.2, -5.4]); await wait(0.7); audio.play('awkward'); d.look = k.head; k.look = d.head; await wait(0.6); d.mood = k.mood = 'shock'; audio.play('boing'); shake(0.6); say(k, 'あ'); await wait(0.45); say(d, 'あ'); C.pic(0.45); await wait(0.5); hush(); d.look = k.look = view.pos; await tween(0.35, q => { a.position.x = -0.35 * q; b.position.x = 0.35 * q; a.position.z = b.position.z = 0.5 - 0.75 * q; }); say(k, 'き、今日は、いい天気で……'); await wait(1.0);
+      } },
+    ], late: { cause: '絵馬のうらまで びっしり書いて、自伝になった', name: '自伝の人', teach: '書き方に、厳しい決まりはない。\n願いを、自由に', pt: 20 }, clean() {} },
+
+  { id: 'ichinen', min: 50, place: 'juyo', h: 'お守りの、替え時', q: '去年のお守り。でも、\n願いは、まだかなわない', teach: '1年をめやすに、新しく\n受け直すのが よいとされる', note: '期限の決まりではない。大切に持ちつづける人もいます（神社本庁の案内）',
+    async setup() { H.tomo.root.visible = H.know.root.visible = false; sleepMiko(false); H.miko.look = view.pos; await homeCam('juyo', 0.3); holdMamo(); await pose(R, { p: [0.12, -0.16, -0.66], r: [-0.4, 0, 0.1], curl: 0.6, thumb: 0.9 }, 0.2); say(H.miko, '1年間、おつかれさまでした'); await wait(0.7); hush(); },
+    opts: [
+      { t: '納めて、新しく受ける', ok: 1, async act() { await pose(R, { p: [0.03, -0.1, -0.95], r: [-1.2, 0, 0.1] }, 0.2); mamo.visible = false; H.miko.set({ lx: -1.3, rx: -1.3, le: -0.4, re: -0.4 }); audio.play('envelope'); await wait(0.25); const m = charm(0xf27fa6); H.junk.push(m); R.item.add(m); m.position.set(0, 0.13, 0.03); await pose(R, { p: [0.12, -0.14, -0.66], r: [-0.4, 0, 0.1] }, 0.2); audio.play('twinkle'); H.miko.rest(); H.miko.mood = 'happy'; say(H.miko, '今年も、いい年に！'); await wait(1.0); } },
+      { t: 'かなうまで、にぎる', ng: { cause: '願いがかなうまで にぎって、指がひらかなくなった', name: 'にぎりつづける人', teach: '1年をめやすに、新しく\n受け直すのが よいとされる', note: '返しても、願いが消えるわけではない。持ちつづけても、まちがいではない（期限の決まりではない）', pt: 18, spot: 'おみくじの筒' }, async act() {
+        hush(); dropHands(0.01).catch(() => {}); flash('#1a1410', 1); cut([JX - 0.1, 1.6, -2.0], [JX - 0.1, 1.15, -5.6]); const d = selfAt([JX - 0.4, 0, -5.4], 0, 'glare'), m = charm(0xe3122d); H.junk.push(m); d.arms[1].hand.add(m); m.position.set(0, -0.14, 0.05); m.rotation.x = PI; d.look = view.pos; d.set({ rx: -2.2, re: -0.9 }); say(d, 'はなさないぞ……'); await wait(0.6); hush(); const b = part(d.head, G.cone(0.17, 0.5, 10), 0xd8d4ce, { p: [0, -0.34, 0.16], r: [PI, 0, 0] }); b.visible = false; H.junk.push(b); await days(12, i => { if (i === 5) b.visible = true; if (i > 5) b.scale.setScalar(1 + (i - 5) * 0.1); }); d.set({ bow: 0.35 }); const f = H.miko; put(f, JX + 0.35, 0, -5.2, -0.7, 'glare'); f.set({ lx: -1.6, rx: -1.6, le: -0.1, re: -0.1 }); f.look = m; audio.play('slide'); say(f, '指が……ひらきません！'); await tween(0.9, k => { const a = Math.sin(k * 25) * 0.08; f.root.position.x = JX + 0.35 + a; d.root.position.x = JX - 0.4 + a; f.set({ bow: -0.2 }); }, ease.lin); C.pic(0.44); await wait(0.6);
+      } },
+      { t: '自分で、ごみに出す', ng: { cause: 'お守りをごみに出したら、毎週 走ってとどけられた', name: '毎週とどく人', teach: 'ごみに出さず、\n神社の納める所へ', note: '1年をめやすに受け直し、前の物は神社へ（神社本庁の案内）', pt: 32, spot: '絵馬' }, async act() {
+        hush(); dropHands(0.01).catch(() => {}); flash('#1a1410', 1); const g = junk(group(null, [3.6, 0, -3.2])); part(g, G.sphere(0.36, 16), 0xdff0f4, { p: [0, 0.32, 0], s: [1, 0.95, 0.9] }); part(g, G.cone(0.12, 0.24, 8), 0xdff0f4, { p: [0, 0.72, 0], r: [PI, 0, 0] }); const m = charm(0xe3122d); g.add(m); m.position.set(0.08, 0.36, 0.3); m.scale.setScalar(1.3); const d = selfAt([4.6, 0, -3.4], -0.4, 'happy'); d.look = view.pos; cut([4.3, 1.7, 0.4], [4.2, 1.05, -3.4]); say(d, 'ふう、すっきり'); await wait(0.7); hush(); d.look = null; const k = H.know;
+        for (let i = 0; i < 3; i++) { say(at(4.6, 2.05, -3.3), ['1週目', '2週目', '3週目'][i]); put(k, 1.2, 0, -3.0, PI / 2, 'happy'); if (!i) { k.arms[1].hand.add(g); } g.position.set(0, -0.5, 0); g.scale.setScalar(0.7); k.set({ rx: -0.75, re: -0.1 }); audio.play('step'); audio.play('step', { delay: 0.12 }); await walk(k, [3.6, 0, -3.0], 0.42, { arms: 1, hz: 28 }); audio.play('slide'); d.mood = 'shock'; if (i === 2) break; await wait(0.12); flash('#1a1410', 0.8); } k.root.rotation.y = 0.5; k.look = d.head; d.look = k.head; say(k, '落とし物ですぞーー！'); await wait(0.35); C.pic(0.45); await wait(0.9);
+      } },
+      { t: '願いのほうを、小さくする', odd: 1, ng: { cause: '願いを値切ったら、「朝が来る」だけ かなった', name: '願いを値切る人', teach: '願いはそのまま。\nお守りは、1年をめやすに新しく', note: '期限の決まりではない（神社本庁の案内）', pt: 26 }, async act() {
+        hush(); dropHands(0.01).catch(() => {}); flash('#1a1410', 1); cut([JX - 0.1, 1.6, -1.8], [JX - 0.1, 1.2, -5.6]); const d = selfAt([JX - 0.35, 0, -5.4], 0, 'happy'); d.set({ lx: -1.2, rx: -1.2, le: -1.3, re: -1.3, lz: 0.35, rz: -0.35 }); H.miko.look = d.head; const T = [['大金持ちに、なりたい', 1.0], ['千円、ひろいたい', 0.72], ['明日も、朝が来てほしい', 0.45]]; for (const [t, s] of T) { say(d, t); audio.play('tick'); await tween(0.2, k => { d.root.scale.setScalar(d.root.scale.x + (s - d.root.scale.x) * k); }); await wait(0.62); } hush(); lights('night'); await wait(0.35); lights('day'); audio.play('twinkle'); flash('#fff6d0', 1); d.mood = 'happy'; d.look = view.pos; d.snappy = 30; d.set({ lx: -2.8, rx: -2.8, lz: -0.4, rz: 0.4, le: 0, re: 0 }); H.miko.mood = 'shock'; say(d, 'かなったーーー！！'); audio.play('clear', { volume: 0.5 }); C.pic(0.5); await tween(0.9, k => { d.root.position.y = Math.abs(Math.sin(k * 14)) * 0.35; }, ease.lin); await wait(0.3); d.root.scale.setScalar(1);
+      } },
+    ], late: { cause: 'お守りと見つめ合って、おたがいに 照れた', name: 'お守りに照れる人', teach: '1年をめやすに、新しく\n受け直すのが よいとされる', pt: 18 },
+    clean() { drop(mamo); C.self.root.scale.setScalar(1); lights('day'); } },
+
+  { id: 'furui', min: 52, place: 'juyo', h: '別の神社の、古いお守り', q: '遠い神社の、古いお守り。\nここで納めてもいい？', teach: '遠い神社のものなら、\n近くの神社でもよい', note: 'もらった神社が一番。むりなら近くへ（東京都神社庁の案内）',
     async setup() { H.tomo.root.visible = H.know.root.visible = false; sleepMiko(true); await hop([JX + 0.6, 1.6, -3.5], [JX + 0.5, 1.0, -7.2]); holdMamo(); await pose(R, { p: [0.14, -0.2, -0.72], r: [-0.4, 0, 0.1], curl: 0.6, thumb: 0.9 }); },
     opts: [
       { t: '納めてもいい', ok: 1, async act() { await glide([JX + 1.0, 1.6, -4.5], [JX + 1.1, 0.85, -6.5], 0.35); await pose(R, { p: [0.03, -0.1, -0.95], r: [-1.2, 0, 0.1] }, 0.2); mamo.visible = false; const m = copy(mamo); await toss(m, [JX + 1.05, 1.35, -5.4], [JX + 1.15, 0.85, -6.3], 0.25, 0.15); audio.play('cup'); sleepMiko(false); dropHands(0.15); await glide([JX + 0.6, 1.55, -3.9], [JX + 0.45, 1.2, -7.6], 0.3); say(H.miko, 'おあずかりします！'); await wait(0.8); } },
@@ -260,7 +341,41 @@ const SCENES = [
     ], late: { cause: '去年のお守りに、1年分の思い出を語りはじめた', name: '語る人', teach: '遠い神社のものでも、\n納める所へ', pt: 22 },
     clean() { drop(mamo); unface(mamo); mamo.scale.setScalar(1); H.hero.visible = false; H.fire.scale.setScalar(1); } },
 
-  { id: 'kaeri', min: 56, place: 'torii', h: '帰りの鳥居', q: '帰り道。鳥居を、出た。\nこのあとは？',
+  { id: 'ofuda', min: 55, place: 'juyo', h: 'お札を置く所', q: 'いただいた、お札。\n家の、どこに置く？', teach: '目より高い、清らかな所へ。\n正面は、南か東に', note: '置けない家は、手を合わせやすい所でよい（神社本庁・神田明神の案内）',
+    async setup() { H.tomo.root.visible = H.know.root.visible = false; sleepMiko(false); H.miko.look = view.pos; await homeCam('juyo', 0.3); R.item.add(fuda); fuda.visible = true; fuda.position.set(0, 0.24, 0.03); fuda.rotation.set(0.2, 0, 0); fuda.scale.setScalar(1); audio.play('bell', { volume: 0.4 }); await pose(R, { p: [0.1, -0.24, -0.72], r: [-0.4, 0, 0.05], curl: 0.6, thumb: 0.9 }, 0.22); },
+    opts: [
+      { t: '目より高い所、南向き', ok: 1, async act() { home(); const d = selfAt([IX, 0, IZ + 0.2], PI, 'happy'), f = junk(fuda.clone()); cut([IX + 0.4, 1.75, IZ + 4.4], [IX, 1.6, IZ - 1]); f.visible = true; f.scale.setScalar(1); f.rotation.set(0, 0, 0); f.position.set(IX, 2.4, IZ - 1.15); d.set({ lx: -2.8, rx: -2.8 }); audio.play('step', { volume: 0.5 }); await wait(0.45); d.rest(); d.set({ lx: -1.2, rx: -1.2, le: -1.3, re: -1.3, lz: 0.35, rz: -0.35, bow: 0.35 }); audio.play('twinkle'); await wait(0.9); } },
+      { t: '玄関の、くつ箱の上', ng: { cause: 'くつ箱に置いたお札を、ねぼけて はきかけた', name: 'お札をはきかけた人', teach: '目より高い、清らかな所へ。\n正面は、南か東に', note: '毎日、手を合わせやすい所がよいとされます（神社本庁・神田明神の案内）', pt: 32, spot: 'おみくじの筒' }, async act() {
+        home(); const x = IX - 3.4, d = selfAt([x + 0.1, 0, IZ + 0.15], 0, 'sleepy'), f = junk(fuda.clone()); f.visible = true; f.scale.setScalar(1.2); f.position.set(x - 0.35, 1.25, IZ - 1.05); f.rotation.set(0, 0, 0); cut([x + 0.05, 1.7, IZ + 3.9], [x, 1.05, IZ - 0.4]); say(at(x + 0.1, 2.0, IZ + 0.2), 'ちこく……くつ……'); await wait(0.8); hush(); d.set({ rx: 0.9, bow: 0.1 }); audio.play('cup'); await jump(f, [x + 0.28, 0.25, IZ + 0.75], 0.3, 0.5, [-0.5, 0, 0]); d.set({ rx: 0, rk: -1.15 }); d.root.rotation.y = 0; await wait(0.35); audio.play('awkward'); d.set({ nod: 0.4 }); await wait(0.4); d.mood = 'shock'; d.look = f; d.set({ nod: 0.2, lx: -2.6, rx: -2.6, le: -1.4, re: -1.4, lz: -0.4, rz: 0.4 }); audio.play('boing'); shake(0.9); flash('#fff', 0.6); await wait(0.1); C.pic(0.48); say(d, 'くつじゃ、ない！！'); await tween(0.9, k => { d.root.rotation.z = Math.sin(k * 16) * 0.1; }, ease.lin); d.root.rotation.z = 0; d.set({ rk: 0 });
+      } },
+      { t: '大切に、引き出しの中', ng: { cause: 'お札を大切にしまいすぎて、大そうじで発見した', name: 'しまいこむ人', teach: 'しまわずに、目より高い所へ。\n正面は、南か東に', note: '毎日、手を合わせやすい所がよいとされます（神社本庁・神田明神の案内）', pt: 26, spot: 'おみくじの筒' }, async act() {
+        home(); const x = IX + 3.4, Hk = house.hiki, d = selfAt([x - 0.95, 0, IZ - 0.1], 0.9, 'happy'), f = junk(fuda.clone()); f.visible = true; f.scale.setScalar(1); f.rotation.set(-1.2, 0, 0); f.position.set(x, 1.55, IZ - 0.45); cut([x - 0.42, 1.75, IZ + 4.1], [x - 0.42, 1.05, IZ - 0.6]); audio.play('slide'); await move(Hk[2], { p: [3.4, 1.24, -0.35] }, 0.2); await move(f, { p: [x, 1.2, IZ - 0.55] }, 0.2); f.visible = false; await move(Hk[2], { p: [3.4, 1.24, -0.88] }, 0.18); audio.play('step'); say(d, 'これで、安心'); await wait(0.6); hush(); await days(9); d.mood = 'shock'; d.snappy = 28; say(d, 'お札、どこだっけ！？'); const J = Array.from({ length: 12 }, (_, i) => { const o = junk(part(null, i % 2 ? G.round(0.3, 0.3, 0.05, 0.06) : G.cap(0.06, 0.24, 8), [0x1457d6, 0xe3122d, 0xf2c230, 0xffffff][i % 4])); o.position.y = -9; return o; });
+        for (let i = 0; i < 3; i++) { audio.play('slide'); audio.play('bag'); move(Hk[i], { p: [3.4, 0.36 + i * 0.44, -0.3] }, 0.12).catch(() => {}); d.set({ lx: i % 2 ? -2.6 : -0.8, rx: i % 2 ? -0.8 : -2.6 }); J.slice(i * 4, i * 4 + 4).forEach((o, j) => { toss(o, [x, 0.7 + i * 0.4, IZ - 0.3], [x - 1.0 + j * 0.6, 0.12, IZ + 0.7 + (j % 2) * 0.4], 0.5, 1.1).catch(() => {}); }); await wait(0.28); } await wait(0.3); f.visible = true; d.arms[1].hand.add(f); f.position.set(0, -0.26, 0.06); f.rotation.set(PI, 0, 0); f.scale.setScalar(1.1); d.root.rotation.y = 0.3; d.look = view.pos; d.set({ lx: -0.2, rx: -2.4, rz: 0.6, re: -0.1 }); d.mood = 'sad'; audio.play('twinkle'); say(d, 'あった……もう、年末だ'); await wait(0.3); C.pic(0.45); await wait(1.0); Hk.forEach((h, i) => { h.position.z = -0.88; void i; });
+      } },
+      { t: '自分の、おでこ', odd: 1, ng: { cause: 'お札をおでこにはったら、両足とびしか できなくなった', name: 'はねて歩く人', teach: '目より高い、清らかな所へ。\nおでこは、目より高いけれど ちがう', note: '正面は、南か東に向ける（神社本庁・神田明神の案内）', pt: 38, spot: '絵馬' }, async act() {
+        hush(); dropHands(0.01).catch(() => {}); drop(fuda); flash('#1a1410', 1); lights('night'); cut([4.9, 1.65, 0.6], [4.7, 1.15, -3.6]); const d = selfAt([3.7, 0, -4.4], 0.5, 'sleepy'), f = junk(fuda.clone()); f.visible = true; d.head.add(f); f.scale.setScalar(0.72); f.position.set(0, 0.05, 0.3); f.rotation.set(-0.12, 0, 0); d.snappy = 40; d.set({ lx: -1.57, rx: -1.57, le: 0, re: 0, lz: 0.05, rz: -0.05 }, true); put(H.tomo, 5.6, 0, -3.6, -1.2, 'happy'); H.tomo.look = d.head; audio.bgm('doom'); for (let i = 0; i < 4; i++) { const a = d.root.position.clone(); await tween(0.26, k => { d.root.position.set(a.x + 0.27 * k, Math.sin(k * PI) * 0.45, a.z + 0.27 * k); }, ease.lin); audio.play('step'); shake(0.5); puff([d.root.position.x, 0.1, d.root.position.z + 0.2], 4, 0.5); if (i === 1) { H.tomo.mood = 'shock'; H.tomo.set({ lx: -2.6, rx: -2.6, le: -0.6, re: -0.6, bow: -0.2 }); say(H.tomo, 'で、出たーー！'); } await wait(0.14); }
+        hush(); d.look = view.pos; d.mood = 'happy'; say(d, 'ただの、ぼくです'); C.pic(0.44); await wait(1.0); lights('day');
+      } },
+    ], late: { cause: 'お札を持ったまま、部屋を1年うろうろした', name: 'お札と歩く人', teach: '目より高い、清らかな所へ。\n正面は、南か東に', pt: 20 },
+    clean() { drop(fuda); lights('day'); house?.hiki.forEach(h => { h.position.z = -0.88; }); } },
+
+  { id: 'michi', min: 58, place: 'sando', h: '帰りに通る道', q: '「帰りは、来た参道を\nもどるもんだ！」', twist: 1,
+    async setup() { H.tomo.root.visible = false; put(H.know, 0.4, 0, -1.7, -0.1, 'angry'); H.know.look = view.pos; H.know.set({ rx: -1.5, re: -0.1, rz: 0.2 }); await glide([0, 1.6, 1.6], [0.15, 1.3, -2], 0.35); audio.play('fate', { volume: 0.35 }); shake(0.3); },
+    opts: [
+      { t: '来た参道を、もどる', ok: 1, async act() { hush(); const d = selfAt([-0.75, 0, -2.6], 0, 'happy'); H.know.look = d.head; await walk(d, [-0.75, 0, -0.6], 0.8); H.know.mood = 'happy'; say(H.know, 'そうだ、それしかない！'); await wait(1.0); } },
+      { t: '裏の坂から、帰る', ok: 1, async act() { hush(); const d = selfAt([-0.75, 0, -1.6], PI, 'happy'); H.know.look = d.head; await walk(d, [-1.15, 0, -4.2], 0.8); H.know.mood = 'shock'; H.know.set({ lx: -2.6, rx: -2.6, le: -0.5, re: -0.5 }); say(H.know, 'そ、そっちは裏だぞ！'); await wait(1.0); } },
+      { t: '焼きそばのほうから、帰る', ok: 1, async act() { hush(); await hop([2.5, 1.6, 9.2], [2.6, 1.3, 4.6], 0.35); audio.play('crunch'); put(H.know, 1.95, 0, 6.0, 0.25, 'angry'); H.know.look = view.pos; say(H.know, 'においに、つられるな！'); await wait(1.1); } },
+    ],
+    // どう答えても正解。決めつけた人が怒られて、来た道を 巻きもどる
+    async after() {
+      C.self.root.visible = false; put(H.know, -0.8, 0, -2.3, 0.15, 'angry'); H.tomo.root.visible = false; await scold({ spot: '破魔矢', target: H.know, teach: '帰りの道は、どちらでも\nよいとされる', note: '神田明神の案内より。その神社の案内があれば、それに合わせて', hold: 2.8 });
+      const f = H.know; lineUp(); H.mobs.forEach(m => { m.visible = false; }); put(f, 0, 0, 0.6, PI, 'shock'); f.look = null; f.root.rotation.y = 0; await hop([0.35, 2.2, 4.6], [0, 1.0, -2], 0.2); say(f, 'では、わしは来た道を……'); await wait(0.8); hush(); f.mood = 'shock'; f.snappy = 40; audio.setTempo(1.6); audio.bgm('cancan'); say(at(0, 2.6, -1.5), '◀◀ 巻きもどし'); let n = 0;
+      await tween(2.2, k => { const z = 0.6 - 9.5 * k, a = Math.sin(k * 70); f.root.position.set(Math.sin(k * 16) * 0.5, Math.abs(a) * 0.05, z); f.set({ lk: a * 1.1, rk: -a * 1.1, lx: -a * 1.3, rx: a * 1.3, le: -0.8, re: -0.8 }); view.pos.z = 4.6 - 6.2 * k; view.look.z = -2 - 7.5 * k; if (k * 12 > n) { n++; audio.play(n % 2 ? 'tickFast' : 'step'); lights(['day', 'dusk', 'night'][n % 3]); } }, ease.lin);
+      lights('night'); hush(); audio.bgm(null); audio.play('bell'); f.set({ lk: 0, rk: 0, lx: -2.7, rx: -2.7, le: -1.6, re: -1.6 }); f.look = view.pos; const s = junk(plate(1.5, 0.42, ['去年の 大みそか'], { bg: '#1a1410', fg: '#ffd800' })); s.position.set(0, 2.55, -8.9); await glide([0.1, 1.7, -5.0], [0, 1.45, -8.9], 0.3); shake(0.6); say(f, '去年まで、もどってしもた！'); await wait(1.5); hush(); lights('day');
+    },
+    late: { cause: '', name: '', teach: '', pt: 0 }, clean() { lights('day'); } },
+
+  { id: 'kaeri', min: 61, place: 'torii', h: '帰りの鳥居', q: '帰り道。鳥居を、出た。\nこのあとは？', teach: '社殿のほうに向き直って、\n一礼', note: '必ずではないけれど、するなら社殿に向かって',
     async setup() { const d = selfAt([0, 0, 1.0], 0, 'happy'); await walk(d, [0, 0, 4.7], 0.9); d.look = view.pos; },
     opts: [
       { t: 'ふり返って、一礼', ok: 1, async act() { const d = C.self; d.look = null; await tween(0.2, k => { d.root.rotation.y = PI * k; }); d.set({ bow: 0.95 }); H.tomo.look = null; H.tomo.root.rotation.y = PI; H.tomo.set({ bow: 0.6 }); await wait(0.5); d.set({ bow: 0 }); H.tomo.set({ bow: 0 }); H.know.mood = 'happy'; say(H.know, 'ほう、やるじゃないか'); await wait(0.8); } },
@@ -283,15 +398,18 @@ const SCENES = [
 ];
 
 const EXTRA = [['おかわりの人', 'ひしゃくに口をつけて、7はい おかわりした'], ['ととのった人', '手水を頭からあびて、ととのった'], ['すごろくの人', '手水の順番がこんがらかり、ふりだしにもどった'], ['あと一手の人', '口にふれた左手を、そのままにした'], ['水鏡の人', 'ひしゃくを持って、水にうつる自分に見とれた'], ['アンコールの人', '拍手が止まらず、アンコールになった'], ['オープニングの人', 'いきなり拍手して、ライブが始まった'], ['ヘドバンの人', 'おじぎが止まらず、さい銭箱をドラムにした'], ['フライングの人', '手を打つ前に、願いごとを38個言いおわった'], ['手ぶらの人', '順番に集中しすぎて、祈るのをわすれた'], ['まっ白の人', '神さまの前で、頭がまっ白になった']];
+// 足した場面では、怒られる前に自分をかくす（講師の前に立たないように）
+let now = ''; const NEW = ['sessha', 'ema', 'ichinen', 'ofuda'];
+for (const q of SCENES) { const f = q.setup; q.setup = () => { now = q.id; return f(); }; }
 /** ステージの形は docs/stage-guide.md */
 export default {
-  id: 'hatsumode', name: '初詣', lang: 'jp', at: 511, light: 'day', scenes: SCENES, spots: SPOTS, blasts: BLAST, onLight,
+  id: 'hatsumode', name: '初詣', lang: 'jp', at: 511, light: 'day', calm: true, mild: 0.42, scenes: SCENES, spots: SPOTS, blasts: BLAST, onLight,
   reset() { $('#bubble').style.width = ''; reset(); },
   build(root) { build(root); props(); H.shown = () => root.visible; },
   places: Object.fromEntries(Object.keys(HOME).map(k => [k, { get g() { return H.at[k]; }, home: HOME[k], amb: 'outside', enter() { cast(k); } }])),
   people: () => H.cast,
   // 列の人も、こちらを見る
-  beforeScold() { H.lively = 0; H.mobs.forEach(m => { m.rotation.y = Math.atan2(view.pos.x - m.position.x, view.pos.z - m.position.z); }); },
+  beforeScold(o) { if (NEW.includes(now) && !o.target) C.self.root.visible = false; H.lively = 0; H.mobs.forEach(m => { m.rotation.y = Math.atan2(view.pos.x - m.position.x, view.pos.z - m.position.z); }); },
   after() { hush(); H.junk.forEach(drop); H.junk = []; C.self.snappy = 11; if (placeName()) cast(placeName()); },
   afterLast() { cast('torii'); H.junk.forEach(drop); H.junk = []; H.hero.visible = false; },
   // 全部終わった：おがまれる
