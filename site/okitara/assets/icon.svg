@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <path fill="#ffd400" d="M0 0h512v512H0z" />
-  <g id="eye" transform="translate(88.3 154) scale(1.457)">
-    <path fill="#fff" stroke="#0b0b0c" stroke-width="32" d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z" />
-    <circle cx="56" cy="70" r="15" fill="#0b0b0c" />
-  </g>
-  <use href="#eye" x="172.5" />
-</svg>

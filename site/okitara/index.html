@@ -3,119 +3,347 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>起きたら0円 — 寝坊したら500円の目覚まし（準備中）</title>
-<meta name="description" content="しめきりまでに起きたことを証明できた日は0円。できなかった日は500円。30歩あるく、バーコードを読む、家から100m出る、で止める目覚ましアプリです。いまは試し版で、お金は動きません。">
+<title>起きたら0円 — 寝坊した日の金額を、自分で決める目覚まし（準備中）</title>
+<meta name="description" content="しめきりまでに起きたことを証明できた日は0円。できなかった日は、自分で決めた金額。30歩あるくか、洗面所のバーコードを読んで止める目覚ましアプリです。App Storeで準備中です。">
 <link rel="canonical" href="https://yamaxyama.com/okitara/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="起きたら0円">
-<meta property="og:title" content="起きたら0円。寝坊したら500円。">
-<meta property="og:description" content="しめきりまでに証明できた日が0円の目覚まし。いまは試し版で、お金は動きません。">
+<meta property="og:title" content="起きたら0円。寝坊したら、自分で決めた金額。">
+<meta property="og:description" content="しめきりまでに証明できた日が0円の目覚ましアプリ。App Storeで準備中です。">
 <meta property="og:url" content="https://yamaxyama.com/okitara/">
-<meta property="og:image" content="https://yamaxyama.com/okitara/assets/og.png">
+<meta property="og:image" content="https://yamaxyama.com/okitara/assets/og.png?v=8">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="黄色い地に大きな7:00。起きたら0円。寝坊したら500円。">
+<meta property="og:image:alt" content="海からのぼる朝日と、0と書いた硬貨の絵。起きたら0円。寝坊したら、自分で決めた金額。">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://yamaxyama.com/okitara/assets/og.png">
-<meta name="theme-color" content="#FFD400">
-<link rel="icon" type="image/svg+xml" href="/okitara/assets/icon.svg">
+<meta name="twitter:image" content="https://yamaxyama.com/okitara/assets/og.png?v=8">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" sizes="32x32" href="/okitara/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/okitara/assets/icon-96.png">
 <link rel="apple-touch-icon" href="/okitara/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/okitara/okitara.css?v=1">
+<link rel="preload" href="/okitara/fonts/seed-7.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className='js'</script>
+<link rel="stylesheet" href="/okitara/dawn/dawn.css?v=3">
+<link rel="stylesheet" href="/okitara/okitara.css?v=10">
+<script src="/okitara/okitara.js?v=10" defer onerror="document.documentElement.className=''"></script>
 </head>
 <body>
 
-<header class="hero">
-  <div class="bar">
-    <span class="name">起きたら0円</span>
-    <nav aria-label="メニュー"><a href="#okane">お金</a><a href="#faq">質問</a><a href="#contact">問い合わせ</a></nav>
-  </div>
-  <div class="face">
-    <svg class="clock" viewBox="0 0 389 140" role="img" aria-label="7:00"><svg width="104" height="140" viewBox="0 0 104 140"><path class="d" d="M8 16H86L38 152"/></svg><circle cx="131" cy="46" r="17"/><circle cx="131" cy="100" r="17"/><svg x="158" width="112" height="140" viewBox="0 0 112 140"><path class="white" d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z"/><circle class="ball" cx="56" cy="70" r="15"/><path class="d" d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z"/></svg><svg x="277" width="112" height="140" viewBox="0 0 112 140"><path class="white" d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z"/><circle class="ball" cx="56" cy="70" r="15"/><path class="d" d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z"/></svg></svg>
-    <h1><span>起きたら0円。</span><span>寝坊したら500円。</span></h1>
-    <p class="rule">しめきりまでに<wbr>証明できた日が0円。</p>
-  </div>
-  <p class="state">試し版です。お金は動きません。<br>iPhone・Androidのアプリは準備中です。</p>
+<!-- 絵の部品。すべて自作 -->
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="b2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="b5" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="b10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <linearGradient id="gold" x1=".15" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFF0A8"/><stop offset=".32" stop-color="#FFD23F"/><stop offset=".7" stop-color="#F6AE12"/><stop offset="1" stop-color="#D98300"/></linearGradient>
+    <linearGradient id="gold2" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#F3B01C"/><stop offset=".5" stop-color="#FFD54A"/><stop offset="1" stop-color="#FFE98F"/></linearGradient>
+    <linearGradient id="edge" x1="0" x2="1"><stop offset="0" stop-color="#B86A00"/><stop offset=".25" stop-color="#FFC733"/><stop offset=".45" stop-color="#FFE58A"/><stop offset=".7" stop-color="#EDA10F"/><stop offset="1" stop-color="#A85C00"/></linearGradient>
+    <radialGradient id="sunG" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#FFC25C"/><stop offset=".36" stop-color="#FF8A2B"/><stop offset=".76" stop-color="#FA5312"/><stop offset="1" stop-color="#D93506"/></radialGradient>
+    <radialGradient id="rayG" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="#FFC46B"/><stop offset=".55" stop-color="#FF8F2E"/><stop offset="1" stop-color="#F4611A"/></radialGradient>
+    <radialGradient id="blueG" cx=".32" cy=".22" r=".95"><stop offset="0" stop-color="#8FC1FF"/><stop offset=".32" stop-color="#3D86FF"/><stop offset=".75" stop-color="#1558E0"/><stop offset="1" stop-color="#0A359E"/></radialGradient>
+    <linearGradient id="chrome" x1="0" x2="1"><stop offset="0" stop-color="#8E98AB"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#C5CDDB"/><stop offset="1" stop-color="#6F788B"/></linearGradient>
+    <radialGradient id="faceG" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".75" stop-color="#FFF6E3"/><stop offset="1" stop-color="#EBD9B5"/></radialGradient>
+    <radialGradient id="footG" cx=".35" cy=".2" r="1"><stop offset="0" stop-color="#8CF0B6"/><stop offset=".4" stop-color="#22CC79"/><stop offset=".8" stop-color="#06A35A"/><stop offset="1" stop-color="#007340"/></radialGradient>
+    <linearGradient id="botG" x1="0" x2="1"><stop offset="0" stop-color="#E9528C"/><stop offset=".2" stop-color="#FFA3C4"/><stop offset=".45" stop-color="#FF7FAC"/><stop offset=".82" stop-color="#EE4F8A"/><stop offset="1" stop-color="#B92761"/></linearGradient>
+    <linearGradient id="capG" x1="0" x2="1"><stop offset="0" stop-color="#D9D3C8"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#EFEAE0"/><stop offset="1" stop-color="#B9B1A3"/></linearGradient>
+    <linearGradient id="brown" x1=".1" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#6B4018"/><stop offset=".5" stop-color="#5B3412"/><stop offset="1" stop-color="#6E431A"/></linearGradient><linearGradient id="gold0" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#FFF0BE"/><stop offset=".5" stop-color="#F9CF7A"/><stop offset="1" stop-color="#E09A3C"/></linearGradient>
+    <linearGradient id="ringA" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#FFE9BC"/><stop offset=".5" stop-color="#FFB56E"/><stop offset="1" stop-color="#F0703A"/></linearGradient><linearGradient id="ringB" x1=".1" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#D9541F" stop-opacity=".7"/><stop offset=".5" stop-color="#F08A4C" stop-opacity=".25"/><stop offset="1" stop-color="#FFF0CC" stop-opacity=".9"/></linearGradient>
+    <clipPath id="footClip"><path d="M58 74C82 70 102 88 104 114C106 136 95 148 93 166C91 184 97 196 92 212C87 230 66 236 50 226C34 216 34 196 36 178C38 158 24 142 24 118C24 94 38 77 58 74Z"/></clipPath>
+    <clipPath id="botClip"><path d="M34 128C34 106 48 96 66 94H114C132 96 146 106 146 128V256C146 274 136 282 120 282H60C44 282 34 274 34 256Z"/></clipPath>
+  </defs>
+
+  <symbol id="s-sun" viewBox="0 0 240 240">
+    <g fill="url(#rayG)"><path id="ray" d="M113.500 9C116 3.500 124 3.500 126.500 9L134 28C136 34 132 38 126 37.500C122 37 118 37 114 37.500C108 38 104 34 106 28Z"/><use href="#ray" transform="rotate(30 120 120)"/><use href="#ray" transform="rotate(60 120 120)"/><use href="#ray" transform="rotate(90 120 120)"/><use href="#ray" transform="rotate(120 120 120)"/><use href="#ray" transform="rotate(150 120 120)"/><use href="#ray" transform="rotate(180 120 120)"/><use href="#ray" transform="rotate(210 120 120)"/><use href="#ray" transform="rotate(240 120 120)"/><use href="#ray" transform="rotate(270 120 120)"/><use href="#ray" transform="rotate(300 120 120)"/><use href="#ray" transform="rotate(330 120 120)"/></g>
+    <circle cx="121" cy="127" r="72" fill="#C25A00" opacity=".3" filter="url(#b5)"/>
+    <circle cx="120" cy="120" r="72" fill="url(#sunG)"/>
+    <path d="M65 160A72 72 0 0 0 183 156A78 78 0 0 1 65 160Z" fill="#FFD9A0" opacity=".6" filter="url(#b2)"/>
+    <ellipse cx="94" cy="86" rx="31" ry="19" transform="rotate(-34 94 86)" fill="#fff" opacity=".6" filter="url(#b5)"/>
+    <ellipse cx="87" cy="82" rx="14" ry="7" transform="rotate(-38 87 82)" fill="#fff" opacity=".95"/>
+    <circle cx="107" cy="67" r="4" fill="#fff" opacity=".9"/>
+  </symbol>
+
+  <symbol id="s-zero" viewBox="0 0 400 420">
+    <ellipse cx="200" cy="210" rx="126" ry="138" fill="none" stroke="url(#ringA)" stroke-width="112"/>
+    <ellipse cx="204" cy="215" rx="124" ry="136" fill="none" stroke="#FFB065" stroke-width="70" opacity=".6" filter="url(#b10)"/>
+    <ellipse cx="195" cy="203" rx="130" ry="142" fill="none" stroke="#FFF3D2" stroke-width="40" opacity=".85" filter="url(#b10)"/>
+    <ellipse cx="200" cy="211" rx="76" ry="88" fill="none" stroke="url(#ringB)" stroke-width="16" filter="url(#b5)"/>
+    <path d="M70 322C108 394 256 410 330 306" fill="none" stroke="#E2571F" stroke-width="22" opacity=".42" filter="url(#b10)"/>
+    <path d="M62 164C76 108 108 72 152 56" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" opacity=".85" filter="url(#b5)"/>
+  </symbol>
+  <symbol id="s-foot" viewBox="0 0 130 250">
+    <g fill="#00552F" opacity=".5" transform="translate(5 6)"><path d="M58 74C82 70 102 88 104 114C106 136 95 148 93 166C91 184 97 196 92 212C87 230 66 236 50 226C34 216 34 196 36 178C38 158 24 142 24 118C24 94 38 77 58 74Z"/><ellipse cx="34" cy="38" rx="17" ry="22"/><ellipse cx="66" cy="38" rx="12" ry="15"/><ellipse cx="88" cy="48" rx="10" ry="13"/><ellipse cx="105" cy="64" rx="9" ry="11"/><ellipse cx="116" cy="83" rx="7.5" ry="9"/></g>
+    <path d="M58 74C82 70 102 88 104 114C106 136 95 148 93 166C91 184 97 196 92 212C87 230 66 236 50 226C34 216 34 196 36 178C38 158 24 142 24 118C24 94 38 77 58 74Z" fill="url(#footG)"/>
+    <g clip-path="url(#footClip)"><path d="M104 100C112 140 92 156 95 180C98 214 84 238 48 234" fill="none" stroke="#005C33" stroke-width="16" opacity=".45" filter="url(#b5)"/><ellipse cx="52" cy="102" rx="17" ry="20" transform="rotate(18 52 102)" fill="#fff" opacity=".6" filter="url(#b5)"/><ellipse cx="54" cy="204" rx="9" ry="13" fill="#fff" opacity=".35" filter="url(#b5)"/></g>
+    <g fill="url(#footG)"><ellipse cx="34" cy="36" rx="17" ry="22" transform="rotate(-6 34 36)"/><ellipse cx="66" cy="36" rx="12" ry="15"/><ellipse cx="88" cy="46" rx="10" ry="13" transform="rotate(12 88 46)"/><ellipse cx="105" cy="62" rx="9" ry="11" transform="rotate(20 105 62)"/><ellipse cx="116" cy="81" rx="7.5" ry="9" transform="rotate(24 116 81)"/></g>
+    <g fill="#fff" opacity=".85"><ellipse cx="29" cy="26" rx="5.5" ry="7.5" transform="rotate(16 29 26)"/><ellipse cx="63" cy="29" rx="3.6" ry="5"/><ellipse cx="85" cy="40" rx="3" ry="4.2"/><ellipse cx="102" cy="57" rx="2.6" ry="3.6"/><ellipse cx="114" cy="77" rx="2.1" ry="2.8"/><ellipse cx="42" cy="98" rx="6" ry="11" transform="rotate(22 42 98)"/></g>
+  </symbol>
+
+  <symbol id="s-clock" viewBox="0 0 260 270">
+    <g class="bells">
+      <path d="M130 34V16" stroke="url(#chrome)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M96 24C96 6 164 6 164 24" fill="none" stroke="url(#chrome)" stroke-width="9" stroke-linecap="round"/>
+      <g transform="rotate(-32 72 56)"><path d="M28 64C28 34 46 18 72 18C98 18 116 34 116 64Z" fill="url(#blueG)"/><rect x="24" y="58" width="96" height="12" rx="6" fill="url(#chrome)"/><ellipse cx="54" cy="36" rx="13" ry="6" transform="rotate(-30 54 36)" fill="#fff" opacity=".85"/></g>
+      <g transform="rotate(32 188 56)"><path d="M144 64C144 34 162 18 188 18C214 18 232 34 232 64Z" fill="url(#blueG)"/><rect x="140" y="58" width="96" height="12" rx="6" fill="url(#chrome)"/><ellipse cx="170" cy="36" rx="13" ry="6" transform="rotate(-30 170 36)" fill="#fff" opacity=".85"/></g>
+    </g>
+    <path d="M66 226L46 254M194 226L214 254" stroke="url(#chrome)" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="130" cy="152" r="101" fill="#07297C"/>
+    <circle cx="130" cy="148" r="101" fill="url(#blueG)"/>
+    <path d="M40 176A94 94 0 0 0 220 176A101 101 0 0 1 40 176Z" fill="#9CC6FF" opacity=".6" filter="url(#b2)"/>
+    <circle cx="130" cy="148" r="80" fill="#0B3EB3"/>
+    <circle cx="130" cy="150" r="77" fill="url(#faceG)"/>
+    <path d="M53 150A77 77 0 0 1 207 150A81 81 0 0 0 53 150Z" fill="#8A6A2C" opacity=".35" filter="url(#b2)"/>
+    <g stroke="#1C1B19" stroke-width="6" stroke-linecap="round"><path d="M130 84V94M130 206V216M64 150H74M186 150H196"/><path d="M97 93L101 100M163 93L159 100M73 117L80 121M187 117L180 121M73 183L80 179M187 183L180 179M97 207L101 200M163 207L159 200" stroke-width="3.5" opacity=".55"/></g>
+    <path d="M130 150L110 184" stroke="#1C1B19" stroke-width="11" stroke-linecap="round"/>
+    <path d="M130 150V102" stroke="#1C1B19" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="130" cy="150" r="9" fill="#F4511E"/><circle cx="127" cy="147" r="2.6" fill="#fff" opacity=".9"/>
+    <path d="M70 128C78 98 102 82 128 80C104 92 88 110 82 140Z" fill="#fff" opacity=".6"/>
+    <path d="M44 122C52 92 72 70 98 60" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+    <circle cx="112" cy="55" r="4" fill="#fff" opacity=".8"/>
+  </symbol>
+
+  <symbol id="s-bottle" viewBox="0 0 180 300">
+    <path d="M78 60H102V96H78Z" fill="url(#chrome)"/>
+    <path d="M60 74H120C126 74 128 78 128 84V98H52V84C52 78 54 74 60 74Z" fill="url(#capG)"/>
+    <path d="M30 34C30 24 38 20 50 20H112C126 20 132 28 132 40V56C132 60 128 62 124 62H70C64 62 62 56 62 50H36C31 50 30 44 30 34Z" fill="url(#capG)"/>
+    <path d="M44 28H108" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+    <path d="M34 128C34 106 48 96 66 94H114C132 96 146 106 146 128V256C146 274 136 282 120 282H60C44 282 34 274 34 256Z" fill="url(#botG)"/>
+    <g clip-path="url(#botClip)">
+      <path d="M30 270C60 290 120 290 150 270V290H30Z" fill="#8E1546" opacity=".5" filter="url(#b5)"/>
+      <path d="M34 112C60 96 120 96 146 112V90H34Z" fill="#fff" opacity=".45" filter="url(#b5)"/>
+      <path d="M46 126V262" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".65" filter="url(#b2)"/>
+    </g>
+    <path d="M58 142H132C135 142 137 144 137 147V236C137 239 135 241 132 241H58C55 241 53 239 53 236V147C53 144 55 142 58 142Z" fill="#fff"/>
+    <path d="M118 142H132C135 142 137 144 137 147V236C137 239 135 241 132 241H118Z" fill="#E7CBD6" opacity=".45"/>
+    <path fill="#1C1B19" d="M62 154h4v62h-4zM69 154h2v62h-2zM74 154h6v62h-6zM83 154h2v62h-2zM88 154h3v62h-3zM94 154h6v62h-6zM103 154h2v62h-2zM108 154h4v62h-4zM115 154h2v62h-2zM120 154h5v62h-5zM127 154h2v62h-2z"/>
+    <path d="M62 222h66" stroke="#1C1B19" stroke-width="7" stroke-dasharray="5 4" opacity=".75"/>
+  </symbol>
+
+  <symbol id="s-blank" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="100" fill="url(#gold)"/>
+    <circle cx="100" cy="100" r="94" fill="none" stroke="#C97A00" stroke-opacity=".45" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="84" fill="url(#gold2)"/><circle cx="100" cy="100" r="84" fill="none" stroke="#B86E00" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M91 161V145H109V161M100 145V153M91 153H109" stroke="#8F4E00" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 78C32 46 58 24 90 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+  </symbol>
+  <symbol id="s-coin500" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="100" fill="url(#gold)"/>
+    <circle cx="100" cy="100" r="94" fill="none" stroke="#C97A00" stroke-opacity=".45" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="84" fill="url(#gold2)"/><circle cx="100" cy="100" r="84" fill="none" stroke="#B86E00" stroke-opacity=".5" stroke-width="2"/>
+    <g transform="translate(24.5 62) scale(.5)" fill="none" stroke-linejoin="round">
+      <g stroke="#FFF6C9" stroke-width="27" transform="translate(4 5)"><path d="M78 18H32L27 64C36 56 45 54 53 54C71 54 83 67 83 87C83 107 69 119 51 119C37 119 27 113 20 103" stroke-linecap="round"/><ellipse cx="152" cy="68" rx="34" ry="50"/><ellipse cx="249" cy="68" rx="34" ry="50"/></g>
+      <g stroke="#8F4E00" stroke-width="27"><path d="M78 18H32L27 64C36 56 45 54 53 54C71 54 83 67 83 87C83 107 69 119 51 119C37 119 27 113 20 103" stroke-linecap="round"/><ellipse cx="152" cy="68" rx="34" ry="50"/><ellipse cx="249" cy="68" rx="34" ry="50"/></g>
+      <g stroke="#8F4E00" stroke-width="9" stroke-linecap="round"><path d="M140 66Q152 80 164 66M237 66Q249 80 261 66"/></g>
+    </g>
+    <path d="M91 161V145H109V161M100 145V153M91 153H109" stroke="#8F4E00" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 78C32 46 58 24 90 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+  </symbol>
+  <symbol id="s-coin0" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="url(#gold)"/><circle cx="100" cy="100" r="94" fill="none" stroke="#C97A00" stroke-opacity=".45" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round"/><circle cx="100" cy="100" r="84" fill="url(#gold2)" stroke="#B86E00" stroke-opacity=".5" stroke-width="2"/><ellipse cx="102.500" cy="103" rx="35" ry="48" fill="none" stroke="#FFF6C9" stroke-width="24"/><ellipse cx="100" cy="100" rx="35" ry="48" fill="#fff" stroke="#8F4E00" stroke-width="24"/><circle cx="100" cy="100" r="13" fill="#3A1F00"/><path d="M22 78C32 46 58 24 90 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/></symbol>
+  <symbol id="s-coinz" viewBox="0 0 240 240">
+    <circle cx="120" cy="120" r="119" fill="#4A2508"/><circle cx="120" cy="120" r="116" fill="url(#gold)"/><circle cx="120" cy="120" r="110" fill="none" stroke="#7A4A10" stroke-width="9" stroke-dasharray="2.600 4.310" opacity=".6"/><circle cx="120" cy="120" r="102" fill="#4A2508"/><circle cx="120" cy="120" r="100" fill="url(#brown)"/>
+    <path d="M120 120L170 32A101 101 0 0 1 212 78Z" fill="#C98242" opacity=".32" filter="url(#b10)"/><path d="M120 120L70 208A101 101 0 0 1 28 162Z" fill="#C98242" opacity=".26" filter="url(#b10)"/>
+    <ellipse cx="124" cy="127" rx="46" ry="60" fill="none" stroke="#2A1203" stroke-width="32" opacity=".55" filter="url(#b5)"/>
+    <ellipse cx="120" cy="120" rx="46" ry="60" fill="none" stroke="url(#gold0)" stroke-width="32"/><ellipse cx="117" cy="116" rx="46" ry="60" fill="none" stroke="#FFF7D6" stroke-width="9" opacity=".9" filter="url(#b5)"/>
+  </symbol>
+  <symbol id="s-disc" viewBox="0 0 100 44"><path d="M2 18V28C2 38 23 43 50 43S98 38 98 28V18Z" fill="url(#edge)"/><path d="M12 31V37M22 34V40M33 36V42M45 37V43M57 37V43M69 36V42M80 34V40M90 30V36" stroke="#9A5600" stroke-opacity=".45" stroke-width="1.6"/><ellipse cx="50" cy="18" rx="48" ry="16" fill="url(#gold)"/><ellipse cx="50" cy="18" rx="37" ry="11.500" fill="url(#gold2)" stroke="#C27800" stroke-opacity=".5"/><path d="M10 13C18 6 32 3.500 46 3.500" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round" opacity=".9"/></symbol>
+  <symbol id="s-step" viewBox="0 0 26 50"><path d="M12 15C17 14 21 18 21 23C21 27 19 30 18.500 33C18 37 19.500 39 18.500 42.500C17.500 46 13 47.500 10 45.500C7 43.500 7 39.500 7.500 36C8 32 5 28.500 5 24C5 19 8 15.500 12 15Z"/><circle cx="7" cy="8" r="4"/><circle cx="13.500" cy="7" r="2.700"/><circle cx="18" cy="9.500" r="2.300"/><circle cx="21.500" cy="13" r="2"/></symbol>
+</svg>
+
+<header class="bar">
+  <a class="name" href="#top" aria-label="起きたら0円、ページの先頭へ"><img src="/okitara/assets/icon-96.png" width="32" height="32" alt=""><span>起きたら0円</span></a>
+  <a class="home" href="/">yama × yama.<span class="wide"> へもどる</span></a>
+  <a class="pill dark s" href="#contact">問い合わせ</a>
 </header>
 
-<main>
-  <section class="day" aria-labelledby="day-h">
-    <h2 id="day-h">布団から出て、<wbr>止める。</h2>
+<main id="top">
+<section class="hero" aria-labelledby="h1">
+  <div class="toys" id="toys" aria-hidden="true">
+    <div class="toy t-clock" data-r=".40"><i class="sh"></i><div class="bd"><svg><use href="#s-clock"/></svg></div></div>
+    <div class="toy t-bottle" data-r=".33"><i class="sh"></i><div class="bd"><svg><use href="#s-bottle"/></svg></div></div>
+    <div class="toy t-sun" data-r=".42"><i class="sh"></i><div class="bd"><svg><use href="#s-sun"/></svg></div></div>
+    <div class="toy t-foot" data-r=".40"><i class="sh"></i><div class="bd"><svg class="f1"><use href="#s-foot"/></svg><svg class="f2"><use href="#s-foot"/></svg></div></div>
+    <div class="toy t-coin" data-r=".48"><i class="sh"></i><div class="bd"><div class="coin"><div class="rim"></div><svg class="fc a"><use href="#s-coin500"/></svg><svg class="fc b" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="url(#gold)"/><circle cx="100" cy="100" r="94" fill="none" stroke="#C97A00" stroke-opacity=".45" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round"/><circle cx="100" cy="100" r="84" fill="url(#gold2)" stroke="#B86E00" stroke-opacity=".5" stroke-width="2"/><ellipse cx="102.500" cy="103" rx="35" ry="48" fill="none" stroke="#FFF6C9" stroke-width="24"/><ellipse cx="100" cy="100" rx="35" ry="48" fill="#fff" stroke="#8F4E00" stroke-width="24"/><circle class="pupil" cx="100" cy="100" r="13" fill="#3A1F00"/><path d="M22 78C32 46 58 24 90 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/></svg></div></div></div>
+  </div>
+  <h1 id="h1"><span class="ln">起きたら0円。</span><span class="ln">寝坊したら<span class="roll" id="h1yen">500</span>円。</span></h1>
+  <p class="lead">寝坊した日の金額は、自分で決める。<br>朝の自分と約束する、<wbr>目覚ましアプリです。</p>
+  <div class="cta">
+    <button class="pill dark store" type="button" aria-describedby="soon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="1.800" width="12" height="20.400" rx="3.200" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.300 5h3.400" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>iPhoneアプリ</small>App Storeで準備中</span></button>
+    <a class="pill soft" id="film" href="/okitara/assets/film.mp4?v=2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500V19.500C7 20.700 8.300 21.400 9.300 20.700L20 13.200C20.900 12.600 20.900 11.400 20 10.800L9.300 3.300C8.300 2.600 7 3.300 7 4.500Z" fill="currentColor"/></svg>動きを見る</a>
+  </div>
+  <p class="soon" id="soon">まだ配信していません。出る日は決まっていません。<br>iOS 26以上が対象です。Androidも準備中です。</p>
+</section>
 
-    <div class="scene">
-      <div class="words">
-        <p class="at">22:30</p>
-        <h3>夜、予約する。</h3>
-        <p>鳴る時刻、しめきり、金額を決めて、枕元に置く。</p>
-      </div>
-      <img class="shot" src="/okitara/assets/yoyaku.webp" width="600" height="948" loading="lazy" alt="予約ずみの画面。あした7:00に鳴り、しめきりは7:15、証明できなければ500円。">
-    </div>
-
-    <div class="scene">
-      <div class="words">
-        <p class="at">7:00</p>
-        <h3>朝、鳴る。</h3>
-        <p>画面に、しめきりまでの残り時間が出ます。</p>
-      </div>
-      <img class="shot" src="/okitara/assets/naru.webp" width="600" height="1298" loading="lazy" alt="鳴っている画面。黄色い地に7:00、あと14分38秒。下に「洗剤」を読んで止める、というボタン。">
-    </div>
-
-    <div class="scene">
-      <div class="words">
-        <p class="at">7:15<small>まで</small></p>
-        <h3>体を動かして、止める。</h3>
-        <dl class="ways">
-          <div><dt>30歩</dt><dd>スマホを持って歩く</dd></div>
-          <div><dt>バーコード</dt><dd>洗面所などに置いた物を読む</dd></div>
-          <div><dt>100m</dt><dd>家から外に出る</dd></div>
-        </dl>
-      </div>
-      <img class="shot" src="/okitara/assets/tomekata.webp" width="600" height="615" loading="lazy" alt="止めかたを選ぶ画面。バーコード、外に出る、歩く。">
-    </div>
-  </section>
-
-  <section class="money" id="okane" aria-labelledby="money-h">
-    <h2 id="money-h">いつ、いくら。</h2>
-    <p class="lead">7:00に鳴って、しめきりが7:15、金額が500円の日なら。</p>
-    <ol class="log">
-      <li><b class="t">7:15まで</b><span class="what">証明できた</span><b class="yen">0円</b></li>
-      <li><b class="t">7:15すぎ</b><span class="what">証明できなかった<small>起きていても、証明が無いと500円です。</small></span><b class="yen red">500円</b></li>
-      <li><b class="t">21:00</b><span class="what">ここで金額が決まる<small>寝坊のあとから、0円には戻せません。</small></span><b class="yen red">500円</b></li>
+<section class="demo" id="ugoki" aria-labelledby="h-demo">
+  <h2 id="h-demo">夜に決めて、<wbr>朝に止める。</h2>
+  <div class="stage big" id="demo" data-p="0">
+    <i class="tone t0"></i><i class="tone t1"></i><i class="tone t2"></i><i class="tone t3"></i>
+    <div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>
+    <ol class="steps">
+      <li><button type="button" data-go="0"><b>22:30</b><span>夜、決める</span></button></li>
+      <li><button type="button" data-go="1"><b>7:00</b><span>朝、鳴る</span></button></li>
+      <li><button type="button" data-go="2"><b>7:02</b><span>30歩あるく</span></button></li>
+      <li><button type="button" data-go="3"><b>7:03</b><span>0円になる</span></button></li>
     </ol>
-  </section>
+    <div class="phone" role="img" aria-label="開発中の画面の見本。時刻を7:00に合わせ、朝に鳴り、30歩あるくと、0円になる。">
+      <div class="scr">
+        <div class="v v0">
+          <p class="vt">あした</p>
+          <div class="wheel"><div class="drum" id="dh">7</div><b class="col">:</b><div class="drum" id="dm">00</div><i class="band"></i></div>
+          <dl><div><dt>しめきり</dt><dd id="dl">7:15</dd></div><div><dt>証明できなければ</dt><dd data-t="yen">500円</dd></div></dl>
+          <span class="btn y"><i class="b1">予約する</i><i class="b2"><svg viewBox="0 0 24 24"><path d="M5 12.500L10 17.500L19.500 7" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>予約ずみ</i></span>
+        </div>
+        <div class="v v1">
+          <p class="vt">7:15までに証明で0円</p>
+          <div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" class="tr"/><circle cx="100" cy="100" r="86" class="fg" id="left"/></svg><p><b class="t7">7:00</b><span>あと<em id="rest">14:59</em></span></p></div>
+          <span class="btn k">起きた</span>
+        </div>
+        <div class="v v2">
+          <p class="chip">7:15まで あと<em id="rest2">12:33</em></p>
+          <p class="vt">30歩あるくと止まる</p>
+          <div class="ring" id="ring2"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" class="tr"/><circle cx="100" cy="100" r="86" class="fg" id="fg"/></svg><p><b id="cnt">0</b></p></div>
+          <p class="more" id="more">スマホを持って歩く</p>
+          <div class="walk"><svg class="l"><use href="#s-step"/></svg><svg class="r"><use href="#s-step"/></svg></div>
+        </div>
+        <div class="v v3">
+          <i class="halo"></i>
+          <div class="z3"><div class="flip3" id="flip3"><svg class="za"><use href="#s-coin500"/></svg><svg class="zb"><use href="#s-zero"/></svg></div><i class="kira"></i><b class="en">円</b></div>
+          <p class="got">7:03に起きた</p>
+          <p class="sm">けさは、0円です。</p>
+          <span class="btn y shut">閉じる</span>
+        </div>
+        <i class="tap"></i>
+      </div>
+      <i class="isl"></i>
+    </div>
+  </div>
+  <p class="wip">開発中の画面</p>
+</section>
 
-  <section class="now" aria-labelledby="now-h">
-    <h2 id="now-h">いまは試し版です。</h2>
-    <ul>
-      <li><b>お金は動きません。</b>カード番号も聞きません。</li>
-      <li><b>一般には、まだ使えません。</b></li>
-      <li><b>iPhone・Androidのアプリは、どちらも準備中です。</b>出る日は決まっていません。</li>
-    </ul>
-  </section>
+<section class="money" id="okane" aria-labelledby="h-money">
+  <div class="hd"><h2 id="h-money">いつ、いくら。<br>自分で決める。</h2><p>100円から3,000円まで。<wbr>さわると、下の説明も変わります。</p></div>
+  <div class="stage yen">
+    <div class="ctl">
+      <div class="pick">
+        <p class="lb" id="lb-t">起きる時刻</p>
+        <div class="wheel lt"><div class="drum" id="mh" role="spinbutton" tabindex="0" aria-label="起きる時刻の時" aria-valuemin="4" aria-valuemax="11" aria-valuenow="7">7</div><b class="col">:</b><div class="drum" id="mm" role="spinbutton" tabindex="0" aria-label="起きる時刻の分" aria-valuemin="0" aria-valuemax="55" aria-valuenow="0">00</div><i class="band"></i></div>
+      </div>
+      <div class="pick">
+        <label class="lb" for="amt">寝坊した日の金額</label>
+        <div class="pile" id="pile" aria-hidden="true"></div>
+        <input id="amt" type="range" min="100" max="3000" step="100" value="500" aria-valuetext="500円">
+        <p class="mm" aria-hidden="true"><span>100円</span><span>3,000円</span></p>
+      </div>
+    </div>
+    <div class="out">
+      <p class="why" id="why">7:15までに、証明できなかったら</p>
+      <p class="huge" id="huge"><span class="roll" id="big">500</span><small>円</small></p>
+      <p class="then">証明できたら、0円。</p>
+    </div>
+  </div>
+  <ol class="line" id="line">
+    <li><b><span data-t="cx">夜 0:00</span>まで</b><p>取り消せる<small>起きる7時間前まで。それより遅く予約した日は、予約から10分まで。</small></p></li>
+    <li><b data-t="up">7:00</b><p>鳴る<small>しめきりまで、15分の例です。</small></p></li>
+    <li class="g"><b><span data-t="dl">7:15</span>まで</b><p>証明できたら、0円<small>電波がなくて届くのが遅れても、21:00までなら0円。</small></p></li>
+    <li class="r"><b>21:00</b><p>証明がなければ、<span data-t="yen">500円</span>に決まる<small>寝坊のあとから、0円には戻せません。</small></p></li>
+  </ol>
+</section>
 
-  <section class="faq" id="faq" aria-labelledby="faq-h">
-    <h2 id="faq-h">よくある質問</h2>
-    <details><summary>起きていたのに、証明できなかったら？</summary><p>500円になります。しめきりまでに、30歩あるくなどの証明を終えてください。証明が終わっていれば、電波がなくて届くのが遅れても、朝の予約なら、その日の21:00までに届けば0円です。</p></details>
-    <details><summary>アプリの不具合で証明できなかったら？</summary><p>アプリから知らせてください。こちらの不具合だと分かったら、0円にします。</p></details>
+<section class="say" id="say">
+  <div class="pin"><p class="mincho"><span class="sw">夜の自分は、早く起きたい。</span><span class="sw">朝の自分は、あと5分寝たい。</span><span class="sw">だから夜のうちに、約束する。</span><span class="sw">あとは、<em>起きるだけ。</em></span></p></div>
+</section>
+
+<!-- 夜が明ける場面。dawn/ の部品 -->
+<section class="dawn-scene" id="dawn-scene" aria-label="起きられた朝は0円">
+  <!-- JS なしの形 -->
+  <div class="dawn-still">
+    <div class="dawn-p1"><p class="dawn-c">寝坊した朝は、</p><p class="dawn-y">自分で決めた金額。</p></div>
+    <div class="dawn-p2"><p class="dawn-c">起きられた朝は、</p><p class="dawn-y">0円。</p></div>
+  </div>
+  <!-- 動く形 -->
+  <div class="dawn-pin">
+    <div class="dawn-sky" aria-hidden="true"><i class="dawn-n"></i><i class="dawn-m"></i><canvas></canvas></div>
+    <p class="dawn-cap"><span class="dawn-a">寝坊した朝は、</span><span class="dawn-b">起きられた朝は、</span></p>
+    <button class="dawn-num" type="button" aria-label="寝坊した朝の金額と、0円を入れかえる"><span class="dawn-yen">円</span></button>
+    <p class="dawn-sub">金額は、自分で決める。</p>
+  </div>
+  <i class="dawn-in" aria-hidden="true"></i><i class="dawn-out" aria-hidden="true"></i>
+</section>
+
+<section class="ways" aria-labelledby="h-ways">
+  <h2 id="h-ways">止めるには、<wbr>布団から出る。</h2>
+  <div class="grid">
+    <div class="stage walk30">
+      <div class="txt"><h3>30歩あるく</h3><p>スマホを持って、部屋の中を。</p></div>
+      <button class="circle" id="circle" type="button" aria-label="押すと1歩すすむ見本"><svg id="feet" viewBox="0 0 400 400" aria-hidden="true"></svg><span class="cc"><b id="c30">0</b><small id="c30s">押すと1歩</small></span></button>
+    </div>
+    <div class="stage code">
+      <div class="bars" id="bars" aria-hidden="true"></div><i class="laser" aria-hidden="true"></i><span class="ok" aria-hidden="true">読めた</span>
+      <div class="txt"><h3>バーコードを読む</h3><p>洗剤や歯みがき粉など、<wbr>洗面所に置いた物を。</p></div>
+    </div>
+    <div class="stage far" id="far">
+      <div class="txt"><h3>ついでに、顔も洗える。</h3><p>歩きだしたら、もう朝です。</p></div>
+      <div class="room" aria-hidden="true">
+        <div class="win"><svg><use href="#s-zero"/></svg></div>
+        <i class="floor"></i>
+        <svg class="bed" viewBox="0 0 240 130"><path d="M12 20V126" stroke="#8A4B1F" stroke-width="13" stroke-linecap="round"/><path d="M12 104H232" stroke="#A85F2A" stroke-width="16" stroke-linecap="round"/><path d="M226 104V126" stroke="#8A4B1F" stroke-width="13" stroke-linecap="round"/><rect x="18" y="72" width="212" height="28" rx="13" fill="#fff"/><path d="M20 62C20 48 30 44 44 44H66C78 44 84 52 84 62V76H20Z" fill="#E4EBF7"/><path d="M28 54C34 49 42 48 50 48" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M86 76C84 58 98 44 122 48C146 52 150 62 174 60C198 58 232 58 232 82V94C232 100 228 102 222 102H98C90 102 88 90 86 76Z" fill="#1F6BFF"/><path d="M100 66C108 56 122 56 136 62" stroke="#8FC1FF" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M122 102C118 90 124 82 132 78M176 102C174 92 178 84 186 80" stroke="#0E49BC" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+        <svg class="sink" viewBox="0 0 170 250"><rect x="28" y="4" width="114" height="124" rx="57" fill="#fff"/><rect x="37" y="13" width="96" height="106" rx="48" fill="#BFE0F5"/><path d="M54 78L92 34M74 92L112 48" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/><path d="M85 174V158C85 148 105 148 105 158" fill="none" stroke="url(#chrome)" stroke-width="8" stroke-linecap="round"/><path d="M12 174H158C158 196 144 206 122 206H48C26 206 12 196 12 174Z" fill="#fff"/><path d="M12 174H158C158 180 157 184 155 188H15C13 184 12 180 12 174Z" fill="#DCE8F1"/><path d="M68 206H102L108 248H62Z" fill="#E8EFF5"/><use href="#s-bottle" x="116" y="118" width="36" height="60"/></svg>
+        <div class="me"><b><span id="m100">30歩</span></b><svg viewBox="0 0 60 116"><g class="leg"><path d="M26 74L24 104H31"/></g><g class="leg"><path d="M35 74L37 104H44"/></g><path d="M18 46C18 37 23 32 30.500 32S43 37 43 46V72C43 79 38 82 30.500 82S18 79 18 72Z" fill="#1F6BFF"/><path d="M23 46V70M30.500 40V76M38 46V70" stroke="#8FC1FF" stroke-width="2.500" stroke-linecap="round"/><path d="M31 48L44 60" stroke="#1558E0" stroke-width="7" stroke-linecap="round"/><circle cx="31" cy="18" r="14" fill="#FFD2A8"/><path d="M16 19C14 6 24 1 32 2C42 3 46 10 45 14C38 14 34 12 31 9C28 15 23 17 16 19Z" fill="#3A2A20"/><path d="M20 5L14 -1M26 3L25 -4" stroke="#3A2A20" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="19" r="1.900" fill="#1C1B19"/><path d="M36 25Q39 27 42 24.500" stroke="#1C1B19" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">どちらか1つで止まります。<wbr>バーコードの中身は、スマホの外に出しません。</p>
+</section>
+
+<section class="voices" id="voices" aria-labelledby="h-voices" hidden>
+  <h2 id="h-voices">使った人の声</h2>
+  <div class="vlist"></div>
+</section>
+
+<section class="study" aria-labelledby="h-study">
+  <div class="jar" aria-hidden="true"><svg class="j1"><use href="#s-coin500"/></svg><svg class="j2"><use href="#s-coin500"/></svg><svg class="j3"><use href="#s-coin500"/></svg></div>
+  <div>
+    <h2 id="h-study">お金を預ける約束は、<wbr>禁煙で試されました。</h2>
+    <p>フィリピンの実験です。自分のお金を預け、半年後の検査に通れば戻り、通らなければ寄付になる。そう誘われた人たちは、誘われなかった人たちより、検査に通った割合が3ポイント高くなりました。</p>
+    <p class="small">誘われて始めた人は11%で、うまくいかなかった人も多くいます。必ず効くという話ではありません。禁煙の研究で、このアプリを調べたものでもありません。</p>
+    <p class="src"><a href="https://www.aeaweb.org/articles?id=10.1257/app.2.4.213" rel="noopener">Giné, Karlan, Zinman（2010）<span>American Economic Journal: Applied Economics</span></a></p>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="h-faq">
+  <h2 id="h-faq">よくある質問</h2>
+  <div>
+    <details><summary>起きていたのに、<wbr>証明できなかったら？</summary><p>自分で決めた金額になります。しめきりまでに、30歩あるくなどの証明を終えてください。証明が終わっていれば、電波がなくて届くのが遅れても、朝の予約なら、その日の21:00までに届けば0円です。</p></details>
+    <details><summary>アプリの不具合で<wbr>証明できなかったら？</summary><p>アプリから知らせてください。こちらの不具合だと分かったら、0円にします。</p></details>
     <details><summary>予約は取り消せる？</summary><p>起きる時刻の7時間前まで取り消せます。7:00に起きる日なら、夜の0:00までです。それより遅く予約した日は、予約から10分以内なら取り消せます。そのあとは、朝まで取り消せません。</p></details>
-    <details><summary>金額は変えられる？</summary><p>はい。100円から3,000円まで、予約のときに自分で選びます。500円は、はじめに入っている金額です。</p></details>
-    <details><summary>500円は、どこへ行く？</summary><p>起きるのを手伝うサービスの利用料として、運営にあてる予定です。いまは試し版なので、お金は動きません。</p></details>
-    <details><summary>家の場所やバーコードは送られる？</summary><p>送りません。家の位置とバーコードの中身は、スマホの中だけに置きます。</p></details>
-    <details><summary>これだけで起きて大丈夫？</summary><p>大事な朝は、スマホの目覚ましもかけてください。いまの試し版は、画面を閉じると音が鳴りません。</p></details>
-  </section>
+    <details><summary>払ったお金は、どこへ行く？</summary><p>起きるのを手伝うサービスの利用料として、運営にあてる予定です。</p></details>
+    <details><summary>読んだバーコードは送られる？</summary><p>送りません。バーコードの中身は、スマホの中だけに置きます。</p></details>
+    <details><summary>これだけで起きて大丈夫？</summary><p>大事な朝は、スマホの目覚ましもかけてください。</p></details>
+  </div>
+</section>
 
-  <section class="contact" id="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h">問い合わせ</h2>
-    <p>質問も、アプリが出たときのお知らせの希望も、メールでどうぞ。</p>
-    <a class="mail" href="mailto:yamasaki@yamaxyama.com?subject=%E8%B5%B7%E3%81%8D%E3%81%9F%E3%82%890%E5%86%86%E3%81%AE%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B">メールを書く</a>
+<section class="contact" id="contact" aria-labelledby="h-contact">
+  <div class="stage end">
+    <h2 id="h-contact">あしたは、<wbr>何時に起きる？</h2>
+    <p>質問も、アプリが出たときのお知らせの希望も、<wbr>メールでどうぞ。</p>
+    <a class="pill coral" href="mailto:yamasaki@yamaxyama.com?subject=%E8%B5%B7%E3%81%8D%E3%81%9F%E3%82%890%E5%86%86%E3%81%AE%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B">メールを書く</a>
     <p class="small">宛先：yamasaki@yamaxyama.com<br>パスワードや認証コードは送らないでください。</p>
-  </section>
+    <div class="sea" aria-hidden="true"><div class="endsun"></div><svg class="moon"><use href="#s-coinz"/></svg><i class="water"><b></b><b></b><b></b><b></b></i></div>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
-  <nav aria-label="フッター"><a href="#contact">お問い合わせ</a><a href="/">yama × yama.</a></nav>
-  <p>「起きたら0円」は仮の名前です。画面は開発中のものです。</p>
+  <p><a href="/">yama × yama.</a><a href="#contact">問い合わせ</a></p>
+  <p>「起きたら0円」は仮の名前です。<br>画面は開発中のものです。<br>いまは試し版で、お金は動きません。</p>
   <p>© 2026 yama × yama.</p>
 </footer>
+
+<dialog class="film" id="filmbox" aria-label="紹介動画">
+  <video playsinline muted loop preload="none" poster="/okitara/assets/film.jpg?v=2" width="540" height="1170"></video>
+  <button type="button" class="pill s vol" aria-pressed="false">音を出す</button>
+  <button type="button" class="x" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+</dialog>
+
+<div class="count" id="count" hidden><img src="/okitara/assets/icon-96.png" width="32" height="32" alt=""><span id="ctx" class="ctx">あしたの7:00まで</span><span class="cd" id="cd" role="timer" aria-live="off"></span></div>
 </body>
 </html>
