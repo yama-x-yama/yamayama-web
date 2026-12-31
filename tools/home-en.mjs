@@ -147,7 +147,7 @@ const words = {
   'あと12:33': '12:33 left',
   '7:15までに証明で0円': '¥0 if you’re up by 7:15',
   '>起きた<': '>I’m up<',
-  'しめきりまでに起きたと証明できた日は0円。寝坊したら、自分で決めた金額を払う目覚ましアプリです。30歩あるくか、洗面所などのバーコードを読んで止めます。App Storeで準備中。いまは試し版で、お金は動きません。': 'An alarm clock that costs nothing on the days you prove you are up in time. Oversleep, and you pay an amount you chose yourself. Walk 30 steps or scan a barcode, like one in your bathroom, to stop it. Coming to the App Store. This is a trial version: no money moves yet.',
+  '寝坊した日の金額を、前の夜に自分で決めます。朝、しめきりまでに起きた証明ができれば0円。証明は、30歩あるくか、洗面所などのバーコードを読むだけです。アプリもウェブ版も準備中。いまは試し版で、お金は動きません。': 'You choose the night before what oversleeping will cost you. Prove you are up in time and it costs nothing: walk 30 steps, or scan a barcode, like one in your bathroom. The app and the web version are both in the works. This is a trial version, and no money moves.',
   '>紹介ページを見る<': '>About the app (Japanese)<',
   '>起きたら0円<': '>Okitara Zero<',
 

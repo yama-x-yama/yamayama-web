@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>起きたら0円 — 寝坊した日の金額を、自分で決める目覚まし（準備中）</title>
-<meta name="description" content="しめきりまでに起きたことを証明できた日は0円。できなかった日は、自分で決めた金額。30歩あるくか、洗面所のバーコードを読んで止める目覚ましアプリです。App Storeで準備中です。">
+<title>起きたら0円 — 起きた証明ができれば、0円（準備中）</title>
+<meta name="description" content="寝坊した日の金額を、前の夜に自分で決める。朝、しめきりまでに起きた証明ができれば0円。証明は、30歩あるくか、洗面所のバーコードを読むだけ。準備中です。">
 <link rel="canonical" href="https://yamaxyama.com/okitara/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="起きたら0円">
 <meta property="og:title" content="起きたら0円。寝坊したら、自分で決めた金額。">
-<meta property="og:description" content="しめきりまでに証明できた日が0円の目覚ましアプリ。App Storeで準備中です。">
+<meta property="og:description" content="朝、しめきりまでに起きた証明ができれば0円。30歩あるくか、洗面所のバーコードを読むだけ。準備中です。">
 <meta property="og:url" content="https://yamaxyama.com/okitara/">
 <meta property="og:image" content="https://yamaxyama.com/okitara/assets/og.png?v=8">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <link rel="preload" href="/okitara/fonts/seed-7.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className='js'</script>
 <link rel="stylesheet" href="/okitara/dawn/dawn.css?v=3">
-<link rel="stylesheet" href="/okitara/okitara.css?v=10">
+<link rel="stylesheet" href="/okitara/okitara.css?v=11">
 <script src="/okitara/okitara.js?v=10" defer onerror="document.documentElement.className=''"></script>
 </head>
 <body>
@@ -165,22 +165,22 @@
     <div class="toy t-coin" data-r=".48"><i class="sh"></i><div class="bd"><div class="coin"><div class="rim"></div><svg class="fc a"><use href="#s-coin500"/></svg><svg class="fc b" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="url(#gold)"/><circle cx="100" cy="100" r="94" fill="none" stroke="#C97A00" stroke-opacity=".45" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round"/><circle cx="100" cy="100" r="84" fill="url(#gold2)" stroke="#B86E00" stroke-opacity=".5" stroke-width="2"/><ellipse cx="102.500" cy="103" rx="35" ry="48" fill="none" stroke="#FFF6C9" stroke-width="24"/><ellipse cx="100" cy="100" rx="35" ry="48" fill="#fff" stroke="#8F4E00" stroke-width="24"/><circle class="pupil" cx="100" cy="100" r="13" fill="#3A1F00"/><path d="M22 78C32 46 58 24 90 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/></svg></div></div></div>
   </div>
   <h1 id="h1"><span class="ln">起きたら0円。</span><span class="ln">寝坊したら<span class="roll" id="h1yen">500</span>円。</span></h1>
-  <p class="lead">寝坊した日の金額は、自分で決める。<br>朝の自分と約束する、<wbr>目覚ましアプリです。</p>
+  <p class="lead">寝坊した日の金額を、<wbr>夜の自分が決める。<br>朝、起きた証明ができれば、<wbr>払わなくていい。</p>
   <div class="cta">
     <button class="pill dark store" type="button" aria-describedby="soon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="1.800" width="12" height="20.400" rx="3.200" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.300 5h3.400" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>iPhoneアプリ</small>App Storeで準備中</span></button>
     <a class="pill soft" id="film" href="/okitara/assets/film.mp4?v=2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500V19.500C7 20.700 8.300 21.400 9.300 20.700L20 13.200C20.900 12.600 20.900 11.400 20 10.800L9.300 3.300C8.300 2.600 7 3.300 7 4.500Z" fill="currentColor"/></svg>動きを見る</a>
   </div>
-  <p class="soon" id="soon">まだ配信していません。出る日は決まっていません。<br>iOS 26以上が対象です。Androidも準備中です。</p>
+  <p class="soon" id="soon">まだ配信していません。出る日は決まっていません。<br>アプリはiOS 26以上が対象です。<br>Androidとウェブ版も準備中です。</p>
 </section>
 
 <section class="demo" id="ugoki" aria-labelledby="h-demo">
-  <h2 id="h-demo">夜に決めて、<wbr>朝に止める。</h2>
+  <h2 id="h-demo">夜に決めて、<wbr>朝に証明する。</h2>
   <div class="stage big" id="demo" data-p="0">
     <i class="tone t0"></i><i class="tone t1"></i><i class="tone t2"></i><i class="tone t3"></i>
     <div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>
     <ol class="steps">
       <li><button type="button" data-go="0"><b>22:30</b><span>夜、決める</span></button></li>
-      <li><button type="button" data-go="1"><b>7:00</b><span>朝、鳴る</span></button></li>
+      <li><button type="button" data-go="1"><b>7:00</b><span>起きる時刻</span></button></li>
       <li><button type="button" data-go="2"><b>7:02</b><span>30歩あるく</span></button></li>
       <li><button type="button" data-go="3"><b>7:03</b><span>0円になる</span></button></li>
     </ol>
@@ -242,7 +242,7 @@
   </div>
   <ol class="line" id="line">
     <li><b><span data-t="cx">夜 0:00</span>まで</b><p>取り消せる<small>起きる7時間前まで。それより遅く予約した日は、予約から10分まで。</small></p></li>
-    <li><b data-t="up">7:00</b><p>鳴る<small>しめきりまで、15分の例です。</small></p></li>
+    <li><b data-t="up">7:00</b><p>起きる時刻<small>しめきりまで、15分の例です。</small></p></li>
     <li class="g"><b><span data-t="dl">7:15</span>まで</b><p>証明できたら、0円<small>電波がなくて届くのが遅れても、21:00までなら0円。</small></p></li>
     <li class="r"><b>21:00</b><p>証明がなければ、<span data-t="yen">500円</span>に決まる<small>寝坊のあとから、0円には戻せません。</small></p></li>
   </ol>
@@ -270,7 +270,7 @@
 </section>
 
 <section class="ways" aria-labelledby="h-ways">
-  <h2 id="h-ways">止めるには、<wbr>布団から出る。</h2>
+  <h2 id="h-ways">証明するには、<wbr>布団から出る。</h2>
   <div class="grid">
     <div class="stage walk30">
       <div class="txt"><h3>30歩あるく</h3><p>スマホを持って、部屋の中を。</p></div>
@@ -291,7 +291,7 @@
       </div>
     </div>
   </div>
-  <p class="note">どちらか1つで止まります。<wbr>バーコードの中身は、スマホの外に出しません。</p>
+  <p class="note">どちらか1つで、0円です。<wbr>バーコードの中身は、スマホの外に出しません。</p>
 </section>
 
 <section class="voices" id="voices" aria-labelledby="h-voices" hidden>
@@ -317,6 +317,7 @@
     <details><summary>予約は取り消せる？</summary><p>起きる時刻の7時間前まで取り消せます。7:00に起きる日なら、夜の0:00までです。それより遅く予約した日は、予約から10分以内なら取り消せます。そのあとは、朝まで取り消せません。</p></details>
     <details><summary>払ったお金は、どこへ行く？</summary><p>起きるのを手伝うサービスの利用料として、運営にあてる予定です。</p></details>
     <details><summary>読んだバーコードは送られる？</summary><p>送りません。バーコードの中身は、スマホの中だけに置きます。</p></details>
+    <details><summary>目覚ましも鳴る？</summary><p>アプリは、決めた時刻に鳴ります。30歩あるくか、バーコードを読むと止まります。ウェブ版は鳴らないので、いつもの目覚ましで起きて、証明だけしてください。</p></details>
     <details><summary>これだけで起きて大丈夫？</summary><p>大事な朝は、スマホの目覚ましもかけてください。</p></details>
   </div>
 </section>

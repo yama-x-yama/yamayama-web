@@ -342,3 +342,4 @@ h2 .wd{display:inline-block;transition:transform 1s var(--out),opacity .5s;trans
   .js .dawn-scene{height:auto}.js .dawn-still{display:block}
   .js .say{height:auto;margin:0}.js .pin{position:static;height:auto;padding:60px 0 80px}.js .mincho em{opacity:1;transform:none}.js .endsun,.js .end.live2 .endsun{transform:none}.js .moon{transform:none}.halo{opacity:1}
 }
+@media (max-width:350px){.bar .home{display:none}.mincho{font-size:22px}}
