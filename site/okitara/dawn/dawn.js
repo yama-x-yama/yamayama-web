@@ -159,7 +159,8 @@
       if (end || !v) { l = [1, 0, 9]; d = 9; } while (d > 1) l.push(--d); l = l.concat(end ? [0, 9] : ['', '']);
       var c = document.createElement('span'); c.innerHTML = l.map(function (x) { return '<i>' + x + '</i>'; }).join(''); e.appendChild(c);
       var s = Sp(spin && !still ? .3 + i * .05 : zero ? 1 : 0, Math.max(14, 34 - i * 6), Math.max(6, 8.6 - i * .8)); s.to = zero ? 1 : 0;
-      reels.push({ el: c, n: l.length - 3, box: e, s: s });
+      var k0 = s.k, c0 = s.c; if (spin) { s.k = 95 - i * 9; s.c = 16; } // 額が変わった時は、すぐ止まる
+      reels.push({ k: k0, c: c0, el: c, n: l.length - 3, box: e, s: s });
     });
     size();
   }
@@ -170,13 +171,13 @@
   }
   function amount() { var n = parseInt(String(document.documentElement.dataset.yen || '').replace(/[^0-9]/g, ''), 10); return (n > 0 && n <= 99999 ? n : 500).toLocaleString('ja-JP'); }
   var shown = amount(); build(shown);
-  new MutationObserver(function () { var a = amount(); if (a === shown) return; shown = a; if (zero) wait = a; else { build(a, true); hop.v += 1.4; } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-yen'] });
+  new MutationObserver(function () { var a = amount(); if (a === shown) return; shown = a; if (zero) wait = a; else { build(a, true); hop.v += .7; } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-yen'] });
   addEventListener('resize', size); if (document.fonts) document.fonts.ready.then(size);
 
   function set(z) {
     if (z === zero) return; zero = z; tz = still && z ? 9 : 0; gone = still && z; root.classList.toggle('dawn-zero', z); if (!z) root.classList.remove('dawn-day');
     if (!z && wait) { build(wait); reels.forEach(function (r) { r.s.x = 1; }); wait = ''; }
-    reels.forEach(function (r, i) { setTimeout(function () { r.s.to = zero ? 1 : 0; }, still ? 0 : i * 100); });
+    reels.forEach(function (r, i) { r.s.k = r.k; r.s.c = r.c; setTimeout(function () { r.s.to = zero ? 1 : 0; }, still ? 0 : i * 100); });
     rise.to = z ? 1 : 0; hop.v += z ? 2.2 : -2.2; cx.x = cx.to = cy.x = cy.to = cx.v = cy.v = 0;
   }
   num.addEventListener('click', function () { set(!zero); }); num.addEventListener('pointerdown', function () { hop.v -= 2.4; });

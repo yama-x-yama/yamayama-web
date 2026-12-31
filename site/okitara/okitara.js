@@ -228,7 +228,7 @@
   const over = () => { nq = 0; const b = night.getBoundingClientRect(), h = innerHeight; top.classList.toggle('over', b.top < -h * .42 && b.bottom > h * 1.02); top.classList.toggle('day', night.classList.contains('dawn-day')); };
   addEventListener('scroll', () => { if (!nq) nq = requestAnimationFrame(over); }, { passive: true }); new MutationObserver(over).observe(night, { attributes: true, attributeFilter: ['class'] });
   /* 動きを減らす設定では読まず、止まった2枚の絵のままにする */
-  if (!calm) setTimeout(() => { const j = document.createElement('script'); j.src = '/okitara/dawn/dawn.js?v=1'; document.head.append(j); }, 1500);
+  if (!calm) setTimeout(() => { const j = document.createElement('script'); j.src = '/okitara/dawn/dawn.js?v=3'; j.onerror = () => night.classList.add('dawn-off'); document.head.append(j); }, 1500);
 
   /* ---- 30歩の輪。押すと1歩 ---- */
   const ringEl = $('#feet'), c30 = $('#c30'), c30s = $('#c30s'), cc = $('.cc'), marks = [];

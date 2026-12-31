@@ -185,14 +185,16 @@ h1 .ch{display:inline-block}h1 .roll{color:#D2401A}h1 .roll .c{width:.62em}h1 .r
 
 /* 明朝の1文。このあと、夜が明ける場面（dawn/）へつづく */
 .say{margin-top:40px;padding:0}.js .say{height:190vh}
-.pin{display:flex;align-items:center;justify-content:center}.js .pin{position:sticky;top:0;height:100vh;height:100svh}
+.pin{display:flex;align-items:center;justify-content:center}.js .pin{position:sticky;top:14vh;height:72vh}
 html:not(.js) .pin{padding:80px 0}
 .mincho{font-family:"OkiMin","Shippori Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-weight:500;font-size:clamp(25px,6.9vw,60px);line-height:1.9;letter-spacing:-.02em;color:#17233F}
 .mincho .sw{display:block;white-space:nowrap}
 .mincho em{font-style:normal;font-weight:500;color:#D7380F;background:linear-gradient(95deg,#B3207A,#DB2E16 52%,#B95A00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .js .mincho .ch{opacity:.17;transition:opacity .35s}.js .mincho .ch.on{opacity:1}
 .js .mincho em{opacity:.17;transition:opacity .5s,transform .8s var(--out);display:inline-block;transform-origin:0 80%}.js .mincho em.on{opacity:1;transform:scale(1.14)}
-.say.say,.dawn-scene.dawn-scene{padding:0}.js .say{margin-top:-4vh;margin-bottom:-12vh}.dawn-scene{z-index:1}.dawn-scene+.ways{position:relative;z-index:2;padding-top:0;margin-top:-4vh}
+.say.say,.dawn-scene.dawn-scene{padding:0}.js .say{margin-top:-11vh;margin-bottom:-6vh}.dawn-scene{z-index:1}.dawn-scene+.ways{position:relative;z-index:2;padding-top:0;margin-top:-4vh}
+.js .dawn-off{height:auto}.js .dawn-off .dawn-still{display:block}
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){.js .say{margin-top:4vh}}
 /* 夜の場面の上では、上の帯を透かす */
 .bar{transition:background-color .4s,color .4s}.bar.over{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.bar.over .home{color:inherit}
 .bar.over:not(.day){color:#fff}.bar.over:not(.day) .pill.dark{background:#fff;color:#1C1B19}
@@ -224,7 +226,7 @@ html:not(.js) .pin{padding:80px 0}
 .line li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--ink);z-index:1}
 .line li::after{content:"";position:absolute;left:6px;top:14px;bottom:-8px;width:2px;background:var(--ink)}.line li:last-child::after{display:none}
 .line .g::before{background:var(--green);border-color:var(--green)}.line .r::before{background:var(--orange);border-color:var(--orange)}
-.line b{font-weight:800;font-size:18px;line-height:1.5;word-break:keep-all}.line p{font-weight:700;line-height:1.6}.line small{display:block;font-weight:400;color:var(--sub);margin-top:2px}
+.line b{font-weight:800;font-size:18px;line-height:1.5;word-break:keep-all}.line p{font-weight:700;line-height:1.6;word-break:keep-all}.line small{word-break:normal;display:block;font-weight:400;color:var(--sub);margin-top:2px}
 .flip{display:inline-block;animation:flip .5s var(--soft)}@keyframes flip{0%{transform:translateY(-.5em) rotateX(70deg);opacity:0}}
 @media(min-width:900px){
   .money{padding-top:110px}.hd{grid-template-columns:1fr auto;align-items:end}
@@ -337,5 +339,6 @@ h2 .wd{display:inline-block;transition:transform 1s var(--out),opacity .5s;trans
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .say{height:auto;margin:0}.js .pin{position:static;height:auto;padding:80px 0}.js .mincho em{opacity:1;transform:none}.js .endsun,.js .end.live2 .endsun{transform:none}.js .moon{transform:none}.halo{opacity:1}
+  .js .dawn-scene{height:auto}.js .dawn-still{display:block}
+  .js .say{height:auto;margin:0}.js .pin{position:static;height:auto;padding:60px 0 80px}.js .mincho em{opacity:1;transform:none}.js .endsun,.js .end.live2 .endsun{transform:none}.js .moon{transform:none}.halo{opacity:1}
 }
