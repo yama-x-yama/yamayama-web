@@ -56,7 +56,7 @@ Aussie Rules Boardのページ（紹介・サポート・プライバシーポ�
 
 Tactics Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/tactics-board/` にあります。8競技（ネットボール、ハンドボール、フィールドホッケー、水球、アルティメット、ゲーリックフットボール、フロアボール、オーストラリアンフットボール）を1つにまとめたアプリで、上の8競技の単独のアプリの代わりにApp Storeへ出します（Rugby BoardとLacrosse Boardは単独のまま）。`fields.js` は手で編集せず、アプリのリポジトリ（`yama-x-yama/tacticsboard`）の `tools/preview/export-fields.ts` で書き出し、ここの `node tools/tactics-fields.mjs <書き出したファイル>` で作ります。プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じなので、変えるときは両方を直します。トップページの紹介と、8競技の単独のページは、配信が始まったら直します。お知らせのボタンだけは、先にTactics Board宛てに変えてあります。
 
-起きたら0円（仮の名前）の紹介ページは `site/okitara/` にあります（日本語だけ）。目覚ましアプリの試し版で、お金は動きません。中身は `yama-x-yama/okitara-zero` で作っています。絵はすべて `index.html` の中の SVG、動きは `okitara.js` です（外の部品は使いません）。アプリの画面が変わったら、`index.html` の `.phone` の中を直します。使った人の声は `okitara.js` の `VOICES` に入れると出ます。文言を変えたら `tools/okitara-fonts.py` で書体（LINE Seed JP と Shippori Mincho、どちらも OFL）を作り直します。名前が決まったら、フォルダ名とトップページの名前を直します。
+起きたら0円（仮の名前）の紹介ページは `site/okitara/` にあります（日本語だけ）。寝坊した日の金額を自分で決める目覚ましアプリで、App Storeで準備中です。いまは試し版で、お金は動きません。中身は `yama-x-yama/okitara-zero` で作っています。絵はすべて `index.html` の中の SVG、動きは `okitara.js` です（外の部品は使いません）。アプリの画面が変わったら、`index.html` の `.phone` の中と、トップページの `s-okitara`（電話の絵）を直します。夜が明ける場面は `site/okitara/dawn/`、紹介動画は `site/okitara/assets/film.mp4`（5MBまで。`?v=` も上げる）、アイコンは `icon-96.png`・`favicon-32.png`・`apple-touch-icon.png`・`og.png` です。使った人の声は `okitara.js` の `VOICES` に入れると出ます。文言を変えたら `tools/okitara-fonts.py` で書体（LINE Seed JP と Shippori Mincho、どちらも OFL）を作り直します。名前が決まったら、フォルダ名とトップページの名前を直します。
 
 `site/app-ads.txt` は、広告を出すアプリのAdMobの持ち主を並べたファイルです。1行が1つのAdMobアカウントで、2つとも使っています。足すときは、前の行を消さずに足します。
 

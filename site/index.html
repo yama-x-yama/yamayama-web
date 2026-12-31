@@ -125,10 +125,14 @@
 <g transform="translate(0 -196)"><rect x="22" y="544" width="256" height="56" rx="28" fill="#F1B48B"/><circle cx="50" cy="572" r="18" fill="#191714"/><rect x="46.500" y="562" width="7" height="12.500" rx="3.500" fill="#F1B48B"/><path d="M43 571.500a7 7 0 0 0 14 0M50 578.500v3.500" fill="none" stroke="#F1B48B" stroke-width="1.800" stroke-linecap="round"/><text x="80" y="576.500" font-size="12.500" font-weight="700" fill="#191714">「明日10時に歯医者」</text><path d="M226 566v12M233 560v24M240 564v16M247 568v8M254 562v20M261 567v10" stroke="#191714" stroke-width="2.500" stroke-linecap="round"/></g>
 </symbol>
 <symbol id="s-okitara" viewBox="0 0 300 620">
-<rect width="300" height="620" fill="#FFD400"/>
-<g transform="translate(22 196) scale(.658)"><path d="M8 16H86L42 140" fill="none" stroke="#0B0B0C" stroke-width="32" stroke-linejoin="round"/><circle cx="131" cy="46" r="17" fill="#0B0B0C"/><circle cx="131" cy="100" r="17" fill="#0B0B0C"/><g transform="translate(158 0)"><path d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z" fill="#fff" stroke="#0B0B0C" stroke-width="32"/><circle cx="56" cy="70" r="15" fill="#0B0B0C"/></g><g transform="translate(277 0)"><path d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z" fill="#fff" stroke="#0B0B0C" stroke-width="32"/><circle cx="56" cy="70" r="15" fill="#0B0B0C"/></g></g>
-<text x="150" y="336" text-anchor="middle" font-size="24" font-weight="700" fill="#0B0B0C">あと14分32秒</text><text x="150" y="364" text-anchor="middle" font-size="13" fill="#0B0B0C">7:15を過ぎると500円</text>
-<rect x="18" y="520" width="264" height="62" rx="14" fill="#0B0B0C"/><text x="150" y="558" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">30歩あるいて止める</text>
+<defs><linearGradient id="oki-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0B1420"/><stop offset=".46" stop-color="#234B73"/><stop offset=".74" stop-color="#5F8494"/><stop offset="1" stop-color="#D9C3A6"/></linearGradient><radialGradient id="oki-glow"><stop offset=".6" stop-color="#FF965A" stop-opacity="0"/><stop offset=".8" stop-color="#FF965A" stop-opacity=".5"/><stop offset="1" stop-color="#FF965A" stop-opacity="0"/></radialGradient></defs>
+<rect width="300" height="620" fill="url(#oki-sky)"/>
+<image href="/okitara/assets/icon-96.png" x="82" y="50" width="30" height="30"/><text x="120" y="71" font-size="16" font-weight="700" fill="#fff">起きたら0円</text>
+<text x="150" y="122" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">7:15までに証明で0円</text>
+<circle cx="150" cy="292" r="146" fill="url(#oki-glow)"/>
+<circle cx="150" cy="292" r="112" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="18"/><circle cx="150" cy="292" r="112" fill="none" stroke="#FFB27D" stroke-width="18" stroke-linecap="round" stroke-dasharray="605 704" transform="rotate(-90 150 292)"/>
+<text x="150" y="310" text-anchor="middle" font-size="70" font-weight="800" fill="#fff" letter-spacing="-3">7:02</text><text x="150" y="344" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">あと12:33</text>
+<rect x="18" y="524" width="264" height="62" rx="31" fill="#F0744A"/><text x="150" y="562" text-anchor="middle" font-size="20" font-weight="700" fill="#1A0E08">起きた</text>
 </symbol>
 </svg>
   <!-- ═════════ 最初の画面。× で4つに割れた扉 ═════════
@@ -310,11 +314,11 @@
           <div class="acts"><a class="btn" data-notify="Medziq." href="mailto:support@medziq.com?subject=Medziq.%E3%81%AE%E9%85%8D%E4%BF%A1%E9%96%8B%E5%A7%8B%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%E3%82%92%E5%B8%8C%E6%9C%9B&amp;body=Medziq.%E3%81%AE%E9%85%8D%E4%BF%A1%E3%81%8C%E5%A7%8B%E3%81%BE%E3%81%A3%E3%81%9F%E3%82%89%E3%80%81%E7%9F%A5%E3%82%89%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82">配信開始のお知らせを受け取る</a><a class="more" href="https://medziq.com/" aria-label="Medziq.の公式サイト">公式サイト</a><a class="more" href="/medziq-prototype/" aria-label="Medziq.の新しいサイトの試作を見る">新サイトの試作</a></div>
         </div>
       </article>
-      <article class="app" id="okitara" style="--c:#FFD400;--ink:#0B0B0C;--x:#fff">
-        <div class="stage"><svg class="cross" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100"/></svg><p class="mix"><span class="mix-a" style="--n:3.9">目覚まし</span><span class="mix-x"> × </span><span class="mix-b" style="--n:2.9">500円</span></p><div class="phone"><svg viewBox="0 0 300 620" role="img" aria-label="起きたら0円 のイメージ画面：7:00に鳴り、30歩あるいて止める目覚まし"><use href="#s-okitara"/></svg></div></div>
+      <article class="app" id="okitara" style="--c:#F0744A;--ink:#1A0E08;--x:#F9B56C">
+        <div class="stage"><svg class="cross" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100"/></svg><p class="mix"><span class="mix-a" style="--n:3.9">目覚まし</span><span class="mix-x"> × </span><span class="mix-b" style="--n:1.9">お金</span></p><div class="phone"><svg viewBox="0 0 300 620" role="img" aria-label="起きたら0円 のイメージ画面：7:15までに証明すると0円。しめきりまで、あと12分33秒"><use href="#s-okitara"/></svg></div></div>
         <div class="copy">
           <h3>起きたら0円</h3>
-          <p>しめきりまでに起きたと証明できた日は0円、できなかった日は500円の目覚まし。30歩あるく、バーコードを読む、などで止めます。いまは試し版で、お金は動きません。</p>
+          <p>しめきりまでに起きたと証明できた日は0円。寝坊したら、自分で決めた金額を払う目覚ましアプリです。30歩あるくか、洗面所などのバーコードを読んで止めます。App Storeで準備中。いまは試し版で、お金は動きません。</p>
           <div class="acts"><a class="btn" href="/okitara/" hreflang="ja">紹介ページを見る</a></div>
         </div>
       </article>

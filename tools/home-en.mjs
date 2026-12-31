@@ -29,7 +29,7 @@ const mixes = {
   '作戦': ['plays', 2.2], '動画': ['video', 2.28],
   '音声': ['voice', 2.16], '時計': ['clock', 2.14],
   '講義': ['lecture', 2.86], '辞書': ['glossary', 3.51],
-  '目覚まし': ['alarm', 2.6], '500円': ['¥500', 2.4],
+  '目覚まし': ['alarm', 2.6], 'お金': ['money', 3.1],
 };
 const formulas = {
   '失踪 × マッチングアプリ': 'Disappearance × dating app',
@@ -143,11 +143,11 @@ const words = {
   '>新サイトの試作<': '>New site preview<',
 
   // 起きたら0円（仮の名前）
-  '起きたら0円 のイメージ画面：7:00に鳴り、30歩あるいて止める目覚まし': 'Illustration of Okitara Zero: an alarm that rings at 7:00 and stops after 30 steps',
-  'あと14分32秒': '14 min 32 s left',
-  '7:15を過ぎると500円': '¥500 after 7:15',
-  '30歩あるいて止める': 'Walk 30 steps to stop',
-  'しめきりまでに起きたと証明できた日は0円、できなかった日は500円の目覚まし。30歩あるく、バーコードを読む、などで止めます。いまは試し版で、お金は動きません。': 'An alarm clock that costs nothing on the days you prove you are up in time, and ¥500 on the days you don’t. Walk 30 steps or scan a barcode to stop it. This is a trial version: no money moves yet.',
+  '起きたら0円 のイメージ画面：7:15までに証明すると0円。しめきりまで、あと12分33秒': 'Illustration of Okitara Zero: prove you are up by 7:15 and it costs nothing, with 12 minutes 33 seconds left',
+  'あと12:33': '12:33 left',
+  '7:15までに証明で0円': '¥0 if you’re up by 7:15',
+  '>起きた<': '>I’m up<',
+  'しめきりまでに起きたと証明できた日は0円。寝坊したら、自分で決めた金額を払う目覚ましアプリです。30歩あるくか、洗面所などのバーコードを読んで止めます。App Storeで準備中。いまは試し版で、お金は動きません。': 'An alarm clock that costs nothing on the days you prove you are up in time. Oversleep, and you pay an amount you chose yourself. Walk 30 steps or scan a barcode, like one in your bathroom, to stop it. Coming to the App Store. This is a trial version: no money moves yet.',
   '>紹介ページを見る<': '>About the app (Japanese)<',
   '>起きたら0円<': '>Okitara Zero<',
 
