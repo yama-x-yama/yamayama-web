@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>起きたら0円 — 寝坊したら500円の目覚まし（準備中）</title>
+<meta name="description" content="しめきりまでに起きたことを証明できた日は0円。できなかった日は500円。30歩あるく、バーコードを読む、家から100m出る、で止める目覚ましアプリです。いまは試し版で、お金は動きません。">
+<link rel="canonical" href="https://yamaxyama.com/okitara/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="起きたら0円">
+<meta property="og:title" content="起きたら0円。寝坊したら500円。">
+<meta property="og:description" content="しめきりまでに証明できた日が0円の目覚まし。いまは試し版で、お金は動きません。">
+<meta property="og:url" content="https://yamaxyama.com/okitara/">
+<meta property="og:image" content="https://yamaxyama.com/okitara/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="黄色い地に大きな7:00。起きたら0円。寝坊したら500円。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yamaxyama.com/okitara/assets/og.png">
+<meta name="theme-color" content="#FFD400">
+<link rel="icon" type="image/svg+xml" href="/okitara/assets/icon.svg">
+<link rel="apple-touch-icon" href="/okitara/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/okitara/okitara.css?v=1">
+</head>
+<body>
+
+<header class="hero">
+  <div class="bar">
+    <span class="name">起きたら0円</span>
+    <nav aria-label="メニュー"><a href="#okane">お金</a><a href="#faq">質問</a><a href="#contact">問い合わせ</a></nav>
+  </div>
+  <div class="face">
+    <svg class="clock" viewBox="0 0 389 140" role="img" aria-label="7:00"><svg width="104" height="140" viewBox="0 0 104 140"><path class="d" d="M8 16H86L38 152"/></svg><circle cx="131" cy="46" r="17"/><circle cx="131" cy="100" r="17"/><svg x="158" width="112" height="140" viewBox="0 0 112 140"><path class="white" d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z"/><circle class="ball" cx="56" cy="70" r="15"/><path class="d" d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z"/></svg><svg x="277" width="112" height="140" viewBox="0 0 112 140"><path class="white" d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z"/><circle class="ball" cx="56" cy="70" r="15"/><path class="d" d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z"/></svg></svg>
+    <h1><span>起きたら0円。</span><span>寝坊したら500円。</span></h1>
+    <p class="rule">しめきりまでに<wbr>証明できた日が0円。</p>
+  </div>
+  <p class="state">試し版です。お金は動きません。<br>iPhone・Androidのアプリは準備中です。</p>
+</header>
+
+<main>
+  <section class="day" aria-labelledby="day-h">
+    <h2 id="day-h">布団から出て、<wbr>止める。</h2>
+
+    <div class="scene">
+      <div class="words">
+        <p class="at">22:30</p>
+        <h3>夜、予約する。</h3>
+        <p>鳴る時刻、しめきり、金額を決めて、枕元に置く。</p>
+      </div>
+      <img class="shot" src="/okitara/assets/yoyaku.webp" width="600" height="948" loading="lazy" alt="予約ずみの画面。あした7:00に鳴り、しめきりは7:15、証明できなければ500円。">
+    </div>
+
+    <div class="scene">
+      <div class="words">
+        <p class="at">7:00</p>
+        <h3>朝、鳴る。</h3>
+        <p>画面に、しめきりまでの残り時間が出ます。</p>
+      </div>
+      <img class="shot" src="/okitara/assets/naru.webp" width="600" height="1298" loading="lazy" alt="鳴っている画面。黄色い地に7:00、あと14分38秒。下に「洗剤」を読んで止める、というボタン。">
+    </div>
+
+    <div class="scene">
+      <div class="words">
+        <p class="at">7:15<small>まで</small></p>
+        <h3>体を動かして、止める。</h3>
+        <dl class="ways">
+          <div><dt>30歩</dt><dd>スマホを持って歩く</dd></div>
+          <div><dt>バーコード</dt><dd>洗面所などに置いた物を読む</dd></div>
+          <div><dt>100m</dt><dd>家から外に出る</dd></div>
+        </dl>
+      </div>
+      <img class="shot" src="/okitara/assets/tomekata.webp" width="600" height="615" loading="lazy" alt="止めかたを選ぶ画面。バーコード、外に出る、歩く。">
+    </div>
+  </section>
+
+  <section class="money" id="okane" aria-labelledby="money-h">
+    <h2 id="money-h">いつ、いくら。</h2>
+    <p class="lead">7:00に鳴って、しめきりが7:15、金額が500円の日なら。</p>
+    <ol class="log">
+      <li><b class="t">7:15まで</b><span class="what">証明できた</span><b class="yen">0円</b></li>
+      <li><b class="t">7:15すぎ</b><span class="what">証明できなかった<small>起きていても、証明が無いと500円です。</small></span><b class="yen red">500円</b></li>
+      <li><b class="t">21:00まで</b><span class="what">理由を選んで戻す<small>「起きていたが、証明できなかった」「体の具合」など。</small></span><b class="yen">0円</b></li>
+      <li><b class="t">21:00</b><span class="what">ここで金額が決まる<small>戻さなかった日だけ、500円になります。</small></span><b class="yen red">500円</b></li>
+    </ol>
+  </section>
+
+  <section class="now" aria-labelledby="now-h">
+    <h2 id="now-h">いまは試し版です。</h2>
+    <ul>
+      <li><b>お金は動きません。</b>カード番号も聞きません。</li>
+      <li><b>一般には、まだ使えません。</b></li>
+      <li><b>iPhone・Androidのアプリは、どちらも準備中です。</b>出る日は決まっていません。</li>
+    </ul>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">よくある質問</h2>
+    <details><summary>起きていたのに、証明できなかったら？</summary><p>朝の予約なら、その日の21:00までに理由を選べば0円に戻せます。何もしないと500円になります。</p></details>
+    <details><summary>予約は取り消せる？</summary><p>予約してから10分以内なら取り消せます。そのあとは、朝まで取り消せません。</p></details>
+    <details><summary>金額は変えられる？</summary><p>はい。100円から3,000円まで、予約のときに自分で選びます。500円は、はじめに入っている金額です。</p></details>
+    <details><summary>500円は、どこへ行く？</summary><p>起きるのを手伝うサービスの利用料として、運営にあてる予定です。いまは試し版なので、お金は動きません。</p></details>
+    <details><summary>家の場所やバーコードは送られる？</summary><p>送りません。家の位置とバーコードの中身は、スマホの中だけに置きます。</p></details>
+    <details><summary>これだけで起きて大丈夫？</summary><p>大事な朝は、スマホの目覚ましもかけてください。いまの試し版は、画面を閉じると音が鳴りません。</p></details>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h">問い合わせ</h2>
+    <p>質問も、アプリが出たときのお知らせの希望も、メールでどうぞ。</p>
+    <a class="mail" href="mailto:yamasaki@yamaxyama.com?subject=%E8%B5%B7%E3%81%8D%E3%81%9F%E3%82%890%E5%86%86%E3%81%AE%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B">メールを書く</a>
+    <p class="small">宛先：yamasaki@yamaxyama.com<br>パスワードや認証コードは送らないでください。</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <nav aria-label="フッター"><a href="#contact">お問い合わせ</a><a href="/">yama × yama.</a></nav>
+  <p>「起きたら0円」は仮の名前です。画面は開発中のものです。</p>
+  <p>© 2026 yama × yama.</p>
+</footer>
+</body>
+</html>

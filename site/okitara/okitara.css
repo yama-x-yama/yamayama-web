@@ -1,0 +1,93 @@
+/* 起きたら0円。夜は黒い時計、朝は黄色。ぼかし・影・色の変化は使わない。 */
+:root{--bg:#0B0B0C;--card:#1A1A1D;--line:#2F2F33;--text:#fff;--sub:#A2A2A8;--yellow:#FFD400;--ink:#0B0B0C;--red:#FF5A4F;--pad:max(20px,calc((100vw - 1040px)/2))}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:400 17px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;line-break:strict;overflow-wrap:anywhere}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+h1,h2,h3{line-height:1.25;letter-spacing:-.02em;word-break:keep-all}
+img{display:block;max-width:100%;height:auto}
+
+.hero{background:var(--yellow);color:var(--ink);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) var(--pad) 28px}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:60px;font-size:15px}
+.name{font-weight:800}
+.bar nav{display:flex;gap:4px;margin-right:-10px}
+.bar a{display:flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:none;font-weight:600}
+.face{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
+.clock{display:block;width:100%;overflow:hidden;fill:var(--ink)}
+.clock svg{overflow:hidden}
+.clock .d{fill:none;stroke:var(--ink);stroke-width:32;stroke-linejoin:round}
+.clock .white{fill:#fff}
+.hero h1{font-size:clamp(34px,10.2vw,64px);font-weight:800;letter-spacing:-.04em;margin-top:36px}
+.hero h1 span{display:block;white-space:nowrap}
+.rule{font-size:19px;font-weight:700;margin-top:16px;word-break:keep-all}
+.state{font-size:15px;line-height:1.6;border-top:2px solid var(--ink);padding-top:14px}
+@media (prefers-reduced-motion:no-preference){
+  .clock .ball{transform-box:fill-box;transform-origin:center;animation:blink 5s 1.5s infinite}
+  @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+}
+
+section{padding:88px var(--pad)}
+h2{font-size:clamp(32px,8.6vw,52px);font-weight:800}
+.scene{margin-top:64px}
+.at{font-size:88px;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.at small{font-size:28px;letter-spacing:0;margin-left:6px}
+h3{font-size:28px;font-weight:700;margin:16px 0 8px}
+.words p:not(.at){color:var(--sub)}
+.shot{width:min(100%,300px);margin-top:28px;border:1px solid var(--line);border-radius:28px}
+.ways{border-top:1px solid var(--line);margin-top:16px}
+.ways div{display:flex;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ways dt{flex:none;width:6em;font-size:20px;font-weight:700}
+.ways dd{color:var(--sub)}
+
+.money{border-top:1px solid var(--line)}
+.lead{color:var(--sub);margin-top:14px}
+.log{list-style:none;margin-top:28px;background:var(--card);border-radius:14px;padding:0 16px}
+.log li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:start;padding:18px 0;border-bottom:1px solid var(--line)}
+.log li:last-child{border:0}
+.t{grid-column:1/-1;font-size:15px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+.what{font-weight:700;line-height:1.5}
+.what small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+.yen{font-size:34px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.red{color:var(--red)}
+
+.now{border-top:1px solid var(--line)}
+.now ul{list-style:none;margin-top:24px}
+.now li{padding:16px 0;border-top:1px solid var(--line);color:var(--sub)}
+.now b{display:block;color:var(--text);font-size:20px;line-height:1.5}
+
+.faq{border-top:1px solid var(--line)}
+.faq h2{margin-bottom:24px}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;padding:12px 0;font-weight:700;cursor:pointer;list-style:none;line-height:1.5}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open] summary::after{transform:rotate(225deg)}
+details p{color:var(--sub);padding:0 32px 20px 0}
+
+.contact{border-top:1px solid var(--line)}
+.contact p{margin-top:14px}
+.mail{display:flex;align-items:center;justify-content:center;max-width:360px;min-height:56px;margin-top:24px;border-radius:14px;background:var(--yellow);color:var(--ink);font-weight:700;text-decoration:none}
+.mail:focus-visible{outline-color:#fff}
+.small{font-size:15px;color:var(--sub)}
+.foot{border-top:1px solid var(--line);padding:24px var(--pad) calc(32px + env(safe-area-inset-bottom));font-size:15px;color:var(--sub)}
+.foot nav{display:flex;gap:24px;color:var(--text)}
+.foot a{display:flex;align-items:center;min-height:44px}
+
+@media (min-width:800px){
+  section{padding-block:120px}
+  .clock{width:min(100%,125vh);max-height:52vh}
+  .hero h1 span{display:inline}
+  .hero h1{font-size:clamp(40px,5.6vw,64px)}
+  .rule{font-size:24px}
+  .state br{display:none}
+  .scene{display:grid;grid-template-columns:1fr 320px;gap:64px;align-items:center;margin-top:88px}
+  .shot{width:320px;margin:0}
+  .at{font-size:144px}
+  .at small{font-size:40px}
+  h3{font-size:34px}
+  .log{padding:0 28px}
+  .log li{grid-template-columns:130px 1fr auto;align-items:center;padding:24px 0}
+  .t{grid-column:auto;font-size:17px}
+}
