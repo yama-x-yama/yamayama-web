@@ -190,6 +190,7 @@
       move(flip3, [{ transform: 'rotateY(0) scale(1)', easing: OUT }, { transform: 'rotateY(0) scale(1)', offset: .26, easing: 'cubic-bezier(.6,0,.1,1)' }, { transform: 'rotateY(0) scale(.86)', offset: .36, easing: 'cubic-bezier(.6,0,.1,1)' }, { transform: 'rotateY(180deg) scale(1.13)', offset: .6, easing: OUT }, { transform: 'rotateY(180deg) scale(1)', offset: .7 }, { transform: 'rotateY(180deg) scale(1)' }], { duration: 2000, fill: 'both' });
       move($('.z3'), [{ transform: 'translateY(46px)' }, { transform: 'translateY(46px)' }, { transform: 'none' }], { duration: 2300, delay: 300, easing: 'cubic-bezier(.6,0,.1,1)', fill: 'both' });
       move($('.en'), [{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 1230, easing: OUT, fill: 'both' });
+      move($('.kira'), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 1450, easing: OUT, fill: 'both' });
       move(halo, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 1400, delay: 1250, easing: OUT, fill: 'both' });
       $$('.got,.v3 .sm').forEach((e, i) => move(e, [{ opacity: 0, transform: 'translateY(24px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 560, delay: 1300 + i * 67, easing: OUT, fill: 'both' }));
     }
@@ -226,7 +227,8 @@
   const night = $('#dawn-scene'), top = $('.bar'); let nq = 0;
   const over = () => { nq = 0; const b = night.getBoundingClientRect(), h = innerHeight; top.classList.toggle('over', b.top < -h * .42 && b.bottom > h * 1.02); top.classList.toggle('day', night.classList.contains('dawn-day')); };
   addEventListener('scroll', () => { if (!nq) nq = requestAnimationFrame(over); }, { passive: true }); new MutationObserver(over).observe(night, { attributes: true, attributeFilter: ['class'] });
-  setTimeout(() => { const j = document.createElement('script'); j.src = '/okitara/dawn/dawn.js?v=1'; document.head.append(j); }, calm ? 0 : 1500);
+  /* 動きを減らす設定では読まず、止まった2枚の絵のままにする */
+  if (!calm) setTimeout(() => { const j = document.createElement('script'); j.src = '/okitara/dawn/dawn.js?v=1'; document.head.append(j); }, 1500);
 
   /* ---- 30歩の輪。押すと1歩 ---- */
   const ringEl = $('#feet'), c30 = $('#c30'), c30s = $('#c30s'), cc = $('.cc'), marks = [];
@@ -264,10 +266,10 @@
   const roll = (c, v, d) => { if (c.v === v) return; c.v = v; const old = c.s, s = document.createElement('span'); s.textContent = v; c.u.append(s); c.s = s; if (calm || document.hidden) return old.remove(); const o = { duration: 560, delay: d, easing: SOFT, fill: 'both' }; move(old, [{ transform: 'none' }, { transform: 'translateY(-100%)' }], o).onfinish = () => old.remove(); move(s, [{ transform: 'translateY(100%)' }, { transform: 'none' }], o); };
   function count() { const now = new Date(), to = new Date(now); to.setHours(up.h, up.m, 0, 0); const tomorrow = to <= now; if (tomorrow) to.setDate(to.getDate() + 1); ctx.textContent = `${tomorrow ? 'あした' : 'きょう'}の${up.h}:${two(up.m)}まで`; const s = Math.max(0, Math.ceil((to - now) / 1000)); [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].map(two).join('').split('').forEach((v, i) => roll(cells[i], v, (5 - i) * 28)); }
   /* 帯は、表紙・明朝の1文・夜の場面では全部、ほかでは小さく。字やボタンに重なる所では、よける */
-  const roomy = [hero, say, night], words = $$('h1,.lead,.cta,.soon,main h2,main h3,.steps,.phone .btn,.wip,.hd p,.lb,.huge,.why,.then,.mm,#amt,#line li,.txt p,.cc,.note,.study p,summary,details p,.end p,.end .pill,.foot p,.mincho,.dawn-sub,.dawn-num,.sink'); let tq = 0, back = 0;
+  const roomy = [hero, say, night], words = $$('h1,.lead,.cta,.soon,main h2,main h3,.steps,.phone .btn,.wip,.hd p,.lb,.huge,.why,.then,.mm,#amt,#line li,.txt p,.cc,.note,.study p,summary,details p,.end p,.end .pill,.foot p,.mincho,.dawn-cap,.dawn-sub,.dawn-num,.sink'); let tq = 0, back = 0;
   const tidy = () => {
     tq = 0; const H = innerHeight, W = innerWidth, wide = W >= 900, mid = H * .72, full = roomy.some(e => { const b = e.getBoundingClientRect(); return b.top < mid && b.bottom > mid; }); bar.classList.toggle('mini', !full);
-    const w = full ? 262 : 138, x0 = full && !wide ? (W - w) / 2 : W - w - (wide ? 28 : 12), x1 = x0 + w, y0 = H - (wide ? 84 : 68), y1 = H - 8;
+    const w = full ? 262 : 138, x0 = full && !wide ? (W - w) / 2 : W - w - (wide ? 28 : 12), x1 = x0 + w, y0 = H - (wide ? 92 : 78), y1 = H - (wide ? 16 : 6);
     const hit = words.some(e => { const b = e.getBoundingClientRect(); return b.width && b.bottom > y0 && b.top < y1 && b.right > x0 && b.left < x1; });
     clearTimeout(back); if (hit) bar.classList.add('away'); else back = setTimeout(() => bar.classList.remove('away'), 160);
   };

@@ -43,7 +43,7 @@ section{padding-inline:var(--pad)}
 @media(max-width:480px){.wide{display:none}.name{font-size:15px}.name img{width:28px;height:28px}.pill.s{padding:0 14px;font-size:13px}.home{padding:0 7px;font-size:12px}}
 
 /* 表紙 */
-.hero{text-align:center;padding-top:10px;padding-bottom:64px;overflow:clip}
+.hero{text-align:center;padding-top:10px;padding-bottom:92px;overflow:clip}
 .toys{position:relative;width:100%;max-width:1120px;margin:0 auto;aspect-ratio:350/262;container-type:inline-size;user-select:none;-webkit-user-select:none}
 .toy{position:absolute;touch-action:pan-y;cursor:grab}
 .toy:active{cursor:grabbing}
@@ -80,6 +80,7 @@ h1 .ch{display:inline-block}h1 .roll{color:#D2401A}h1 .roll .c{width:.62em}h1 .r
 .store{min-height:60px;text-align:left;font-size:18px}.store svg{width:26px;height:26px}.store small{display:block;font-size:11.5px;font-weight:400;line-height:1.35;opacity:.86}
 .cta .soft{min-height:60px}
 .soon{margin-top:18px;font-size:13px;line-height:1.75;color:var(--sub)}
+.hero h1,.hero .lead,.hero .cta,.hero .soon{width:fit-content;max-width:100%;margin-inline:auto}
 .soon.hey{animation:hey .7s var(--pop)}
 @keyframes hey{0%{transform:none}25%{transform:translateY(-8px) scale(1.05);color:var(--ink)}100%{transform:none}}
 
@@ -154,6 +155,8 @@ h1 .ch{display:inline-block}h1 .roll{color:#D2401A}h1 .roll .c{width:.62em}h1 .r
 .z3{position:relative;left:-20px;width:170px;height:178px;margin:104px auto 0;perspective:700px}
 .flip3{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(180deg)}
 .flip3 svg{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.flip3 .zb{transform:rotateY(180deg)}
+.kira{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-mask:radial-gradient(closest-side,transparent 37%,#000 42%,#000 87%,transparent 92%);mask:radial-gradient(closest-side,transparent 37%,#000 42%,#000 87%,transparent 92%)}
+.kira::before{content:"";position:absolute;inset:-6%;background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.85) 34deg,rgba(255,255,255,0) 70deg,rgba(255,255,255,0) 175deg,rgba(255,246,220,.6) 222deg,rgba(255,255,255,0) 270deg)}.live .kira::before{animation:kira 7s linear infinite}@keyframes kira{to{transform:rotate(360deg)}}
 .en{position:absolute;left:100%;bottom:4px;margin-left:8px;font-size:34px;line-height:1;font-weight:800}
 .got{position:relative;font-weight:700;font-size:27px;letter-spacing:-.03em;margin-top:34px;line-height:1.5}
 .tap{position:absolute;left:50%;top:0;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.42);border:2px solid rgba(255,255,255,.85);box-shadow:0 3px 14px rgba(0,0,0,.35);opacity:0;z-index:9;pointer-events:none}
@@ -189,7 +192,7 @@ html:not(.js) .pin{padding:80px 0}
 .mincho em{font-style:normal;font-weight:500;color:#D7380F;background:linear-gradient(95deg,#B3207A,#DB2E16 52%,#B95A00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .js .mincho .ch{opacity:.17;transition:opacity .35s}.js .mincho .ch.on{opacity:1}
 .js .mincho em{opacity:.17;transition:opacity .5s,transform .8s var(--out);display:inline-block;transform-origin:0 80%}.js .mincho em.on{opacity:1;transform:scale(1.14)}
-.say.say,.dawn-scene.dawn-scene{padding:0}.js .say{margin-bottom:-28vh}.dawn-scene{z-index:1}.dawn-scene+.ways{position:relative;z-index:2;padding-top:0;margin-top:-4vh}
+.say.say,.dawn-scene.dawn-scene{padding:0}.js .say{margin-top:-4vh;margin-bottom:-12vh}.dawn-scene{z-index:1}.dawn-scene+.ways{position:relative;z-index:2;padding-top:0;margin-top:-4vh}
 /* 夜の場面の上では、上の帯を透かす */
 .bar{transition:background-color .4s,color .4s}.bar.over{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.bar.over .home{color:inherit}
 .bar.over:not(.day){color:#fff}.bar.over:not(.day) .pill.dark{background:#fff;color:#1C1B19}
@@ -334,5 +337,5 @@ h2 .wd{display:inline-block;transition:transform 1s var(--out),opacity .5s;trans
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .say{height:auto}.js .pin{position:static;height:auto;padding:80px 0}.js .mincho em{opacity:1;transform:none}.js .endsun,.js .end.live2 .endsun{transform:none}.js .moon{transform:none}.halo{opacity:1}
+  .js .say{height:auto;margin:0}.js .pin{position:static;height:auto;padding:80px 0}.js .mincho em{opacity:1;transform:none}.js .endsun,.js .end.live2 .endsun{transform:none}.js .moon{transform:none}.halo{opacity:1}
 }
