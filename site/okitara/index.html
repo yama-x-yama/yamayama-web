@@ -11,21 +11,22 @@
 <meta property="og:title" content="起きたら0円。寝坊したら、自分で決めた金額。">
 <meta property="og:description" content="しめきりまでに証明できた日が0円の目覚ましアプリ。App Storeで準備中です。">
 <meta property="og:url" content="https://yamaxyama.com/okitara/">
-<meta property="og:image" content="https://yamaxyama.com/okitara/assets/og.png?v=6">
+<meta property="og:image" content="https://yamaxyama.com/okitara/assets/og.png?v=8">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="目覚まし時計、朝日、硬貨、足あと、バーコードのついたボトルの絵。起きたら0円。寝坊したら、自分で決めた金額。">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://yamaxyama.com/okitara/assets/og.png?v=6">
+<meta name="twitter:image" content="https://yamaxyama.com/okitara/assets/og.png?v=8">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" sizes="32x32" href="/okitara/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/okitara/assets/icon-96.png">
 <link rel="apple-touch-icon" href="/okitara/assets/apple-touch-icon.png">
 <link rel="preload" href="/okitara/fonts/seed-7.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className='js'</script>
-<link rel="stylesheet" href="/okitara/okitara.css?v=6">
-<script src="/okitara/okitara.js?v=6" defer onerror="document.documentElement.className=''"></script>
+<link rel="stylesheet" href="/okitara/dawn/dawn.css?v=1">
+<link rel="stylesheet" href="/okitara/okitara.css?v=8">
+<script src="/okitara/okitara.js?v=8" defer onerror="document.documentElement.className=''"></script>
 </head>
 <body>
 
@@ -218,14 +219,6 @@
   <p class="wip">開発中の画面</p>
 </section>
 
-<section class="say" id="say">
-  <div class="pin">
-    <i class="dawn"></i>
-    <p class="mincho"><span class="sw">夜の自分は、早く起きたい。</span><span class="sw">朝の自分は、あと5分寝たい。</span><span class="sw">だから夜のうちに、約束する。</span><span class="sw">あとは、<em>起きるだけ。</em></span></p>
-    <div class="risesun" aria-hidden="true"><svg><use href="#s-zero"/></svg></div>
-  </div>
-</section>
-
 <section class="money" id="okane" aria-labelledby="h-money">
   <div class="hd"><h2 id="h-money">いつ、いくら。<br>自分で決める。</h2><p>100円から3,000円まで。<wbr>さわると、下の説明も変わります。</p></div>
   <div class="stage yen">
@@ -242,9 +235,9 @@
       </div>
     </div>
     <div class="out">
-      <div class="seg" role="group" aria-label="どちらの朝を見る"><i></i><button type="button" id="s-ok" aria-pressed="false">起きた朝</button><button type="button" id="s-ng" aria-pressed="true">寝坊した朝</button></div>
+      <p class="why" id="why">7:15までに、証明できなかったら</p>
       <p class="huge" id="huge"><span class="roll" id="big">500</span><small>円</small></p>
-      <p class="why" id="why">7:15までに、証明できなかった。</p>
+      <p class="then">証明できたら、0円。</p>
     </div>
   </div>
   <ol class="line" id="line">
@@ -253,6 +246,27 @@
     <li class="g"><b><span data-t="dl">7:15</span>まで</b><p>証明できたら、0円<small>電波がなくて届くのが遅れても、21:00までなら0円。</small></p></li>
     <li class="r"><b>21:00</b><p>証明がなければ、<span data-t="yen">500円</span>に決まる<small>寝坊のあとから、0円には戻せません。</small></p></li>
   </ol>
+</section>
+
+<section class="say" id="say">
+  <div class="pin"><p class="mincho"><span class="sw">夜の自分は、早く起きたい。</span><span class="sw">朝の自分は、あと5分寝たい。</span><span class="sw">だから夜のうちに、約束する。</span><span class="sw">あとは、<em>起きるだけ。</em></span></p></div>
+</section>
+
+<!-- 夜が明ける場面。dawn/ の部品 -->
+<section class="dawn-scene" id="dawn-scene" aria-label="起きられた朝は0円">
+  <!-- JS なしの形 -->
+  <div class="dawn-still">
+    <div class="dawn-p1"><p class="dawn-c">寝坊した朝は、</p><p class="dawn-y">自分で決めた金額。</p></div>
+    <div class="dawn-p2"><p class="dawn-c">起きられた朝は、</p><p class="dawn-y">0円。</p></div>
+  </div>
+  <!-- 動く形 -->
+  <div class="dawn-pin">
+    <div class="dawn-sky" aria-hidden="true"><i class="dawn-n"></i><i class="dawn-m"></i><canvas></canvas></div>
+    <p class="dawn-cap"><span class="dawn-a">寝坊した朝は、</span><span class="dawn-b">起きられた朝は、</span></p>
+    <button class="dawn-num" type="button" aria-label="寝坊した朝の金額と、0円を入れかえる"><span class="dawn-yen">円</span></button>
+    <p class="dawn-sub">金額は、自分で決める。</p>
+  </div>
+  <i class="dawn-in" aria-hidden="true"></i><i class="dawn-out" aria-hidden="true"></i>
 </section>
 
 <section class="ways" aria-labelledby="h-ways">

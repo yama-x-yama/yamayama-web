@@ -199,31 +199,34 @@
   play(0); seen(demo, on => { live = on && !calm; demo.classList.toggle('live', live); if (live) play(cur); else if (!calm) { bag.forEach(clearTimeout); bag = []; lis.forEach(l => l.classList.remove('on')); lis[cur].classList.add('on'); } }, { threshold: .3 });
 
   /* ---- 明朝の1文。読み進むほど濃くなる ---- */
-  const say = $('#say'), sky = [$('.dawn'), $('.risesun')], up01 = v => sky.forEach(e => e.style.setProperty('--p', v));
-  if (calm) up01(1);
-  else {
+  const say = $('#say');
+  if (!calm) {
     const list = []; $$('.mincho .sw').forEach(sw => { const t = sw.textContent, em = $('em', sw); const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = t; const put = document.createElement('span'); put.setAttribute('aria-hidden', 'true');
       for (const n of [...sw.childNodes]) { if (n === em) { put.append(em); list.push(em); } else for (const ch of n.textContent) { const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; put.append(s); list.push(s); } } sw.textContent = ''; sw.append(sr, put); });
-    let q = 0, shown = 0; const run = () => { q = 0; const r = say.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight), 0, 1), lead = clamp((innerHeight - r.top) / innerHeight, 0, 1); const n = Math.round(clamp((p + (lead - .6) * .12) / .74, 0, 1) * (list.length + .4)); if (n !== shown) { shown = n; list.forEach((s, i) => s.classList.toggle('on', i < n)); } up01(clamp((p - .08) / .8, 0, 1).toFixed(3)); };
+    let q = 0, shown = 0; const run = () => { q = 0; const r = say.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight), 0, 1), lead = clamp((innerHeight - r.top) / innerHeight, 0, 1); const n = Math.round(clamp((p + (lead - .6) * .12) / .74, 0, 1) * (list.length + .4)); if (n !== shown) { shown = n; list.forEach((s, i) => s.classList.toggle('on', i < n)); } };
     addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(run); }, { passive: true }); addEventListener('resize', run); run();
   }
 
   /* ---- いつ・いくら。さわると、下の説明も変わる ---- */
-  let up = { h: 7, m: 0 }, late = true; const big = new Roll($('#big')), out = $('.out'), huge = $('#huge'), why = $('#why'), amt = $('#amt');
+  let up = { h: 7, m: 0 }; const big = new Roll($('#big')), huge = $('#huge'), why = $('#why'), amt = $('#amt');
   const put = (el, t) => { if (el.textContent === t) return; el.textContent = t; if (!calm) { el.classList.remove('flip'); el.offsetWidth; el.classList.add('flip'); } };
   const clock = m => { m = (m + 1440) % 1440; return `${m / 60 | 0}:${two(m % 60)}`; };
-  const show = spin => { const v = late ? comma(yen) : '0', d = clock(up.h * 60 + up.m + 15); big.set(v, spin); huge.classList.toggle('l4', yen >= 1000); why.textContent = late ? `${d}までに、証明できなかった。` : `${d}までに、証明できた。`; out.classList.toggle('ok', !late); $('#s-ok').setAttribute('aria-pressed', !late); $('#s-ng').setAttribute('aria-pressed', late); };
-  const tell = () => { const t = up.h * 60 + up.m, c = t - 420, T = k => $(`.line [data-t=${k}]`); put(T('up'), clock(t)); put(T('dl'), clock(t + 15)); put(T('cx'), (c < 0 ? '前の日 ' : '夜 ') + clock(c)); $$('[data-t=yen]').forEach(e => put(e, comma(yen) + '円')); h1yen.set(comma(yen)); mh.el.setAttribute('aria-valuenow', up.h); mm.el.setAttribute('aria-valuenow', up.m); };
+  const show = spin => { big.set(comma(yen), spin); huge.classList.toggle('l4', yen >= 1000); why.textContent = `${clock(up.h * 60 + up.m + 15)}までに、証明できなかったら`; };
+  const tell = () => { const t = up.h * 60 + up.m, c = t - 420, T = k => $(`.line [data-t=${k}]`); put(T('up'), clock(t)); put(T('dl'), clock(t + 15)); put(T('cx'), (c < 0 ? '前の日 ' : '夜 ') + clock(c)); $$('[data-t=yen]').forEach(e => put(e, comma(yen) + '円')); h1yen.set(comma(yen)); document.documentElement.dataset.yen = yen; mh.el.setAttribute('aria-valuenow', up.h); mm.el.setAttribute('aria-valuenow', up.m); };
   const mh = new Drum($('#mh'), ['4', '5', '6', '7', '8', '9', '10', '11'], 3, i => { up.h = i + 4; mine = true; tell(); show(false); count(); });
   const mm = new Drum($('#mm'), Array.from({ length: 12 }, (_, i) => two(i * 5)), 0, i => { up.m = i * 5; mine = true; tell(); show(false); count(); });
   const pile = $('#pile'), NS = 'http://www.w3.org/2000/svg';
   const coins = Array.from({ length: 30 }, (_, i) => { const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'), k = i / 10 | 0, n = i % 10; u.setAttribute('href', '#s-disc'); s.append(u); s.setAttribute('viewBox', '0 0 100 44'); s.style.left = [1, 36.500, 72][k] + (((i * 7) % 5) - 2) * .5 + '%'; s.style.bottom = n * 8.6 + '%'; pile.append(s); return s; });
   let ready = calm; const money = () => { yen = +amt.value; coins.forEach((c, i) => { const on = ready && i < yen / 100; if (on !== c.classList.contains('on')) { c.style.transitionDelay = calm ? '' : Math.min(i % 10, 9) * 22 + 'ms'; c.classList.toggle('on', on); } }); const f = (yen - 100) / 2900; amt.style.setProperty('--v', `calc(22px + (100% - 44px)*${f})`); amt.setAttribute('aria-valuetext', comma(yen) + '円'); };
-  amt.addEventListener('input', () => { mine = true; late = true; money(); show(false); tell(); });
+  amt.addEventListener('input', () => { mine = true; money(); show(false); tell(); });
   allYen = () => { amt.value = yen; money(); show(false); tell(); };
-  const side = l => { late = l; show(true); if (!calm) move(huge, [{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: 700, easing: SOFT }); };
-  $('#s-ok').addEventListener('click', () => { mine = true; side(false); }); $('#s-ng').addEventListener('click', () => { mine = true; side(true); });
-  show(false); if (calm) money(); else { let first = true, id; seen(pile, on => { if (on && first) { first = false; ready = true; money(); } }); seen(out, on => { clearInterval(id); if (on) id = setInterval(() => { if (!mine) side(!late); }, 2600); }, { threshold: .4 }); }
+  show(false); if (calm) money(); else { let first = true; seen(pile, on => { if (on && first) { first = false; ready = true; money(); } }); }
+
+  /* ---- 夜が明ける場面。表紙の動きが終わってから読む ---- */
+  const night = $('#dawn-scene'), top = $('.bar'); let nq = 0;
+  const over = () => { nq = 0; const b = night.getBoundingClientRect(), h = innerHeight; top.classList.toggle('over', b.top < -h * .42 && b.bottom > h * 1.02); top.classList.toggle('day', night.classList.contains('dawn-day')); };
+  addEventListener('scroll', () => { if (!nq) nq = requestAnimationFrame(over); }, { passive: true }); new MutationObserver(over).observe(night, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => { const j = document.createElement('script'); j.src = '/okitara/dawn/dawn.js?v=1'; document.head.append(j); }, calm ? 0 : 1500);
 
   /* ---- 30歩の輪。押すと1歩 ---- */
   const ringEl = $('#feet'), c30 = $('#c30'), c30s = $('#c30s'), cc = $('.cc'), marks = [];
@@ -260,9 +263,14 @@
   const cells = []; '00:00:00'.split('').forEach(ch => { if (ch === ':') { const s = document.createElement('s'); s.textContent = ':'; cd.append(s); } else { const u = document.createElement('u'), s = document.createElement('span'); s.textContent = '-'; u.append(s); cd.append(u); cells.push({ u, s, v: '-' }); } });
   const roll = (c, v, d) => { if (c.v === v) return; c.v = v; const old = c.s, s = document.createElement('span'); s.textContent = v; c.u.append(s); c.s = s; if (calm || document.hidden) return old.remove(); const o = { duration: 560, delay: d, easing: SOFT, fill: 'both' }; move(old, [{ transform: 'none' }, { transform: 'translateY(-100%)' }], o).onfinish = () => old.remove(); move(s, [{ transform: 'translateY(100%)' }, { transform: 'none' }], o); };
   function count() { const now = new Date(), to = new Date(now); to.setHours(up.h, up.m, 0, 0); const tomorrow = to <= now; if (tomorrow) to.setDate(to.getDate() + 1); ctx.textContent = `${tomorrow ? 'あした' : 'きょう'}の${up.h}:${two(up.m)}まで`; const s = Math.max(0, Math.ceil((to - now) / 1000)); [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].map(two).join('').split('').forEach((v, i) => roll(cells[i], v, (5 - i) * 28)); }
-  /* 帯は、表紙と明朝の1文では全部、ほかでは小さく。大きな金額とボタンの上には出さない */
-  const roomy = new Set(), clash = new Set(); const tidy = () => { bar.classList.toggle('mini', !roomy.size); bar.classList.toggle('away', !!clash.size); };
-  [hero, say].forEach(e => seen(e, on => { roomy[on ? 'add' : 'delete'](e); tidy(); }, { rootMargin: '-60% 0px -20% 0px' }));
-  [huge, why, $('#line'), $('.study'), $('.contact .pill'), $('.contact .small'), $('.foot')].forEach(e => seen(e, on => { clash[on ? 'add' : 'delete'](e); tidy(); }, { rootMargin: `-${Math.max(0, innerHeight - 96)}px 0px 0px 0px` }));
+  /* 帯は、表紙・明朝の1文・夜の場面では全部、ほかでは小さく。字やボタンに重なる所では、よける */
+  const roomy = [hero, say, night], words = $$('h1,.lead,.cta,.soon,main h2,main h3,.steps,.phone .btn,.wip,.hd p,.lb,.huge,.why,.then,.mm,#amt,#line li,.txt p,.cc,.note,.study p,summary,details p,.end p,.end .pill,.foot p,.mincho,.dawn-sub,.dawn-num,.sink'); let tq = 0, back = 0;
+  const tidy = () => {
+    tq = 0; const H = innerHeight, W = innerWidth, wide = W >= 900, mid = H * .72, full = roomy.some(e => { const b = e.getBoundingClientRect(); return b.top < mid && b.bottom > mid; }); bar.classList.toggle('mini', !full);
+    const w = full ? 262 : 138, x0 = full && !wide ? (W - w) / 2 : W - w - (wide ? 28 : 12), x1 = x0 + w, y0 = H - (wide ? 84 : 68), y1 = H - 8;
+    const hit = words.some(e => { const b = e.getBoundingClientRect(); return b.width && b.bottom > y0 && b.top < y1 && b.right > x0 && b.left < x1; });
+    clearTimeout(back); if (hit) bar.classList.add('away'); else back = setTimeout(() => bar.classList.remove('away'), 160);
+  };
+  addEventListener('scroll', () => { if (!tq) tq = requestAnimationFrame(tidy); }, { passive: true }); addEventListener('resize', tidy); tidy();
   count(); const again = () => { count(); setTimeout(again, 1000 - Date.now() % 1000 + 4); }; setTimeout(again, 1000 - Date.now() % 1000 + 4);
 })();
