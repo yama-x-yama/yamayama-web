@@ -119,7 +119,7 @@ h1 .ch{display:inline-block}h1 .roll{color:#D2401A}h1 .roll .c{width:.62em}h1 .r
 .booked .b1{transform:translateY(-100%)}.booked .b2{transform:none}
 .press .btn{transform:scale(.93);transition-duration:.15s}
 .wheel{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;height:176px;font-weight:800;font-size:46px;letter-spacing:-.04em;line-height:1}
-.drum{position:relative;width:1.42em;user-select:none;-webkit-user-select:none;height:100%;text-align:center;perspective:420px;transform-style:flat;display:flex;align-items:center;justify-content:center;-webkit-mask:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
+.drum{white-space:nowrap;position:relative;width:1.42em;user-select:none;-webkit-user-select:none;height:100%;text-align:center;perspective:420px;transform-style:flat;display:flex;align-items:center;justify-content:center;-webkit-mask:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
 .drum span{position:absolute;white-space:nowrap;left:0;right:0;top:50%;margin-top:-.5em;backface-visibility:hidden;will-change:transform}
 .wheel .col{width:.34em;text-align:center;margin-top:-.12em;z-index:1}.drum:first-child span{text-align:right}.drum:not(:first-child) span{text-align:left}
 .wheel .band{position:absolute;left:0;right:0;top:50%;height:1.36em;margin-top:-.68em;border-radius:18px;background:rgba(255,255,255,.1);z-index:-1}
@@ -181,15 +181,16 @@ h1 .ch{display:inline-block}h1 .roll{color:#D2401A}h1 .roll .c{width:.62em}h1 .r
 .roll.jump .s{transition:none}
 
 /* 明朝の1文 */
-.say{height:220vh;margin-top:76px;padding:0}
+.js .say{height:220vh}
+.say{margin-top:76px;padding:0}
 .pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;overflow:clip;isolation:isolate;background:linear-gradient(#EDF1FF,#F7F4FF 60%,#fff)}
-.dawn{position:absolute;inset:0;z-index:-2;background:linear-gradient(#DCEAF4,#FFF0D8 45%,#FFC596);opacity:var(--p,0)}
+.dawn{position:absolute;inset:0;z-index:-2;background:linear-gradient(#DCEAF4,#FFF0D8 45%,#FFC596);opacity:var(--p,1)}
 .mincho{font-family:"OkiMin","Shippori Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-weight:500;font-size:clamp(25px,6.9vw,58px);line-height:1.85;letter-spacing:-.02em;color:#17233F;margin-top:-16vh}
 .mincho .sw{display:block;white-space:nowrap}
 .mincho em{font-style:normal;font-weight:500;color:#D7380F;background:linear-gradient(95deg,#B3207A,#DB2E16 52%,#A84600);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .js .mincho .ch{opacity:.17;transition:opacity .35s}.js .mincho .ch.on{opacity:1}
 .js .mincho em{opacity:.17;transition:opacity .5s,transform .8s var(--pop);display:inline-block;transform-origin:0 80%}.js .mincho em.on{opacity:1;transform:scale(1.14)}
-.risesun{position:absolute;z-index:-1;left:50%;bottom:0;width:min(92vw,620px);aspect-ratio:400/420;margin-left:calc(min(92vw,620px)/-2);transform:translateY(calc(108% - var(--p,0)*var(--rise,78%)));will-change:transform}
+.risesun{position:absolute;z-index:-1;left:50%;bottom:0;width:min(92vw,620px);aspect-ratio:400/420;margin-left:calc(min(92vw,620px)/-2);transform:translateY(calc(108% - var(--p,1)*var(--rise,78%)));will-change:transform}
 .risesun::before,.endsun::before{content:"";position:absolute;inset:-32%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,190,.95),rgba(255,214,150,.5) 55%,transparent)}.risesun svg,.endsun svg{position:relative}
 
 /* お金 */
@@ -217,7 +218,7 @@ h1 .ch{display:inline-block}h1 .roll{color:#D2401A}h1 .roll .c{width:.62em}h1 .r
 .huge{display:flex;justify-content:center;align-items:baseline;font-weight:800;font-size:clamp(112px,34vw,200px);letter-spacing:-.05em;line-height:1.12;margin-top:20px;white-space:nowrap}
 .huge.l4{font-size:clamp(86px,26vw,164px)}
 .huge small{font-size:.26em;letter-spacing:0;margin-left:.12em;font-weight:800}
-.why{font-weight:700;word-break:keep-all}
+.why{font-weight:700;word-break:keep-all;transition:transform .5s var(--out)}.huge.l4+.why{transform:translateY(16px)}
 .line{display:grid;margin:34px 0 0}
 .line li{position:relative;display:grid;grid-template-columns:7.2em 1fr;gap:12px;padding:0 0 26px 26px}
 .line li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--ink);z-index:1}
@@ -242,7 +243,7 @@ h1 .ch{display:inline-block}h1 .roll{color:#D2401A}h1 .roll .c{width:.62em}h1 .r
 .walk30{background:#0B9A5B;color:#fff;padding:28px 24px 26px;background:#07804A}
 .circle{position:relative;display:block;width:100%;max-width:480px;margin:18px auto 0;aspect-ratio:1;border-radius:50%;touch-action:manipulation}
 .circle:active .cc{transform:scale(.93)}
-#feet g{fill:#4CC28A;opacity:.42}#feet use{transform-box:fill-box;transform-origin:50% 60%;transition:transform .4s var(--pop)}
+#feet g{fill:#4CC28A;opacity:.42}#feet use{transform-box:fill-box;transform-origin:50% 60%;transition:transform .22s var(--out)}
 #feet g.on{fill:#fff;opacity:1}#feet g.on use{transform:scale(1.35)}
 .cc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .4s var(--pop)}
 .cc b{display:block;font-weight:800;font-size:clamp(108px,31vw,168px);line-height:1;letter-spacing:-.06em}.cc small{font-size:15px;font-weight:700}
@@ -313,10 +314,12 @@ h1 .ch{display:inline-block}h1 .roll{color:#D2401A}h1 .roll .c{width:.62em}h1 .r
 .count.mini{transform:translateX(calc(50vw - 100% - 12px));height:44px;padding-right:16px}.count.mini .ctx{display:none}
 .count.away{transform:translate(-50%,110px)}.count.mini.away{transform:translate(calc(50vw - 100% - 12px),110px)}
 .count svg{width:30px;height:30px}
-@media(min-width:900px){.count,.count.mini{transform:translateX(calc(50vw - 100% - 28px));bottom:24px;height:54px;padding-right:24px;animation-name:up2}.count.mini .ctx{display:inline-block}.count.away,.count.mini.away{transform:translate(calc(50vw - 100% - 28px),110px)}@keyframes up2{0%{transform:translate(calc(50vw - 100% - 28px),110px)}}}
+@media(min-width:900px){.count,.count.mini{transform:translateX(calc(50vw - 100% - 28px));bottom:24px;height:54px;padding-right:24px;animation-name:up2}.count.away,.count.mini.away{transform:translate(calc(50vw - 100% - 28px),110px)}@keyframes up2{0%{transform:translate(calc(50vw - 100% - 28px),110px)}}}
 .cd{display:inline-flex;font-weight:800;font-size:18px;letter-spacing:0}
 .cd u{position:relative;display:inline-block;width:.68em;height:1.5em;text-decoration:none;overflow:hidden;overflow:clip;-webkit-mask:linear-gradient(transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
 .cd u span{position:absolute;inset:0;line-height:1.5em;text-align:center}.cd s{text-decoration:none;line-height:1.38em;width:.36em;text-align:center}
+
+html:not(.js) .bars{height:186px;right:0;background:repeating-linear-gradient(90deg,#3D0A20 0 9px,transparent 9px 14px,#3D0A20 14px 18px,transparent 18px 24px,#3D0A20 24px 38px,transparent 38px 43px)}html:not(.js) .drum{white-space:nowrap;line-height:1}
 
 /* 出てくる動き（JS があるときだけ） */
 .js .g0{transform:scale(.9) translateY(50px);opacity:0}
@@ -328,5 +331,6 @@ h2 .wd{display:inline-block;transition:transform 1s var(--out),opacity .5s;trans
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .say{height:auto}.pin{position:relative;height:auto;padding:110px 0 330px}.mincho{margin-top:0}
+  .js .say{height:auto}.js .mincho em{opacity:1;transform:none}.js .endsun,.js .end.live2 .endsun{transform:none}.js .moon{transform:translate(70px,-26px) rotate(16deg)}.halo{opacity:1}
+  .pin{position:relative;height:auto;padding:110px 0 330px}.mincho{margin-top:0}
 }

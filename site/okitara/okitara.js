@@ -253,6 +253,6 @@
   /* 帯は、表紙と明朝の1文では全部、ほかでは小さく。大きな金額とボタンの上には出さない */
   const roomy = new Set(), clash = new Set(); const tidy = () => { bar.classList.toggle('mini', !roomy.size); bar.classList.toggle('away', !!clash.size); };
   [hero, say].forEach(e => seen(e, on => { roomy[on ? 'add' : 'delete'](e); tidy(); }, { rootMargin: '-60% 0px -20% 0px' }));
-  [huge, why, $('.contact .pill'), $('.contact .small'), $('.foot')].forEach(e => seen(e, on => { clash[on ? 'add' : 'delete'](e); tidy(); }, { rootMargin: `-${Math.max(0, innerHeight - 96)}px 0px 0px 0px` }));
+  [huge, why, $('#line'), $('.study'), $('.contact .pill'), $('.contact .small'), $('.foot')].forEach(e => seen(e, on => { clash[on ? 'add' : 'delete'](e); tidy(); }, { rootMargin: `-${Math.max(0, innerHeight - 96)}px 0px 0px 0px` }));
   count(); const again = () => { count(); setTimeout(again, 1000 - Date.now() % 1000 + 4); }; setTimeout(again, 1000 - Date.now() % 1000 + 4);
 })();
