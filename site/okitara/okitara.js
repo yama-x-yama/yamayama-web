@@ -245,6 +245,16 @@
   whileSeen($('#far'), t => { const c = t % 9000 / 9000, g = clamp(c / .74, 0, 1), wide = innerWidth >= 900, e = g, from = wide ? 27 : 27, to = wide ? 76 : 62, X = c > .96 ? from : from + (to - from) * e; me.style.transform = `translate3d(${X}%,0,0)`; me.style.opacity = c > .93 ? 0 : c < .02 ? c / .02 : 1; const n = g === 1 ? '0円' : Math.round(g * 30) + '歩'; if (m100.textContent !== n) m100.textContent = n; const s = Math.sin(t / 95); man.style.transform = g < 1 ? `translateY(${(-Math.abs(s) * 6).toFixed(1)}px) rotate(3deg)` : ''; legs.forEach((l, i) => l.style.transform = `rotate(${g < 1 ? (Math.cos(t / 95) * (i ? -26 : 26)).toFixed(1) : 0}deg)`); const done = g === 1 && c < .93; if (done !== popped) { popped = done; tag.style.background = done ? '#07804A' : ''; if (done) move(tag, [{ transform: 'scale(1.7)' }, { transform: 'none' }], { duration: 800, easing: SOFT }); } });
   seen($('.end'), on => $('.end').classList.toggle('live2', on), { threshold: .35 });
 
+  /* ---- 紹介動画。押したら読み込む。音は、押したら出る ---- */
+  const box2 = $('#filmbox'), vid = $('video', box2), vol = $('.vol', box2), open = $('#film');
+  if (box2.showModal) {
+    open.addEventListener('click', e => { e.preventDefault(); if (!vid.src) vid.src = open.href; const b = open.getBoundingClientRect(); box2.showModal(); const v = box2.getBoundingClientRect(); move(box2, [{ transform: `translate(${b.left + b.width / 2 - v.left - v.width / 2}px,${b.top + b.height / 2 - v.top - v.height / 2}px) scale(.12)`, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: OUT }); vid.currentTime = 0; vid.play().catch(() => {}); });
+    const mute = m => { vid.muted = m; vol.textContent = m ? '音を出す' : '音を消す'; vol.setAttribute('aria-pressed', !m); };
+    vol.addEventListener('click', () => { mute(!vid.muted); vid.play().catch(() => {}); });
+    $('.x', box2).addEventListener('click', () => box2.close()); box2.addEventListener('click', e => { if (e.target === box2) box2.close(); });
+    vid.addEventListener('click', () => vid.paused ? vid.play() : vid.pause()); box2.addEventListener('close', () => { vid.pause(); mute(true); });
+  }
+
   /* ---- 下の帯。あなたの時計で、起きる時刻まで ---- */
   const bar = $('#count'), cd = $('#cd'), ctx = $('#ctx'); bar.hidden = false;
   const cells = []; '00:00:00'.split('').forEach(ch => { if (ch === ':') { const s = document.createElement('s'); s.textContent = ':'; cd.append(s); } else { const u = document.createElement('u'), s = document.createElement('span'); s.textContent = '-'; u.append(s); cd.append(u); cells.push({ u, s, v: '-' }); } });
