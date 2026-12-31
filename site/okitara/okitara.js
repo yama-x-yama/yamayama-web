@@ -79,10 +79,17 @@
   }
 
   /* ---- 題が立ち上がる ---- */
+  const h1yen = new Roll($('#h1yen')); let order = 0;
   $$('h1 .ln').forEach((ln, l) => {
-    if (calm) return; const t = ln.textContent; ln.textContent = ''; const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = t; ln.append(sr);
-    [...t].forEach((ch, i) => { const s = document.createElement('span'); s.className = 'c'; s.ariaHidden = 'true'; s.textContent = ch; ln.append(s); move(s, [{ transform: 'translateY(115%) rotate(14deg)' }, { transform: 'none' }], { duration: 1000, delay: 180 + l * 170 + i * 38, easing: SOFT, fill: 'backwards' }); });
+    if (calm) return;
+    for (const n of [...ln.childNodes]) {
+      if (n.nodeType !== 3) { if (n.classList.contains('roll')) rise(n, l); continue; }
+      const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = n.data; n.before(sr);
+      for (const ch of n.data) { const s = document.createElement('span'); s.className = 'ch'; s.setAttribute('aria-hidden', 'true'); s.textContent = ch; n.before(s); rise(s, l); }
+      n.remove();
+    }
   });
+  function rise(s, l) { move(s, [{ transform: 'translateY(105%) rotate(9deg)', filter: 'blur(5px)' }, { transform: 'none', filter: 'blur(0)' }], { duration: 760, delay: 160 + l * 90 + order++ * 34, easing: OUT, fill: 'backwards' }); }
   $$('.lead,.cta,.soon').forEach((el, i) => move(el, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 620 + i * 110, easing: OUT, fill: 'backwards' }));
   $('.store').addEventListener('click', () => { const s = $('#soon'); s.classList.remove('hey'); s.offsetWidth; s.classList.add('hey'); });
 
@@ -90,6 +97,11 @@
   const rim = $('.rim'); for (let i = 0; i < 9; i++) { const e = document.createElement('i'); e.style.transform = `translateZ(calc(var(--d)*${(i / 8 - .5) * .96}))`; rim.append(e); }
   const box = $('#toys'), coin = $('.coin'), pupil = $('.fc.b .pupil');
   const toys = $$('.toy').map((el, i) => ({ el, bd: $('.bd', el), sh: $('.sh', el), rr: +el.dataset.r, x: 0, y: 0, a: 0, s: 1, vx: 0, vy: 0, va: 0, vs: 0, tx: 0, ty: 0, wait: calm ? 0 : 120 + [0, 330, 160, 440, 260][i], kind: el.classList[1].slice(2) }));
+  /* 硬貨の額。押すたびに変わり、題も下の説明もそろう */
+  const YENS = [500, 1000, 3000, 100, 300], front = $('.fc.a'), DIGIT = { 1: 'M28 38L56 18V119', 3: 'M22 28C32 16 50 14 61 21C76 31 73 52 54 59C48 61 42 62 38 62C62 60 82 72 78 95C73 119 40 124 18 106', 5: 'M78 18H32L27 64C36 56 45 54 53 54C71 54 83 67 83 87C83 107 69 119 51 119C37 119 27 113 20 103' };
+  const mint = v => { const t = String(v), n = t.length, k = n === 4 ? .385 : .5, w = 97 * (n - 1) + 86, zero = i => 55 + 97 * i, d = DIGIT[t[0]], body = `<path d="${d}" stroke-linecap="round"/>` + [...t].slice(1).map((_, i) => `<ellipse cx="${zero(i + 1)}" cy="68" rx="34" ry="50"/>`).join(''), eyes = [...t].slice(1).map((_, i) => `M${zero(i + 1) - 12} 66q12 14 24 0`).join('');
+    front.innerHTML = `<use href="#s-blank"/><g transform="translate(${100 - (w / 2 + 8) * k} ${94 - 68 * k}) scale(${k})" fill="none" stroke-linejoin="round"><g stroke="#FFF6C9" stroke-width="27" transform="translate(4 5)">${body}</g><g stroke="#8F4E00" stroke-width="27">${body}</g><path stroke="#8F4E00" stroke-width="9" stroke-linecap="round" d="${eyes}"/></g>`; };
+  front.setAttribute('viewBox', '0 0 200 200'); let pick = 0, faceUp = true;
   const face = { y: -20, vy: 0, goal: -20 }; let raf = 0, lastT = 0, hold = null, mouse = null, heroOn = true, touched = 0;
   const size = () => { const b = box.getBoundingClientRect(); for (const t of toys) { const w = t.el.offsetWidth, h = t.el.offsetHeight; t.cx = t.el.offsetLeft + w / 2; t.cy = t.el.offsetTop + h / 2; t.r = Math.min(w, h) * t.rr; t.w = w; } size.b = b; };
   const paint = () => {
@@ -114,14 +126,15 @@
     paint(); if (busy && heroOn) raf = requestAnimationFrame(loop); else { raf = 0; lastT = 0; }
   };
   const wake = () => { if (!raf && heroOn && !calm) raf = requestAnimationFrame(loop); };
-  const flip = () => { face.goal += 180; wake(); };
+  const flip = () => { face.goal += 180; faceUp = !faceUp; if (faceUp) { pick = (pick + 1) % YENS.length; mint(YENS[pick]); if (!mine) { yen = YENS[pick]; allYen(); } } wake(); };
   const poke = t => {
-    if (calm) { if (t.kind === 'coin') { face.y = face.goal += 180; paint(); } return; }
+    if (calm) { if (t.kind === 'coin') { flip(); face.y = face.goal; paint(); } return; }
     t.vy = -t.w * 3.4; t.vs = 1.6; t.va = (Math.random() < .5 ? -1 : 1) * 170; if (t.kind === 'coin') { t.va *= .3; flip(); } if (t.kind === 'sun') t.va *= 2.4;
     if (t.kind === 'clock') move($('svg', t.bd), Array.from({ length: 13 }, (_, i) => ({ transform: `rotate(${i === 0 || i === 12 ? 0 : i % 2 ? 7 : -7}deg)` })), { duration: 620 });
     if (t.kind === 'foot') $$('svg', t.bd).forEach((s, i) => move(s, [{ translate: '0 0' }, { translate: '0 -34%', offset: .45 }, { translate: '0 0' }], { duration: 420, delay: i * 210, iterations: 2, easing: 'ease-in-out' }));
     wake();
   };
+  let yen = 500, mine = false, allYen = () => {}; mint(500);
   size(); addEventListener('resize', size); addEventListener('load', size);
   if (!calm) { for (const t of toys) { t.y = -Math.max(260, t.cy + t.w); t.a = (t.cx % 40) - 20; t.vy = 200; t.bd.style.opacity = 0; t.sh.style.visibility = 'hidden'; } }
   paint(); wake();
@@ -132,15 +145,14 @@
     const up = e => { if (hold && hold.t === t) hold = null; else if (!calm) return; setTimeout(() => t.el.style.zIndex = '', 350); if (far < 7 && e.type === 'pointerup') poke(t); wake(); };
     t.el.addEventListener('pointerup', up); t.el.addEventListener('pointercancel', up);
   }
-  const hero = $('.hero'), pups = $$('.pupils circle');
+  const hero = $('.hero'), ring0 = $('#ring2');
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || calm) return; const p = clamp(e.clientX / innerWidth * 2 - 1, -1, 1), q = clamp(e.clientY / innerHeight * 2 - 1, -1, 1);
-    for (const c of pups) c.style.transform = `translate(${p * 5}px,${q * 7}px)`;
     if (heroOn) { pupil.style.transform = `translate(${p * 12}px,${q * 20}px)`; const b = box.getBoundingClientRect(); mouse = e.clientY < b.bottom + 60 ? { x: e.clientX - b.left, y: e.clientY - b.top } : null; wake(); }
   }, { passive: true });
   hero.addEventListener('pointerleave', () => { mouse = null; wake(); });
-  seen(hero, on => { heroOn = on; if (on) wake(); });
-  if (!calm) { const turn = () => { if (heroOn && !document.hidden && !hold && performance.now() - touched > 6000) poke(toys.find(t => t.kind === 'coin')); setTimeout(turn, 4600); }; setTimeout(turn, 2300); }
+  let toysOn = true; seen(hero, on => { heroOn = on; if (on) wake(); }); seen(box, on => toysOn = on, { rootMargin: '-90px 0px 0px 0px', threshold: .4 });
+  if (!calm) { const turn = () => { if (toysOn && !document.hidden && !hold && performance.now() - touched > 6000) poke(toys.find(t => t.kind === 'coin')); setTimeout(turn, 3400); }; setTimeout(turn, 2300); }
 
   /* ---- 見出しと台が出てくる ---- */
   if (!calm) {
@@ -148,61 +160,70 @@
       h.classList.add('w'); let n = 0; const walk = node => { for (const c of [...node.childNodes]) if (c.nodeType === 3 && c.data.trim()) { const s = document.createElement('span'); s.className = 'wd'; s.style.setProperty('--n', n++); s.textContent = c.data; c.replaceWith(s); } }; walk(h);
       const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { h.classList.add('in'); io.disconnect(); } }, { rootMargin: '0px 0px -12% 0px' }); io.observe(h);
     });
-    $$('.stage,.jar svg').forEach(s => { s.classList.add('g0'); const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { s.classList.add('in'); io.disconnect(); } }, { rootMargin: '0px 0px -6% 0px' }); io.observe(s.closest('.jar') || s.parentElement.closest('.grid') && s || s); });
+    $$('.stage,.jar svg').forEach(s => { s.classList.add('g0'); const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { s.classList.add('in'); io.disconnect(); } }, { rootMargin: '0px 0px 4% 0px' }); io.observe(s.closest('.jar') || s); });
   }
 
   /* ---- 見本：夜に決める → 鳴る → 30歩 → 0円 ---- */
-  const demo = $('#demo'), lis = $$('.steps li'), tap = $('.tap'), DUR = [5200, 3900, 4700, 4300];
-  const dh = new Drum($('#dh'), ['4', '5', '6', '7', '8', '9', '10'], 2), dm = new Drum($('#dm'), ['00', '10', '20', '30', '40', '50'], 3), z = new Roll($('#z0'));
+  const demo = $('#demo'), lis = $$('.steps li'), tap = $('.tap'), DUR = [5200, 3900, 4900, 4700];
+  const dh = new Drum($('#dh'), ['4', '5', '6', '7', '8', '9', '10'], 2), dm = new Drum($('#dm'), ['00', '10', '20', '30', '40', '50'], 3), flip3 = $('#flip3'), halo = $('.halo'), more = $('#more'), leftRing = $('#left'), rest2 = $('#rest2');
   const cnt = $('#cnt'), fg = $('#fg'), feet2 = $$('.walk svg'), rest = $('#rest'), v0 = $('.v0'), v1 = $('.v1'), dl = $('#dl');
   let bag = [], live = false, cur = 0; const at = (ms, fn) => bag.push(setTimeout(fn, ms));
   const finger = (keys, ms) => move(tap, keys.map(([x, y, o, s = 1, offset]) => ({ left: x + '%', top: y + '%', opacity: o, transform: `scale(${s})`, ...(offset != null && { offset }) })), { duration: ms, easing: 'ease-in-out' });
-  const steps = n => { cnt.textContent = n; fg.style.strokeDashoffset = 540.4 * (1 - n / 30); };
+  const steps = n => { ring0.style.setProperty('--g', (n / 30).toFixed(2)); cnt.textContent = n; more.textContent = n === 0 ? 'スマホを持って歩く' : n < 30 ? `あと${30 - n}歩` : '証明できました'; fg.style.strokeDashoffset = 540.4 * (1 - n / 30); };
   const play = p => {
     bag.forEach(clearTimeout); bag = []; cur = p; demo.dataset.p = p; demo.style.setProperty('--dur', DUR[p] + 'ms');
     lis.forEach((li, i) => { li.classList.remove('on'); li.classList.toggle('past', i < p); }); lis[p].offsetWidth; lis[p].classList.add('on'); $$('button', demo).forEach((b, i) => b.setAttribute('aria-pressed', i === p));
     v0.classList.remove('booked', 'press'); v1.classList.remove('press'); feet2.forEach(f => f.classList.remove('on'));
-    if (calm) { dh.to(3, 1); dm.to(0, 1); if (p === 0) v0.classList.add('booked'); steps(30); z.set('0', false); return; }
+    if (calm) { dh.to(3, 1); dm.to(0, 1); if (p === 0) v0.classList.add('booked'); steps(30); halo.style.opacity = 1; return; }
     if (p === 0) {
       dh.to(2, 1); dm.to(3, 1); dl.textContent = '6:45';
       at(500, () => finger([[34, 36, 0], [34, 36, 1, .85, .2], [34, 27, 1, .85, .75], [34, 26, 0, 1.1, 1]], 1000)); at(800, () => dh.to(3)); at(1150, () => dl.textContent = '7:45');
       at(1650, () => finger([[66, 27, 0], [66, 27, 1, .85, .2], [66, 39, 1, .85, .75], [66, 41, 0, 1.1, 1]], 1000)); at(1950, () => dm.to(0)); at(2350, () => dl.textContent = '7:15');
       at(2950, () => finger([[50, 74, 0, 1.2], [50, 70, 1, 1, .5], [50, 70, 1, .72, .75], [50, 70, 0, 1.4, 1]], 800)); at(3480, () => v0.classList.add('press')); at(3620, () => { v0.classList.remove('press'); v0.classList.add('booked'); });
     }
-    if (p === 1) { let s = 899; rest.textContent = '14:59'; const tick = () => { s--; rest.textContent = `${s / 60 | 0}:${two(s % 60)}`; at(1000, tick); }; at(1000, tick);
-      at(2700, () => finger([[50, 99, 0, 1.2], [50, 91, 1, 1, .5], [50, 91, 1, .72, .75], [50, 91, 0, 1.4, 1]], 850)); at(3300, () => v1.classList.add('press')); at(3460, () => v1.classList.remove('press')); }
-    if (p === 2) { steps(0); for (let i = 1; i <= 30; i++) at(450 + i * 112 - Math.sin(i / 30 * Math.PI) * 160, () => { steps(i); feet2[i % 2].classList.add('on'); feet2[(i + 1) % 2].classList.remove('on'); cnt.classList.remove('bump'); cnt.offsetWidth; cnt.classList.add('bump'); }); }
-    if (p === 3) { z.set('500', false); at(650, () => z.set('0')); }
+    if (p === 1) { let s = 899; rest.textContent = '14:59'; leftRing.style.strokeDashoffset = 1; const tick = () => { s--; leftRing.style.strokeDashoffset = 540.4 * (1 - s / 900); rest.textContent = `${s / 60 | 0}:${two(s % 60)}`; at(1000, tick); }; at(1000, tick);
+      at(2700, () => finger([[50, 96, 0, 1.2], [50, 90, 1, 1, .5], [50, 90, 1, .72, .75], [50, 90, 0, 1.4, 1]], 850)); at(3300, () => v1.classList.add('press')); at(3460, () => v1.classList.remove('press')); }
+    if (p === 2) { steps(0); let s = 752; const tick = () => { s--; rest2.textContent = `${s / 60 | 0}:${two(s % 60)}`; at(1000, tick); }; tick(); for (let i = 1; i <= 30; i++) at(450 + i * 112 - Math.sin(i / 30 * Math.PI) * 160, () => { steps(i); feet2[i % 2].classList.add('on'); feet2[(i + 1) % 2].classList.remove('on'); cnt.classList.remove('bump'); cnt.offsetWidth; cnt.classList.add('bump'); }); }
+    if (p === 3) {
+      /* 硬貨 → 縮んでためる → 半回転して 0 の輪 → 朝日になる */
+      const za = $('.za', flip3); za.setAttribute('viewBox', '0 0 200 200'); mint(yen); za.innerHTML = front.innerHTML;
+      move(flip3, [{ transform: 'rotateY(0) scale(1)', easing: OUT }, { transform: 'rotateY(0) scale(1)', offset: .26, easing: 'cubic-bezier(.6,0,.1,1)' }, { transform: 'rotateY(0) scale(.86)', offset: .36, easing: 'cubic-bezier(.6,0,.1,1)' }, { transform: 'rotateY(180deg) scale(1.13)', offset: .6, easing: OUT }, { transform: 'rotateY(180deg) scale(1)', offset: .7 }, { transform: 'rotateY(180deg) scale(1)' }], { duration: 2000, fill: 'both' });
+      move($('.z3'), [{ transform: 'translateY(46px)' }, { transform: 'translateY(46px)' }, { transform: 'none' }], { duration: 2300, delay: 300, easing: 'cubic-bezier(.6,0,.1,1)', fill: 'both' });
+      move($('.en'), [{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 1230, easing: OUT, fill: 'both' });
+      move(halo, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 1400, delay: 1250, easing: OUT, fill: 'both' });
+      $$('.got,.v3 .sm').forEach((e, i) => move(e, [{ opacity: 0, transform: 'translateY(24px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 560, delay: 1300 + i * 67, easing: OUT, fill: 'both' }));
+    }
     if (live) at(DUR[p], () => play((p + 1) % 4));
   };
   $$('.steps button').forEach((b, i) => b.addEventListener('click', () => play(i)));
   play(0); seen(demo, on => { live = on && !calm; demo.classList.toggle('live', live); if (live) play(cur); else if (!calm) { bag.forEach(clearTimeout); bag = []; lis.forEach(l => l.classList.remove('on')); lis[cur].classList.add('on'); } }, { threshold: .3 });
 
   /* ---- 明朝の1文。読み進むほど濃くなる ---- */
-  const say = $('#say'), pin = $('.pin');
-  if (calm) pin.style.setProperty('--p', 1);
+  const say = $('#say'), sky = [$('.dawn'), $('.risesun')], up01 = v => sky.forEach(e => e.style.setProperty('--p', v));
+  if (calm) up01(1);
   else {
     const list = []; $$('.mincho .sw').forEach(sw => { const t = sw.textContent, em = $('em', sw); const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = t; const put = document.createElement('span'); put.setAttribute('aria-hidden', 'true');
       for (const n of [...sw.childNodes]) { if (n === em) { put.append(em); list.push(em); } else for (const ch of n.textContent) { const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; put.append(s); list.push(s); } } sw.textContent = ''; sw.append(sr, put); });
-    let q = 0, shown = 0; const run = () => { q = 0; const r = say.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight), 0, 1), lead = clamp((innerHeight - r.top) / innerHeight, 0, 1); const n = Math.round(clamp((p + (lead - .6) * .12) / .74, 0, 1) * (list.length + .4)); if (n !== shown) { shown = n; list.forEach((s, i) => s.classList.toggle('on', i < n)); } pin.style.setProperty('--p', clamp((p - .08) / .8, 0, 1).toFixed(3)); };
+    let q = 0, shown = 0; const run = () => { q = 0; const r = say.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight), 0, 1), lead = clamp((innerHeight - r.top) / innerHeight, 0, 1); const n = Math.round(clamp((p + (lead - .6) * .12) / .74, 0, 1) * (list.length + .4)); if (n !== shown) { shown = n; list.forEach((s, i) => s.classList.toggle('on', i < n)); } up01(clamp((p - .08) / .8, 0, 1).toFixed(3)); };
     addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(run); }, { passive: true }); addEventListener('resize', run); run();
   }
 
   /* ---- いつ・いくら。さわると、下の説明も変わる ---- */
-  let up = { h: 7, m: 0 }, yen = 500, late = true, mine = false; const big = new Roll($('#big')), out = $('.out'), huge = $('#huge'), why = $('#why'), amt = $('#amt');
+  let up = { h: 7, m: 0 }, late = true; const big = new Roll($('#big')), out = $('.out'), huge = $('#huge'), why = $('#why'), amt = $('#amt');
   const put = (el, t) => { if (el.textContent === t) return; el.textContent = t; if (!calm) { el.classList.remove('flip'); el.offsetWidth; el.classList.add('flip'); } };
   const clock = m => { m = (m + 1440) % 1440; return `${m / 60 | 0}:${two(m % 60)}`; };
   const show = spin => { const v = late ? comma(yen) : '0', d = clock(up.h * 60 + up.m + 15); big.set(v, spin); huge.classList.toggle('l4', yen >= 1000); why.textContent = late ? `${d}までに、証明できなかった。` : `${d}までに、証明できた。`; out.classList.toggle('ok', !late); $('#s-ok').setAttribute('aria-pressed', !late); $('#s-ng').setAttribute('aria-pressed', late); };
-  const tell = () => { const t = up.h * 60 + up.m, c = t - 420, T = k => $(`[data-t=${k}]`); put(T('up'), clock(t)); put(T('dl'), clock(t + 15)); put(T('cx'), (c < 0 ? '前の日 ' : '夜 ') + clock(c)); put(T('yen'), comma(yen) + '円'); mh.el.setAttribute('aria-valuenow', up.h); mm.el.setAttribute('aria-valuenow', up.m); };
+  const tell = () => { const t = up.h * 60 + up.m, c = t - 420, T = k => $(`.line [data-t=${k}]`); put(T('up'), clock(t)); put(T('dl'), clock(t + 15)); put(T('cx'), (c < 0 ? '前の日 ' : '夜 ') + clock(c)); $$('[data-t=yen]').forEach(e => put(e, comma(yen) + '円')); h1yen.set(comma(yen)); mh.el.setAttribute('aria-valuenow', up.h); mm.el.setAttribute('aria-valuenow', up.m); };
   const mh = new Drum($('#mh'), ['4', '5', '6', '7', '8', '9', '10', '11'], 3, i => { up.h = i + 4; mine = true; tell(); show(false); count(); });
   const mm = new Drum($('#mm'), Array.from({ length: 12 }, (_, i) => two(i * 5)), 0, i => { up.m = i * 5; mine = true; tell(); show(false); count(); });
   const pile = $('#pile'), NS = 'http://www.w3.org/2000/svg';
   const coins = Array.from({ length: 30 }, (_, i) => { const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'), k = i / 10 | 0, n = i % 10; u.setAttribute('href', '#s-disc'); s.append(u); s.setAttribute('viewBox', '0 0 100 44'); s.style.left = [1, 36.500, 72][k] + (((i * 7) % 5) - 2) * .5 + '%'; s.style.bottom = n * 8.6 + '%'; pile.append(s); return s; });
-  const money = () => { yen = +amt.value; coins.forEach((c, i) => { const on = i < yen / 100; if (on !== c.classList.contains('on')) { c.style.transitionDelay = calm ? '' : Math.min(i % 10, 9) * 22 + 'ms'; c.classList.toggle('on', on); } }); const f = (yen - 100) / 2900; amt.style.setProperty('--v', `calc(22px + (100% - 44px)*${f})`); amt.setAttribute('aria-valuetext', comma(yen) + '円'); };
+  let ready = calm; const money = () => { yen = +amt.value; coins.forEach((c, i) => { const on = ready && i < yen / 100; if (on !== c.classList.contains('on')) { c.style.transitionDelay = calm ? '' : Math.min(i % 10, 9) * 22 + 'ms'; c.classList.toggle('on', on); } }); const f = (yen - 100) / 2900; amt.style.setProperty('--v', `calc(22px + (100% - 44px)*${f})`); amt.setAttribute('aria-valuetext', comma(yen) + '円'); };
   amt.addEventListener('input', () => { mine = true; late = true; money(); show(false); tell(); });
+  allYen = () => { amt.value = yen; money(); show(false); tell(); };
   const side = l => { late = l; show(true); if (!calm) move(huge, [{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: 700, easing: SOFT }); };
   $('#s-ok').addEventListener('click', () => { mine = true; side(false); }); $('#s-ng').addEventListener('click', () => { mine = true; side(true); });
-  show(false); if (calm) money(); else { let first = true, id; seen(pile, on => { if (on && first) { first = false; money(); } }); seen(out, on => { clearInterval(id); if (on) id = setInterval(() => { if (!mine) side(!late); }, 2600); }, { threshold: .4 }); }
+  show(false); if (calm) money(); else { let first = true, id; seen(pile, on => { if (on && first) { first = false; ready = true; money(); } }); seen(out, on => { clearInterval(id); if (on) id = setInterval(() => { if (!mine) side(!late); }, 2600); }, { threshold: .4 }); }
 
   /* ---- 30歩の輪。押すと1歩 ---- */
   const ringEl = $('#feet'), c30 = $('#c30'), c30s = $('#c30s'), cc = $('.cc'), marks = [];
@@ -219,16 +240,19 @@
   whileSeen(code, t => { const c = t % 4200 / 4200, w = code.offsetWidth, sweep = c < .5 ? c * 2 : null; const x = px != null ? px : sweep != null ? sweep * (w + 160) - 80 : null; bs.forEach((b, i) => { const g = x == null ? 0 : Math.exp(-Math.pow((xs[i] - x) / 46, 2)); hs[i] += (1 - g * .34 - hs[i]) * .22; b.style.transform = `scaleY(${hs[i].toFixed(3)})`; }); laser.style.transform = `translateY(${(sizeBars.h * (.42 + .3 * Math.sin(t / 420))).toFixed(1)}px)`; const read = c > .46 && c < .92; if (read !== was) code.classList.toggle('read', was = read); });
   if (calm) code.classList.add('read');
 
-  /* ---- 家から100m ---- */
+  /* ---- 布団から洗面所まで ---- */
   const me = $('.me'), m100 = $('#m100'), man = $('.me svg'), legs = $$('.leg'), tag = $('.me b'); let popped = false;
-  whileSeen($('#far'), t => { const c = t % 9000 / 9000, g = clamp(c / .74, 0, 1), wide = innerWidth >= 900, e = g, from = wide ? 16 : 22, to = wide ? 88 : 78, X = c > .96 ? from : from + (to - from) * e; me.style.transform = `translate3d(${X}%,0,0)`; me.style.opacity = c > .93 ? 0 : c < .02 ? c / .02 : 1; m100.textContent = Math.round(g * 100); const s = Math.sin(t / 95); man.style.transform = g < 1 ? `translateY(${(-Math.abs(s) * 6).toFixed(1)}px) rotate(3deg)` : ''; legs.forEach((l, i) => l.style.transform = `rotate(${g < 1 ? (Math.cos(t / 95) * (i ? -26 : 26)).toFixed(1) : 0}deg)`); const done = g === 1 && c < .93; if (done !== popped) { popped = done; tag.style.background = done ? '#07804A' : ''; if (done) move(tag, [{ transform: 'scale(1.7)' }, { transform: 'none' }], { duration: 800, easing: SOFT }); } });
-  if (calm) $('#far').classList.add('still');
-  seen($('.end'), on => $('.end').classList.toggle('live2', on));
+  whileSeen($('#far'), t => { const c = t % 9000 / 9000, g = clamp(c / .74, 0, 1), wide = innerWidth >= 900, e = g, from = wide ? 27 : 27, to = wide ? 76 : 62, X = c > .96 ? from : from + (to - from) * e; me.style.transform = `translate3d(${X}%,0,0)`; me.style.opacity = c > .93 ? 0 : c < .02 ? c / .02 : 1; const n = g === 1 ? '0円' : Math.round(g * 30) + '歩'; if (m100.textContent !== n) m100.textContent = n; const s = Math.sin(t / 95); man.style.transform = g < 1 ? `translateY(${(-Math.abs(s) * 6).toFixed(1)}px) rotate(3deg)` : ''; legs.forEach((l, i) => l.style.transform = `rotate(${g < 1 ? (Math.cos(t / 95) * (i ? -26 : 26)).toFixed(1) : 0}deg)`); const done = g === 1 && c < .93; if (done !== popped) { popped = done; tag.style.background = done ? '#07804A' : ''; if (done) move(tag, [{ transform: 'scale(1.7)' }, { transform: 'none' }], { duration: 800, easing: SOFT }); } });
+  seen($('.end'), on => $('.end').classList.toggle('live2', on), { threshold: .35 });
 
   /* ---- 下の帯。あなたの時計で、起きる時刻まで ---- */
   const bar = $('#count'), cd = $('#cd'), ctx = $('#ctx'); bar.hidden = false;
   const cells = []; '00:00:00'.split('').forEach(ch => { if (ch === ':') { const s = document.createElement('s'); s.textContent = ':'; cd.append(s); } else { const u = document.createElement('u'), s = document.createElement('span'); s.textContent = '-'; u.append(s); cd.append(u); cells.push({ u, s, v: '-' }); } });
   const roll = (c, v, d) => { if (c.v === v) return; c.v = v; const old = c.s, s = document.createElement('span'); s.textContent = v; c.u.append(s); c.s = s; if (calm || document.hidden) return old.remove(); const o = { duration: 560, delay: d, easing: SOFT, fill: 'both' }; move(old, [{ transform: 'none' }, { transform: 'translateY(-100%)' }], o).onfinish = () => old.remove(); move(s, [{ transform: 'translateY(100%)' }, { transform: 'none' }], o); };
   function count() { const now = new Date(), to = new Date(now); to.setHours(up.h, up.m, 0, 0); const tomorrow = to <= now; if (tomorrow) to.setDate(to.getDate() + 1); ctx.textContent = `${tomorrow ? 'あした' : 'きょう'}の${up.h}:${two(up.m)}まで`; const s = Math.max(0, Math.ceil((to - now) / 1000)); [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].map(two).join('').split('').forEach((v, i) => roll(cells[i], v, (5 - i) * 28)); }
+  /* 帯は、表紙と明朝の1文では全部、ほかでは小さく。大きな金額とボタンの上には出さない */
+  const roomy = new Set(), clash = new Set(); const tidy = () => { bar.classList.toggle('mini', !roomy.size); bar.classList.toggle('away', !!clash.size); };
+  [hero, say].forEach(e => seen(e, on => { roomy[on ? 'add' : 'delete'](e); tidy(); }, { rootMargin: '-60% 0px -20% 0px' }));
+  [huge, why, $('.contact .pill'), $('.contact .small'), $('.foot')].forEach(e => seen(e, on => { clash[on ? 'add' : 'delete'](e); tidy(); }, { rootMargin: `-${Math.max(0, innerHeight - 96)}px 0px 0px 0px` }));
   count(); const again = () => { count(); setTimeout(again, 1000 - Date.now() % 1000 + 4); }; setTimeout(again, 1000 - Date.now() % 1000 + 4);
 })();
