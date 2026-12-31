@@ -34,7 +34,7 @@
 
 ### Apps
 
-`site/index.html` の `#apps` では、上に並ぶ名前（`.tabs`）と `<article class="app">` を**同じ順番で**1つずつ書きます。配信が始まったアプリは、名前を「開発中」から「配信中」の列に、`<article>` も同じ順番の場所に移し、お知らせのボタンをApp Storeのボタンに替えます。最初に開いておくアプリに `is-on` を付けます。開始画面の扉にある「3つ配信中、5つ開発中」と、フッターも直します（作戦ボードは、Lacrosse Board、Rugby Board、Tactics Boardの3つと数えています）。
+`site/index.html` の `#apps` では、上に並ぶ名前（`.tabs`）と `<article class="app">` を**同じ順番で**1つずつ書きます。配信が始まったアプリは、名前を「開発中」から「配信中」の列に、`<article>` も同じ順番の場所に移し、お知らせのボタンをApp Storeのボタンに替えます。最初に開いておくアプリに `is-on` を付けます。開始画面の扉にある「3つ配信中、6つ開発中」と、フッターも直します（作戦ボードは、Lacrosse Board、Rugby Board、Tactics Boardの3つと数えています）。
 
 作戦ボードの競技を足すときは、`.sports` のリンクと `<article class="sport">` を同じ順番で1つずつ、`site/home-boards.js` の `SPORTS` に1行足し、フッターの「10競技の作戦ボード」も直します。
 
@@ -55,6 +55,8 @@ Floorball Boardのページ（紹介・サポート・プライバシーポリ�
 Aussie Rules Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/aussie-rules-board/` にあり、Floorball Boardと同じ作りです（`fields.js` はアプリのリポジトリ `yama-x-yama/aussierulesboard` の `docs/preview/export-fields.ts` で書き出すので手で編集せず、プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じです）。
 
 Tactics Boardのページ（紹介・サポート・プライバシーポリシー、日本語と英語）は `site/tactics-board/` にあります。8競技（ネットボール、ハンドボール、フィールドホッケー、水球、アルティメット、ゲーリックフットボール、フロアボール、オーストラリアンフットボール）を1つにまとめたアプリで、上の8競技の単独のアプリの代わりにApp Storeへ出します（Rugby BoardとLacrosse Boardは単独のまま）。`fields.js` は手で編集せず、アプリのリポジトリ（`yama-x-yama/tacticsboard`）の `tools/preview/export-fields.ts` で書き出し、ここの `node tools/tactics-fields.mjs <書き出したファイル>` で作ります。プライバシーポリシーの本文はアプリ側の `docs/privacy-policy.md` と同じなので、変えるときは両方を直します。トップページの紹介と、8競技の単独のページは、配信が始まったら直します。お知らせのボタンだけは、先にTactics Board宛てに変えてあります。
+
+起きたら0円（仮の名前）の紹介ページは `site/okitara/` にあります（日本語だけ）。目覚ましアプリの試し版で、お金は動きません。中身は `yama-x-yama/okitara-zero` で作っています。画面の絵は、アプリの画面が変わったら `site/okitara/assets/` を差し替えます。名前が決まったら、フォルダ名とトップページの名前を直します。
 
 `site/app-ads.txt` は、広告を出すアプリのAdMobの持ち主を並べたファイルです。1行が1つのAdMobアカウントで、2つとも使っています。足すときは、前の行を消さずに足します。
 

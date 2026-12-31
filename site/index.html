@@ -49,7 +49,7 @@
 <!-- 文字は site/fonts/ の書体で出す。そこにない文字だけを、あとから Google Fonts で補う。 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shell.css?v=1">
-<link rel="stylesheet" href="/home.css?v=9">
+<link rel="stylesheet" href="/home.css?v=10">
 <link rel="stylesheet" href="/notify.css?v=2">
 <!-- サイトを開いたとき（その訪問ではじめて見たときと、再読み込み）は、最初の1枚から白い画面で始める。続きは home.js の intro。
      サイトの中からトップに戻ったときは、短い動きだけにする。 -->
@@ -124,6 +124,12 @@
 <g transform="translate(0 38)"><rect x="22" y="378" width="256" height="46" rx="15" fill="#26221D"/><rect x="34" y="390" width="4" height="22" rx="2" fill="#D9704A"/><text x="48" y="405.500" font-size="12" font-weight="700" fill="#fff">9:00</text><text x="92" y="405.500" font-size="13" fill="#EEE8DF">チーム定例</text><text x="264" y="405.500" text-anchor="end" font-size="11" fill="#A59C8F">1h</text><rect x="22" y="430" width="256" height="46" rx="15" fill="#26221D"/><rect x="34" y="442" width="4" height="22" rx="2" fill="#7FB69A"/><text x="48" y="457.500" font-size="12" font-weight="700" fill="#fff">12:00</text><text x="92" y="457.500" font-size="13" fill="#EEE8DF">ランチ</text><text x="264" y="457.500" text-anchor="end" font-size="11" fill="#A59C8F">1h</text><rect x="22" y="482" width="256" height="46" rx="15" fill="#26221D"/><rect x="34" y="494" width="4" height="22" rx="2" fill="#F1B48B"/><text x="48" y="509.500" font-size="12" font-weight="700" fill="#fff">13:00</text><text x="92" y="509.500" font-size="13" fill="#EEE8DF">開発タイム</text><text x="264" y="509.500" text-anchor="end" font-size="11" fill="#A59C8F">5h</text></g>
 <g transform="translate(0 -196)"><rect x="22" y="544" width="256" height="56" rx="28" fill="#F1B48B"/><circle cx="50" cy="572" r="18" fill="#191714"/><rect x="46.500" y="562" width="7" height="12.500" rx="3.500" fill="#F1B48B"/><path d="M43 571.500a7 7 0 0 0 14 0M50 578.500v3.500" fill="none" stroke="#F1B48B" stroke-width="1.800" stroke-linecap="round"/><text x="80" y="576.500" font-size="12.500" font-weight="700" fill="#191714">「明日10時に歯医者」</text><path d="M226 566v12M233 560v24M240 564v16M247 568v8M254 562v20M261 567v10" stroke="#191714" stroke-width="2.500" stroke-linecap="round"/></g>
 </symbol>
+<symbol id="s-okitara" viewBox="0 0 300 620">
+<rect width="300" height="620" fill="#FFD400"/>
+<g transform="translate(22 196) scale(.658)"><path d="M8 16H86L42 140" fill="none" stroke="#0B0B0C" stroke-width="32" stroke-linejoin="round"/><circle cx="131" cy="46" r="17" fill="#0B0B0C"/><circle cx="131" cy="100" r="17" fill="#0B0B0C"/><g transform="translate(158 0)"><path d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z" fill="#fff" stroke="#0B0B0C" stroke-width="32"/><circle cx="56" cy="70" r="15" fill="#0B0B0C"/></g><g transform="translate(277 0)"><path d="M56 16C82 16 96 36 96 70C96 104 82 124 56 124C30 124 16 104 16 70C16 36 30 16 56 16Z" fill="#fff" stroke="#0B0B0C" stroke-width="32"/><circle cx="56" cy="70" r="15" fill="#0B0B0C"/></g></g>
+<text x="150" y="336" text-anchor="middle" font-size="24" font-weight="700" fill="#0B0B0C">あと14分32秒</text><text x="150" y="364" text-anchor="middle" font-size="13" fill="#0B0B0C">7:15を過ぎると500円</text>
+<rect x="18" y="520" width="264" height="62" rx="14" fill="#0B0B0C"/><text x="150" y="558" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">30歩あるいて止める</text>
+</symbol>
 </svg>
   <!-- ═════════ 最初の画面。× で4つに割れた扉 ═════════
        扉の絵を足すときは、.slide を1つ足す。最初の1枚だけが、開いてすぐに読み込まれる。 -->
@@ -140,7 +146,7 @@
             <span class="slide" style="--c:#FFD60A;--ink:#000"><svg aria-hidden="true"><use href="#s-gorokubu"/></svg></span>
             <span class="slide" style="--c:#FF5A36;--ink:#fff"><svg aria-hidden="true"><use href="#s-honmemory"/></svg></span>
             <span class="slide" style="--c:#F1B48B;--ink:#191714"><svg aria-hidden="true"><use href="#s-daymaxer"/></svg></span>
-            <span class="label">Apps<small>3つ配信中、5つ開発中</small></span>
+            <span class="label">Apps<small>3つ配信中、6つ開発中</small></span>
           </span>
         </a>
         <a class="door door-games" href="/games/">
@@ -178,7 +184,7 @@
       <h2 id="apps-title">Apps</h2>
       <nav class="tabs" aria-label="アプリを選ぶ">
         <div><b>配信中</b><a href="#ourpins">OurPins</a><a href="#honmemory">ほんのメモ</a><a href="#gorokubu">語録部</a></div>
-        <div><b>開発中</b><a href="#boards">作戦ボード</a><a href="#daymaxer">Day Maxer</a><a href="#medziq">Medziq.</a></div>
+        <div><b>開発中</b><a href="#boards">作戦ボード</a><a href="#daymaxer">Day Maxer</a><a href="#medziq">Medziq.</a><a href="#okitara">起きたら0円</a></div>
       </nav>
     </div>
     <div class="reel">
@@ -302,6 +308,14 @@
           <h3>Medziq.</h3>
           <p>医学の講義資料にApple Pencilで書き込みながら、隣のパネルで用語を調べられるiPad向け学習アプリ。授業のメモは一問一答や穴埋め問題にして復習できます。</p>
           <div class="acts"><a class="btn" data-notify="Medziq." href="mailto:support@medziq.com?subject=Medziq.%E3%81%AE%E9%85%8D%E4%BF%A1%E9%96%8B%E5%A7%8B%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%E3%82%92%E5%B8%8C%E6%9C%9B&amp;body=Medziq.%E3%81%AE%E9%85%8D%E4%BF%A1%E3%81%8C%E5%A7%8B%E3%81%BE%E3%81%A3%E3%81%9F%E3%82%89%E3%80%81%E7%9F%A5%E3%82%89%E3%81%9B%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82">配信開始のお知らせを受け取る</a><a class="more" href="https://medziq.com/" aria-label="Medziq.の公式サイト">公式サイト</a><a class="more" href="/medziq-prototype/" aria-label="Medziq.の新しいサイトの試作を見る">新サイトの試作</a></div>
+        </div>
+      </article>
+      <article class="app" id="okitara" style="--c:#FFD400;--ink:#0B0B0C;--x:#fff">
+        <div class="stage"><svg class="cross" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100"/></svg><p class="mix"><span class="mix-a" style="--n:3.9">目覚まし</span><span class="mix-x"> × </span><span class="mix-b" style="--n:2.9">500円</span></p><div class="phone"><svg viewBox="0 0 300 620" role="img" aria-label="起きたら0円 のイメージ画面：7:00に鳴り、30歩あるいて止める目覚まし"><use href="#s-okitara"/></svg></div></div>
+        <div class="copy">
+          <h3>起きたら0円</h3>
+          <p>しめきりまでに起きたと証明できた日は0円、できなかった日は500円の目覚まし。30歩あるく、バーコードを読む、などで止めます。いまは試し版で、お金は動きません。</p>
+          <div class="acts"><a class="btn" href="/okitara/" hreflang="ja">紹介ページを見る</a></div>
         </div>
       </article>
     </div>
@@ -518,6 +532,7 @@
         <li><a href="#daymaxer">Day Maxer</a></li>
         <li><a href="#medziq">Medziq.</a></li>
         <li><a href="/medziq/#experience" hreflang="ja">Medziq. 学習デモ</a></li>
+        <li><a href="/okitara/" hreflang="ja">起きたら0円</a></li>
       </ul>
     </nav>
     <nav class="is-wide" aria-label="ゲーム">

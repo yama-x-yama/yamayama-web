@@ -259,7 +259,7 @@
 @media (max-width:767px){
   .apps-head{display:block;padding:20px 8px 12px}
   .tabs{display:block;margin-top:8px}
-  .tabs div{gap:0 clamp(14px,4.6vw,24px)}
+  .tabs div{flex-wrap:wrap;gap:0 clamp(14px,4.6vw,24px)}
   .tabs b{font-size:12px}
   .tabs a{min-height:44px;font-size:clamp(15px,4.4vw,19px)}
   .stage{height:min(118vw,64svh);min-height:330px}

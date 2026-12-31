@@ -29,6 +29,7 @@ const mixes = {
   '作戦': ['plays', 2.2], '動画': ['video', 2.28],
   '音声': ['voice', 2.16], '時計': ['clock', 2.14],
   '講義': ['lecture', 2.86], '辞書': ['glossary', 3.51],
+  '目覚まし': ['alarm', 2.6], '500円': ['¥500', 2.4],
 };
 const formulas = {
   '失踪 × マッチングアプリ': 'Disappearance × dating app',
@@ -57,7 +58,7 @@ const words = {
   'aria-label="メイン"': 'aria-label="Main"',
   'メニューを閉じる': 'Close menu',
   '<p class="tag">小さなアイデアから、毎日をもっと面白く。</p>': '<p class="tag"><span class="nb">Apps and browser games</span> <span class="nb">from an indie studio.</span></p>',
-  '3つ配信中、5つ開発中': '3 out now, 5 coming',
+  '3つ配信中、6つ開発中': '3 out now, 6 coming',
   '11の無料ブラウザゲーム': '11 free browser games',
   'お店の方へ<small>多言語ページ制作</small>': 'For shops<small>Pages in five languages</small>',
   '>お店の方へ<': '>For shops<',
@@ -140,6 +141,15 @@ const words = {
   '医学の講義資料にApple Pencilで書き込みながら、隣のパネルで用語を調べられるiPad向け学習アプリ。授業のメモは一問一答や穴埋め問題にして復習できます。': 'An iPad study app for medical students. Write on lecture slides with Apple Pencil and look up terms in the panel beside them, then review your notes as quick Q&amp;A or fill-in-the-blank questions.',
   'Medziq.の新しいサイトの試作を見る': 'See a preview of the new Medziq. site',
   '>新サイトの試作<': '>New site preview<',
+
+  // 起きたら0円（仮の名前）
+  '起きたら0円 のイメージ画面：7:00に鳴り、30歩あるいて止める目覚まし': 'Illustration of Okitara Zero: an alarm that rings at 7:00 and stops after 30 steps',
+  'あと14分32秒': '14 min 32 s left',
+  '7:15を過ぎると500円': '¥500 after 7:15',
+  '30歩あるいて止める': 'Walk 30 steps to stop',
+  'しめきりまでに起きたと証明できた日は0円、できなかった日は500円の目覚まし。30歩あるく、バーコードを読む、などで止めます。いまは試し版で、お金は動きません。': 'An alarm clock that costs nothing on the days you prove you are up in time, and ¥500 on the days you don’t. Walk 30 steps or scan a barcode to stop it. This is a trial version: no money moves yet.',
+  '>紹介ページを見る<': '>About the app (Japanese)<',
+  '>起きたら0円<': '>Okitara Zero<',
 
   // Games
   'ひとりで謎を解く物語から、友達と対戦できるパーティーゲームまで。登録なしで遊べる無料ブラウザゲームです。': 'Play a mystery on your own or challenge friends to a party game. Free in your browser, with no sign-up. Most games are in Japanese.',
